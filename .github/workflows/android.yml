@@ -99,7 +99,8 @@ jobs:
           (yes || true) | "$sdk/sdkmanager" --licenses >/dev/null
           "$sdk/sdkmanager" emulator platform-tools "$image" >/dev/null
           echo no | "$sdk/avdmanager" create avd -n celular -k "$image" -d pixel_6 --force
-          nohup "$ANDROID_HOME/emulator/emulator" -avd celular -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulador.log 2>&1 &
+          # swiftshader_indirect não compila os shaders 3D do Godot; swangle, sim.
+          nohup "$ANDROID_HOME/emulator/emulator" -avd celular -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 > emulador.log 2>&1 &
           for i in $(seq 1 80); do
             sleep 5
             [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
@@ -117,6 +118,7 @@ jobs:
           sleep 45
           "$adb" shell input keyevent KEYCODE_WAKEUP
           "$adb" shell wm dismiss-keyguard
+          "$adb" shell settings put secure immersive_mode_confirmations confirmed
           launcher=$("$adb" shell cmd package resolve-activity --brief org.petgarden.prototype | tail -1 | tr -d '\r')
           "$adb" shell am start -W -n "$launcher"
           sleep 60
@@ -126,7 +128,7 @@ jobs:
           "$adb" exec-out screencap -p > lagoa.png
           "$adb" logcat -d > log.txt
           grep -iE " godot *:|relaunch|config changes|Destroying Godot|Force quit" log.txt | head -80 || true
-          if ! "$adb" shell pidof org.petgarden.prototype || grep -E "SCRIPT ERROR|FATAL EXCEPTION|Fatal signal" log.txt; then
+          if ! "$adb" shell pidof org.petgarden.prototype || grep -E "SCRIPT ERROR|FATAL EXCEPTION|Fatal signal|Program linking failed|shader failed to compile" log.txt; then
             echo "quebrou=sim" >> "$GITHUB_OUTPUT"
             exit 1
           fi
