@@ -80,6 +80,10 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    outputs:
+      quebrou: ${{ steps.jogo.outputs.quebrou }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -91,13 +95,20 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           image="system-images;android-34;google_apis;x86_64"
+          mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | "$sdk/sdkmanager" --licenses >/dev/null
           "$sdk/sdkmanager" emulator platform-tools "$image" >/dev/null
           echo no | "$sdk/avdmanager" create avd -n celular -k "$image" -d pixel_6 --force
           nohup "$ANDROID_HOME/emulator/emulator" -avd celular -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulador.log 2>&1 &
-          timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          for i in $(seq 1 80); do
+            sleep 5
+            [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
+            if ! pgrep -f "avd celular" >/dev/null; then echo "O emulador fechou:"; cat emulador.log; exit 1; fi
+          done
+          tail -40 emulador.log; exit 1
 
       - name: Abrir o jogo
+        id: jogo
         run: |
           adb="$ANDROID_HOME/platform-tools/adb"
           "$adb" install PetGarden.apk
@@ -106,12 +117,24 @@ jobs:
           sleep 60
           "$adb" exec-out screencap -p > galeria.png
           "$adb" shell input tap 540 600
-          sleep 30
+          sleep 40
           "$adb" exec-out screencap -p > lagoa.png
           "$adb" logcat -d > log.txt
-          grep -iE "godot" log.txt | tail -60 || true
-          "$adb" shell pidof org.petgarden.prototype
-          ! grep -E "SCRIPT ERROR|FATAL EXCEPTION|Fatal signal" log.txt
+          grep -iE "godot" log.txt | tail -40 || true
+          if ! "$adb" shell pidof org.petgarden.prototype || grep -E "SCRIPT ERROR|FATAL EXCEPTION|Fatal signal" log.txt; then
+            echo "quebrou=sim" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Miniaturas no log
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          for f in galeria lagoa; do
+            [ -s $f.png ] || continue
+            convert $f.png -resize 360x -quality 60 $f.jpg
+            echo "INICIO-$f"; base64 -w 0 $f.jpg; echo; echo "FIM-$f"
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -123,8 +146,10 @@ jobs:
             emulador.log
           retention-days: 7
 
+  # Um tropeço do emulador não segura o APK; o jogo quebrar, sim.
   publicar:
     needs: [apk, emulador]
+    if: ${{ !cancelled() && needs.apk.result == 'success' && needs.emulador.outputs.quebrou != 'sim' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
