@@ -113,14 +113,19 @@ jobs:
           adb="$ANDROID_HOME/platform-tools/adb"
           "$adb" install PetGarden.apk
           "$adb" logcat -c
-          "$adb" shell monkey -p org.petgarden.prototype -c android.intent.category.LAUNCHER 1
+          # Logo após ligar, o Android ainda muda configurações e recria as telas.
+          sleep 45
+          "$adb" shell input keyevent KEYCODE_WAKEUP
+          "$adb" shell wm dismiss-keyguard
+          launcher=$("$adb" shell cmd package resolve-activity --brief org.petgarden.prototype | tail -1 | tr -d '\r')
+          "$adb" shell am start -W -n "$launcher"
           sleep 60
           "$adb" exec-out screencap -p > galeria.png
           "$adb" shell input tap 540 600
           sleep 40
           "$adb" exec-out screencap -p > lagoa.png
           "$adb" logcat -d > log.txt
-          grep -iE "godot" log.txt | tail -40 || true
+          grep -iE " godot *:|relaunch|config changes|Destroying Godot|Force quit" log.txt | head -80 || true
           if ! "$adb" shell pidof org.petgarden.prototype || grep -E "SCRIPT ERROR|FATAL EXCEPTION|Fatal signal" log.txt; then
             echo "quebrou=sim" >> "$GITHUB_OUTPUT"
             exit 1
