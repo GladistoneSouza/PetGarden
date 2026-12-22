@@ -8,9 +8,9 @@ Extraia o ZIP, importe `project.godot` no Godot 4 e pressione F5. Testado no God
 
 ## APK de teste
 
-Cada push roda os testes, gera o APK (arm64 e x86_64), abre num Android emulado e publica em [Releases](../../releases), numa pré-versão por branch. Ainda falta validar em aparelho físico.
+Cada push roda os testes, gera dois APKs pelo Gradle (`celular`, arm64, e `pc-waydroid`, x86_64), instala os dois num Android 16 emulado, abre o jogo e publica em [Releases](../../releases), numa pré-versão por branch. Ainda falta validar em aparelho físico.
 
-`android/teste.keystore` (alias e senha `petgarden`) assina só esses APKs de teste, para um instalar por cima do outro. Para publicar em loja, crie uma chave privada e nunca a coloque no repositório.
+`assinatura/teste.keystore` (alias e senha `petgarden`) assina só esses APKs de teste, para um instalar por cima do outro. Para publicar em loja, crie uma chave privada e nunca a coloque no repositório.
 
 ## Os mundos
 

@@ -1,2 +1,6 @@
 .godot/
 *.tmp
+
+# modelo Gradle, recriado na geração do APK
+android/
+saida/

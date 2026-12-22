@@ -2,6 +2,7 @@ name: APK de teste
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +18,7 @@ env:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +27,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/godot-dl
-          key: godot-${{ env.GODOT }}-android
+          key: godot-${{ env.GODOT }}-gradle
 
       - name: Baixar o Godot e os modelos de exportação
         if: steps.cache.outputs.cache-hit != 'true'
@@ -39,7 +40,7 @@ jobs:
           sha512sum --ignore-missing --strict -c SHA512-SUMS.txt
           unzip -q Godot_v$GODOT-stable_linux.x86_64.zip
           mv Godot_v$GODOT-stable_linux.x86_64 godot
-          unzip -qj Godot_v$GODOT-stable_export_templates.tpz templates/android_release.apk templates/android_debug.apk templates/version.txt -d templates
+          unzip -qj Godot_v$GODOT-stable_export_templates.tpz templates/android_release.apk templates/android_debug.apk templates/android_source.zip templates/version.txt -d templates
           rm -f *.zip *.tpz
 
       - name: Preparar o Godot
@@ -56,24 +57,36 @@ jobs:
       - name: Testes
         run: XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script res://tests/test_pet.gd
 
-      - name: Gerar o APK
+      - name: Gerar os APKs
         env:
-          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/android/teste.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/assinatura/teste.keystore
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: petgarden
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: petgarden
         run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
           sed -i "s|^version/code=.*|version/code=${{ github.run_number }}|" export_presets.cfg
           mkdir -p saida
-          godot --headless --path . --export-release Android saida/PetGarden.apk
+          n=${{ github.run_number }}
+          godot --headless --path . --install-android-build-template --export-release Celular "saida/PetGarden-celular-$n.apk"
+          godot --headless --path . --export-release PC "saida/PetGarden-pc-waydroid-$n.apk"
+
+      - name: Conferir os APKs
+        run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$tools/apksigner" verify --print-certs saida/PetGarden.apk
-          "$tools/aapt" dump badging saida/PetGarden.apk | grep -E "^package|native-code"
-          ls -lh saida
+          for f in saida/*.apk; do
+            echo "== $f"
+            "$tools/apksigner" verify -v "$f" 2>&1 | grep -E "^Verif|DOES NOT"
+            "$tools/zipalign" -c -P 16 4 "$f" && echo "alinhamento ok"
+            "$tools/aapt" dump badging "$f" | grep -E "^package|^sdkVersion|^targetSdk|native-code"
+            dup=$("$tools/aapt" dump xmltree "$f" AndroidManifest.xml | grep "android:authorities" | sed 's/.*="\([^"]*\)" (Raw.*/\1/' | tee /dev/stderr | sort | uniq -d)
+            if [ -n "$dup" ]; then echo "Identificação repetida no manifesto: $dup"; exit 1; fi
+          done
+          cd saida && sha256sum *.apk | tee SHA256.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: PetGarden-apk
-          path: saida/PetGarden.apk
+          path: saida/
           retention-days: 7
 
   emulador:
@@ -94,7 +107,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          image="system-images;android-34;google_apis;x86_64"
+          image="system-images;android-36;google_apis;x86_64"
           mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | "$sdk/sdkmanager" --licenses >/dev/null
           "$sdk/sdkmanager" emulator platform-tools "$image" >/dev/null
@@ -112,7 +125,12 @@ jobs:
         id: jogo
         run: |
           adb="$ANDROID_HOME/platform-tools/adb"
-          "$adb" install PetGarden.apk
+          sha256sum -c SHA256.txt
+          # O APK do celular também precisa instalar (o emulador aceita ARM).
+          "$adb" shell getprop ro.build.version.release
+          "$adb" install PetGarden-celular-*.apk
+          "$adb" uninstall org.petgarden.prototype
+          "$adb" install PetGarden-pc-waydroid-*.apk
           "$adb" logcat -c
           # Logo após ligar, o Android ainda muda configurações e recria as telas.
           sleep 45
@@ -169,10 +187,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          BRANCH: ${{ github.ref_name }}
         run: |
-          tag="teste-$(echo "$BRANCH" | tr -c 'A-Za-z0-9\n' '-')"
-          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" PetGarden.apk --prerelease --target "$GITHUB_SHA" \
-            --title "Pet Garden, teste $GITHUB_RUN_NUMBER ($BRANCH)" \
-            --notes "APK de teste gerado do commit ${GITHUB_SHA::7}. Instale por cima do anterior: o progresso é mantido."
+          sha256sum -c SHA256.txt
+          tag="teste-$GITHUB_RUN_NUMBER"
+          gh release create "$tag" PetGarden-*.apk SHA256.txt --prerelease --target "$GITHUB_SHA" \
+            --title "Pet Garden, teste $GITHUB_RUN_NUMBER" \
+            --notes "**Celular:** baixe PetGarden-celular-$GITHUB_RUN_NUMBER.apk. **PC com Waydroid:** o outro. Commit ${GITHUB_SHA::7}."
