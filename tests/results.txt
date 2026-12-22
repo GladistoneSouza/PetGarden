@@ -1,0 +1,122 @@
+PASS: feeding increases fullness
+PASS: petting increases happiness
+PASS: playing uses energy, bond grows
+PASS: full pet rejects food
+PASS: sleep blocks petting
+PASS: sleep recovers energy
+PASS: no suffering below floors
+PASS: malformed fields handled
+PASS: invalid values normalized
+PASS: collection saved
+PASS: collection round trip keeps pets separate
+PASS: 0.2 save accepted
+PASS: 0.2 progress goes to its own species
+PASS: unknown saves rejected
+PASS: broken file rejected
+INFO: spore world built in 376 ms
+PASS: spore walks where it is called
+PASS: spore fetches and eats food
+PASS: spore chases the ball
+PASS: spore uses sporebed0
+PASS: spore uses sporebed1
+PASS: spore uses sporebed2
+PASS: spore uses sporebed3
+PASS: spore uses clam4
+PASS: spore uses clam5
+PASS: spore uses fountain6
+PASS: spore uses drumcap7
+PASS: spore uses drumcap8
+PASS: spore uses dune9
+PASS: spore uses dune10
+PASS: spore uses dune11
+PASS: spore uses sporebed12
+PASS: spore uses sporebed13
+PASS: spore uses drumcap14
+PASS: spore learns from praise
+PASS: spore goes to bed
+PASS: spore is not disturbed asleep
+PASS: spore sleeps at night
+PASS: spore wakes up
+PASS: spore stays on its island for 30 minutes
+PASS: spore explores and plays on its own
+PASS: spore never gets stuck (longest trip 10.4s)
+PASS: Mochi swims and dives
+PASS: spore notices a wilted plant and heals it on its own
+PASS: rain waters plants
+PASS: spore naps when tired
+PASS: spore wakes from a nap by itself
+INFO: ember world built in 346 ms
+PASS: ember walks where it is called
+PASS: ember fetches and eats food
+PASS: ember chases the ball
+PASS: ember uses statue0
+PASS: ember uses statue1
+PASS: ember uses statue2
+PASS: ember uses warmstone3
+PASS: ember uses statue4
+PASS: ember uses statue5
+PASS: ember uses torch6
+PASS: ember uses torch7
+PASS: ember uses torch8
+PASS: ember uses torch9
+PASS: ember uses torch10
+PASS: ember uses spring11
+PASS: ember uses geode12
+PASS: ember uses geode13
+PASS: ember uses geode14
+PASS: ember uses bell15
+PASS: ember uses dune16
+PASS: ember uses dune17
+PASS: ember learns from praise
+PASS: ember goes to bed
+PASS: ember is not disturbed asleep
+PASS: ember sleeps at night
+PASS: ember wakes up
+PASS: ember stays on its island for 30 minutes
+PASS: ember explores and plays on its own
+PASS: ember never gets stuck (longest trip 7.6s)
+PASS: dragon flies
+PASS: ember naps when tired
+PASS: ember wakes from a nap by itself
+INFO: moss world built in 482 ms
+PASS: moss walks where it is called
+PASS: moss fetches and eats food
+PASS: moss chases the ball
+PASS: moss uses sprout0
+PASS: moss uses sprout1
+PASS: moss uses sprout2
+PASS: moss uses sprout3
+PASS: moss uses sprout4
+PASS: moss uses log5
+PASS: moss uses veggie6
+PASS: moss uses veggie7
+PASS: moss uses veggie8
+PASS: moss uses arch9
+PASS: moss uses leafpile10
+PASS: moss uses leafpile11
+PASS: moss uses stump12
+PASS: moss uses bell13
+PASS: moss uses sprout14
+PASS: moss uses sprout15
+PASS: moss uses sprout16
+PASS: moss uses log17
+PASS: moss learns from praise
+PASS: moss goes to bed
+PASS: moss is not disturbed asleep
+PASS: moss sleeps at night
+PASS: moss wakes up
+PASS: moss stays on its island for 30 minutes
+PASS: moss explores and plays on its own
+PASS: moss never gets stuck (longest trip 12.5s)
+PASS: moss notices a wilted plant and heals it on its own
+PASS: rain waters plants
+PASS: moss naps when tired
+PASS: moss wakes from a nap by itself
+PASS: opens on the gallery
+PASS: card opens its world
+PASS: rename reaches the gallery
+PASS: other pets keep their names
+PASS: weather button cycles
+PASS: tapping the pet caresses it
+PASS: tap finds the ground under the finger
+CHECKS: 118; FAILURES: 0

@@ -1,0 +1,75 @@
+# Pet Garden — v0.4.0
+
+Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
+
+## Rodar
+
+Extraia o ZIP, importe `project.godot` no Godot 4 e pressione F5. Testado no Godot 4.8.
+
+## APK de teste
+
+Cada push roda os testes, gera o APK (arm64 e x86_64), abre num Android emulado e publica em [Releases](../../releases), numa pré-versão por branch. Ainda falta validar em aparelho físico.
+
+`android/teste.keystore` (alias e senha `petgarden`) assina só esses APKs de teste, para um instalar por cima do outro. Para publicar em loja, crie uma chave privada e nunca a coloque no repositório.
+
+## Os mundos
+
+| Criatura | Habitat | O que sabe fazer |
+| --- | --- | --- |
+| Mochi | Lagoa dos Cogumelos | nada, mergulha, espalha esporos, abre conchas, liga o chafariz, pula em cogumelos, cava tesouros |
+| Faísca | Montanha das Brasas | voa, sopra fogo em estátuas e tochas, esquenta a fonte termal, abre geodos, toca o sino, cava |
+| Musgo | Floresta Ancestral | cuida de flores, horta e trepadeira, pula nas folhas, dança no toco, toca o sino |
+
+Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
+
+## Controles
+
+- Toque no chão: chama a criatura. Toque nela: carinho. Toque num objeto: ela vai brincar com ele.
+- Fruta e Bola: toque no botão e depois no cenário, ou arraste do botão até lá.
+- Arraste gira a câmera; pinça ou roda do mouse aproxima.
+- Último botão alterna dia, noite e chuva. Voltar retorna à galeria.
+
+## Arquitetura
+
+- `scripts/main.gd`: galeria, tela do habitat e toques.
+- `scripts/world.gd`: o habitat (relevo, água, cenário, clima, câmera) e a execução das ações.
+- `scripts/navigation.gd`: **navegação**, encontra caminhos (A*) e evita obstáculos.
+- `scripts/behavior.gd`: **comportamento**, decide o que fazer: descansar, cuidar, brincar, explorar ou passear.
+- `scripts/playthings.gd`: **interação**, os objetos vivos. `KINDS` diz a capacidade que cada objeto aceita; `CAN` diz as capacidades de cada criatura; `LAYOUT` diz onde ficam.
+- `scripts/pet_model.gd`: montagem, rosto e animações das criaturas.
+- `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura.
+- `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas e o save.
+- `scripts/glyph.gd`: ícones desenhados em código.
+
+### Personalidade adaptativa
+
+Cada criatura guarda quanto gosta de cada objeto (`likes`). Brincar soma 1; carinho até 9 segundos depois soma mais 3. Ao decidir sozinha, ela sorteia com peso `1 + min(4, gosto × 0,35)`. É simples, observável e testável.
+
+### Criar uma criatura nova
+
+1. `pet_state.gd`: id em `SPECIES` e nome em `DEFAULT_NAMES`.
+2. `sculpt/sculpt.py`: esculpir as partes e rodar o escultor.
+   `pet_model.gd`: função `build_<id>` e a linha dela em `build`.
+3. `world.gd`: entrada em `TRAITS`, relevo em `height`, cores em `ground_color` e função `decorate_<id>`. Os dicionários por espécie (`setup`, `build_ground`, `build_bed`, `build_effects`, `update_sky`, `throw_item`) também precisam da cor ou posição dela.
+4. `playthings.gd`: capacidades em `CAN` e objetos em `LAYOUT`.
+5. `main.gd`: id em `ORDER`.
+
+### Desempenho
+
+O cenário parado de cada ilha é unido em poucas malhas (`bake_static`), os mundos carregam um por quadro, e com um habitat aberto os outros pausam.
+
+### Plantas que murcham
+
+Plantas e cogumelos crescidos murcham depois de alguns minutos com o mundo aberto. A criatura percebe, vai até lá e cuida, sem comando. A chuva também resolve. Nada morre nem perde o crescimento.
+
+## Save
+
+`user://pet_garden.json`, versão 2. Saves da 0.1 e da 0.2 são convertidos: o pet antigo vira o dono do habitat da sua espécie. Não há morte nem punição por ausência.
+
+## Testar
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script res://tests/test_pet.gd
+```
+
+Inclui 30 minutos simulados de vida própria por criatura. Resultado em `tests/results.txt`.

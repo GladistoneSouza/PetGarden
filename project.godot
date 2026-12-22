@@ -1,0 +1,28 @@
+; Godot 4 project
+config_version=5
+
+[application]
+config/name="Pet Garden"
+config/version="0.4.0"
+run/main_scene="res://main.tscn"
+config/icon="res://icon.png"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[display]
+window/size/viewport_width=480
+window/size/viewport_height=850
+window/size/window_width_override=480
+window/size/window_height_override=850
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+
+textures/vram_compression/import_etc2_astc=true

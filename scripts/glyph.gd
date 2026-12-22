@@ -1,0 +1,51 @@
+extends Control
+# Ícones desenhados em código: não dependem de emoji nem de imagens.
+
+var shape: String = "food"
+var ink := Color("#4a4366")
+
+func _init(which: String = "food") -> void:
+	shape = which
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(34,34)
+
+func change(which: String) -> void:
+	shape = which
+	queue_redraw()
+
+func _draw() -> void:
+	var c = size*0.5
+	match shape:
+		"food":
+			draw_circle(c+Vector2(-4,3),9,Color("#f0607f"))
+			draw_circle(c+Vector2(4,3),9,Color("#f0607f"))
+			draw_line(c+Vector2(0,-4),c+Vector2(2,-13),Color("#7a4f3d"),2.5,true)
+			draw_circle(c+Vector2(7,-10),4,Color("#5fa35a"))
+		"ball":
+			draw_circle(c,13,Color("#ff8aa8"))
+			draw_arc(c+Vector2(-13,0),13,-PI/3,PI/3,16,Color.WHITE,3,true)
+			draw_arc(c+Vector2(13,0),13,PI*2/3,PI*4/3,16,Color.WHITE,3,true)
+		"sleep","night":
+			var disc = PackedVector2Array()
+			var bite = PackedVector2Array()
+			for i in range(32):
+				var d = Vector2.from_angle(i*TAU/32.0)
+				disc.append(c+d*13)
+				bite.append(c+Vector2(7,-5)+d*10.5)
+			draw_colored_polygon(Geometry2D.clip_polygons(disc,bite)[0],Color("#7a72c9"))
+		"wake","day":
+			draw_circle(c,8,Color("#f5b233"))
+			for i in range(8):
+				var d = Vector2.from_angle(i*TAU/8)
+				draw_line(c+d*11,c+d*15,Color("#f5b233"),3,true)
+		"rain":
+			for o in [Vector2(-7,-1),Vector2(0,-5),Vector2(7,-1)]:
+				draw_circle(c+o,7,Color("#8fb0cf"))
+			for x in [-7,0,7]:
+				draw_line(c+Vector2(x,9),c+Vector2(x-2,14),Color("#5a94cf"),2.5,true)
+		"back":
+			draw_polyline(PackedVector2Array([c+Vector2(5,-9),c+Vector2(-5,0),c+Vector2(5,9)]),ink,3.5,true)
+		"heart":
+			draw_circle(c+Vector2(-4,-2),5,Color("#e8709c"))
+			draw_circle(c+Vector2(4,-2),5,Color("#e8709c"))
+			draw_colored_polygon(PackedVector2Array([c+Vector2(-8.6,0),c+Vector2(8.6,0),c+Vector2(0,10)]),Color("#e8709c"))

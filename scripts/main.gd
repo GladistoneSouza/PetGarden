@@ -1,0 +1,529 @@
+extends Control
+# Telas: a galeria de mundinhos e o habitat em tela cheia.
+# Cada mundo existe uma vez só; a galeria mostra uma miniatura ao vivo dele.
+
+const Collection = preload("res://scripts/collection.gd")
+const World = preload("res://scripts/world.gd")
+const Glyph = preload("res://scripts/glyph.gd")
+const INK = Color("#3b3654")
+const MUTED = Color("#766f8f")
+const CREAM = Color("#f6f1ea")
+const ORDER = ["spore","ember","moss"]
+const WEATHER_NAMES = {"day":"Dia","night":"Noite","rain":"Chuva"}
+
+var collection = Collection.new()
+var worlds: Dictionary = {}
+var views: Dictionary = {}
+var cards: Dictionary = {}
+var open_id: String = ""
+var gallery: Control
+var habitat: Control
+var stage: TextureRect
+var name_edit: LineEdit
+var bond_label: Label
+var toast: Label
+var toast_box: PanelContainer
+var toast_left: float = 0.0
+var hint: Label
+var meters: Dictionary = {}
+var tools: Dictionary = {}
+var armed: String = ""
+var touches: Dictionary = {}
+var press_at := Vector2.ZERO
+var dragging := false
+var pinch: float = 0.0
+var turn: int = 0
+var gallery_margin: MarginContainer
+var habitat_margin: MarginContainer
+
+func _ready() -> void:
+	collection.load_save()
+	get_tree().quit_on_go_back = false
+	var look = Theme.new()
+	look.default_font_size = 18
+	for kind in ["Label","Button","LineEdit"]:
+		look.set_color("font_color",kind,INK)
+	for tone in ["font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+		look.set_color(tone,"Button",INK)
+	theme = look
+	for id in ORDER:
+		var view = SubViewport.new()
+		view.own_world_3d = true
+		view.msaa_3d = Viewport.MSAA_2X
+		view.size = Vector2i(442,212)
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		add_child(view)
+		views[id] = view
+	build_gallery()
+	build_habitat()
+	habitat.hide()
+	fit()
+	# Um mundo por quadro, para a galeria aparecer na hora.
+	for id in ORDER:
+		cards[id].name.text = "Acordando..."
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var world = World.new()
+		views[id].add_child(world)
+		world.setup(id,collection.pets[id])
+		world.showcase()
+		world.happened.connect(func(text): on_happened(id,text))
+		world.changed.connect(func(): persist(); refresh())
+		worlds[id] = world
+		cards[id].name.text = collection.pets[id].pet_name
+	var timer = Timer.new()
+	timer.wait_time = 25
+	timer.timeout.connect(func(): collection.tick(); persist(); refresh())
+	add_child(timer)
+	timer.start()
+	get_tree().root.size_changed.connect(fit)
+	show_gallery()
+
+# ---------------------------------------------------------------- peças de interface
+
+func label(text: String, size_px: int, col: Color) -> Label:
+	var l = Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size",size_px)
+	l.add_theme_color_override("font_color",col)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func box(col: Color, radius: int, pad: int = 10) -> StyleBoxFlat:
+	var s = StyleBoxFlat.new()
+	s.bg_color = col
+	s.set_corner_radius_all(radius)
+	s.set_content_margin_all(pad)
+	return s
+
+func full(node: Control) -> Control:
+	node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return node
+
+func margins(side: int) -> MarginContainer:
+	var m = MarginContainer.new()
+	for name_side in ["left","right","top","bottom"]:
+		m.add_theme_constant_override("margin_"+name_side,side)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return m
+
+func skin(b: Button, col: Color, radius: int) -> void:
+	b.add_theme_stylebox_override("normal",box(col,radius))
+	b.add_theme_stylebox_override("hover",box(col.lightened(0.05),radius))
+	b.add_theme_stylebox_override("pressed",box(col.darkened(0.08),radius))
+	b.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+
+# ---------------------------------------------------------------- galeria
+
+func build_gallery() -> void:
+	gallery = full_child(ColorRect.new())
+	gallery.color = CREAM
+	gallery_margin = margins(19)
+	gallery.add_child(full(gallery_margin))
+	full(gallery_margin)
+	var column = VBoxContainer.new()
+	column.add_theme_constant_override("separation",12)
+	gallery_margin.add_child(column)
+	var top = VBoxContainer.new()
+	top.add_theme_constant_override("separation",0)
+	column.add_child(top)
+	top.add_child(label("Pet Garden",30,INK))
+	top.add_child(label("Toque em um mundinho para entrar",16,MUTED))
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	column.add_child(scroll)
+	var list = VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation",14)
+	scroll.add_child(list)
+	for id in ORDER:
+		list.add_child(make_card(id))
+	var soon = PanelContainer.new()
+	soon.add_theme_stylebox_override("panel",box(Color("#e4ebf4"),24,20))
+	soon.mouse_filter = Control.MOUSE_FILTER_PASS
+	var lines = VBoxContainer.new()
+	soon.add_child(lines)
+	lines.add_child(label("Vale Congelado",20,Color("#5a7596")))
+	lines.add_child(label("Alguém está chocando no gelo. Em breve!",15,Color("#7189a6")))
+	list.add_child(soon)
+
+func full_child(node: Control) -> Control:
+	add_child(node)
+	return full(node)
+
+func make_card(id: String) -> Control:
+	var card = Panel.new()
+	card.custom_minimum_size = Vector2(0,212)
+	card.add_theme_stylebox_override("panel",box(Color.WHITE,24,0))
+	card.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	var picture = TextureRect.new()
+	picture.texture = views[id].get_texture()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(picture)
+	full(picture)
+	var strip = PanelContainer.new()
+	var strip_box = box(Color(1,1,1,0.86),0,12)
+	strip_box.content_margin_top = 6
+	strip_box.content_margin_bottom = 8
+	strip.add_theme_stylebox_override("panel",strip_box)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(strip)
+	strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var row = HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(row)
+	var words = VBoxContainer.new()
+	words.add_theme_constant_override("separation",-3)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(words)
+	var pet_name = label("",20,INK)
+	words.add_child(pet_name)
+	words.add_child(label(World.TRAITS[id].title,14,MUTED))
+	row.add_child(Glyph.new("heart"))
+	var bond = label("",17,INK)
+	bond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(bond)
+	var hit = Button.new()
+	hit.flat = true
+	hit.mouse_filter = Control.MOUSE_FILTER_PASS
+	hit.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	hit.pressed.connect(func(): enter(id))
+	card.add_child(hit)
+	full(hit)
+	cards[id] = {"name":pet_name,"bond":bond,"button":hit}
+	return card
+
+func show_gallery() -> void:
+	commit_name()
+	disarm()
+	if open_id != "":
+		worlds[open_id].showcase()
+	open_id = ""
+	habitat.hide()
+	gallery.show()
+	fit()
+	refresh()
+
+# ---------------------------------------------------------------- habitat
+
+func build_habitat() -> void:
+	habitat = full_child(Control.new())
+	stage = TextureRect.new()
+	stage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stage.stretch_mode = TextureRect.STRETCH_SCALE
+	stage.mouse_filter = Control.MOUSE_FILTER_STOP
+	stage.gui_input.connect(on_stage_input)
+	habitat.add_child(stage)
+	full(stage)
+	habitat_margin = margins(14)
+	habitat.add_child(habitat_margin)
+	full(habitat_margin)
+	var column = VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation",10)
+	habitat_margin.add_child(column)
+	var top = HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation",10)
+	column.add_child(top)
+	var back = Button.new()
+	back.custom_minimum_size = Vector2(52,52)
+	skin(back,Color(1,1,1,0.88),26)
+	back.pressed.connect(show_gallery)
+	top.add_child(back)
+	back.add_child(full(Glyph.new("back")))
+	name_edit = LineEdit.new()
+	name_edit.max_length = 20
+	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_edit.add_theme_font_size_override("font_size",21)
+	name_edit.add_theme_stylebox_override("normal",box(Color(1,1,1,0.88),26))
+	name_edit.add_theme_stylebox_override("focus",box(Color.WHITE,26))
+	name_edit.text_submitted.connect(func(_v): name_edit.release_focus())
+	name_edit.focus_exited.connect(commit_name)
+	top.add_child(name_edit)
+	var badge = PanelContainer.new()
+	badge.add_theme_stylebox_override("panel",box(Color(1,1,1,0.88),26,8))
+	top.add_child(badge)
+	var badge_row = HBoxContainer.new()
+	badge_row.add_theme_constant_override("separation",0)
+	badge.add_child(badge_row)
+	badge_row.add_child(Glyph.new("heart"))
+	bond_label = label("0",18,INK)
+	badge_row.add_child(bond_label)
+	toast_box = PanelContainer.new()
+	toast_box.add_theme_stylebox_override("panel",box(Color(1,1,1,0.88),18,8))
+	toast_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(toast_box)
+	toast = label("",16,INK)
+	toast_box.add_child(toast)
+	var gap = Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(gap)
+	hint = label("",16,Color.WHITE)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_color_override("font_outline_color",Color(0.2,0.18,0.32,0.85))
+	hint.add_theme_constant_override("outline_size",6)
+	column.add_child(hint)
+	var dock = PanelContainer.new()
+	dock.add_theme_stylebox_override("panel",box(Color(1,1,1,0.92),26,12))
+	column.add_child(dock)
+	var stack = VBoxContainer.new()
+	stack.add_theme_constant_override("separation",10)
+	dock.add_child(stack)
+	var stats = HBoxContainer.new()
+	stats.add_theme_constant_override("separation",14)
+	stack.add_child(stats)
+	add_meter(stats,"fullness","Saciedade",Color("#e2925f"))
+	add_meter(stats,"happiness","Alegria",Color("#b07fd0"))
+	add_meter(stats,"energy","Energia",Color("#63ab8a"))
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation",8)
+	stack.add_child(row)
+	add_tool(row,"food","Fruta","food",Color("#fbe3e0"))
+	add_tool(row,"ball","Bola","ball",Color("#fde4ec"))
+	add_tool(row,"sleep","Dormir","sleep",Color("#e3e0f6"))
+	add_tool(row,"weather","Dia","day",Color("#e2eef7"))
+
+func add_meter(parent: Control, key: String, title: String, col: Color) -> void:
+	var stack = VBoxContainer.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_theme_constant_override("separation",3)
+	parent.add_child(stack)
+	stack.add_child(label(title,14,MUTED))
+	var bar = ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 10
+	bar.add_theme_stylebox_override("background",box(Color("#ebe6ef"),5,0))
+	bar.add_theme_stylebox_override("fill",box(col,5,0))
+	stack.add_child(bar)
+	meters[key] = bar
+
+func add_tool(parent: Control, key: String, title: String, shape: String, col: Color) -> void:
+	var b = Button.new()
+	b.custom_minimum_size = Vector2(0,72)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skin(b,col,18)
+	var stack = VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation",0)
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(stack)
+	full(stack)
+	var glyph = Glyph.new(shape)
+	glyph.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(glyph)
+	var text = label(title,15,INK)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(text)
+	parent.add_child(b)
+	tools[key] = {"button":b,"glyph":glyph,"label":text,"color":col}
+	b.pressed.connect(func(): use_tool(key))
+	if key=="food" or key=="ball":
+		# Também dá para arrastar do botão direto para o cenário.
+		b.button_up.connect(func(): drag_drop(key))
+
+func enter(id: String) -> void:
+	if worlds.size()<ORDER.size():
+		return
+	open_id = id
+	var world = worlds[id]
+	world.immerse()
+	stage.texture = views[id].get_texture()
+	name_edit.text = world.state.pet_name
+	gallery.hide()
+	habitat.show()
+	hint.text = "Toque no chão, nos objetos ou no bichinho"
+	on_happened(id,World.TRAITS[id].title)
+	fit()
+	refresh()
+
+func use_tool(key: String) -> void:
+	var world = worlds[open_id]
+	match key:
+		"sleep":
+			disarm()
+			world.toggle_sleep()
+		"weather":
+			world.next_weather()
+		_:
+			if armed==key:
+				disarm()
+			else:
+				disarm()
+				armed = key
+				skin(tools[key].button,tools[key].color.darkened(0.14),18)
+				hint.text = "Toque onde quer jogar "+("a fruta" if key=="food" else "a bola")
+	refresh()
+
+func drag_drop(key: String) -> void:
+	var b: Button = tools[key].button
+	var pos = b.get_global_mouse_position()
+	if open_id=="" or b.get_global_rect().has_point(pos) or pos.y>b.get_global_rect().position.y-60:
+		return
+	var spot = worlds[open_id].ground_at(to_world(pos))
+	if spot != null:
+		worlds[open_id].throw_item(key,spot)
+	disarm()
+
+func disarm() -> void:
+	if armed != "":
+		skin(tools[armed].button,tools[armed].color,18)
+	armed = ""
+	if hint:
+		hint.text = ""
+
+func to_world(pos: Vector2) -> Vector2:
+	return pos*Vector2(views[open_id].size)/stage.size
+
+func on_stage_input(event: InputEvent) -> void:
+	if open_id=="":
+		return
+	var world = worlds[open_id]
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			touches[event.index] = event.position
+		else:
+			touches.erase(event.index)
+		pinch = 0.0
+		if touches.size()>1:
+			dragging = true
+	elif event is InputEventScreenDrag:
+		touches[event.index] = event.position
+		if touches.size()==2:
+			var ends = touches.values()
+			var span = ends[0].distance_to(ends[1])
+			if pinch>0.0 and span>1.0:
+				world.zoom(pinch/span)
+			pinch = span
+	elif event is InputEventMouseButton:
+		if event.button_index==MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			world.zoom(0.92)
+		elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			world.zoom(1.08)
+		elif event.button_index==MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				name_edit.release_focus()
+				press_at = event.position
+				dragging = touches.size()>1
+			elif not dragging:
+				tap(event.position)
+	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		if event.position.distance_to(press_at)>12:
+			dragging = true
+		if dragging and touches.size()<2:
+			world.orbit(event.relative)
+
+func tap(pos: Vector2) -> void:
+	var world = worlds[open_id]
+	var at = to_world(pos)
+	if armed=="" and world.pet_hit(at):
+		world.caress()
+		return
+	var spot = world.ground_at(at)
+	if spot==null:
+		return
+	if armed != "":
+		world.throw_item(armed,spot)
+		disarm()
+	elif not world.playthings.near(spot,0.42).is_empty():
+		world.visit(world.playthings.near(spot,0.42))
+		hint.text = ""
+	else:
+		world.call_to(spot)
+		hint.text = ""
+
+# ---------------------------------------------------------------- geral
+
+func on_happened(id: String, text: String) -> void:
+	if id==open_id:
+		toast.text = text
+		toast_left = 3.4
+
+func commit_name() -> void:
+	if open_id=="":
+		return
+	collection.pets[open_id].rename(name_edit.text)
+	name_edit.text = collection.pets[open_id].pet_name
+	persist()
+	refresh()
+
+func persist() -> void:
+	if not collection.save():
+		toast.text = "Não foi possível salvar."
+		toast_left = 4.0
+
+func refresh() -> void:
+	for id in cards:
+		cards[id].name.text = collection.pets[id].pet_name
+		cards[id].bond.text = str(collection.pets[id].bond)
+	for id in worlds:
+		worlds[id].refresh()
+	if open_id=="":
+		return
+	var world = worlds[open_id]
+	var data = world.state.snapshot()
+	for key in meters:
+		meters[key].value = data[key]
+	bond_label.text = str(data.bond)
+	var asleep = world.mode=="sleep" or world.mode=="bed"
+	tools.sleep.label.text = "Acordar" if asleep else "Dormir"
+	tools.sleep.glyph.change("wake" if asleep else "sleep")
+	tools.weather.label.text = WEATHER_NAMES[world.weather]
+	tools.weather.glyph.change(world.weather)
+
+func _process(delta: float) -> void:
+	toast_left = maxf(0,toast_left-delta)
+	toast_box.modulate.a = move_toward(toast_box.modulate.a,1.0 if toast_left>0 else 0.0,delta*4.0)
+	# Na galeria, um mundo é redesenhado por quadro: tudo vivo sem pesar.
+	if open_id=="":
+		turn = (turn+1)%ORDER.size()
+		views[ORDER[turn]].render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func fit() -> void:
+	var scale_now = clampf(float(get_window().size.x)/maxf(get_viewport_rect().size.x,1.0),1.0,2.0)
+	var room = get_viewport_rect().size
+	for id in views:
+		if not worlds.has(id):
+			views[id].size = Vector2i(Vector2(room.x-38,212)*scale_now)
+		elif id==open_id:
+			views[id].size = Vector2i(room*scale_now)
+			views[id].render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			worlds[id].process_mode = Node.PROCESS_MODE_INHERIT
+		else:
+			views[id].size = Vector2i(Vector2(room.x-38,212)*scale_now)
+			views[id].render_target_update_mode = SubViewport.UPDATE_ONCE
+			# Com um habitat aberto, os outros esperam para poupar bateria.
+			worlds[id].process_mode = Node.PROCESS_MODE_INHERIT if open_id=="" else Node.PROCESS_MODE_DISABLED
+	if not OS.has_feature("mobile"):
+		return
+	# Afasta a interface do furo da câmera e da barra de gestos.
+	var screen = DisplayServer.window_get_size()
+	var safe = DisplayServer.get_display_safe_area()
+	if screen.y<=0 or safe.size.y<=0:
+		return
+	var ratio = room.y/float(screen.y)
+	for m in [[gallery_margin,19],[habitat_margin,14]]:
+		m[0].add_theme_constant_override("margin_top",m[1]+int(maxf(0,safe.position.y)*ratio))
+		m[0].add_theme_constant_override("margin_bottom",m[1]+int(maxf(0,screen.y-safe.end.y)*ratio))
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
+		if open_id != "":
+			show_gallery()
+		else:
+			persist()
+			get_tree().quit()
+	elif what==NOTIFICATION_APPLICATION_PAUSED or what==NOTIFICATION_WM_CLOSE_REQUEST:
+		if is_instance_valid(name_edit):
+			commit_name()
+			persist()

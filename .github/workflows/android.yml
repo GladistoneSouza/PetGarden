@@ -1,0 +1,146 @@
+name: APK de teste
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: "4.8"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guardar o Godot entre execuções
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-dl
+          key: godot-${{ env.GODOT }}-android
+
+      - name: Baixar o Godot e os modelos de exportação
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-dl && cd ~/godot-dl
+          base=https://github.com/godotengine/godot/releases/download/$GODOT-stable
+          for f in Godot_v$GODOT-stable_linux.x86_64.zip Godot_v$GODOT-stable_export_templates.tpz SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "$base/$f"
+          done
+          sha512sum --ignore-missing --strict -c SHA512-SUMS.txt
+          unzip -q Godot_v$GODOT-stable_linux.x86_64.zip
+          mv Godot_v$GODOT-stable_linux.x86_64 godot
+          unzip -qj Godot_v$GODOT-stable_export_templates.tpz templates/android_release.apk templates/android_debug.apk templates/version.txt -d templates
+          rm -f *.zip *.tpz
+
+      - name: Preparar o Godot
+        run: |
+          sudo install ~/godot-dl/godot /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot
+          cp -r ~/godot-dl/templates ~/.local/share/godot/export_templates/$GODOT.stable
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' \
+            "$JAVA_HOME_17_X64" "$ANDROID_HOME" > ~/.config/godot/editor_settings-$GODOT.tres
+
+      - name: Importar
+        run: godot --headless --path . --import
+
+      - name: Testes
+        run: XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script res://tests/test_pet.gd
+
+      - name: Gerar o APK
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/android/teste.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: petgarden
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: petgarden
+        run: |
+          sed -i "s|^version/code=.*|version/code=${{ github.run_number }}|" export_presets.cfg
+          mkdir -p saida
+          godot --headless --path . --export-release Android saida/PetGarden.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs saida/PetGarden.apk
+          "$tools/aapt" dump badging saida/PetGarden.apk | grep -E "^package|native-code"
+          ls -lh saida
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PetGarden-apk
+          path: saida/PetGarden.apk
+          retention-days: 7
+
+  emulador:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PetGarden-apk
+
+      - name: Ligar um Android emulado
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-34;google_apis;x86_64"
+          (yes || true) | "$sdk/sdkmanager" --licenses >/dev/null
+          "$sdk/sdkmanager" emulator platform-tools "$image" >/dev/null
+          echo no | "$sdk/avdmanager" create avd -n celular -k "$image" -d pixel_6 --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd celular -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulador.log 2>&1 &
+          timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+
+      - name: Abrir o jogo
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" install PetGarden.apk
+          "$adb" logcat -c
+          "$adb" shell monkey -p org.petgarden.prototype -c android.intent.category.LAUNCHER 1
+          sleep 60
+          "$adb" exec-out screencap -p > galeria.png
+          "$adb" shell input tap 540 600
+          sleep 30
+          "$adb" exec-out screencap -p > lagoa.png
+          "$adb" logcat -d > log.txt
+          grep -iE "godot" log.txt | tail -60 || true
+          "$adb" shell pidof org.petgarden.prototype
+          ! grep -E "SCRIPT ERROR|FATAL EXCEPTION|Fatal signal" log.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulador
+          path: |
+            *.png
+            log.txt
+            emulador.log
+          retention-days: 7
+
+  publicar:
+    needs: [apk, emulador]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PetGarden-apk
+
+      - name: Publicar o link de download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="teste-$(echo "$BRANCH" | tr -c 'A-Za-z0-9\n' '-')"
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" PetGarden.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Pet Garden, teste $GITHUB_RUN_NUMBER ($BRANCH)" \
+            --notes "APK de teste gerado do commit ${GITHUB_SHA::7}. Instale por cima do anterior: o progresso é mantido."
