@@ -13,7 +13,7 @@ PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
-INFO: spore world built in 404 ms
+INFO: spore world built in 397 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -32,16 +32,18 @@ PASS: spore uses dune11
 PASS: spore uses sporebed12
 PASS: spore uses sporebed13
 PASS: spore uses drumcap14
+PASS: spore can reach everything in its world []
 PASS: spore learns from praise
 PASS: spore goes to bed
 PASS: spore is not disturbed asleep
 PASS: spore sleeps at night
 PASS: spore wakes up
-INFO: spore idle 18% of the time, 23 different moments in 10 min
+INFO: spore idle 15% of the time, 26 different moments in 10 min
 PASS: spore keeps busy
+PASS: spore never walks through scenery (0, )
 PASS: spore stays on its island for 30 minutes
 PASS: spore explores and plays on its own
-PASS: spore never gets stuck (longest trip 10.1s)
+PASS: spore never gets stuck (longest trip 13.6s)
 PASS: Mochi swims and dives
 PASS: spore notices a wilted plant and heals it on its own
 PASS: rain waters plants
@@ -49,7 +51,7 @@ PASS: spore asks for food when hungry
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
-INFO: ember world built in 307 ms
+INFO: ember world built in 397 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -71,22 +73,24 @@ PASS: ember uses geode14
 PASS: ember uses bell15
 PASS: ember uses dune16
 PASS: ember uses dune17
+PASS: ember can reach everything in its world []
 PASS: ember learns from praise
 PASS: ember goes to bed
 PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
-INFO: ember idle 19% of the time, 27 different moments in 10 min
+INFO: ember idle 20% of the time, 27 different moments in 10 min
 PASS: ember keeps busy
+PASS: ember never walks through scenery (0, )
 PASS: ember stays on its island for 30 minutes
 PASS: ember explores and plays on its own
-PASS: ember never gets stuck (longest trip 7.1s)
+PASS: ember never gets stuck (longest trip 5.3s)
 PASS: dragon flies
 PASS: ember asks for food when hungry
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
-INFO: moss world built in 480 ms
+INFO: moss world built in 461 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -108,16 +112,18 @@ PASS: moss uses sprout14
 PASS: moss uses sprout15
 PASS: moss uses sprout16
 PASS: moss uses log17
+PASS: moss can reach everything in its world []
 PASS: moss learns from praise
 PASS: moss goes to bed
 PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
-INFO: moss idle 17% of the time, 27 different moments in 10 min
+INFO: moss idle 15% of the time, 26 different moments in 10 min
 PASS: moss keeps busy
+PASS: moss never walks through scenery (0, )
 PASS: moss stays on its island for 30 minutes
 PASS: moss explores and plays on its own
-PASS: moss never gets stuck (longest trip 12.3s)
+PASS: moss never gets stuck (longest trip 19.5s)
 PASS: moss notices a wilted plant and heals it on its own
 PASS: rain waters plants
 PASS: moss asks for food when hungry
@@ -131,4 +137,4 @@ PASS: other pets keep their names
 PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
-CHECKS: 127; FAILURES: 0
+CHECKS: 133; FAILURES: 0

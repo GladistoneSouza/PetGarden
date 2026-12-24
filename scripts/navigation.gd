@@ -22,27 +22,41 @@ func setup(owner_world: Node3D) -> void:
 		for y in range(-SPAN,SPAN+1):
 			if not open_at(Vector2(x,y)*CELL):
 				grid.set_point_solid(Vector2i(x,y))
-	# Fecha bolsões isolados: só vale o chão ligado à caminha.
-	var reached = {}
-	var queue: Array[Vector2i] = [free_cell(world.traits.bed)]
-	reached[queue[0]] = true
-	while not queue.is_empty():
-		var c = queue.pop_back()
-		for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
-			var n: Vector2i = c+d
-			if grid.is_in_boundsv(n) and not grid.is_point_solid(n) and not reached.has(n):
-				reached[n] = true
-				queue.append(n)
+	# Quem voa alcança qualquer clareira; os outros, só a maior área ligada.
+	if world.id=="ember":
+		return
+	var best = {}
+	var seen = {}
 	for x in range(-SPAN,SPAN+1):
 		for y in range(-SPAN,SPAN+1):
-			if not reached.has(Vector2i(x,y)):
+			var start = Vector2i(x,y)
+			if grid.is_point_solid(start) or seen.has(start):
+				continue
+			var region = {start:true}
+			var queue: Array[Vector2i] = [start]
+			while not queue.is_empty():
+				var c = queue.pop_back()
+				for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+					var n: Vector2i = c+d
+					if grid.is_in_boundsv(n) and not grid.is_point_solid(n) and not region.has(n):
+						region[n] = true
+						queue.append(n)
+			seen.merge(region)
+			if region.size()>best.size():
+				best = region
+	for x in range(-SPAN,SPAN+1):
+		for y in range(-SPAN,SPAN+1):
+			if not best.has(Vector2i(x,y)):
 				grid.set_point_solid(Vector2i(x,y))
+
+func walkable(a: Vector2, b: Vector2) -> bool:
+	return clear_line(a,b) or not grid.get_id_path(free_cell(a),free_cell(b)).is_empty()
 
 func open_at(p: Vector2) -> bool:
 	if not world.inside(p,0.89):
 		return false
 	for o in world.obstacles:
-		if p.distance_to(o.p)<o.r+0.24:
+		if p.distance_to(o.p)<o.r+world.traits.body:
 			return false
 	return true
 

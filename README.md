@@ -1,4 +1,4 @@
-# Pet Garden — v0.5.0
+# Pet Garden — v0.5.1
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -40,6 +40,10 @@ Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 - `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura.
 - `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas e o save.
 - `scripts/glyph.gd`: ícones desenhados em código.
+
+### Corpo e cenário
+
+Cada criatura tem largura (`body`) e alcance do focinho (`front`) em `TRAITS`. Tudo o que é sólido entra em `obstacles` com raio e altura; quem anda desvia, e o dragão voa por cima. Capim, flores e juncos não bloqueiam: o shader de `meadow()` os curva para os lados. Os testes simulam 30 minutos e falham se alguém atravessar algo ou não alcançar algum objeto.
 
 ### Vida própria
 

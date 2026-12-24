@@ -14,9 +14,9 @@ const RADIUS = 7.6
 const RINGS = 62
 const SECTORS = 144
 const TRAITS = {
-	"spore": {"title": "Lagoa dos Cogumelos", "about": "Curioso e dócil", "speed": 0.85, "rest": 1.0, "scale": 0.88, "water": 0.0, "bed": Vector2(-2.9,-1.2)},
-	"ember": {"title": "Montanha das Brasas", "about": "Enérgico e teimoso", "speed": 1.35, "rest": 0.6, "scale": 0.86, "water": -0.06, "bed": Vector2(-2.7,1.2)},
-	"moss": {"title": "Floresta Ancestral", "about": "Tranquilo e sonolento", "speed": 0.95, "rest": 1.5, "scale": 0.86, "water": 0.02, "bed": Vector2(1.9,-1.9)},
+	"spore": {"title": "Lagoa dos Cogumelos", "about": "Curioso e dócil", "speed": 0.85, "rest": 1.0, "scale": 0.88, "body": 0.50, "front": 1.02, "water": 0.0, "bed": Vector2(-3.6,-1.0)},
+	"ember": {"title": "Montanha das Brasas", "about": "Enérgico e teimoso", "speed": 1.35, "rest": 0.6, "scale": 0.86, "body": 0.40, "front": 0.78, "water": -0.06, "bed": Vector2(-2.5,1.6)},
+	"moss": {"title": "Floresta Ancestral", "about": "Tranquilo e sonolento", "speed": 0.95, "rest": 1.5, "scale": 0.86, "body": 0.40, "front": 0.76, "water": 0.02, "bed": Vector2(1.5,-2.1)},
 }
 const WEATHERS = ["day","night","rain"]
 
@@ -449,6 +449,23 @@ func tuft_mesh(blades: int, tall: float, wide: float) -> Mesh:
 				tool.add_vertex(line[v[0]][v[1]])
 	return tool.commit()
 
+func reed_mesh() -> Mesh:
+	var tool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# [raio de baixo, de cima, altura inicial, final, tipo no shader]
+	for d in [[0.020,0.012,-0.05,0.88,0.0],[0.040,0.036,0.62,0.84,0.4]]:
+		for i in range(6):
+			var a = float(i)*TAU/6.0
+			var b = float(i+1)*TAU/6.0
+			var u = Vector3(cos(a),0,sin(a))
+			var v = Vector3(cos(b),0,sin(b))
+			var quad = [u*d[0]+Vector3.UP*d[2],v*d[0]+Vector3.UP*d[2],u*d[1]+Vector3.UP*d[3],v*d[1]+Vector3.UP*d[3]]
+			for k in [0,2,1,1,2,3]:
+				tool.set_normal(((u+v)*0.5+Vector3.UP*0.3).normalized())
+				tool.set_uv(Vector2(d[4],0.6))
+				tool.add_vertex(quad[k])
+	return tool.commit()
+
 func flower_mesh() -> Mesh:
 	var tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -484,6 +501,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 uniform vec3 walker = vec3(99.0);
 uniform float wind = 1.0;
+uniform float girth = 0.5;
 varying vec4 tint;
 void vertex(){
 	tint = COLOR;
@@ -493,15 +511,15 @@ void vertex(){
 	float gust = sin(at.x*0.9+TIME*1.5)*0.6+sin(at.z*1.7+TIME*2.6+at.x)*0.4;
 	vec2 push = vec2(gust,gust*0.45)*0.20*wind;
 	vec2 away = at.xz-walker.xz;
-	float near = (1.0-smoothstep(0.25,0.85,length(away)))*step(abs(at.y-walker.y),0.6);
-	push += normalize(away+vec2(0.001))*near*0.9;
+	float near = (1.0-smoothstep(girth*0.7,girth*1.7,length(away)))*step(abs(at.y-walker.y),0.6);
+	push += normalize(away+vec2(0.001))*near*1.25;
 	w.xz += push*high;
-	w.y -= near*high*0.45;
+	w.y -= near*high*0.70;
 	VERTEX = (inverse(MODEL_MATRIX)*vec4(w,1.0)).xyz;
 }
 void fragment(){
 	vec3 leaf = tint.rgb*mix(0.62,1.35,UV.y);
-	vec3 c = UV.x>0.75 ? vec3(0.16,0.36,0.14) : (UV.x>0.25 ? vec3(0.95,0.62,0.12) : leaf);
+	vec3 c = UV.x>0.75 ? vec3(0.16,0.36,0.14) : (UV.x>0.45 ? vec3(0.95,0.62,0.12) : (UV.x>0.25 ? vec3(0.42,0.22,0.13) : leaf));
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	if(!FRONT_FACING) NORMAL = -NORMAL;
@@ -509,6 +527,7 @@ void fragment(){
 """
 	grass = ShaderMaterial.new()
 	grass.shader = shader
+	grass.set_shader_parameter("girth",traits.body)
 	return grass
 
 func tinted() -> StandardMaterial3D:
@@ -530,13 +549,14 @@ func stone(p: Vector2, size: float, col: Color, solid: bool = true) -> void:
 func tree(p: Vector2, tall: float, bark: Color, leaves: Color, crown: float) -> void:
 	var root = model.pivot(self,on_ground(p,-0.05))
 	root.rotation.y = rng.randf()*TAU
+	tall = maxf(tall*1.5,1.40+0.5*crown)
 	model.cone(root,Vector3(0,tall*0.5,0),0.13*crown,tall,bark,Vector3(0,0,0.05)).mesh.top_radius = 0.07*crown
 	for i in range(4):
 		var a = float(i)*TAU/3.0
 		var off = Vector3(cos(a)*0.36,-0.12,sin(a)*0.36)*crown if i<3 else Vector3(0,0.24,0)*crown
 		var c = leaves.lightened(0.10) if i==3 else leaves.darkened(0.05*i)
 		model.lumpy(root,Vector3(0,tall,0)+off,Vector3(0.95,0.78,0.95)*crown,c,c.darkened(0.12),Vector3.ZERO,0.09*crown,5.0/crown)
-	obstacles.append({"p":p,"r":0.26*crown})
+	obstacles.append({"p":p,"r":0.26*crown,"h":tall+0.7*crown})
 
 func pine(p: Vector2, size: float, col: Color) -> void:
 	var root = model.pivot(self,on_ground(p,-0.03))
@@ -544,7 +564,7 @@ func pine(p: Vector2, size: float, col: Color) -> void:
 	for i in range(4):
 		var f = float(i)
 		model.cone(root,Vector3(0,(0.48+f*0.27)*size,0),(0.44-f*0.09)*size,0.44*size,col.lightened(f*0.06),Vector3.ZERO)
-	obstacles.append({"p":p,"r":0.24*size})
+	obstacles.append({"p":p,"r":0.44*size,"h":1.4*size})
 
 func big_mushroom(p: Vector2, size: float, col: Color, lean: float) -> void:
 	var root = model.pivot(self,on_ground(p,-0.04))
@@ -554,7 +574,8 @@ func big_mushroom(p: Vector2, size: float, col: Color, lean: float) -> void:
 	model.accent = col
 	model.wavy_cap(root,Vector3(0,size*0.82,0),size*0.52,size*0.40,Vector3.ZERO,rng.randf()*TAU,11)
 	model.accent = keep
-	obstacles.append({"p":p,"r":0.2*size})
+	# Chapéu baixo bloqueia inteiro; o alto, só o pé.
+	obstacles.append({"p":p,"r":0.2*size if size>1.7 else 0.54*size,"h":size*1.2})
 
 func decorate_spore() -> void:
 	tree(Vector2(-2.7,-2.5),1.25,Color("#7a4b58"),Color("#e8b04a"),1.0)
@@ -573,17 +594,14 @@ func decorate_spore() -> void:
 	pebble.radial_segments = 8
 	pebble.rings = 4
 	many(pebble,tinted(),scatter(40,0.02,0.16,0.2),[Color("#fff4e0"),Color("#e7b7a4"),Color("#c9b9d6")],0.5,1.1)
-	# Juncos na margem e vitórias-régias.
+	# Juncos na margem, que se abrem quando alguém passa, e vitórias-régias.
+	var reeds = []
 	for p in scatter(24,-0.22,0.05,0.24,9.0):
 		if p.y > 1.2 and p.x < 1.0:
 			continue
 		for k in range(3):
-			var q = p+Vector2(rng.randf_range(-0.12,0.12),rng.randf_range(-0.12,0.12))
-			var tall = rng.randf_range(0.6,0.95)
-			var lean = Vector3(rng.randf_range(-0.12,0.12),0,rng.randf_range(-0.12,0.12))
-			model.cone(self,on_ground(q,tall*0.5),0.022,tall,Color("#5f9b62"),lean)
-			if k==0:
-				model.ellipsoid(self,on_ground(q,tall*0.95),Vector3(0.075,0.24,0.075),Color("#8a5a44"),lean)
+			reeds.append(p+Vector2(rng.randf_range(-0.12,0.12),rng.randf_range(-0.12,0.12)))
+	many(reed_mesh(),meadow(),reeds,linear([Color("#5f9b62"),Color("#6fa861"),Color("#548f66")]),0.75,1.15)
 	for p in [Vector2(5.6,2.0),Vector2(5.9,2.5),Vector2(4.2,3.7),Vector2(4.7,3.9),Vector2(2.1,0.9),Vector2(1.75,1.35),Vector2(2.35,0.4),Vector2(-1.1,-0.9),Vector2(-0.75,-1.3)]:
 		var pad = MeshInstance3D.new()
 		var disc = CylinderMesh.new()
@@ -607,7 +625,7 @@ func decorate_spore() -> void:
 		model.ellipsoid(fish,Vector3(0,0,-0.16),Vector3(0.03,0.12,0.12),col.darkened(0.1))
 		fishes.append(fish)
 	# Bosque de cogumelos na colina.
-	for d in [[Vector2(-4.4,-4.1),2.1,"#d9408f"],[Vector2(-5.4,-3.4),1.4,"#a95fd0"],[Vector2(-3.5,-4.9),1.2,"#4aa7c9"],[Vector2(-5.3,-4.6),1.0,"#e8794a"],[Vector2(-3.6,-3.5),0.8,"#a95fd0"],[Vector2(5.0,-4.7),1.5,"#4aa7c9"],[Vector2(4.1,-4.9),0.9,"#d9408f"]]:
+	for d in [[Vector2(-4.4,-4.1),2.1,"#d9408f"],[Vector2(-5.4,-3.4),1.4,"#a95fd0"],[Vector2(-3.5,-4.9),1.2,"#4aa7c9"],[Vector2(-5.3,-4.6),1.0,"#e8794a"],[Vector2(-2.6,-4.4),0.8,"#a95fd0"],[Vector2(5.0,-4.7),1.5,"#4aa7c9"],[Vector2(4.1,-4.9),0.9,"#d9408f"]]:
 		big_mushroom(d[0],d[1],Color(d[2]),rng.randf_range(-0.1,0.1))
 	for d in [[Vector2(-6.4,-0.9),1.2,1.0,"#e8b04a"],[Vector2(6.3,-1.6),1.3,1.0,"#dd9445"],[Vector2(-0.4,-6.4),1.2,0.95,"#e0a04a"],[Vector2(6.4,-3.0),1.0,0.8,"#e8b04a"],[Vector2(-6.2,2.3),1.1,0.9,"#d98a4a"]]:
 		tree(d[0],d[1],Color("#7a4b58"),Color(d[3]),d[2])
@@ -635,7 +653,7 @@ func decorate_ember() -> void:
 		model.lumpy(self,on_ground(q,0.05),Vector3(0.44,0.18,0.44),Color("#9b8a90"),Color("#83727c"),Vector3.ZERO,0.02,6.0)
 		if tall>1.0:
 			model.lumpy(self,on_ground(q,tall),Vector3(0.40,0.16,0.40),Color("#c6b6b2"),Color("#9b8a90"),Vector3.ZERO,0.02,6.0)
-		obstacles.append({"p":q,"r":0.20})
+		obstacles.append({"p":q,"r":0.20,"h":tall+0.1})
 	# Toca de pedra ao pé da montanha.
 	var den: Vector2 = Vector2(-3.05,0.55)
 	for i in range(7):
@@ -643,7 +661,7 @@ func decorate_ember() -> void:
 		model.lumpy(self,on_ground(den,0.0)+Vector3(cos(a)*0.52,sin(a)*0.62,0.0),Vector3(0.36,0.34,0.62),Color("#8d6872"),Color("#6a4a58"),Vector3(0,0,a),0.05,5.0)
 	var hole = model.ellipsoid(self,on_ground(den,0.18)+Vector3(0,0,-0.02),Vector3(0.92,1.0,0.34),Color("#1d1220"))
 	hole.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	obstacles.append({"p":den,"r":0.5})
+	obstacles.append({"p":den,"r":0.5,"h":1.0})
 	var glow_a = model.material(Color("#ffb45e"),0.3)
 	glow_a.emission_enabled = true
 	glow_a.emission = Color("#ff7a30")
@@ -660,7 +678,7 @@ func decorate_ember() -> void:
 			var shard = model.cone(self,on_ground(q,tall*0.36),0.11*d[1]+0.02,tall,Color.WHITE,lean)
 			shard.mesh.radial_segments = 6
 			shard.material_override = d[2]
-		obstacles.append({"p":d[0],"r":0.24})
+		obstacles.append({"p":d[0],"r":0.24,"h":d[1]})
 	plants([Color("#c99a4c"),Color("#a9824a"),Color("#d0703f")],[Color("#ffcf6a"),Color("#ff8a5c"),Color("#ffe9c9")],0.05,2.4,420,80)
 	var sparks = CPUParticles3D.new()
 	var dot = SphereMesh.new()
@@ -695,7 +713,7 @@ func decorate_moss() -> void:
 	for d in [[Vector3(0,2.55,0),1.9],[Vector3(0.85,2.15,0.35),1.35],[Vector3(-0.85,2.2,0.25),1.4],[Vector3(0.1,2.1,0.85),1.25],[Vector3(0,2.2,-0.8),1.4]]:
 		var c = Color("#5fa257").lightened(0.06*(d[0].y-2.1)*3.0)
 		model.lumpy(root,d[0],Vector3(1,0.72,1)*d[1],c,Color("#3f7d52"),Vector3.ZERO,0.15,3.2)
-	obstacles.append({"p":old,"r":0.85})
+	obstacles.append({"p":old,"r":0.85,"h":3.2})
 	for d in [[Vector2(2.9,-2.4),1.0,0.8],[Vector2(-3.7,-0.6),0.9,0.7],[Vector2(3.6,0.4),0.85,0.65],[Vector2(-2.9,2.6),0.8,0.62]]:
 		tree(d[0],d[1],Color("#7b5a48"),Color("#6fae58") if d[0].x>0 else Color("#4f9a63"),d[2])
 	for d in [[Vector2(5.2,-4.3),1.4,1.15,"#e79ab8"],[Vector2(6.2,-2.8),1.1,0.9,"#f0b0c4"],[Vector2(3.9,-5.4),1.1,0.85,"#e79ab8"],[Vector2(-4.6,-5.0),1.3,1.0,"#4f9a63"],[Vector2(-6.2,-2.7),1.2,1.0,"#5aa35a"],[Vector2(-1.0,-6.5),1.0,0.85,"#6fae58"],[Vector2(-6.4,3.2),1.1,0.9,"#5aa35a"],[Vector2(-2.7,6.4),1.0,0.8,"#6fae58"],[Vector2(6.6,2.6),1.1,0.9,"#4f9a63"],[Vector2(1.7,-6.0),0.9,0.7,"#4f9a63"]]:
@@ -703,7 +721,7 @@ func decorate_moss() -> void:
 	# Círculo de pedras na clareira.
 	for i in range(7):
 		var a = float(i)*TAU/7.0
-		var q = Vector2(-4.7,4.4)+Vector2.from_angle(a)*1.15
+		var q = Vector2(-4.7,4.4)+Vector2.from_angle(a)*1.62
 		var tall = 0.5+0.25*sin(i*2.1)
 		model.lumpy(self,on_ground(q,tall*0.45),Vector3(0.34,tall,0.24),Color("#a3ab9a"),Color("#7f8a7c"),Vector3(0,-a,0),0.04,4.0)
 		obstacles.append({"p":q,"r":0.18})
@@ -711,6 +729,7 @@ func decorate_moss() -> void:
 	for i in range(9):
 		var q = Vector2(3.1+i*0.34,5.35-0.02*i*i)
 		model.cone(self,on_ground(q,0.17),0.045,0.40,Color("#a9805c"),Vector3.ZERO)
+		obstacles.append({"p":q,"r":0.10,"h":0.4})
 		if i<8:
 			model.ellipsoid(self,on_ground(q+Vector2(0.17,0),0.24),Vector3(0.40,0.05,0.04),Color("#c39a70"))
 	big_mushroom(Vector2(-0.45,-1.9),0.62,Color("#e07a4a"),0.08)
@@ -725,7 +744,7 @@ func decorate_moss() -> void:
 	many(tuft_mesh(11,0.46,0.040),meadow(),scatter(75,0.12,1.4,0.35),linear([Color("#3f8a52"),Color("#5ba057"),Color("#2f7a5a")]),0.7,1.3)
 	plants([Color("#5f9a4c"),Color("#7fb353"),Color("#4b8a55")],[Color("#fff3d0"),Color("#c4a8f5"),Color("#ffd66b")],0.12,1.5,640,150)
 	add_butterflies([Color("#ffb0c8"),Color("#b0e0ff"),Color("#fff3b0"),Color("#c9f59a"),Color("#ffd2a0"),Color("#e2c6ff")])
-	spots = [["foi abraçar a árvore ancestral",Vector2(-0.85,-1.45),""],["está ouvindo o riacho",Vector2(0.7,0.85),""],["foi cheirar as flores",Vector2(1.9,1.9),""],["achou uma sombra boa",Vector2(-2.6,-0.5),""],["foi ao círculo de pedras",Vector2(-4.7,4.4),""],["foi ver as cerejeiras",Vector2(4.6,-3.4),""],["está molhando as patinhas",Vector2(-4.2,1.2),""],["está contando cogumelos",Vector2(1.8,2.5),""]]
+	spots = [["foi abraçar a árvore ancestral",Vector2(-0.85,-1.45),""],["está ouvindo o riacho",Vector2(0.7,0.85),""],["foi cheirar as flores",Vector2(1.9,1.9),""],["achou uma sombra boa",Vector2(-2.6,-0.5),""],["foi ao círculo de pedras",Vector2(-3.7,4.0),""],["foi ver as cerejeiras",Vector2(4.6,-3.4),""],["está molhando as patinhas",Vector2(-4.2,1.2),""],["está contando cogumelos",Vector2(1.8,2.5),""]]
 
 func add_butterflies(cols: Array) -> void:
 	for col in cols:
@@ -1084,7 +1103,11 @@ func refresh() -> void:
 
 # Em viagens longas o dragão levanta voo.
 func take_off() -> void:
-	soaring = id=="ember" and mode!="fetch" and mode!="chase" and place.distance_to(target)>1.9
+	if id!="ember":
+		return
+	# Também voa quando não há caminho a pé: passa por cima.
+	var far = place.distance_to(target)
+	soaring = (far>1.9 and mode!="fetch") or not nav.walkable(place,target)
 
 func go(p: Vector2, how: String = "walk") -> void:
 	p = nav.free_spot(p)
@@ -1123,14 +1146,14 @@ func visit(o: Dictionary) -> bool:
 	var base = (place-o.p).angle()
 	var wet_ok = playthings.KINDS[o.kind].accepts=="swim"
 	for i in range(16):
-		var p = o.p+Vector2.from_angle(base+i*TAU/16.0)*(o.r+0.62)
+		var p = o.p+Vector2.from_angle(base+i*TAU/16.0)*(o.r+maxf(traits.front,traits.body+0.06))
 		var cost = place.distance_to(p)+absf(height(p)-height(o.p))*8.0
 		# De perfil para a câmera, para a brincadeira não ficar escondida.
 		cost += maxf(0.0,(o.p-p).normalized().dot(Vector2(sin(yaw),cos(yaw))))*3.0
 		if not inside(p,0.87) or (height(p)<water_level() and not wet_ok):
 			cost += 50.0
 		for other in obstacles:
-			if other.p!=o.p and p.distance_to(other.p)<other.r+0.25:
+			if other.p!=o.p and p.distance_to(other.p)<other.r+traits.body:
 				cost += 20.0
 		if cost<score:
 			score = cost
@@ -1151,7 +1174,7 @@ func perform(delta: float) -> void:
 	var to: Vector2 = subject.p-place
 	if how=="bounce" or how=="spin":
 		# Sobe no brinquedo e volta para onde estava.
-		place = place.move_toward(subject.p if act>0.45 else home_spot,delta*2.6)
+		place = place.move_toward(subject.p if act>0.45 else home_spot,delta*3.4)
 		if how=="spin":
 			heading += delta*7.0
 	else:
@@ -1437,8 +1460,8 @@ func update_item(delta: float) -> void:
 		item.v.x *= -0.5
 		item.v.z *= -0.5
 	for o in obstacles:
-		if p.distance_to(o.p) < o.r+0.3:
-			p = o.p+(p-o.p).normalized()*(o.r+0.31)
+		if p.distance_to(o.p) < o.r+0.42:
+			p = o.p+(p-o.p).normalized()*(o.r+0.43)
 			item.v.x *= -0.4
 			item.v.z *= -0.4
 	pos.x = p.x
@@ -1460,9 +1483,18 @@ func update_item(delta: float) -> void:
 		if mode=="fetch":
 			mode = "idle"
 
+# Última garantia: o corpo nunca entra num obstáculo sólido.
+func keep_out(p: Vector2) -> Vector2:
+	for o in obstacles:
+		var gap = p-o.p
+		var least = o.r+traits.body*0.94
+		if gap.length_squared()<least*least and gap.length()>0.001 and height_now<height(o.p)+o.get("h",0.7):
+			p = o.p+gap.normalized()*least
+	return p
+
 func move(delta: float) -> void:
 	var to = target-place
-	if mode=="fetch" and not item.is_empty() and place.distance_to(Vector2(item.node.position.x,item.node.position.z))<0.42:
+	if mode=="fetch" and not item.is_empty() and place.distance_to(Vector2(item.node.position.x,item.node.position.z))<traits.front+0.10:
 		to = Vector2.ZERO
 	if mode=="chase":
 		chase_left -= delta
@@ -1478,7 +1510,8 @@ func move(delta: float) -> void:
 	if to.length()<reach and not (mode=="fetch" and not item.is_empty() and item.v.length()>1.2):
 		arrive()
 	elif to.length()>0.02:
-		var dir = (nav.next_point(place,target,delta)-place).normalized()
+		var way = target if soaring or soar>0.25 else nav.next_point(place,target,delta)
+		var dir = (way-place).normalized()
 		heading = lerp_angle(heading,atan2(dir.x,dir.y),minf(delta*5.0,1.0))
 		var facing = Vector2(sin(heading),cos(heading))
 		var speed = traits.speed*(1.35 if mode=="fetch" or mode=="chase" else 1.0)
@@ -1487,10 +1520,16 @@ func move(delta: float) -> void:
 		speed *= 1.0+0.5*flying+0.4*soar
 		var push = clampf(facing.dot(dir),0.15,1.0)
 		var next = place+(facing*0.35+dir*0.65).normalized()*speed*push*delta
-		if nav.blocked(next) and not nav.blocked(place):
+		if soaring and soar<0.6:
+			# Primeiro sobe, depois parte.
+			next = place
+		elif soar<0.3 and nav.blocked(next) and not nav.blocked(place):
 			next = place+dir*speed*0.6*delta
 		stuck += delta
-		place = next
+		if soar>0.25 and keep_out(next)!=next:
+			# Voando baixo demais para passar: espera subir.
+			next = place
+		place = next if mode=="bed" else keep_out(keep_out(next))
 		gait = 1.0
 		if stuck>40.0:
 			# Rede de segurança: nunca ficar preso tentando chegar a um lugar.
@@ -1541,6 +1580,9 @@ func step(delta: float) -> void:
 		move(delta)
 	else:
 		model.gait = 0.0
+	if id=="ember" and mode not in ["bed","sleep","perform"]:
+		# Pousou encostado em algo: dá um passinho para o lado.
+		place = place.move_toward(keep_out(keep_out(place)),delta*2.0)
 	var h = height(place)
 	var was_swimming = swimming
 	swimming = id=="spore" and h<water_level()-0.16
@@ -1566,17 +1608,24 @@ func step(delta: float) -> void:
 				goal = maxf(goal,ahead)
 		if h-height_now < -0.25:
 			lift = 1.0
-	if soaring and (mode in ["idle","sleep","perform"] or place.distance_to(target)<0.8):
+	if soaring and (mode in ["idle","sleep","perform"] or (place.distance_to(target)<0.35 and soar>0.6 and not nav.blocked(place))):
 		soaring = false
 	if soaring:
 		lift = 1.0
 	flying = move_toward(flying,lift,delta*2.6)
 	soar = move_toward(soar,1.0 if soaring else 0.0,delta*1.3)
 	goal += 0.22*flying+soar*(0.95+0.10*sin(clock*2.4))
+	if soar>0.02:
+		# Em voo, mantém distância do que está embaixo e logo à frente.
+		var ahead_at = place+Vector2(sin(heading),cos(heading))*0.5
+		for o in obstacles:
+			var near = minf(place.distance_to(o.p),ahead_at.distance_to(o.p))
+			if near<o.r+traits.body+0.25:
+				goal = maxf(goal,height(o.p)+o.get("h",0.7)+0.25)
 	if mode=="sleep":
 		goal += 0.06
 	goal += hop
-	height_now = lerpf(height_now,goal,minf(delta*(16.0 if mode=="perform" else 3.2 if flying>0.05 or diving>0.0 else 9.0),1.0)) if delta>0 else goal
+	height_now = lerpf(height_now,goal,minf(delta*(16.0 if mode=="perform" else 5.0 if soar>0.3 else 3.2 if flying>0.05 or diving>0.0 else 9.0),1.0)) if delta>0 else goal
 	if not swimming and id!="ember":
 		height_now = maxf(height_now,h-0.02)
 	model.swim = move_toward(model.swim,1.0 if swimming else 0.0,delta*3.0)

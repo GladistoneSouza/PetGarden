@@ -95,6 +95,16 @@ func test_world(id: String) -> void:
 		w.visit(o)
 		var ok = until(w,60,func(): return o.stage>before)
 		check(ok,id+" uses "+o.key)
+	var lost = []
+	for o in w.playthings.list:
+		w.visit(o)
+		if w.target.distance_to(o.p)>o.r+w.traits.front+0.5:
+			lost.append(o.key)
+	for spot in w.spots:
+		if w.nav.free_spot(spot[1]).distance_to(spot[1])>1.2:
+			lost.append(spot[0])
+	check(lost.is_empty(),id+" can reach everything in its world "+str(lost))
+	w.mode = "idle"
 	var fav = w.playthings.list[0]
 	w.last_subject = {}
 	w.visit(fav)
@@ -116,6 +126,8 @@ func test_world(id: String) -> void:
 	var flew = false
 	var dived = false
 	var longest = 0.0
+	var pierced = 0
+	var worst = ""
 	for i in range(36000):
 		w.step(0.05)
 		modes[w.mode] = true
@@ -123,6 +135,11 @@ func test_world(id: String) -> void:
 		flew = flew or w.soar>0.9
 		dived = dived or w.diving>0
 		longest = maxf(longest,w.stuck if w.mode in ["walk","visit"] else 0.0)
+		if w.mode in ["walk","visit","fetch","chase","idle"]:
+			for o in w.obstacles:
+				if w.place.distance_to(o.p)<o.r+w.traits.body*0.9 and w.height_now<w.height(o.p)+o.get("h",0.7)-0.1:
+					pierced += 1
+					worst = "%s em %s perto de %s r %.2f, voo %.2f altura %.2f alvo %s" % [w.mode,w.place,o.p,o.r,w.soar,w.height_now-w.height(o.p),w.target]
 		if not w.inside(w.place,0.92) or is_nan(w.height_now) or w.height_now<w.height(w.place)-0.35:
 			safe = false
 	# Parado mesmo: sem andar, sem brincar e sem nenhum truque.
@@ -140,6 +157,7 @@ func test_world(id: String) -> void:
 				still += 1
 	print("INFO: %s idle %d%% of the time, %d different moments in 10 min" % [id,100*still/maxi(awake,1),did.size()])
 	check(awake>6000 and still<awake*0.35 and did.size()>=20,id+" keeps busy")
+	check(pierced==0,id+" never walks through scenery (%d, %s)" % [pierced,worst])
 	check(safe,id+" stays on its island for 30 minutes")
 	check(modes.has("walk") and modes.has("perform") and modes.has("idle"),id+" explores and plays on its own")
 	check(longest<39.0,id+" never gets stuck (longest trip %.1fs)" % longest)

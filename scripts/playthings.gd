@@ -10,26 +10,27 @@ const CAN = {
 	"moss": ["growth","bounce","ring","spin"],
 }
 const KINDS = {
-	"statue": {"accepts":"fire","steps":1,"lasts":75.0,"radius":0.30,"start":"está soprando fogo na estátua!","done":"acendeu a estátua!"},
-	"warmstone": {"accepts":"fire","steps":1,"lasts":60.0,"radius":0.32,"start":"está esquentando a pedra.","done":"deixou a pedra quentinha!"},
-	"sprout": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.10,"start":"está cuidando da plantinha.","done":"fez a plantinha crescer!","full":"fez a flor desabrochar!","fresh":240.0,"worry":"uma plantinha murcha!","healed":"cuidou da plantinha. Olha ela de pé!"},
-	"log": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.36,"start":"está brincando no tronco.","done":"fez nascer um cogumelo no tronco!","full":"encheu o tronco de cogumelos!"},
-	"sporebed": {"accepts":"spores","steps":3,"lasts":0.0,"radius":0.12,"start":"está espalhando esporos.","done":"fez nascer um cogumelo!","full":"criou um jardinzinho de cogumelos!","fresh":300.0,"worry":"uns cogumelos tristinhos!","healed":"deixou os cogumelos felizes de novo!"},
-	"clam": {"accepts":"swim","steps":1,"lasts":40.0,"radius":0.36,"start":"está fazendo cócegas na concha.","done":"achou uma pérola na concha!"},
-	"fountain": {"accepts":"swim","steps":1,"lasts":22.0,"radius":0.40,"start":"está apertando a pedra da fonte.","done":"ligou o chafariz!"},
-	"drumcap": {"accepts":"bounce","steps":1,"lasts":6.0,"radius":0.46,"hop":0.75,"time":2.6,"start":"está pulando no cogumelo!","done":"pulou bem alto!"},
-	"dune": {"accepts":"dig","steps":3,"lasts":0.0,"radius":0.30,"time":2.2,"start":"está cavando...","done":"desenterrou um tesouro!","full":"achou todos os tesouros daqui!"},
-	"torch": {"accepts":"fire","steps":1,"lasts":90.0,"radius":0.16,"start":"está acendendo a tocha!","done":"acendeu a tocha!"},
-	"spring": {"accepts":"fire","steps":1,"lasts":50.0,"radius":0.72,"start":"está esquentando a piscininha.","done":"fez uma fonte termal!"},
-	"geode": {"accepts":"claw","steps":1,"lasts":70.0,"radius":0.34,"hop":0.12,"start":"está abrindo a pedra com as garras.","done":"encontrou cristais dentro da pedra!"},
-	"bell": {"accepts":"ring","steps":1,"lasts":7.0,"radius":0.34,"hop":0.30,"start":"está tocando o sino!","done":"fez o sino cantar!"},
-	"veggie": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.20,"start":"está cuidando da horta.","done":"fez a horta crescer!","full":"tem uma abóbora enorme na horta!","fresh":270.0,"worry":"a horta com sede!","healed":"deixou a horta verdinha de novo!"},
-	"leafpile": {"accepts":"bounce","steps":1,"lasts":5.0,"radius":0.40,"hop":0.55,"time":2.2,"start":"pulou no monte de folhas!","done":"espalhou folhas para todo lado!"},
-	"stump": {"accepts":"spin","steps":1,"lasts":5.0,"radius":0.36,"hop":0.10,"time":2.4,"start":"está dançando no toco!","done":"fez um showzinho no toco!"},
-	"arch": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.30,"start":"está cuidando da trepadeira.","done":"fez a trepadeira subir!","full":"cobriu o arco de flores!"},
+	"statue": {"accepts":"fire","steps":1,"lasts":75.0,"radius":0.38,"start":"está soprando fogo na estátua!","done":"acendeu a estátua!"},
+	"warmstone": {"accepts":"fire","steps":1,"lasts":60.0,"radius":0.4,"start":"está esquentando a pedra.","done":"deixou a pedra quentinha!"},
+	"sprout": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.12,"start":"está cuidando da plantinha.","done":"fez a plantinha crescer!","full":"fez a flor desabrochar!","fresh":240.0,"worry":"uma plantinha murcha!","healed":"cuidou da plantinha. Olha ela de pé!"},
+	"log": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.55,"start":"está brincando no tronco.","done":"fez nascer um cogumelo no tronco!","full":"encheu o tronco de cogumelos!"},
+	"sporebed": {"accepts":"spores","steps":3,"lasts":0.0,"radius":0.34,"start":"está espalhando esporos.","done":"fez nascer um cogumelo!","full":"criou um jardinzinho de cogumelos!","fresh":300.0,"worry":"uns cogumelos tristinhos!","healed":"deixou os cogumelos felizes de novo!"},
+	"clam": {"accepts":"swim","steps":1,"lasts":40.0,"radius":0.46,"start":"está fazendo cócegas na concha.","done":"achou uma pérola na concha!"},
+	"fountain": {"accepts":"swim","steps":1,"lasts":22.0,"radius":0.48,"start":"está apertando a pedra da fonte.","done":"ligou o chafariz!"},
+	"drumcap": {"accepts":"bounce","steps":1,"lasts":6.0,"radius":0.6,"hop":0.75,"time":2.6,"start":"está pulando no cogumelo!","done":"pulou bem alto!"},
+	"dune": {"accepts":"dig","steps":3,"lasts":0.0,"radius":0.4,"time":2.2,"start":"está cavando...","done":"desenterrou um tesouro!","full":"achou todos os tesouros daqui!"},
+	"torch": {"accepts":"fire","steps":1,"lasts":90.0,"radius":0.18,"start":"está acendendo a tocha!","done":"acendeu a tocha!"},
+	"spring": {"accepts":"fire","steps":1,"lasts":50.0,"radius":0.84,"start":"está esquentando a piscininha.","done":"fez uma fonte termal!"},
+	"geode": {"accepts":"claw","steps":1,"lasts":70.0,"radius":0.38,"hop":0.12,"start":"está abrindo a pedra com as garras.","done":"encontrou cristais dentro da pedra!"},
+	"bell": {"accepts":"ring","steps":1,"lasts":7.0,"radius":0.5,"hop":0.30,"start":"está tocando o sino!","done":"fez o sino cantar!"},
+	"veggie": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.42,"start":"está cuidando da horta.","done":"fez a horta crescer!","full":"tem uma abóbora enorme na horta!","fresh":270.0,"worry":"a horta com sede!","healed":"deixou a horta verdinha de novo!"},
+	"leafpile": {"accepts":"bounce","steps":1,"lasts":5.0,"radius":0.52,"hop":0.55,"time":2.2,"start":"pulou no monte de folhas!","done":"espalhou folhas para todo lado!"},
+	"stump": {"accepts":"spin","steps":1,"lasts":5.0,"radius":0.46,"hop":0.10,"time":2.4,"start":"está dançando no toco!","done":"fez um showzinho no toco!"},
+	"arch": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.7,"start":"está cuidando da trepadeira.","done":"fez a trepadeira subir!","full":"cobriu o arco de flores!"},
 }
+const TALL = {"statue":1.5,"torch":1.3,"bell":1.6,"arch":1.4,"sprout":0.7,"sporebed":0.5,"dune":0.3,"warmstone":0.3,"spring":0.4}
 const LAYOUT = {
-	"spore": [["sporebed",Vector2(-2.3,2.2)],["sporebed",Vector2(-1.9,-2.2)],["sporebed",Vector2(0.7,3.25)],["sporebed",Vector2(3.0,-1.2)],["clam",Vector2(-0.5,0.4)],["clam",Vector2(4.9,2.9)],["fountain",Vector2(1.0,1.6)],["drumcap",Vector2(-4.6,1.9)],["drumcap",Vector2(-3.4,-2.5)],["dune",Vector2(-2.9,4.2)],["dune",Vector2(-0.8,4.9)],["dune",Vector2(5.4,5.2)],["sporebed",Vector2(-4.6,-2.3)],["sporebed",Vector2(4.0,-3.2)],["drumcap",Vector2(1.6,-4.6)]],
+	"spore": [["sporebed",Vector2(-2.3,2.2)],["sporebed",Vector2(-1.9,-2.2)],["sporebed",Vector2(0.7,3.25)],["sporebed",Vector2(3.0,-1.2)],["clam",Vector2(-0.5,0.4)],["clam",Vector2(4.9,2.9)],["fountain",Vector2(1.0,1.6)],["drumcap",Vector2(-4.6,1.9)],["drumcap",Vector2(-6.0,0.7)],["dune",Vector2(-2.9,4.2)],["dune",Vector2(-0.8,4.9)],["dune",Vector2(5.4,5.2)],["sporebed",Vector2(-4.6,-2.3)],["sporebed",Vector2(4.0,-3.2)],["drumcap",Vector2(1.6,-4.6)]],
 	"ember": [["statue",Vector2(-1.75,2.4)],["statue",Vector2(0.1,3.05)],["statue",Vector2(-0.62,-2.05)],["warmstone",Vector2(-1.75,0.75)],["statue",Vector2(4.72,-4.5)],["statue",Vector2(5.2,0.4)],["torch",Vector2(-3.7,3.4)],["torch",Vector2(-2.6,4.7)],["torch",Vector2(-1.2,5.6)],["torch",Vector2(3.9,-0.4)],["torch",Vector2(6.0,1.5)],["spring",Vector2(-5.1,2.1)],["geode",Vector2(-4.8,-1.6)],["geode",Vector2(2.3,-4.9)],["geode",Vector2(5.9,3.0)],["bell",Vector2(-4.7,4.9)],["dune",Vector2(0.9,5.0)],["dune",Vector2(-4.2,0.2)]],
 	"moss": [["sprout",Vector2(1.0,1.65)],["sprout",Vector2(-1.35,1.9)],["sprout",Vector2(2.7,1.2)],["sprout",Vector2(0.75,-1.3)],["sprout",Vector2(-2.5,0.2)],["log",Vector2(-0.1,3.05)],["veggie",Vector2(3.5,4.4)],["veggie",Vector2(4.5,4.4)],["veggie",Vector2(5.4,4.1)],["arch",Vector2(1.9,4.0)],["leafpile",Vector2(4.4,-2.3)],["leafpile",Vector2(-3.4,-3.9)],["stump",Vector2(-4.7,4.4)],["bell",Vector2(-0.8,5.3)],["sprout",Vector2(4.6,1.0)],["sprout",Vector2(-5.2,-1.1)],["sprout",Vector2(2.4,-4.0)],["log",Vector2(5.4,-1.0)]],
 }
@@ -60,7 +61,7 @@ func setup(owner_world: Node3D) -> void:
 			for item in o.parts:
 				overlay(item.node,o.dry)
 		list.append(o)
-		world.obstacles.append({"p":o.p,"r":o.r})
+		world.obstacles.append({"p":o.p,"r":o.r,"h":TALL.get(o.kind,0.6)})
 		show_object(o)
 
 func accepts(o: Dictionary) -> bool:
