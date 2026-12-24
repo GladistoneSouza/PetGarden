@@ -98,10 +98,12 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | M15 | Menos branco nos reflexos do gelo | próxima | mundo foxy grafico | 0.11.1 |
 | M16 | Respiração visível no frio | próxima | mundo foxy animacao | 0.11.1 |
 | M17 | Transição gradual entre dia, entardecer e noite | próxima | mundo luz | |
-| M18 | Esconder as bordas do terreno, visíveis na noite do Musgo | próxima | mundo musgo grafico | |
+| M18 | Esconder as bordas do terreno, visíveis na noite do Musgo | adiada | mundo grafico | o dono viu as ilhas de longe e gostou: são terrários flutuantes, e a borda faz parte da identidade; volta só se algum trecho parecer defeito |
 | M19 | Foxy mais bem enquadrada no cartão da galeria | próxima | tela foxy | 0.11.1; a faixa do nome cobre as patas do filhote |
 | M20 | Efeitos ambientais mais próprios de cada habitat | adiada | mundo | volta depois de M21, para nascerem das propriedades |
 | M21 | Elementos com propriedades: atrito, neve deformável, vento, água, aroma, abrigo, luz | próxima | mundo elementos nucleo | mecanismo comum a todas as criaturas; hoje cada interação é escrita à mão |
+| M22 | Temperatura de verdade em cada ponto do mundo, a primeira propriedade de M21 | próxima | mundo elementos nucleo | hoje a fonte termal, a pedra quente e as tochas só mudam de aparência por 50 a 90 s; o calor do Brasa e o frio da Foxy mexeriam no mesmo número |
+| M23 | Quinto habitat, neutro e compartilhado pelas quatro | adiada | mundo social petworld | é o centro neutro de P04 em escala menor; volta quando M22, V04 e V06 estiverem prontos |
 
 ## Comportamento e vida artificial
 
@@ -116,6 +118,10 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | V07 | Ao voltar, contar o que ela fez enquanto você não estava | próxima | comportamento memoria | depende de V06 |
 | V08 | Visita a outro habitat: Brasa na neve, Foxy na lagoa | adiada | social mundo | junto com M10; volta quando V03 e M21 estiverem prontos |
 | V09 | PetGarden como laboratório de vida artificial para o SOMIAA | pesquisa | somiaa comportamento | medir antes de afirmar: repetir o experimento de V01 a cada mudança |
+| V10 | Criatura muda o ambiente, e o ambiente muda a criatura | parcial | comportamento elementos | já existe com as plantas: murcham, ela percebe e cuida; falta com calor, água e gelo |
+| V11 | Capacidades diferentes, mesmas leis: Brasa aquece, Foxy resfria, Musgo faz crescer, Mochi move água | próxima | comportamento elementos nucleo | cada uma altera uma propriedade de M21, sem interação escrita par a par |
+| V12 | Sete dias sem interferência com as quatro juntas | pesquisa | somiaa comportamento coletivo | roda sem tela; medir regiões preferidas, conforto, cooperação e conflito, comparando com um mundo em que ninguém altera nada |
+| V13 | Vida sem LLM: necessidades, percepção, memória, aprendizado simples e acaso com pesos | integrado | comportamento somiaa | já é assim; programar as condições, não os acontecimentos |
 
 ## Processo
 
