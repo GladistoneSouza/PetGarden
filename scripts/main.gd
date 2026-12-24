@@ -2,6 +2,7 @@ extends Control
 # Telas: a galeria de mundinhos e o habitat em tela cheia.
 # Cada mundo existe uma vez só; a galeria mostra uma miniatura ao vivo dele.
 
+const Invention = preload("res://scripts/invention.gd")
 const Collection = preload("res://scripts/collection.gd")
 const World = preload("res://scripts/world.gd")
 const Sounds = preload("res://scripts/sounds.gd")
@@ -354,7 +355,7 @@ func build_habitat() -> void:
 	add_tool(row,"weather","Dia","day",Color("#e2eef7"))
 
 const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
-const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha"}
+const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção"}
 
 # O diário: como nasceu, como é, como está, e o que causou cada mudança.
 func roll_name() -> void:
@@ -430,9 +431,18 @@ func show_diary() -> void:
 	reasons.sort_custom(func(a,b): return absf(pet.diary[a].change)>absf(pet.diary[b].change))
 	if reasons.is_empty():
 		page.add_child(label("Ainda não viveu nada marcante.",15,INK))
-	for why in reasons.slice(0,6):
+	for why in reasons.slice(0,4):
 		var entry = pet.diary[why]
 		page.add_child(label("%s, %d vez%s: %s em %s" % [why.left(1).to_upper()+why.substr(1),entry.times,"" if entry.times==1 else "es",("%+.1f" % (entry.change*100)).replace(".",","),TRAIT_NAMES[entry.trait].to_lower()],14,INK))
+	if not pet.games.is_empty():
+		page.add_child(label("O que inventou",18,INK))
+		var games = pet.games.duplicate()
+		games.sort_custom(func(a,b): return a.joy>b.joy)
+		for g in games.slice(0,3):
+			var level = "domina" if g.skill>=Invention.MASTERED else ("praticando" if g.times>1 else "acabou de inventar")
+			var line = label("%s, %s" % [Invention.title(g),level],14,INK)
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			page.add_child(line)
 	if mind.chances.has(mind.last_choice):
 		var text = label("Última escolha: %s. A chance era de %d%%." % [WISHES[mind.last_choice],roundi(mind.chances[mind.last_choice]*100)],14,INK)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -531,6 +541,8 @@ func enter(id: String) -> void:
 		# Só o mundo aberto faz barulho.
 		world.sound.connect(func(what,pitch): if id==open_id: sounds.play(what,pitch))
 		world.voice.connect(func(feeling): if id==open_id: sounds.speak(id,feeling))
+		# O cenário usa sempre a mesma semente; as escolhas, não: cada dia é um dia.
+		world.rng.randomize()
 		worlds[id] = world
 		opening = ""
 	open_id = id

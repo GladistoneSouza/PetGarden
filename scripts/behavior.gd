@@ -5,16 +5,17 @@ extends RefCounted
 # Ordem das vontades: descansar, cuidar do que precisa dela, pedir comida,
 # reagir ao clima, procurar você, e então brincar, explorar ou fazer graça.
 
+const Invention = preload("res://scripts/invention.gd")
 const SLEEPY = 30
 const RESTED = 90
 const HUNGRY = 45
 
 # Quanto cada criatura puxa para cada lado. Os números são pesos do sorteio.
 const TEMPER = {
-	"spore": {"play":2.4,"explore":1.4,"tour":3.4,"hunt":2.8,"chase":1.0,"quirk":1.3,"wander":0.7,"home":1.0,"seek":0.8},
-	"ember": {"play":3.4,"explore":1.4,"tour":2.8,"perch":2.2,"quirk":1.9,"wander":0.8,"home":1.0,"seek":0.9},
-	"moss": {"build":3.6,"play":5.0,"explore":1.4,"tour":1.3,"chase":1.0,"quirk":2.2,"wander":0.6,"home":1.0,"seek":1.1},
-	"frost": {"play":4.4,"explore":1.6,"tour":2.2,"quirk":2.0,"wander":0.8,"home":1.0,"seek":1.0},
+	"spore": {"play":2.4,"explore":1.4,"tour":3.4,"hunt":2.8,"chase":1.0,"quirk":1.3,"wander":0.7,"invent":2.6,"game":1.5,"home":1.0,"seek":0.8},
+	"ember": {"play":3.4,"explore":1.4,"tour":2.8,"perch":2.2,"quirk":1.9,"wander":0.8,"invent":2.6,"game":1.5,"home":1.0,"seek":0.9},
+	"moss": {"build":3.6,"play":5.0,"explore":1.4,"tour":1.3,"chase":1.0,"quirk":2.2,"wander":0.6,"invent":2.6,"game":1.5,"home":1.0,"seek":1.1},
+	"frost": {"play":4.4,"explore":1.6,"tour":2.2,"quirk":2.0,"wander":0.8,"invent":2.6,"game":1.5,"home":1.0,"seek":1.0},
 }
 # Manias: [truque, duração, frase, balão]
 const QUIRKS = {
@@ -24,7 +25,7 @@ const QUIRKS = {
 	"frost": [["tail",2.4,"está correndo atrás da própria cauda!","star"],["look",2.4,"escutou a neve estalar...","curious"],["sit",3.2,"está sentada, escutando o vento.","note"],["stretch",2.2,"se espreguiçou toda.",""],["roll",1.7,"rolou na neve!","star"],["hop",1.4,"está saltitando na neve fofa!","star"]],
 }
 # Que traço da personalidade puxa cada vontade.
-const LEANING = {"explore":"curious","tour":"curious","hunt":"brave","perch":"brave","chase":"curious","seek":"social","play":"playful","quirk":"playful"}
+const LEANING = {"explore":"curious","tour":"curious","hunt":"brave","perch":"brave","chase":"curious","seek":"social","play":"playful","quirk":"playful","invent":"curious","game":"playful"}
 var recent: Array[String] = []
 # O último sorteio, para o diário mostrar quanto foi vontade e quanto foi acaso.
 var chances: Dictionary = {}
@@ -57,8 +58,14 @@ func decide(world: Node3D) -> Dictionary:
 	for key in LEANING:
 		if pull.has(key):
 			pull[key] *= 0.4+1.2*state.now_feels(LEANING[key])
+	# Inventar puxa mais quem tem pouco repertório ou já domina tudo o que sabe.
+	pull.invent *= Invention.eagerness(state)
+	if state.games.is_empty():
+		pull.game = 0.0
 	if world.swimming:
 		pull.quirk = 0.0
+		pull.invent = 0.0
+		pull.game = 0.0
 	if world.indoors:
 		pull.home = 0.0
 	if pull.has("build") and not world.home.unfinished():
@@ -81,6 +88,14 @@ func decide(world: Node3D) -> Dictionary:
 			var list = QUIRKS[world.id].filter(func(q): return fresh(q[0]))
 			var quirk = list[rng.randi()%list.size()]
 			return remember(quirk[0],{"what":"quirk","quirk":quirk})
+		"invent":
+			var idea = Invention.imagine(rng,state,world.game_kinds())
+			if not idea.is_empty():
+				return {"what":"invent","game":idea}
+		"game":
+			var known = Invention.recall(rng,state)
+			if world.game_kinds().has(known.get("at","")):
+				return {"what":"game","game":known}
 		"chase", "seek", "tour", "hunt", "perch", "home", "build":
 			return {"what":choice}
 	return {"what":"wander"}

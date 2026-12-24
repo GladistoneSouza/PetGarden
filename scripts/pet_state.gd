@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Invention = preload("res://scripts/invention.gd")
+
 const SPECIES = ["spore", "ember", "moss", "frost"]
 const DEFAULT_NAMES = ["Mochi", "Brasa", "Musgo", "Foxy"]
 var species: String = "spore"
@@ -12,6 +14,10 @@ var sleeping: bool = false
 # Quanto gosta de cada objeto do seu mundo, e o que já fez crescer nele.
 var likes: Dictionary = {}
 var grown: Dictionary = {}
+# O que inventou, o gosto por cada movimento e o que já experimentou (invention.gd).
+var games: Array = []
+var taste: Dictionary = {}
+var tried: Array = []
 # Quatro camadas, da mais rápida para a mais lenta:
 #   emoção         segundos   balões e caretas (world.gd)
 #   humor          minutos    mood: some pela metade a cada 5 min
@@ -149,7 +155,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true)}
+	return {"version": 1, "renamed": true, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate()}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -175,6 +181,14 @@ func restore(data: Variant) -> bool:
 	grown = safe_counts(data.get("grown"), 10)
 	nature = safe_traits(data.get("nature"),BORN[species],0.05,0.95)
 	mood = safe_traits(data.get("mood"),{"curious":0.0,"brave":0.0,"social":0.0,"playful":0.0},-MOOD_LIMIT,MOOD_LIMIT)
+	games = Invention.safe_games(data.get("games"))
+	taste = {}
+	if data.get("taste") is Dictionary:
+		for m in Invention.MOVES:
+			var much = data["taste"].get(m)
+			if much is float or much is int:
+				taste[m] = clampf(float(much),0.0,1.0)
+	tried = data["tried"].filter(func(k): return k is String and k.length()<80).slice(-60) if data.get("tried") is Array else []
 	diary = {}
 	if data.get("diary") is Dictionary:
 		for why in data["diary"]:

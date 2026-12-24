@@ -8,6 +8,7 @@ signal changed
 signal sound(what: String, pitch: float)
 signal voice(feeling: String)
 
+const Invention = preload("res://scripts/invention.gd")
 const Model = preload("res://scripts/pet_model.gd")
 const Playthings = preload("res://scripts/playthings.gd")
 const Navigation = preload("res://scripts/navigation.gd")
@@ -123,6 +124,10 @@ var playthings: Node3D
 var subject: Dictionary = {}
 var last_subject: Dictionary = {}
 var praise: float = 0.0
+# Brincadeira inventada em andamento: {game, step, spot, since, fresh}.
+var inventing: Dictionary = {}
+var last_game: Dictionary = {}
+var game_praise: float = 0.0
 var act: float = 0.0
 var hop: float = 0.0
 var home_spot := Vector2.ZERO
@@ -1865,6 +1870,7 @@ func go(p: Vector2, how: String = "walk") -> void:
 	mode = how
 	homeward = false
 	stuck = 0.0
+	inventing = {}
 	plan = {}
 	route = []
 	hunted = {}
@@ -2106,7 +2112,13 @@ func caress() -> bool:
 	petted = petted+1 if petted_left>0 else 1
 	petted_left = 5.0
 	state.live_through("ganhou carinho","social",0.02)
-	if praise>0.0 and not last_subject.is_empty():
+	if game_praise>0.0:
+		# O carinho ensina que aquela invenção é boa.
+		Invention.praise(state,last_game)
+		game_praise = 0.0
+		feel("star")
+		say(state.pet_name+" adorou que você gostou da invenção!")
+	elif praise>0.0 and not last_subject.is_empty():
 		# Carinho logo depois de uma arte ensina: ele passa a preferir aquilo.
 		state.enjoy(last_subject.key,3)
 		praise = 0.0
@@ -2184,6 +2196,11 @@ func think() -> void:
 		go(home.porch())
 		plan = {"trick":"dance","seconds":2.2,"weave":true}
 		return
+	if not inventing.is_empty():
+		if place.distance_to(inventing.spot)<1.5 and clock-inventing.since<60.0:
+			next_move()
+			return
+		inventing = {}
 	if snowy>=1.0:
 		shake_snow()
 		return
@@ -2253,6 +2270,8 @@ func think() -> void:
 			say(state.pet_name+" vai pousar no alto da montanha.")
 		"quirk":
 			do_quirk(idea.quirk)
+		"invent", "game":
+			start_game(idea.game)
 		"nap":
 			feel("sleepy",2.4)
 			toggle_sleep()
@@ -2263,6 +2282,62 @@ func think() -> void:
 			say(state.pet_name+" "+idea.spot[0]+".")
 		_:
 			go(place+Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(1.0,3.8))
+
+# Tipos de objeto perto dos quais dá para brincar em terra firme.
+func game_kinds() -> Array:
+	var kinds = []
+	for o in playthings.list:
+		if Invention.PLACES.has(o.kind) and not kinds.has(o.kind) and height(o.p)>water_level():
+			kinds.append(o.kind)
+	return kinds
+
+func start_game(game: Dictionary) -> void:
+	var near = playthings.list.filter(func(o): return o.kind==game.at and height(o.p)>water_level())
+	near.sort_custom(func(a,b): return place.distance_squared_to(a.p)<place.distance_squared_to(b.p))
+	if near.is_empty():
+		tour()
+		return
+	var o = near[rng.randi()%mini(2,near.size())]
+	var away = (place-o.p).normalized() if place.distance_to(o.p)>0.1 else Vector2.RIGHT
+	go(o.p+away*(o.r+traits.front+0.5))
+	inventing = {"game":game,"step":0,"spot":target,"since":clock,"fresh":game.times==0}
+	if inventing.fresh:
+		feel("curious",2.4)
+		say(state.pet_name+" teve uma ideia...")
+	else:
+		say(state.pet_name+" vai brincar de: "+Invention.title(game)+".")
+
+# Um movimento por vez. No começo se atrapalha; com a prática, sai limpo e mais rápido.
+func next_move() -> void:
+	var game: Dictionary = inventing.game
+	if inventing.step<game.moves.size():
+		var move: String = game.moves[inventing.step]
+		inventing.step += 1
+		var fumble = rng.randf()<0.30*(1.0-game.skill)
+		do_quirk([move,Invention.MOVES[move][0]*lerpf(1.2,0.9,game.skill),"se atrapalhou, mas continuou!" if fumble else Invention.MOVES[move][4]+"!",""])
+		if fumble:
+			slip = 1.1
+		return
+	inventing = {}
+	last_game = game
+	game_praise = 9.0
+	praise = 0.0
+	glance = 2.0
+	wait = 2.4
+	match Invention.finish(state,game):
+		"nova":
+			feel("star",2.4)
+			state.live_through("inventou uma brincadeira","curious",0.01)
+			say(state.pet_name+" inventou: "+Invention.title(game)+"!")
+		"esquecida":
+			say(state.pet_name+" tentou uma coisa nova e não achou graça.")
+		"dominou":
+			feel("star",2.4)
+			state.live_through("dominou uma invenção","playful",0.01)
+			say(state.pet_name+" já faz de olhos fechados: "+Invention.title(game)+"!")
+		_:
+			feel("note")
+	changed.emit()
 
 # Muita neve no pelo: sacode tudo de uma vez.
 func shake_snow() -> void:
@@ -2605,6 +2680,7 @@ func step(delta: float) -> void:
 	update_item(delta)
 	playthings.step(delta)
 	praise = maxf(0.0,praise-delta)
+	game_praise = maxf(0.0,game_praise-delta)
 	glance = maxf(0.0,glance-delta)
 	admire = maxf(0.0,admire-delta)
 	notice_left = maxf(0.0,notice_left-delta)

@@ -3,6 +3,7 @@ extends SceneTree
 const State = preload("res://scripts/pet_state.gd")
 const Collection = preload("res://scripts/collection.gd")
 const World = preload("res://scripts/world.gd")
+const Invention = preload("res://scripts/invention.gd")
 var failures := 0
 var checks := 0
 
@@ -40,6 +41,7 @@ func run() -> void:
 			test_nature()
 			test_collection()
 			test_horns()
+			test_invention()
 		elif part=="app":
 			await test_app()
 		elif part in PARTS:
@@ -69,6 +71,28 @@ func test_horns() -> void:
 		print("INFO: %s horns, cub %.3f, new teenager %.3f" % [id,before,after])
 		check(before>0.3 and after>=before,id+" horns do not shrink when the cub becomes a teenager")
 		m.free()
+
+func test_invention() -> void:
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 5
+	var s = State.new()
+	var praised = State.new()
+	for one in [s,praised]:
+		for n in range(400):
+			var game = Invention.imagine(rng,one,["drift","chime"]) if rng.randf()<Invention.eagerness(one) else {}
+			if game.is_empty():
+				game = Invention.recall(rng,one)
+			if not game.is_empty():
+				Invention.finish(one,game)
+				if one==praised and game.moves.has("sit"):
+					Invention.praise(one,game)
+	check(s.games.size()==Invention.KEEP and s.tried.size()<=60,"inventions stay within the repertoire")
+	check(s.games.any(func(g): return g.parent!=""),"mastered games give rise to variations")
+	check(praised.games.filter(func(g): return g.moves.has("sit")).size()>=3 and Invention.taste_for(praised,"sit")>0.8,"praise shapes what gets invented")
+	var back = State.new()
+	check(back.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and back.games.size()==s.games.size() and back.tried==s.tried and Invention.title(back.games[0])==Invention.title(s.games[0]),"inventions survive saving")
+	check(back.restore({"version":1,"games":[{"moves":["fly"],"at":"moon"},3,{"moves":["hop","roll"],"at":"drift","joy":"x"}],"taste":{"hop":9,"x":1},"tried":7}) and back.games.size()==1 and back.taste.hop==1.0 and back.tried.is_empty(),"broken inventions are ignored")
+	check(back.restore({"version":1}) and back.games.is_empty(),"old saves start without inventions")
 
 func test_state() -> void:
 	var s = State.new()
@@ -166,6 +190,16 @@ func test_world(id: String) -> void:
 		w.visit(o)
 		var ok = until(w,120,func(): return o.stage>before)
 		check(ok,id+" uses "+o.key)
+	# Inventa, pratica e aprende com o carinho, de verdade no mundo.
+	w.weather = "day"
+	w.mode = "idle"
+	s.energy = 90
+	var idea = {"moves":["hop","roll"],"at":w.game_kinds()[0],"parent":"","joy":0.0,"skill":0.0,"times":0}
+	w.start_game(idea)
+	check(until(w,90,func(): return idea.times==1),id+" performs an invention next to "+idea.at)
+	var joy = idea.joy
+	w.caress()
+	check(idea.joy>joy and Invention.taste_for(s,"roll")>0.5,id+" learns from praise after an invention")
 	test_home(w,s)
 	if id=="moss":
 		test_forest(w)

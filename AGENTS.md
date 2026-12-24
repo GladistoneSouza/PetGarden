@@ -1,7 +1,7 @@
 # Para quem for continuar o Pet Garden
 
 Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e planos),
-`docs/ideias.md` (toda ideia recebida, com estado).
+`docs/ideias.md` (toda ideia recebida, com estado), `docs/criatividade.md` (estudo e experimento).
 
 ## Combinados com o dono
 
@@ -12,6 +12,7 @@ Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e p
   rúnica, nunca a mesma fórmula de rosto e anatomia.
 - Brasa é o dragão de fogo; Faísca está guardado para a criatura de trovão. Água e gelo
   são elementos diferentes. O elemento decide o que ela faz; a personalidade vem do vivido.
+- Em 2026-12-24 o dono liberou iniciativa e criatividade neste projeto, com escrita direta na `main`. Continuam valendo os testes antes de publicar e o `validado` só dele.
 - As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
 - Próximos passos: observar a Foxy e o Vale Congelado, pegadas e nevasca, casais e genes, PetWorld.
 

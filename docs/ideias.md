@@ -17,7 +17,7 @@ Adiar pode. Esquecer calado, não.
 
 Uma ideia por linha, com código fixo que nunca é reaproveitado. As etiquetas são
 minúsculas e separadas por espaço, para outro programa (Simon, SOMIAA) ler a tabela.
-Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promove a validado.
+Conferido no código em 2026-12-23, versão 0.12.0. Só o dono do projeto promove a validado.
 
 ## Corpo e fases
 
@@ -85,7 +85,7 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | M02 | Uma noite por mundo e modo contemplativo | integrado | mundo noite | |
 | M03 | Árvores que somem suavemente | integrado | mundo camera | |
 | M04 | Vale Congelado da Foxy, com aurora e geleira | testado | mundo foxy | 0.11.0: vale, lago, geleira, pedras rúnicas e aurora; visual aprovado pelo dono em imagens em 2026-12-24, falta ver no celular |
-| M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | parcial | mundo foxy elementos | esculturas de gelo prontas; pegadas e neve que acumula na 0.11.1, nevasca e lago que racha na 0.11.2 |
+| M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | parcial | mundo foxy elementos | esculturas de gelo prontas; pegadas e neve que acumula na 0.12.1, nevasca e lago que racha depois |
 | M06 | Lago fundo com câmera que mergulha | adiada | mundo mochi camera | volta depois da Foxy |
 | M07 | Marcas que ficam no mundo | parcial | mundo memoria | jardim, casa e tesouros ficam; marcas no chão, não |
 | M08 | Raízes e plantas crescendo onde descansa | parcial | mundo musgo | flores na cama e cobertor de folhas; raízes não |
@@ -95,11 +95,11 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | M12 | Escorregar no lago congelado | testado | mundo foxy | atravessa o lago deslizando e escorrega de vez em quando |
 | M13 | Cavar e mergulhar na neve fofa | testado | mundo foxy | salto de raposa nos montes de neve, e cava tesouros |
 | M14 | Vegetação resistente ao frio: pinheiros nevados e arbustos secos | testado | mundo foxy | pinheiros nevados, arbustos com frutinhas e capim gelado |
-| M15 | Menos branco nos reflexos do gelo | próxima | mundo foxy grafico | 0.11.1 |
-| M16 | Respiração visível no frio | próxima | mundo foxy animacao | 0.11.1 |
+| M15 | Menos branco nos reflexos do gelo | próxima | mundo foxy grafico | 0.12.1 |
+| M16 | Respiração visível no frio | próxima | mundo foxy animacao | 0.12.1 |
 | M17 | Transição gradual entre dia, entardecer e noite | próxima | mundo luz | |
 | M18 | Esconder as bordas do terreno, visíveis na noite do Musgo | adiada | mundo grafico | o dono viu as ilhas de longe e gostou: são terrários flutuantes, e a borda faz parte da identidade; volta só se algum trecho parecer defeito |
-| M19 | Foxy mais bem enquadrada no cartão da galeria | próxima | tela foxy | 0.11.1; a faixa do nome cobre as patas do filhote |
+| M19 | Foxy mais bem enquadrada no cartão da galeria | próxima | tela foxy | 0.12.1; a faixa do nome cobre as patas do filhote |
 | M20 | Efeitos ambientais mais próprios de cada habitat | adiada | mundo | volta depois de M21, para nascerem das propriedades |
 | M21 | Elementos com propriedades: atrito, neve deformável, vento, água, aroma, abrigo, luz | próxima | mundo elementos nucleo | mecanismo comum a todas as criaturas; hoje cada interação é escrita à mão |
 | M22 | Temperatura de verdade em cada ponto do mundo, a primeira propriedade de M21 | próxima | mundo elementos nucleo | hoje a fonte termal, a pedra quente e as tochas só mudam de aparência por 50 a 90 s; o calor do Brasa e o frio da Foxy mexeriam no mesmo número |
@@ -110,7 +110,7 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
 | V01 | Duas criaturas iguais que ficam diferentes pelo que vivem | parcial | comportamento personalidade | medido em 2026-12-24 com quatro Foxys, quase 5 horas simuladas cada: os objetos preferidos divergem, os traços quase não; quem ganhou carinho a cada poucos minutos foi de 0,45 para 0,53 em sociável |
-| V02 | Sorteio diferente a cada abertura do mundo | próxima | comportamento nucleo | `rng.seed = hash(id)` repete a mesma sequência de escolhas; manter a semente fixa só para montar o cenário |
+| V02 | Sorteio diferente a cada abertura do mundo | integrado | comportamento nucleo | 0.12.0; o cenário continua com a semente fixa |
 | V03 | Preferência também por lugares e fenômenos: aurora, neve, companhia, solidão | próxima | comportamento memoria | hoje só se aprende a gostar de objetos |
 | V04 | Percepção de verdade: vento, sons e luz provocam a reação | próxima | comportamento percepcao | hoje "escutou a neve estalar" é uma mania sorteada; depende de M21 |
 | V05 | Orelhas e cauda reagem ao vento e aos sons | próxima | animacao percepcao | com V04 |
@@ -122,6 +122,9 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | V11 | Capacidades diferentes, mesmas leis: Brasa aquece, Foxy resfria, Musgo faz crescer, Mochi move água | próxima | comportamento elementos nucleo | cada uma altera uma propriedade de M21, sem interação escrita par a par |
 | V12 | Sete dias sem interferência com as quatro juntas | pesquisa | somiaa comportamento coletivo | roda sem tela; medir regiões preferidas, conforto, cooperação e conflito, comparando com um mundo em que ninguém altera nada |
 | V13 | Vida sem LLM: necessidades, percepção, memória, aprendizado simples e acaso com pesos | integrado | comportamento somiaa | já é assim; programar as condições, não os acontecimentos |
+| V14 | Inventar brincadeiras: combinar, avaliar, praticar, variar e aprender com o carinho | testado | comportamento criatividade | 0.12.0; estudo, experimento e limites em `criatividade.md` |
+| V15 | Descobrir um uso novo para um objeto, não só brincar ao lado dele | próxima | comportamento criatividade elementos | criatividade que muda as regras; depende de M21 |
+| V16 | Imitar a invenção de outra criatura, com erros: começo de cultura | adiada | comportamento criatividade coletivo | volta com F03 ou M23 |
 
 ## Processo
 
