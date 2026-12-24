@@ -10,8 +10,10 @@ func _initialize() -> void:
 
 func run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	for id in SPOT:
+	for photo in ["spore","ember","moss","spore0","ember0","moss0"]:
+		var id = photo.trim_suffix("0")
 		var s = State.new()
+		s.age = 0.0 if photo!=id else s.ADULT
 		s.species = id
 		var w = World.new()
 		root.add_child(w)
@@ -33,7 +35,7 @@ func run() -> void:
 			w.camera.v_offset = -0.18
 			await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://cards/"+id+".png")
+		root.get_texture().get_image().save_png("res://cards/"+photo+".png")
 		w.queue_free()
 		await process_frame
 	quit()

@@ -52,6 +52,10 @@ func _draw() -> void:
 				draw_arc(c+Vector2(1,0),7,-0.9,0.9,10,ink,2.5,true)
 				if shape=="all":
 					draw_arc(c+Vector2(1,0),12,-0.9,0.9,12,ink,2.5,true)
+		"dice":
+			draw_rect(Rect2(c-Vector2(10,10),Vector2(20,20)),Color("#b9a3dc"))
+			for o in [Vector2(-5,-5),Vector2(5,5),Vector2.ZERO,Vector2(5,-5),Vector2(-5,5)]:
+				draw_circle(c+o,2.2,Color.WHITE)
 		"back":
 			draw_polyline(PackedVector2Array([c+Vector2(5,-9),c+Vector2(-5,0),c+Vector2(5,9)]),ink,3.5,true)
 		"heart":

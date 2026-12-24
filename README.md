@@ -1,4 +1,4 @@
-# Pet Garden — v0.9.0
+# Pet Garden — v0.10.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -22,6 +22,14 @@ Cada push roda os testes, gera dois APKs pelo Gradle (`celular`, arm64, e `pc-wa
 
 Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 
+### Crescer
+
+Todas falam a mesma língua dracônica e rúnica, cada uma com rosto e anatomia próprios. Filhotes viram adolescentes com cerca de 72 horas de vida; o tempo conta com o jogo fechado e cada experiência inédita vale seis horas. A mudança de corpo acontece durante o sono. Depois disso, chifres, runas, asas, pernas e cauda continuam crescendo por alguns dias, em ritmo e lugar próprios de cada espécie. É sempre o mesmo indivíduo: só o modelo muda.
+
+As runas são malhas à parte (`*_rune`), com material próprio: brilham à noite, no carinho e ao usar o elemento. No diário (toque no coração) dá para espiar as duas fases. O dado ao lado do nome sorteia outro.
+
+Biologia das espécies, família e PetWorld: [docs/vida.md](docs/vida.md).
+
 ### Elementos
 
 O elemento decide o que a criatura consegue fazer; a personalidade vem do que ela vive. Água e gelo são elementos diferentes, com corpo, habitat e capacidades próprios.
@@ -31,7 +39,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 | Água | Mochi | pronta |
 | Fogo | Brasa | pronta |
 | Natureza | Musgo | pronta |
-| Gelo e neve | Floco, raposa-dragão branca do Vale Congelado | próxima |
+| Gelo e neve | Foxy, raposa dracônica do Vale Congelado | corpo pronto (filhote e adolescente), mundo a seguir |
 | Trovão | Faísca | nome reservado |
 
 ## Controles

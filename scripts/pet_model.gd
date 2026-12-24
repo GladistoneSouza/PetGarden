@@ -12,6 +12,11 @@ var fly: float = 0.0
 var phase: float = 0.0
 var digging: bool = false
 var kind: String = "spore"
+# Fase da vida: 0 filhote, 1 adolescente. growth vai de 0 a 1 dentro da fase.
+var phase_now: int = 1
+var growth: float = 1.0
+var stem: String = "spore"
+var runes: Array = []
 # Truques: pequenas poses que passam (sentar, bocejar, rolar...).
 var trick: String = ""
 var trick_left: float = 0.0
@@ -34,8 +39,11 @@ var gaze_goal := Vector2.ZERO
 var gaze_wait: float = 0.0
 var mood: float = 0.75
 var glow_material: StandardMaterial3D
+# Pintas dos cogumelos do cenário: acompanham o humor em qualquer fase.
+var dot_material: StandardMaterial3D
 var glow_light: OmniLight3D
 var glow_strength: float = 0.0
+var dot_strength: float = 0.0
 var tuck: float = 0.0
 # -1 soltando o ar, 1 cheio. Só conta quando dorme.
 var breathing: float = 0.0
@@ -182,7 +190,7 @@ func wavy_cap(parent: Node3D, pos: Vector3, radius: float, height: float, rot: V
 		merged.append_from(dot, 0, Transform3D(frame, p))
 	var dots = MeshInstance3D.new()
 	dots.mesh = merged.commit()
-	dots.material_override = glow_material
+	dots.material_override = dot_material if dot_material else glow_material
 	cap.add_child(dots)
 	return cap
 
@@ -269,30 +277,53 @@ func do_trick(name_of: String, seconds: float) -> void:
 	trick_left = seconds
 	trick_time = seconds
 
-func iris_material(inner: Color, outer: Color) -> ShaderMaterial:
+# Cada espécie tem o próprio olhar: a pálpebra é recortada por duas curvas.
+const GAZE = {
+	"baby": [0.99,0.99,0.0,2.0,0.07,0.93,Vector2(0.60,0.64)],
+	# alto, baixo, inclinação, curva, traço, tamanho da íris, pupila (largura, altura)
+	"spore": [0.98,0.98,0.0,2.0,0.10,0.80,Vector2(0.56,0.60)],
+	"ember": [0.80,0.82,0.10,2.4,0.14,0.74,Vector2(0.34,0.62)],
+	"moss": [0.74,0.62,0.30,1.7,0.15,0.70,Vector2(0.44,0.54)],
+	"frost": [0.80,0.60,0.22,2.2,0.18,0.72,Vector2(0.46,0.54)]}
+
+func iris_material(inner: Color, outer: Color, line: Color) -> ShaderMaterial:
 	var shader = Shader.new()
 	shader.code = """
 shader_type spatial;
 render_mode specular_disabled;
 uniform vec4 inner : source_color;
 uniform vec4 outer : source_color;
+uniform vec4 line : source_color;
 uniform vec2 gaze = vec2(0.0);
 uniform float side = 1.0;
+uniform float high = 1.0;
+uniform float low = 1.0;
+uniform float tilt = 0.0;
+uniform float arch = 2.0;
+uniform float lash = 0.1;
+uniform float size = 0.8;
+uniform vec2 pupil = vec2(0.5);
 varying vec3 p;
 void vertex(){ p = VERTEX*2.0; }
 float spot(vec2 q, vec2 c, vec2 r){ return 1.0-smoothstep(0.80,1.0,length((q-c)/r)); }
 void fragment(){
 	vec2 q = vec2(p.x*side,p.y);
-	float r = length(q);
-	vec2 e = q-gaze*vec2(side,1.0);
-	vec3 c = outer.rgb*0.16;
-	float iris = 1.0-smoothstep(0.86,0.94,length(e));
-	c = mix(c,mix(inner.rgb,outer.rgb*0.45,smoothstep(-0.75,0.45,e.y)),iris);
-	c = mix(c,outer.rgb*0.10,1.0-smoothstep(0.50,0.60,length(e*vec2(1.0,0.92))));
-	c += inner.rgb*0.35*spot(e,vec2(0.0,-0.62),vec2(0.44,0.17));
-	c = mix(c,vec3(1.0),spot(q,vec2(-0.26,0.40),vec2(0.29,0.32)));
-	c = mix(c,vec3(1.0),0.9*spot(q,vec2(0.30,-0.34),vec2(0.13,0.14)));
-	c *= 1.0-0.30*smoothstep(0.90,1.0,r);
+	float dome = pow(max(0.0,1.0-pow(abs(q.x),arch)),0.62);
+	float up = high*dome+tilt*q.x-q.y;
+	float down = q.y+low*dome-tilt*q.x;
+	if(up<0.0||down<0.0) discard;
+	vec2 e = (p.xy-gaze-vec2(-0.05*side,(high-low)*0.45))/size;
+	float r = length(e);
+	vec3 c = mix(vec3(1.0,0.985,0.96),vec3(0.62,0.60,0.72),smoothstep(0.55,0.10,up));
+	c = mix(c,outer.rgb*0.18,1.0-smoothstep(0.96,1.02,r));
+	vec3 iris = mix(inner.rgb,outer.rgb*0.5,smoothstep(-0.8,0.55,e.y));
+	iris += inner.rgb*0.35*spot(e,vec2(0.0,-0.62),vec2(0.46,0.20));
+	c = mix(c,iris,1.0-smoothstep(0.84,0.92,r));
+	c = mix(c,outer.rgb*0.08,1.0-smoothstep(0.88,1.0,length(e/pupil)));
+	c = mix(c,vec3(1.0),spot(e,vec2(-0.32,0.36),vec2(0.27,0.29)));
+	c = mix(c,vec3(1.0),0.9*spot(e,vec2(0.34,-0.36),vec2(0.13,0.14)));
+	float lid = lash*(0.75+0.55*smoothstep(-0.3,1.0,q.x));
+	c = mix(line.rgb*0.55,c,smoothstep(lid*0.75,lid,up)*smoothstep(0.045,0.075,down));
 	ALBEDO = c*0.45;
 	EMISSION = c*0.62;
 	ROUGHNESS = 1.0;
@@ -302,20 +333,106 @@ void fragment(){
 	mat.shader = shader
 	mat.set_shader_parameter("inner",inner)
 	mat.set_shader_parameter("outer",outer)
+	mat.set_shader_parameter("line",line)
+	var look_of = GAZE[kind if phase_now==1 else "baby"]
+	for i in range(7):
+		mat.set_shader_parameter(["high","low","tilt","arch","lash","size","pupil"][i],look_of[i])
 	return mat
+
+# Runas: fitas finas coladas na pele, com material próprio que acende e apaga.
+const RUNE = {"spore": Color("#38f0da"), "ember": Color("#ffb51f"), "moss": Color("#f0ee5a"), "frost": Color("#2f7ff5")}
+var flare: float = 0.0
+# -1 bravo, 0 tranquilo, 1 bobo de feliz.
+var mien: float = 0.0
+
+func rune_glow() -> void:
+	glow_material = material(RUNE[kind],0.5)
+	glow_material.emission_enabled = true
+	glow_material.emission = RUNE[kind]
+	glow_material.vertex_color_use_as_albedo = true
+	glow_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+func carved(parent: Node3D, part_name: String, flip: bool = false) -> void:
+	sculpted(parent,part_name,flip)
+	rune_on(parent,part_name+"_rune",flip)
+
+func rune_on(parent: Node3D, part_name: String, flip: bool) -> void:
+	var item = sculpted(parent,part_name,flip)
+	item.material_override = glow_material
+	item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	runes.append(item)
+
+# As runas nascem uma a uma: primeiro a da testa, depois o corpo, por fim a cauda.
+const RUNE_ORDER = ["head","horn","shell","body","arm","leg","tail"]
+func show_runes() -> void:
+	for item in runes:
+		var order = 0
+		for i in range(RUNE_ORDER.size()):
+			if item.mesh.resource_path.contains(RUNE_ORDER[i]+"_rune"):
+				order = i
+		item.visible = growth>=order*0.08
+	grow_parts()
+
+# Cada espécie cresce de um jeito, conforme a vida que leva:
+#   Brasa abre as asas (correntes quentes), Mochi alonga nadadeiras e casco (nado),
+#   Musgo espicha as pernas (atravessa o mato), Foxy enche a cauda (cobertor de neve).
+# Chifres e galhadas crescem em todos.
+var horns: Array[Node3D] = []
+var brows: Array[Node3D] = []
+var shell: Node3D
+var tall: float = 0.0
+var limb_scale := Vector3.ONE
+var wing_scale: float = 1.0
+
+func add_horns(base: Vector3) -> void:
+	for side in [-1,1]:
+		var horn = pivot(head,Vector3(base.x*side,base.y,base.z))
+		var hold = pivot(horn,Vector3(-base.x*side,-base.y,-base.z))
+		if kind=="frost":
+			sculpted(hold,"frost_horn",side<0)
+		else:
+			carved(hold,kind+"_horn",side<0)
+		horns.append(horn)
+
+func grow_parts() -> void:
+	tall = 0.0
+	limb_scale = Vector3.ONE
+	wing_scale = 1.0
+	if phase_now==0:
+		return
+	var g = smoothstep(0.0,1.0,growth)
+	for horn in horns:
+		horn.scale = Vector3.ONE*lerpf(0.48,1.0,g)
+	tail.scale = Vector3.ONE*lerpf(0.72 if kind=="frost" else 0.86,1.0,g)
+	match kind:
+		"ember":
+			wing_scale = lerpf(0.72,1.0,g)
+		"spore":
+			limb_scale = Vector3(lerpf(0.82,1.0,g),1.0,lerpf(0.88,1.0,g))
+			shell.scale = Vector3(lerpf(0.92,1.0,g),lerpf(0.94,1.0,g),lerpf(0.94,1.0,g))
+		"moss":
+			tall = lerpf(0.06,0.27,g)
+			limb_scale.y = (0.34+tall)/0.54
+
+# Tamanho conforme a idade: cresce devagar dentro de cada fase.
+func stature() -> float:
+	return lerpf(0.68,0.82,growth) if phase_now==0 else lerpf(0.94,1.07,growth)
 
 # Olhos, pálpebras e boca, presos nos pontos que o escultor marcou na cabeça.
 func add_face(inner: Color, outer: Color, line: Color, wide: float, tall: float) -> void:
-	var skull = sculpted(head,kind+"_head")
-	sculpted(head,kind+"_mouth")
+	var skull = sculpted(head,stem+"_head")
+	if phase_now==1:
+		rune_on(head,kind+"_head_rune",false)
+	sculpted(head,stem+"_mouth")
 	var at: Vector3 = skull.mesh.get_meta("eye")
 	var out: Vector3 = skull.mesh.get_meta("eye_normal")
 	for side in [-1,1]:
 		var socket = pivot(head,Vector3(at.x*side,at.y,at.z))
 		var facing = Vector3(out.x*side*0.85,out.y*0.5,out.z).normalized()
 		socket.basis = Basis.looking_at(-facing,Vector3.UP)
-		var eye = ellipsoid(socket,Vector3(0,0,-0.015),Vector3(wide,tall,0.15),Color.BLACK)
-		var mat = iris_material(inner,outer)
+		var eye = ellipsoid(socket,Vector3(0,0,-0.022 if phase_now==1 and kind!="spore" else -0.012),Vector3(wide,tall,0.15),Color.BLACK)
+		var mat = iris_material(inner,outer,line)
+		mat.set_shader_parameter("side",float(side))
 		eye.material_override = mat
 		eye.set_meta("dims",eye.scale)
 		eyes.append(eye)
@@ -327,28 +444,25 @@ func add_face(inner: Color, outer: Color, line: Color, wide: float, tall: float)
 		lid.hide()
 		lids.append(lid)
 
+# Tartaruga dracônica das águas: galhada de coral, casco de placas e nadadeiras.
 func build_spore() -> void:
 	accent = Color("#ee2f95")
-	glow_material = material(Color("#a9a3dc"),0.6)
-	glow_material.emission_enabled = true
+	rune_glow()
 	sculpted(creature,"spore_body")
-	wavy_cap(creature,Vector3(0.1,0.98,-0.50),0.66,0.50,Vector3(-0.12,0.3,-0.12),0.6,15)
-	wavy_cap(creature,Vector3(-0.51,0.76,0.0),0.35,0.28,Vector3(0.18,0,0.55),2.1,11)
-	wavy_cap(creature,Vector3(0.51,0.70,0.12),0.30,0.24,Vector3(0.26,0,-0.60),4.0,11)
+	shell = pivot(creature,Vector3(0,0.48,-0.30))
+	carved(pivot(shell,Vector3(0,-0.48,0.30)),"spore_shell")
 	for side in [-1,1]:
 		var arm = pivot(creature,Vector3(side*0.5,0.3,0.34))
 		legs.append(arm)
-		sculpted(arm,"spore_arm",side<0)
-		wavy_cap(arm,Vector3(side*0.36,0.07,0.02),0.19,0.15,Vector3(0.12,0,-side*0.2),1.0+side,8)
-		wavy_cap(arm,Vector3(side*0.60,0.0,-0.12),0.12,0.10,Vector3(0,0,-side*0.25),3.0+side,6)
+		carved(arm,"spore_arm",side<0)
 		var back = pivot(creature,Vector3(side*0.42,0.26,-0.72))
 		legs.append(back)
-		sculpted(back,"spore_leg",side<0)
+		carved(back,"spore_leg",side<0)
 	tail = pivot(creature,Vector3(0,0.36,-0.86))
-	sculpted(tail,"spore_tail")
-	wavy_cap(tail,Vector3(0,0.15,-0.40),0.14,0.12,Vector3(-0.4,0,0),5.0,6)
+	carved(tail,"spore_tail")
 	head = pivot(creature,Vector3(0,0.72,0.66))
-	add_face(Color("#e58cff"),Color("#5b3aa8"),Color("#5d3b83"),0.33,0.38)
+	add_face(Color("#b06be8"),Color("#4b2a96"),Color("#4a2d78"),0.33,0.37)
+	add_horns(Vector3(0.24,0.44,-0.04))
 	add_glow_light(Vector3(0.1,1.75,0.1))
 
 func four_legs() -> void:
@@ -356,30 +470,37 @@ func four_legs() -> void:
 		for z in [0.24,-0.36]:
 			var leg = pivot(creature,Vector3(side*0.27,0.34,z))
 			legs.append(leg)
-			sculpted(leg,kind+"_leg",side<0)
+			sculpted(leg,stem+"_leg",side<0)
 
-# Filhote de dragão das brasas: cabeção, chifres, asinhas e cauda acesa.
+# Dragão das brasas: chifres de basalto, placas, crista de labaredas e asas largas.
 func build_ember() -> void:
 	accent = Color("#c93a3f")
-	glow_material = material(Color("#ffb347"),0.6)
-	glow_material.emission_enabled = true
-	sculpted(creature,"ember_body")
+	rune_glow()
+	carved(creature,"ember_body")
+	sculpted(creature,"ember_chest")
 	four_legs()
 	head = pivot(creature,Vector3(0,1.04,0.26))
-	add_face(Color("#ffd23c"),Color("#b8402a"),Color("#7a2a2a"),0.32,0.37)
+	add_face(Color("#ffc21f"),Color("#c2571a"),Color("#4a161c"),0.33,0.33)
+	add_horns(Vector3(0.26,0.38,-0.06))
+	for side in [-1,1]:
+		var brow = pivot(head,Vector3(side*0.27,0.28,0.42))
+		sculpted(pivot(brow,Vector3(-side*0.27,-0.28,-0.42)),"ember_brow",side<0)
+		brows.append(brow)
 	for side in [-1,1]:
 		var wing = pivot(creature,Vector3(side*0.24,0.76,-0.26))
 		wings.append(wing)
 		wing_mesh(wing,side)
 	tail = pivot(creature,Vector3(0,0.40,-0.44))
-	sculpted(tail,"ember_tail")
-	tail_fire = flame(tail,Vector3(0,0.50,-0.66),Vector2(0.62,0.78))
+	carved(tail,"ember_tail")
+	tail_fire = flame(tail,Vector3(0,0.62,-0.70),Vector2(0.56,0.74))
 	add_glow_light(Vector3(0,1.0,-0.7))
 
-func wing_mesh(parent: Node3D, side: int) -> void:
+func wing_mesh(parent: Node3D, side: int, reach_of: float = 1.0) -> void:
 	# Asa de morcego: dedos curvos e membrana arqueada entre eles.
 	var root = Vector3(0,0,0)
-	var tips = [Vector3(0.42,0.78,-0.10),Vector3(0.92,0.66,-0.26),Vector3(1.04,0.24,-0.36),Vector3(0.78,-0.10,-0.34),Vector3(0.30,-0.18,-0.18)]
+	var tips = [Vector3(0.46,0.92,-0.10),Vector3(1.08,0.80,-0.28),Vector3(1.24,0.28,-0.40),Vector3(0.92,-0.14,-0.38),Vector3(0.34,-0.20,-0.20)]
+	for i in range(tips.size()):
+		tips[i] *= reach_of
 	var tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var steps = 6
@@ -400,7 +521,7 @@ func wing_mesh(parent: Node3D, side: int) -> void:
 				for tri in [[a*r0,a*r1,b*r1],[a*r0,b*r1,b*r0]]:
 					for p in tri:
 						var q = p+Vector3(0,0,-0.10*sin(clampf(p.length(),0,1)*PI))
-						tool.set_color(Color("#d8433f").lerp(Color("#ffc27a"),smoothstep(0.25,1.0,p.length())))
+						tool.set_color(Color("#d9542c").lerp(Color("#ffb04e"),smoothstep(0.25,1.1,p.length())))
 						tool.add_vertex(Vector3(q.x*side,q.y,q.z))
 	tool.index()
 	tool.generate_normals()
@@ -415,34 +536,60 @@ func wing_mesh(parent: Node3D, side: int) -> void:
 		for k in range(1,5):
 			var f = float(k)/4.0
 			var p = Vector3(t.x*side,t.y,t.z)*f+Vector3(0,0,-0.10*sin(clampf(t.length()*f,0,1)*PI))
-			var bone = ellipsoid(parent,(before+p)*0.5,Vector3.ONE,Color("#a82f3a"))
+			var bone = ellipsoid(parent,(before+p)*0.5,Vector3.ONE,Color("#7a1f2a"))
 			var reach = p-before
 			var thick = lerpf(0.085,0.04,f)
 			bone.basis = Basis(Quaternion(Vector3.UP,reach.normalized())).scaled_local(Vector3(thick,reach.length()*1.35,thick))
 			before = p
 
-# Espírito da floresta: orelhas de folha, juba e galhinhos com brotos.
+# Cervo-dragão da floresta: galhada viva, orelhas de folha, dorso de pangolim. Sem asas.
 func build_moss() -> void:
 	accent = Color("#3f9a58")
-	glow_material = material(Color("#e8f59a"),0.6)
-	glow_material.emission_enabled = true
-	sculpted(creature,"moss_body")
+	rune_glow()
+	carved(creature,"moss_body")
 	four_legs()
 	head = pivot(creature,Vector3(0,1.00,0.24))
-	add_face(Color("#c9f25a"),Color("#2f7a45"),Color("#3d5a2c"),0.31,0.37)
+	add_face(Color("#b5dc3c"),Color("#3f7a2c"),Color("#26331c"),0.29,0.27)
+	add_horns(Vector3(0.17,0.42,-0.04))
 	for side in [-1,1]:
-		var ear = pivot(head,Vector3(side*0.42,0.24,-0.10))
-		ear.rotation = Vector3(-0.12,side*0.30,-side*0.95)
+		var ear = pivot(head,Vector3(side*0.38,0.26,-0.10))
+		ear.rotation = Vector3(-0.12,side*0.25,-side*1.22)
 		wings.append(ear)
 		sculpted(ear,"moss_ear",side<0)
-	for i in range(6):
-		var a = float(i)*TAU/6.0
-		petals.append(ellipsoid(head,Vector3(cos(a)*0.12+0.02,0.57,sin(a)*0.12+0.12),Vector3(0.18,0.05,0.12),Color("#fff6e6"),Vector3(0,-a,0.32)))
-	ellipsoid(head,Vector3(0.02,0.59,0.12),Vector3(0.12,0.09,0.12),Color.WHITE).material_override = glow_material
-	for p in [Vector3(-0.31,0.72,-0.30),Vector3(0.33,0.66,-0.38),Vector3(0.03,0.86,-0.40)]:
-		ellipsoid(creature,p,Vector3(0.09,0.09,0.09),Color.WHITE).material_override = glow_material
+	var flower = pivot(head,Vector3(0.02,0.475,0.335))
+	flower.rotation.x = 0.80
+	for i in range(8):
+		var a = float(i)*TAU/8.0
+		petals.append(ellipsoid(flower,Vector3(cos(a)*0.095,0.0,sin(a)*0.095),Vector3(0.14,0.035,0.075),Color("#fff6e6"),Vector3(0,-a,0.18)))
+	ellipsoid(flower,Vector3(0,0.02,0),Vector3(0.09,0.06,0.09),Color("#f2b632"))
 	tail = pivot(creature,Vector3(0,0.42,-0.50))
 	sculpted(tail,"moss_tail")
+	leaf_blanket()
+	add_glow_light(Vector3(0,1.7,0.1))
+
+# Raposa dracônica da nevasca: cauda, orelhas e asas articuladas à parte.
+var ears: Array[Node3D] = []
+func build_frost() -> void:
+	accent = Color("#6f9fe6")
+	rune_glow()
+	carved(creature,"frost_body")
+	four_legs()
+	head = pivot(creature,Vector3(0,1.00,0.24))
+	add_face(Color("#7cc4ff"),Color("#2c5fc0"),Color("#1c2b52"),0.29,0.26)
+	add_horns(Vector3(0.13,0.40,0.04))
+	for side in [-1,1]:
+		var ear = pivot(head,Vector3(side*0.32,0.36,-0.04))
+		ear.rotation = Vector3(0,side*0.25,-side*0.52)
+		ears.append(ear)
+		sculpted(ear,"frost_ear",side<0)
+		var wing = pivot(creature,Vector3(side*0.20,0.80,-0.10))
+		wings.append(wing)
+		sculpted(wing,"frost_wing",side<0)
+	tail = pivot(creature,Vector3(0,0.42,-0.48))
+	carved(tail,"frost_tail")
+	add_glow_light(Vector3(0,1.3,-0.4))
+
+func leaf_blanket() -> void:
 	# Cobertor de folhas para dormir.
 	for i in range(12):
 		var side = float(i%3-1)
@@ -451,7 +598,84 @@ func build_moss() -> void:
 		var leaf = ellipsoid(creature,Vector3(side*0.36,0.92-0.17*absf(side)-0.05*row,-0.02-0.19*row),Vector3(0.52,0.07,0.36),tint,Vector3(-0.22-0.08*row,side*0.35+0.3*sin(i*2.0),-side*0.80))
 		leaf.set_meta("size",leaf.scale)
 		blanket.append(leaf)
+
+# ---- Filhotes: corpo redondo, olhos grandes, ainda sem runas.
+func build_spore_baby() -> void:
+	accent = Color("#ee2f95")
+	glow_material = dot_material
+	sculpted(creature,"spore0_body")
+	wavy_cap(creature,Vector3(0.1,0.98,-0.50),0.66,0.50,Vector3(-0.12,0.3,-0.12),0.6,15)
+	wavy_cap(creature,Vector3(-0.51,0.76,0.0),0.35,0.28,Vector3(0.18,0,0.55),2.1,11)
+	wavy_cap(creature,Vector3(0.51,0.70,0.12),0.30,0.24,Vector3(0.26,0,-0.60),4.0,11)
+	for side in [-1,1]:
+		var arm = pivot(creature,Vector3(side*0.5,0.3,0.34))
+		legs.append(arm)
+		sculpted(arm,"spore0_arm",side<0)
+		wavy_cap(arm,Vector3(side*0.36,0.07,0.02),0.19,0.15,Vector3(0.12,0,-side*0.2),1.0+side,8)
+		wavy_cap(arm,Vector3(side*0.60,0.0,-0.12),0.12,0.10,Vector3(0,0,-side*0.25),3.0+side,6)
+		var back = pivot(creature,Vector3(side*0.42,0.26,-0.72))
+		legs.append(back)
+		sculpted(back,"spore0_leg",side<0)
+	tail = pivot(creature,Vector3(0,0.36,-0.86))
+	sculpted(tail,"spore0_tail")
+	wavy_cap(tail,Vector3(0,0.15,-0.40),0.14,0.12,Vector3(-0.4,0,0),5.0,6)
+	head = pivot(creature,Vector3(0,0.72,0.66))
+	add_face(Color("#e58cff"),Color("#5b3aa8"),Color("#5d3b83"),0.33,0.38)
+	add_glow_light(Vector3(0.1,1.75,0.1))
+
+func build_ember_baby() -> void:
+	accent = Color("#c93a3f")
+	glow_material = dot_material
+	sculpted(creature,"ember0_body")
+	four_legs()
+	head = pivot(creature,Vector3(0,1.04,0.26))
+	add_face(Color("#ffd23c"),Color("#b8402a"),Color("#7a2a2a"),0.32,0.37)
+	for side in [-1,1]:
+		var wing = pivot(creature,Vector3(side*0.24,0.76,-0.26))
+		wings.append(wing)
+		wing_mesh(wing,side,0.82)
+	tail = pivot(creature,Vector3(0,0.40,-0.44))
+	sculpted(tail,"ember0_tail")
+	tail_fire = flame(tail,Vector3(0,0.50,-0.66),Vector2(0.62,0.78))
+	add_glow_light(Vector3(0,1.0,-0.7))
+
+func build_moss_baby() -> void:
+	accent = Color("#3f9a58")
+	glow_material = dot_material
+	sculpted(creature,"moss0_body")
+	four_legs()
+	head = pivot(creature,Vector3(0,1.00,0.24))
+	add_face(Color("#c9f25a"),Color("#2f7a45"),Color("#3d5a2c"),0.31,0.37)
+	for side in [-1,1]:
+		var ear = pivot(head,Vector3(side*0.42,0.24,-0.10))
+		ear.rotation = Vector3(-0.12,side*0.30,-side*0.95)
+		wings.append(ear)
+		sculpted(ear,"moss0_ear",side<0)
+	for i in range(6):
+		var a = float(i)*TAU/6.0
+		petals.append(ellipsoid(head,Vector3(cos(a)*0.12+0.02,0.57,sin(a)*0.12+0.12),Vector3(0.18,0.05,0.12),Color("#fff6e6"),Vector3(0,-a,0.32)))
+	ellipsoid(head,Vector3(0.02,0.59,0.12),Vector3(0.12,0.09,0.12),Color.WHITE).material_override = glow_material
+	for p in [Vector3(-0.31,0.72,-0.30),Vector3(0.33,0.66,-0.38),Vector3(0.03,0.86,-0.40)]:
+		ellipsoid(creature,p,Vector3(0.09,0.09,0.09),Color.WHITE).material_override = glow_material
+	tail = pivot(creature,Vector3(0,0.42,-0.50))
+	sculpted(tail,"moss0_tail")
+	leaf_blanket()
 	add_glow_light(Vector3(0,1.7,0.1))
+
+func build_frost_baby() -> void:
+	accent = Color("#6f9fe6")
+	glow_material = dot_material
+	sculpted(creature,"frost0_body")
+	four_legs()
+	head = pivot(creature,Vector3(0,1.00,0.24))
+	add_face(Color("#7cc4ff"),Color("#2c5fc0"),Color("#26365e"),0.32,0.37)
+	for side in [-1,1]:
+		var ear = pivot(head,Vector3(side*0.34,0.38,-0.04))
+		ears.append(ear)
+		sculpted(ear,"frost0_ear",side<0)
+	tail = pivot(creature,Vector3(0,0.42,-0.46))
+	sculpted(tail,"frost0_tail")
+	add_glow_light(Vector3(0,1.3,-0.4))
 
 # A flor da cabeça troca de cor a cada noite bem dormida.
 func bloom(turn: int) -> void:
@@ -495,20 +719,24 @@ func add_glow_light(pos: Vector3) -> void:
 	glow_light.position = pos
 	creature.add_child(glow_light)
 
-func build(id: String) -> void:
+func build(id: String, phase_of: int = 1, grown_up: float = 1.0) -> void:
 	if is_instance_valid(creature):
 		remove_child(creature)
 		creature.queue_free()
-	for list in [eyes,legs,wings,lids]:
+	for list in [eyes,legs,wings,lids,ears,petals,blanket,runes,horns,brows]:
 		list.clear()
 	tail_fire = null
 	tuck = 1.0 if sleeping else 0.0
 	kind = id
+	phase_now = phase_of
+	growth = grown_up
+	stem = kind+("0" if phase_now==0 else "")
+	if dot_material == null:
+		dot_material = material(Color("#a9a3dc"),0.6)
+		dot_material.emission_enabled = true
 	creature = pivot(self,Vector3.ZERO)
-	match id:
-		"ember": build_ember()
-		"moss": build_moss()
-		_: build_spore()
+	call("build_"+id+("_baby" if phase_now==0 else ""))
+	show_runes()
 	remember_pose()
 
 func react(what: String) -> void:
@@ -534,10 +762,12 @@ func _process(delta: float) -> void:
 	elif pose=="hop":
 		jump += absf(sin(k*PI*3.0))*0.32
 	jump += absf(sin(phase))*0.05*gait*(1.0-maxf(swim,fly))
-	creature.position.y = jump - (0.08 if kind=="spore" else 0.0) - (0.14*tuck if kind!="spore" else 0.0)
-	var tilt = sin(phase)*0.05*gait
+	creature.position.y = jump - (0.08 if kind=="spore" else 0.0) - (0.14*tuck if kind!="spore" else 0.0) + tall*(1.0-tuck)
+	# Filhote anda gingando e tropeça; adolescente já tem o passo firme.
+	var clumsy = 1.0-growth*0.5 if phase_now==0 else 0.0
+	var tilt = sin(phase)*(0.05+0.08*clumsy)*gait
 	var lean = 0.18*fly
-	var nose = 0.0
+	var nose = 0.45*clumsy*gait*smoothstep(0.965,1.0,sin(elapsed*0.8))
 	match pose:
 		"sit","beg","stars":
 			lean -= (0.10 if kind=="spore" else 0.30)*ease_now
@@ -605,7 +835,7 @@ func _process(delta: float) -> void:
 		var side = signf(home.x)
 		var front = home.z>0
 		leg.position = home.lerp(home*Vector3(0.62,0.85,0.72),tuck)
-		leg.scale = Vector3.ONE*lerpf(1.0,0.72,tuck)
+		leg.scale = limb_scale*lerpf(1.0,0.72,tuck)
 		var stride = sin(phase+(0.0 if front==(side>0) else PI))
 		leg.rotation = Vector3.ZERO
 		if kind=="spore":
@@ -633,6 +863,25 @@ func _process(delta: float) -> void:
 			wing.rotation = rest+Vector3(0,0,side*(flap-0.45*tuck))
 		else:
 			wing.rotation = rest+Vector3(0,0,side*(wave*0.05-0.35*tuck+sin(elapsed*11.0)*0.12*excitement))
+	for ear in ears:
+		var side = signf(ear.position.x)
+		ear.rotation.z = -side*(0.52+0.55*tuck+0.10*sin(elapsed*1.3+side)*(1.0-tuck)+0.25*smoothstep(0.93,1.0,sin(elapsed*0.9+side*0.4)))
+	for wing in wings:
+		if kind=="ember":
+			wing.scale = Vector3.ONE*wing_scale
+	# O rosto segue a emoção, não a idade: bravo só quando cospe fogo ou ruge.
+	if phase_now==1:
+		var fierce = clampf(flare*1.4,0.0,1.0)
+		mien = lerpf(mien,1.0 if glad or excitement>0.2 else -fierce,minf(delta*8.0,1.0))
+		var silly = maxf(0.0,sin(elapsed*0.37+1.0)-0.75)*4.0*(1.0-fierce)
+		for brow in brows:
+			var side = signf(brow.position.x)
+			brow.position.y = 0.285+0.055*maxf(mien,0.0)-0.030*maxf(-mien,0.0)+(0.055*silly if side>0 else 0.0)
+			brow.rotation.z = side*(-0.10-0.16*maxf(mien,0.0)+0.40*maxf(-mien,0.0))
+		var base = GAZE[kind]
+		for eye in eyes:
+			eye.material_override.set_shader_parameter("high",base[0]+0.12*maxf(mien,0.0)-0.20*maxf(-mien,0.0))
+			eye.material_override.set_shader_parameter("tilt",base[2]-0.06*maxf(mien,0.0)+0.16*maxf(-mien,0.0))
 	var head_home: Vector3 = head.get_meta("home")
 	var rest_offset = Vector3(0,-0.13,-0.16) if kind=="spore" else Vector3(0,-0.30,0.12)
 	head.position = head_home+rest_offset*tuck
@@ -645,14 +894,32 @@ func _process(delta: float) -> void:
 		var fire_size = (0.55 if sleeping else lerpf(0.75,1.15,mood))+0.25*excitement
 		tail_fire.scale = Vector3(0.62,0.78,1.0)*fire_size
 		tail_fire.material_override.set_shader_parameter("tint",Color("#7a4dff").lerp(Color("#ff5a14"),clampf((mood-0.35)/0.3,0,1)))
-	if glow_material:
+	if dot_material:
 		var tone = mood_color(mood)
 		var target = lerpf(0.02,0.34,mood)+0.05*sin(elapsed*1.8)+(0.25 if kind=="ember" else 0.0)
 		target = maxf(target,night*(0.7+0.2*sin(elapsed*1.2)))
 		if action=="pet" or action=="play":
 			target += excitement*0.7
+		dot_strength = lerpf(dot_strength,target,minf(delta*5.0,1.0))
+		dot_material.albedo_color = Color("#b3addf").lerp(tone,0.6) if kind!="ember" else Color("#ff9a3c").lerp(tone,0.4)
+		dot_material.emission = dot_material.emission.lerp(tone,minf(delta*4.0,1.0))
+		dot_material.emission_energy_multiplier = dot_strength
+		if phase_now==0:
+			glow_light.light_color = dot_material.emission
+			glow_light.light_energy = dot_strength*lerpf(0.35,0.9,night)
+	if glow_material and phase_now==1:
+		# A runa tem a cor da espécie; o humor puxa o tom de leve e manda na força.
+		var tone: Color = RUNE[kind].lerp(mood_color(mood),0.40*clampf((0.6-mood)/0.4,0.0,1.0))
+		flare = maxf(0.0,flare-delta*0.7)
+		var target = lerpf(0.10,0.62,mood)+0.10*sin(elapsed*1.8)
+		target = maxf(target,night*(0.95+0.25*sin(elapsed*1.2)))
+		if sleeping:
+			target = 0.35+0.22*breathing
+		if action=="pet" or action=="play":
+			target += excitement*0.7
+		target += flare*1.6
 		glow_strength = lerpf(glow_strength,target,minf(delta*5.0,1.0))
-		glow_material.albedo_color = Color("#b3addf").lerp(tone,0.6) if kind!="ember" else Color("#ff9a3c").lerp(tone,0.4)
+		glow_material.albedo_color = tone
 		glow_material.emission = glow_material.emission.lerp(tone,minf(delta*4.0,1.0))
 		glow_material.emission_energy_multiplier = glow_strength
 		glow_light.light_color = glow_material.emission

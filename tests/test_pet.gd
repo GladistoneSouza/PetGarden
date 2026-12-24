@@ -381,6 +381,58 @@ func test_app() -> void:
 		await process_frame
 	await process_frame
 	await process_frame
+	var elder = app.State.new() if "State" in app else preload("res://scripts/pet_state.gd").new()
+	check(elder.life_phase()==0 and elder.growth()==0.0,"newborns are cubs")
+	elder.grow_older(1000.0)
+	elder.grow_older(1000.0+36.0*3600.0)
+	check(absf(elder.age-36.0)<0.01 and elder.life_phase()==0,"age counts real hours, even with the game closed")
+	elder.grow_older(500.0)
+	check(absf(elder.age-36.0)<0.01,"a clock set back does not rejuvenate")
+	var slow_growth = elder.growth()
+	elder.live_through("teste","curious",0.001)
+	check(elder.growth()>slow_growth,"new experiences speed up growing")
+	elder.grow_older(500.0+40.0*3600.0)
+	check(elder.life_phase()==1,"cubs become teenagers")
+	var copy = preload("res://scripts/pet_state.gd").new()
+	copy.restore(JSON.parse_string(JSON.stringify(elder.snapshot())))
+	check(absf(copy.age-elder.age)<0.01 and copy.life_phase()==1,"age survives saving")
+	var veteran = elder.snapshot()
+	veteran.erase("age")
+	veteran.erase("seen")
+	copy.restore(veteran)
+	check(copy.life_phase()==1,"pets from before 0.10 arrive as teenagers")
+	var kid = app.worlds.spore
+	check(kid.model.phase_now==0 and kid.model.runes.is_empty(),"cubs have no runes")
+	kid.state.age = 80.0
+	kid.check_growth()
+	check(kid.model.phase_now==0,"nobody changes body while awake")
+	kid.model.sleeping = true
+	kid.model.tuck = 1.0
+	kid.check_growth()
+	check(kid.model.phase_now==1 and kid.model.runes[0].mesh!=null and kid.state.diary.has("virou adolescente"),"falls asleep a cub, wakes up a teenager")
+	var lit = kid.model.runes.filter(func(r): return r.visible).size()
+	kid.state.age = 336.0
+	kid.check_growth()
+	check(lit<kid.model.runes.size() and kid.model.runes.all(func(r): return r.visible),"runes appear one by one")
+	var stubs = kid.model.horns[0].scale.x
+	kid.model.growth = 0.0
+	kid.model.grow_parts()
+	check(kid.model.horns[0].scale.x<stubs*0.6,"horns grow little by little")
+	kid.model.build("moss",1,0.0)
+	var low = kid.model.tall
+	kid.model.build("moss",1,1.0)
+	check(kid.model.tall>low,"each species grows in its own way")
+	kid.model.build("frost",0)
+	kid.model.build("frost",1)
+	check(kid.model.ears.size()==2 and kid.model.horns.size()==2,"the fox has cub and teenage bodies")
+	kid.preview(0)
+	check(kid.model.phase_now==0 and kid.state.life_phase()==1,"previewing a phase does not change the age")
+	kid.model.sleeping = false
+	kid.grow_model()
+	app.roll_name()
+	check(app.collection.pets.spore.pet_name!="Mochi" and app.collection.pets.spore.pet_name in kid.state.NAMES.spore,"dice draws another name")
+	app.name_edit.text = "Mochi"
+	app.commit_name()
 	app.show_diary()
 	check(app.diary!=null,"diary opens")
 	app.diary.pressed.emit()

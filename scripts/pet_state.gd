@@ -34,6 +34,40 @@ var mood: Dictionary = {"curious":0.0,"brave":0.0,"social":0.0,"playful":0.0}
 # Diário: para cada motivo, quantas vezes aconteceu e quanto mudou o traço.
 var diary: Dictionary = {}
 
+# Idade em horas de verdade (conta com o jogo fechado). Cada experiência inédita
+# amadurece mais seis horas: quem vive mais coisas cresce mais cedo.
+const PHASES = ["Filhote","Adolescente"]
+const TEEN = 72.0
+const ADULT = 336.0
+const LESSON = 6.0
+var age: float = 0.0
+var seen: float = 0.0
+
+func grow_older(now: float) -> void:
+	# Relógio que volta para trás não rejuvenesce ninguém.
+	if seen>0.0 and now>seen:
+		age += (now-seen)/3600.0
+	seen = now
+
+func maturity() -> float:
+	return age+LESSON*diary.size()
+
+func life_phase() -> int:
+	return 1 if maturity()>=TEEN else 0
+
+func growth() -> float:
+	var m = maturity()
+	return clampf(m/TEEN if m<TEEN else (m-TEEN)/(ADULT-TEEN),0.0,1.0)
+
+const NAMES = {
+	"spore": ["Mochi","Pérola","Coral","Maré","Jujuba","Búzio","Garoa","Lótus","Alga","Bolha","Ametista","Riacho"],
+	"ember": ["Brasa","Âmbar","Centelha","Magma","Fagulha","Rubi","Carvão","Cinábrio","Pimenta","Vesúvio","Fênix","Canela"],
+	"moss": ["Musgo","Avelã","Broto","Samambaia","Jacarandá","Hera","Sálvia","Ipê","Trevo","Oliva","Cedro","Jade"]}
+
+func random_name() -> String:
+	var others = NAMES[species].filter(func(n): return n!=pet_name)
+	return others[randi()%others.size()]
+
 func live_through(why: String, trait_name: String, amount: float) -> void:
 	mood[trait_name] = clampf(mood[trait_name]+amount*MOOD_GAIN,-MOOD_LIMIT,MOOD_LIMIT)
 	if not diary.has(why):
@@ -84,6 +118,7 @@ func interact(action: String) -> bool:
 	return true
 
 func tick() -> void:
+	grow_older(Time.get_unix_time_from_system())
 	if sleeping:
 		energy = mini(100, energy + 4)
 	else:
@@ -106,7 +141,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true)}
+	return {"version": 1, "renamed": true, "age": age, "seen": seen, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true)}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -123,6 +158,11 @@ func restore(data: Variant) -> bool:
 	energy = safe_int(data.get("energy"), 80, 100)
 	bond = safe_int(data.get("bond"), 0, 1000000000)
 	sleeping = data.get("sleeping", false) == true
+	# Quem já vivia aqui antes de existir idade chega adolescente.
+	var years = data.get("age",TEEN)
+	age = clampf(float(years),0.0,1000000.0) if years is float or years is int else TEEN
+	var last = data.get("seen",0.0)
+	seen = maxf(0.0,float(last)) if last is float or last is int else 0.0
 	likes = safe_counts(data.get("likes"), 50)
 	grown = safe_counts(data.get("grown"), 10)
 	nature = safe_traits(data.get("nature"),BORN[species],0.05,0.95)

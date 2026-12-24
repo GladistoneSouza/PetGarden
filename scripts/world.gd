@@ -152,6 +152,31 @@ var was_diving: bool = false
 var was_soaring: bool = false
 var hop_beat: int = 0
 
+# O corpo da fase atual. Só muda de fase enquanto dorme: adormece filhote, acorda maior.
+func grow_model() -> void:
+	model.build(id,state.life_phase(),state.growth())
+	model.scale = Vector3.ONE*traits.scale*model.stature()
+	model.bloom(int(state.grown.get("florada",0)))
+
+# Só para olhar: mostra outra fase sem mexer na idade.
+func preview(phase: int) -> void:
+	model.build(id,phase,1.0)
+	model.scale = Vector3.ONE*traits.scale*model.stature()
+	model.bloom(int(state.grown.get("florada",0)))
+	model.react("play")
+
+func check_growth() -> void:
+	if state.life_phase()==model.phase_now:
+		if state.growth()>model.growth:
+			model.growth = state.growth()
+			model.scale = Vector3.ONE*traits.scale*model.stature()
+			model.show_runes()
+	elif state.life_phase()>model.phase_now and model.sleeping and model.tuck>0.95:
+		grow_model()
+		model.flare = 1.5
+		state.live_through("virou adolescente","brave",0.01)
+		say(state.pet_name+" cresceu! As runas começaram a aparecer.")
+
 func prepare(species: String, pet_state: RefCounted) -> Array:
 	id = species
 	state = pet_state
@@ -163,8 +188,7 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 		model = Model.new()
 		add_child(model)
 		model.sleeping = state.sleeping
-		model.build(id)
-		model.scale = Vector3.ONE*traits.scale
+		grow_model()
 		model.bloom(int(state.grown.get("florada",0)))
 		build_light()]
 	for part in range(6):
@@ -1609,6 +1633,7 @@ func say(text: String) -> void:
 	happened.emit(text)
 
 func refresh() -> void:
+	check_growth()
 	model.sleeping = mode=="sleep"
 	model.mood = state.happiness/100.0
 
@@ -2502,6 +2527,8 @@ func listen(delta: float, h: float) -> void:
 		sound.emit("flap",1.0)
 	if breath.emitting and not was_fire:
 		sound.emit("fire",1.3 if sneeze_left>0.0 else 1.0)
+	if breath.emitting:
+		model.flare = 1.0
 	was_fire = breath.emitting
 	if (diving>0.0)!=was_diving:
 		was_diving = diving>0.0

@@ -187,6 +187,9 @@ func full_child(node: Control) -> Control:
 	add_child(node)
 	return full(node)
 
+func card_photo(id: String) -> Texture2D:
+	return load("res://cards/"+id+("0" if collection.pets[id].life_phase()==0 else "")+".png")
+
 func make_card(id: String) -> Control:
 	var card = Panel.new()
 	card.custom_minimum_size = Vector2(0,212)
@@ -195,7 +198,7 @@ func make_card(id: String) -> Control:
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	var picture = TextureRect.new()
 	# Foto parada: o mundo só acorda quando você entra.
-	picture.texture = load("res://cards/"+id+".png")
+	picture.texture = card_photo(id)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -232,7 +235,7 @@ func make_card(id: String) -> Control:
 	hit.pressed.connect(func(): enter(id))
 	card.add_child(hit)
 	full(hit)
-	cards[id] = {"name":pet_name,"bond":bond,"button":hit}
+	cards[id] = {"name":pet_name,"bond":bond,"button":hit,"picture":picture}
 	return card
 
 func show_gallery() -> void:
@@ -270,6 +273,9 @@ func build_habitat() -> void:
 	quiet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	quiet.offset_top = -92
 	quiet.offset_bottom = -60
+	quiet.offset_left = 0
+	quiet.offset_right = 0
+	quiet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	habitat_margin = margins(14)
 	habitat.add_child(habitat_margin)
 	full(habitat_margin)
@@ -297,6 +303,15 @@ func build_habitat() -> void:
 	name_edit.text_submitted.connect(func(_v): name_edit.release_focus())
 	name_edit.focus_exited.connect(commit_name)
 	top.add_child(name_edit)
+	# Sorteio de nome, para quem não quiser escolher.
+	var dice = Button.new()
+	dice.flat = true
+	dice.focus_mode = Control.FOCUS_NONE
+	dice.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	dice.offset_left = -48
+	dice.pressed.connect(roll_name)
+	name_edit.add_child(dice)
+	dice.add_child(full(Glyph.new("dice")))
 	var badge = PanelContainer.new()
 	badge.add_theme_stylebox_override("panel",box(Color(1,1,1,0.88),26,8))
 	top.add_child(badge)
@@ -350,6 +365,11 @@ const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho
 const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha"}
 
 # O diário: como nasceu, como é, como está, e o que causou cada mudança.
+func roll_name() -> void:
+	sounds.play("tap")
+	name_edit.text = collection.pets[open_id].random_name()
+	commit_name()
+
 func show_diary() -> void:
 	sounds.play("tap")
 	var pet = worlds[open_id].state
@@ -378,6 +398,28 @@ func show_diary() -> void:
 	page.add_theme_constant_override("separation",8)
 	sheet.add_child(page)
 	page.add_child(label("Diário de "+pet.pet_name,22,INK))
+	var days = pet.age/24.0
+	var stage_text = "%s, %s" % [pet.PHASES[pet.life_phase()],"menos de um dia" if days<1.0 else "%d dia%s" % [int(days),"" if int(days)==1 else "s"]]
+	if pet.life_phase()==0:
+		stage_text += ". %d%% do caminho para adolescente" % roundi(pet.growth()*100)
+	page.add_child(label(stage_text,15,MUTED))
+	var phases = HBoxContainer.new()
+	page.add_child(phases)
+	for i in range(pet.PHASES.size()):
+		var b = Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 44
+		skin(b,Color("#e9e0f5"),14)
+		var caption = label("Ver "+pet.PHASES[i].to_lower(),15,INK)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.add_child(full(caption))
+		b.pressed.connect(func():
+			worlds[open_id].preview(i)
+			diary.queue_free()
+			diary = null)
+		phases.add_child(b)
 	for key in TRAIT_NAMES:
 		page.add_child(label("%s: nasceu %d, hoje %d" % [TRAIT_NAMES[key],roundi(pet.BORN[open_id][key]*100),roundi(pet.nature[key]*100)],15,INK))
 		var bar = ProgressBar.new()
@@ -405,7 +447,7 @@ func show_diary() -> void:
 		page.add_child(text)
 	page.add_child(label("Versão "+str(ProjectSettings.get_setting("application/config/version"))+". Toque para fechar.",13,Color("#7d7690")))
 	for item in page.get_children():
-		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item.mouse_filter = Control.MOUSE_FILTER_IGNORE if item!=phases else Control.MOUSE_FILTER_PASS
 
 func add_meter(parent: Control, key: String, title: String, col: Color) -> void:
 	var stack = VBoxContainer.new()
@@ -482,7 +524,7 @@ func enter(id: String) -> void:
 	sounds.play("open")
 	if not worlds.has(id):
 		opening = id
-		curtain_picture.texture = load("res://cards/"+id+".png")
+		curtain_picture.texture = card_photo(id)
 		curtain_label.text = "Acordando "+collection.pets[id].pet_name+"..."
 		curtain_bar.value = 0.0
 		curtain.show()
@@ -664,6 +706,8 @@ func persist() -> void:
 func refresh() -> void:
 	for id in cards:
 		cards[id].name.text = collection.pets[id].pet_name
+		if cards[id].has("picture"):
+			cards[id].picture.texture = card_photo(id)
 		cards[id].bond.text = str(collection.pets[id].bond)
 	for id in worlds:
 		worlds[id].refresh()
