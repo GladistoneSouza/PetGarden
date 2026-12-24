@@ -128,6 +128,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V17 | Umidade e solo fértil, para Musgo e Mochi também terem o que descobrir | próxima | comportamento elementos | mesma mecânica do calor |
 | V18 | Água que congela e derrete, vapor, neve que some perto do fogo | próxima | mundo elementos | consequência visível de M22 |
 | V19 | Seguir o próprio rastro, para as trilhas se reforçarem | adiada | comportamento elementos coletivo | testado na 0.13.1 sem efeito claro e retirado; volta com várias criaturas no mesmo mundo, em M23 |
+| V20 | Mesma ação, resultado diferente conforme o chão: a bola desliza no gelo e para na neve, e a criatura descobre a diferença | próxima | comportamento criatividade elementos | exige bola com atrito por tipo de chão; o aprendizado reaproveita `discovery.gd`, e outra criatura copiar é V16 |
 
 ## Processo
 
