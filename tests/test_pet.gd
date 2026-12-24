@@ -125,6 +125,21 @@ func test_world(id: String) -> void:
 		longest = maxf(longest,w.stuck if w.mode in ["walk","visit"] else 0.0)
 		if not w.inside(w.place,0.92) or is_nan(w.height_now) or w.height_now<w.height(w.place)-0.35:
 			safe = false
+	# Parado mesmo: sem andar, sem brincar e sem nenhum truque.
+	var still = 0
+	var awake = 0
+	var did = {}
+	w.happened.connect(func(text): did[text] = true)
+	for i in range(12000):
+		w.step(0.05)
+		w.model._process(0.05)
+		s.energy = 80
+		if w.mode!="sleep":
+			awake += 1
+			if w.mode=="idle" and w.model.trick_left<=0.0 and w.model.reaction<=0.0 and w.spin_left<=0.0:
+				still += 1
+	print("INFO: %s idle %d%% of the time, %d different moments in 10 min" % [id,100*still/maxi(awake,1),did.size()])
+	check(awake>6000 and still<awake*0.35 and did.size()>=20,id+" keeps busy")
 	check(safe,id+" stays on its island for 30 minutes")
 	check(modes.has("walk") and modes.has("perform") and modes.has("idle"),id+" explores and plays on its own")
 	check(longest<39.0,id+" never gets stuck (longest trip %.1fs)" % longest)
@@ -154,6 +169,23 @@ func test_world(id: String) -> void:
 		w.weather = "rain"
 		w.step(0.05)
 		check(not plant.wilted,"rain waters plants")
+	w.mode = "idle"
+	w.weather = "day"
+	w.wait = 0.05
+	s.energy = 80
+	s.fullness = 35
+	w.mind.recent.clear()
+	var asked = {}
+	w.happened.connect(func(text): asked["beg"] = asked.get("beg",false) or text.contains("fome"))
+	check(until(w,60,func(): return asked.get("beg",false)),id+" asks for food when hungry")
+	s.fullness = 80
+	w.mode = "idle"
+	w.place = w.nav.free_spot(Vector2(-3.0,3.4))
+	w.step(0.05)
+	for i in range(4):
+		w.caress()
+	check(w.model.trick=="roll",id+" rolls over after lots of petting")
+	w.model.trick_left = 0.0
 	w.mode = "idle"
 	w.wait = 0.1
 	s.energy = 28

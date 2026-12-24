@@ -1,4 +1,4 @@
-# Pet Garden — v0.4.0
+# Pet Garden — v0.5.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -41,6 +41,12 @@ Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 - `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas e o save.
 - `scripts/glyph.gd`: ícones desenhados em código.
 
+### Vida própria
+
+`behavior.gd` sorteia a próxima vontade com pesos por criatura (`TEMPER`): brincar, explorar, perseguir borboletas, procurar você, passear ou fazer uma mania (`QUIRKS`). Fome, sono, chuva e noite mudam as escolhas, o vínculo aumenta a vontade de ficar perto, e uma memória curta evita repetição. Os testes medem que cada uma fica parada menos de 35% do tempo. Hoje são cerca de 18%.
+
+As poses curtas (sentar, rolar, espreguiçar, espirrar...) ficam em `do_trick`, no `pet_model.gd`, e os balões em `emotes/`.
+
 ### Personalidade adaptativa
 
 Cada criatura guarda quanto gosta de cada objeto (`likes`). Brincar soma 1; carinho até 9 segundos depois soma mais 3. Ao decidir sozinha, ela sorteia com peso `1 + min(4, gosto × 0,35)`. É simples, observável e testável.
@@ -55,6 +61,8 @@ Cada criatura guarda quanto gosta de cada objeto (`likes`). Brincar soma 1; cari
 5. `main.gd`: id em `ORDER`.
 
 ### Desempenho
+
+Se a taxa cair de 40 quadros por segundo por alguns segundos, `main.gd` reduz a qualidade em até três níveis (resolução 3D, suavização e sombras).
 
 O cenário parado de cada ilha é unido em poucas malhas (`bake_static`), os mundos carregam um por quadro, e com um habitat aberto os outros pausam.
 

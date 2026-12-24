@@ -70,8 +70,8 @@ func ready_for(o: Dictionary) -> bool:
 	return accepts(o) and o.stage<KINDS[o.kind].steps
 
 # Escolhe com o que brincar: tudo tem chance, mas os favoritos têm mais.
-func pick(rng: RandomNumberGenerator) -> Dictionary:
-	var pool = list.filter(ready_for)
+func pick(rng: RandomNumberGenerator, tired_of: Array = []) -> Dictionary:
+	var pool = list.filter(func(o): return ready_for(o) and not tired_of.has(o.key))
 	# Mesmo pronto, um objeto querido ainda recebe visitas.
 	if pool.is_empty():
 		pool = list.filter(accepts)
@@ -179,7 +179,7 @@ func show_object(o: Dictionary) -> void:
 	for i in range(o.flames.size()):
 		var f = o.flames[i]
 		f.visible = o.shown>0.02
-		f.scale = f.get_meta("size")*Vector3(1,0.85+0.25*sin(clock*11.0+i*2.0),1)*maxf(o.shown,0.02)
+		f.scale = f.get_meta("size")*Vector3(1,0.94+0.10*sin(clock*9.0+i*2.0),1)*maxf(o.shown,0.02)
 	if o.light:
 		o.light.light_energy = o.shown*(0.8+0.12*sin(clock*13.0))
 	if o.has("hot"):
@@ -189,27 +189,13 @@ func part(o: Dictionary, node: Node3D, at: float, size: float = 1.0) -> void:
 	o.parts.append({"node":node,"at":at,"size":size})
 
 func make_statue(o: Dictionary, root: Node3D) -> void:
-	# Dragãozinho de pedra com uma tigela na cabeça, à espera de fogo.
-	var rock = Color("#a596a0")
-	var dark = Color("#7f707e")
+	# Guardião de pedra com uma tigela na cabeça, à espera de fogo.
 	root.rotation.y = 0.35
-	model.lumpy(root,Vector3(0,0.10,0),Vector3(0.62,0.26,0.62),dark,dark,Vector3.ZERO,0.03,5.0)
-	model.lumpy(root,Vector3(0,0.42,-0.02),Vector3(0.36,0.50,0.34),rock,dark,Vector3.ZERO,0.02,7.0)
-	model.lumpy(root,Vector3(0,0.74,0.03),Vector3(0.36,0.30,0.34),rock,dark,Vector3.ZERO,0.02,7.0)
-	model.ellipsoid(root,Vector3(0,0.70,0.18),Vector3(0.20,0.14,0.18),rock)
-	for side in [-1,1]:
-		model.cone(root,Vector3(side*0.12,0.93,-0.05),0.045,0.20,dark,Vector3(-0.3,0,-side*0.35))
-		model.ellipsoid(root,Vector3(side*0.09,0.77,0.185),Vector3(0.05,0.06,0.04),Color("#4d4150"))
-		model.ellipsoid(root,Vector3(side*0.24,0.52,-0.10),Vector3(0.22,0.36,0.06),dark,Vector3(0,side*0.5,-side*0.5))
-		model.ellipsoid(root,Vector3(side*0.13,0.44,0.17),Vector3(0.10,0.10,0.26),rock)
-	var bowl = model.cone(root,Vector3(0,1.02,0),0.27,0.18,dark,Vector3(PI,0,0))
-	bowl.mesh.top_radius = 0.13
-	for d in [[Vector3(0,1.42,0),Vector3(0.44,0.74,0.44),"#ff6a2a"],[Vector3(0.03,1.33,0.09),Vector3(0.32,0.52,0.36),"#ffb03a"],[Vector3(-0.02,1.25,0.17),Vector3(0.20,0.32,0.26),"#fff0a8"]]:
-		var flame = model.ellipsoid(root,d[0],d[1],Color.WHITE)
-		flame.material_override = world.flat(Color(d[2]))
-		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		flame.set_meta("size",d[1])
-		o.flames.append(flame)
+	var body = MeshInstance3D.new()
+	body.mesh = load("res://models/statue.res")
+	body.material_override = model.painted()
+	root.add_child(body)
+	flames(o,root,Vector3(0,1.12,0),1.0)
 	o.light = OmniLight3D.new()
 	o.light.light_color = Color("#ff9a45")
 	o.light.omni_range = 2.0
@@ -357,12 +343,9 @@ func make_dune(o: Dictionary, root: Node3D) -> void:
 		part(o,spot,i+1.0)
 
 func flames(o: Dictionary, root: Node3D, at: Vector3, size: float) -> void:
-	for d in [[Vector3(0,0.26,0),Vector3(0.44,0.74,0.44),"#ff6a2a"],[Vector3(0.03,0.17,0.09),Vector3(0.32,0.52,0.36),"#ffb03a"],[Vector3(-0.02,0.09,0.17),Vector3(0.20,0.32,0.26),"#fff0a8"]]:
-		var flame = model.ellipsoid(root,at+d[0]*size,d[1]*size,Color.WHITE)
-		flame.material_override = world.flat(Color(d[2]))
-		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		flame.set_meta("size",d[1]*size)
-		o.flames.append(flame)
+	var fire = model.flame(root,at,Vector2(0.95,1.05)*size)
+	fire.set_meta("size",fire.scale)
+	o.flames.append(fire)
 
 func make_torch(o: Dictionary, root: Node3D) -> void:
 	model.cone(root,Vector3(0,0.42,0),0.075,0.95,Color("#7a5048"),Vector3.ZERO).mesh.top_radius = 0.055
@@ -371,7 +354,7 @@ func make_torch(o: Dictionary, root: Node3D) -> void:
 		model.lumpy(root,Vector3(cos(a)*0.12,0.03,sin(a)*0.12),Vector3(0.20,0.16,0.18),Color("#8d7078"),Color("#6a5060"),Vector3.ZERO,0.02,7.0)
 	var bowl = model.cone(root,Vector3(0,0.92,0),0.17,0.16,Color("#5c4650"),Vector3(PI,0,0))
 	bowl.mesh.top_radius = 0.09
-	flames(o,root,Vector3(0,1.08,0),0.62)
+	flames(o,root,Vector3(0,0.96,0),0.80)
 
 func make_spring(o: Dictionary, root: Node3D) -> void:
 	for i in range(11):

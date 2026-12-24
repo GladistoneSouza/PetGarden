@@ -35,6 +35,11 @@ var pinch: float = 0.0
 var turn: int = 0
 var gallery_margin: MarginContainer
 var habitat_margin: MarginContainer
+var hint_left: float = 0.0
+# Qualidade gráfica: baixa sozinha se o aparelho não acompanhar.
+var quality: int = 0
+var slow: float = 0.0
+var smooth: float = 0.0
 
 func _ready() -> void:
 	collection.load_save()
@@ -56,6 +61,7 @@ func _ready() -> void:
 		views[id] = view
 	build_gallery()
 	build_habitat()
+	set_quality(0)
 	habitat.hide()
 	fit()
 	# Um mundo por quadro, para a galeria aparecer na hora.
@@ -342,7 +348,7 @@ func enter(id: String) -> void:
 	name_edit.text = world.state.pet_name
 	gallery.hide()
 	habitat.show()
-	hint.text = "Toque no chão, nos objetos ou no bichinho"
+	show_hint("Toque no chão, nos objetos ou no bichinho")
 	on_happened(id,World.TRAITS[id].title)
 	fit()
 	refresh()
@@ -362,7 +368,7 @@ func use_tool(key: String) -> void:
 				disarm()
 				armed = key
 				skin(tools[key].button,tools[key].color.darkened(0.14),18)
-				hint.text = "Toque onde quer jogar "+("a fruta" if key=="food" else "a bola")
+				show_hint("Toque onde quer jogar "+("a fruta" if key=="food" else "a bola"))
 	refresh()
 
 func drag_drop(key: String) -> void:
@@ -413,6 +419,7 @@ func on_stage_input(event: InputEvent) -> void:
 		elif event.button_index==MOUSE_BUTTON_LEFT:
 			if event.pressed:
 				name_edit.release_focus()
+				world.touched = 0.0
 				press_at = event.position
 				dragging = touches.size()>1
 			elif not dragging:
@@ -481,7 +488,34 @@ func refresh() -> void:
 	tools.weather.label.text = WEATHER_NAMES[world.weather]
 	tools.weather.glyph.change(world.weather)
 
+func watch_speed(delta: float) -> void:
+	if open_id=="" or delta<=0.0 or quality>=3:
+		return
+	smooth = lerpf(smooth if smooth>0.0 else 1.0/delta,1.0/delta,0.04)
+	slow = slow+delta if smooth<40.0 else maxf(0.0,slow-delta)
+	if slow>3.0:
+		slow = 0.0
+		smooth = 0.0
+		set_quality(quality+1)
+
+func set_quality(level: int) -> void:
+	quality = level
+	for id in views:
+		views[id].msaa_3d = Viewport.MSAA_2X if level<2 else Viewport.MSAA_DISABLED
+		views[id].scaling_3d_scale = [1.0,0.8,0.7,0.55][level]
+	RenderingServer.directional_shadow_atlas_set_size([4096,2048,2048,1024][level],true)
+	RenderingServer.directional_soft_shadow_filter_set_quality([2,2,1,0][level])
+
+func show_hint(text: String) -> void:
+	hint.text = text
+	hint_left = 6.0
+
 func _process(delta: float) -> void:
+	watch_speed(delta)
+	# A dica some depois de lida, menos enquanto você escolhe onde jogar algo.
+	if armed=="":
+		hint_left = maxf(0.0,hint_left-delta)
+	hint.modulate.a = clampf(hint_left,0.0,1.0)
 	toast_left = maxf(0,toast_left-delta)
 	toast_box.modulate.a = move_toward(toast_box.modulate.a,1.0 if toast_left>0 else 0.0,delta*4.0)
 	# Na galeria, um mundo é redesenhado por quadro: tudo vivo sem pesar.

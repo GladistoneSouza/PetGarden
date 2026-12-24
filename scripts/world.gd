@@ -14,9 +14,9 @@ const RADIUS = 7.6
 const RINGS = 62
 const SECTORS = 144
 const TRAITS = {
-	"spore": {"title": "Lagoa dos Cogumelos", "about": "Curioso e dócil", "speed": 0.85, "rest": 2.0, "scale": 0.76, "water": 0.0, "bed": Vector2(-2.9,-1.2)},
-	"ember": {"title": "Montanha das Brasas", "about": "Enérgico e teimoso", "speed": 1.35, "rest": 1.2, "scale": 0.74, "water": -0.06, "bed": Vector2(-2.7,1.2)},
-	"moss": {"title": "Floresta Ancestral", "about": "Tranquilo e sonolento", "speed": 0.95, "rest": 3.2, "scale": 0.74, "water": 0.02, "bed": Vector2(1.9,-1.9)},
+	"spore": {"title": "Lagoa dos Cogumelos", "about": "Curioso e dócil", "speed": 0.85, "rest": 1.0, "scale": 0.88, "water": 0.0, "bed": Vector2(-2.9,-1.2)},
+	"ember": {"title": "Montanha das Brasas", "about": "Enérgico e teimoso", "speed": 1.35, "rest": 0.6, "scale": 0.86, "water": -0.06, "bed": Vector2(-2.7,1.2)},
+	"moss": {"title": "Floresta Ancestral", "about": "Tranquilo e sonolento", "speed": 0.95, "rest": 1.5, "scale": 0.86, "water": 0.02, "bed": Vector2(1.9,-1.9)},
 }
 const WEATHERS = ["day","night","rain"]
 
@@ -56,7 +56,23 @@ var nav = Navigation.new()
 var mind = Behavior.new()
 var admire: float = 0.0
 var napping: bool = false
-var notice: Label3D
+var notice: Sprite3D
+var plan: Dictionary = {}
+var chased: Node3D
+var chase_left: float = 0.0
+var petted: int = 0
+var petted_left: float = 0.0
+var spin_left: float = 0.0
+var sneeze_left: float = 0.0
+var touched: float = 99.0
+var tilt_up: float = 0.0
+var need_up: float = 0.0
+var peek_wait: float = 0.0
+var grass: ShaderMaterial
+var far_isles: Array = []
+var dust: CPUParticles3D
+var rings: Array = []
+var ring_wait: float = 0.0
 var notice_left: float = 0.0
 var item: Dictionary = {}
 var playthings: Node3D
@@ -82,7 +98,7 @@ var rain: float = 0.0
 var environment: Environment
 var sun: DirectionalLight3D
 var fill: DirectionalLight3D
-var sky: StandardMaterial3D
+var sky: ShaderMaterial
 var rain_drops: CPUParticles3D
 var bubbles: CPUParticles3D
 var marker: MeshInstance3D
@@ -185,10 +201,10 @@ func ground_color(p: Vector2, h: float) -> Color:
 	var steep = smoothstep(0.7,1.5,steepness(p))
 	match id:
 		"spore":
-			var grass = Color("#79a86f").lerp(Color("#9cbd74"),n)
+			var grass = Color("#5f9a63").lerp(Color("#86b46a"),n)
 			var sand = Color("#ecd6a2").lerp(Color("#e0c48e"),n)
 			var bed = Color("#7fb7ad").lerp(Color("#5d9aa3"),n)
-			var c = sand.lerp(grass,smoothstep(0.17,0.25,h+n*0.05))
+			var c = sand.lerp(grass,smoothstep(0.10,0.17,h+n*0.04))
 			c = c.lerp(Color("#a38a86"),steep*smoothstep(-0.1,0.2,h)*0.8)
 			return bed.lerp(c,smoothstep(-0.45,-0.04,h))
 		"ember":
@@ -199,7 +215,7 @@ func ground_color(p: Vector2, h: float) -> Color:
 			var hot = minf(p.distance_to(Vector2(1.7,1.7))-0.35,minf(gap_to(p,Vector2(1.7,1.7),Vector2(3.6,3.6)),gap_to(p,Vector2(3.6,3.6),Vector2(4.4,7.6))))
 			return Color("#3b2630").lerp(c,smoothstep(0.40,1.0,hot))
 		_:
-			var grass = Color("#5d9455").lerp(Color("#86ab5b"),n)
+			var grass = Color("#518c50").lerp(Color("#7aa656"),n)
 			return Color("#a08d6c").lerp(grass,smoothstep(0.0,0.16,h))
 
 func polar(row: int, sector: int) -> Vector2:
@@ -224,6 +240,49 @@ func grid_mesh(rows: int, verts: PackedVector3Array, colors: PackedColorArray, m
 	arrays[Mesh.ARRAY_INDEX] = index
 	return model.add_surface(self,arrays,Vector3.ZERO,Vector3.ZERO,mat)
 
+# Chão com textura pintada: manchas macias e pinceladas miúdas de relva,
+# que somem onde é rocha íngreme ou fundo de água.
+func turf() -> ShaderMaterial:
+	var shader = Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode specular_disabled;
+uniform float strokes = 1.0;
+uniform float waterline = 0.0;
+varying vec3 at;
+varying vec3 up;
+varying vec4 base;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
+float noise(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+void vertex(){ at = VERTEX; up = NORMAL; base = COLOR; }
+void fragment(){
+	vec3 c = pow(base.rgb,vec3(1.45));
+	float flatness = smoothstep(0.72,0.92,normalize(up).y);
+	float dry = smoothstep(waterline-0.02,waterline+0.16,at.y);
+	float wide = noise(at.xz*1.3)*0.6+noise(at.xz*3.1+5.0)*0.4;
+	c *= 0.86+0.28*wide;
+	vec2 cell = at.xz*vec2(9.0,5.0)+vec2(noise(at.xz*2.0)*2.0,0.0);
+	vec2 id = floor(cell);
+	vec2 f = fract(cell)-vec2(0.3+0.4*hash(id),0.5);
+	float dash = (1.0-smoothstep(0.03,0.13,abs(f.x+f.y*0.35)))*(1.0-smoothstep(0.18,0.40,abs(f.y)))*step(0.42,hash(id+3.0));
+	c *= 1.0+dash*mix(-0.22,0.26,hash(id+9.0))*flatness*dry*strokes;
+	float band = noise(vec2(at.y*9.0+noise(at.xz*1.7)*2.0,noise(at.xz*2.0)));
+	c *= 1.0+(band-0.5)*0.42*(1.0-flatness);
+	float ripple = pow(1.0-abs(sin(at.x*5.0+noise(at.xz*2.0+TIME*0.4)*5.0)*sin(at.z*5.0-noise(at.xz*2.3-TIME*0.3)*5.0)),5.0);
+	c += vec3(0.20,0.26,0.24)*ripple*(1.0-smoothstep(waterline-0.10,waterline-0.02,at.y));
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
+}
+"""
+	var mat = ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("waterline",water_level() if id!="ember" else -9.0)
+	mat.set_shader_parameter("strokes",0.6 if id=="ember" else 1.0)
+	return mat
+
 func build_ground() -> void:
 	var verts = PackedVector3Array()
 	var colors = PackedColorArray()
@@ -233,7 +292,7 @@ func build_ground() -> void:
 			var h = height(p)
 			verts.append(Vector3(p.x,h,p.y))
 			colors.append(ground_color(p,h))
-	grid_mesh(RINGS+1,verts,colors,model.painted())
+	grid_mesh(RINGS+1,verts,colors,turf())
 	# Barranco e pedra por baixo da ilha flutuante.
 	verts = PackedVector3Array()
 	colors = PackedColorArray()
@@ -366,41 +425,102 @@ func many(mesh: Mesh, mat: Material, points: Array, tints: Array, low: float, hi
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
+# Folhas curvas de verdade; o vento e o passo do bichinho as dobram no shader.
+# UV.y: 0 na base, 1 na ponta. UV.x: 0 folha/pétala, 1 caule, 0.5 miolo.
 func tuft_mesh(blades: int, tall: float, wide: float) -> Mesh:
 	var tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var blade = CylinderMesh.new()
-	blade.top_radius = 0.0
-	blade.bottom_radius = wide
-	blade.height = tall
-	blade.radial_segments = 4
-	blade.rings = 1
 	for i in range(blades):
-		var a = float(i)*TAU/blades
-		var lean = Basis(Vector3(sin(a),0,-cos(a)),-0.38 if i>0 else 0.0)
-		tool.append_from(blade,0,Transform3D(lean,Vector3(cos(a)*wide*1.4,tall*0.42,sin(a)*wide*1.4)))
+		var a = float(i)*2.39996
+		var out = Vector3(cos(a),0,sin(a))
+		var side = Vector3(-sin(a),0,cos(a))
+		var high = tall*(0.72+0.28*absf(sin(i*1.9)))
+		var bend = 0.10+0.34*float(i)/blades
+		var line = []
+		for k in range(4):
+			var t = float(k)/3.0
+			var mid = out*(wide*0.8+bend*high*t*t*1.3)+Vector3(0,high*(t-0.22*bend*t*t)-0.03,0)
+			var half = side*wide*(1.0-t*t)*1.15
+			line.append([mid-half,mid+half,t])
+		for k in range(3):
+			for v in [[k,0],[k+1,0],[k,1],[k,1],[k+1,0],[k+1,1]]:
+				tool.set_normal((Vector3.UP*1.6+out).normalized())
+				tool.set_uv(Vector2(0,line[v[0]][2]))
+				tool.add_vertex(line[v[0]][v[1]])
 	return tool.commit()
 
 func flower_mesh() -> Mesh:
 	var tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var petal = SphereMesh.new()
-	petal.radius = 0.5
-	petal.height = 1.0
-	petal.radial_segments = 8
-	petal.rings = 4
-	for i in range(5):
-		var a = float(i)*TAU/5.0
-		tool.append_from(petal,0,Transform3D(Basis().scaled(Vector3(0.07,0.04,0.07)),Vector3(cos(a)*0.045,0.16,sin(a)*0.045)))
-	tool.append_from(petal,0,Transform3D(Basis().scaled(Vector3(0.02,0.17,0.02)),Vector3(0,0.07,0)))
+	var add = func(p: Vector3, q: Vector3, c: Vector3, kind: float, high: float):
+		for v in [p,q,c]:
+			tool.set_normal(Vector3(v.x,0.8,v.z).normalized())
+			tool.set_uv(Vector2(kind,high))
+			tool.add_vertex(v)
+	# O caule começa abaixo do chão, para nunca flutuar em ladeira.
+	for a in [0.0,PI*0.5]:
+		var w = Vector3(cos(a),0,sin(a))*0.011
+		add.call(Vector3(0,-0.08,0)-w,Vector3(0,-0.08,0)+w,Vector3(0,0.17,0)+w,1.0,0.2)
+		add.call(Vector3(0,-0.08,0)-w,Vector3(0,0.17,0)+w,Vector3(0,0.17,0)-w,1.0,0.2)
+	for i in range(6):
+		var a = float(i)*TAU/6.0
+		var tip = Vector3(cos(a)*0.105,0.195,sin(a)*0.105)
+		var l = Vector3(cos(a-0.42)*0.070,0.182,sin(a-0.42)*0.070)
+		var g = Vector3(cos(a+0.42)*0.070,0.182,sin(a+0.42)*0.070)
+		add.call(Vector3(0,0.165,0),l,tip,0.0,0.9)
+		add.call(Vector3(0,0.165,0),tip,g,0.0,0.9)
+	for i in range(6):
+		var a = float(i)*TAU/6.0
+		var b = float(i+1)*TAU/6.0
+		add.call(Vector3(cos(a)*0.034,0.182,sin(a)*0.034),Vector3(cos(b)*0.034,0.182,sin(b)*0.034),Vector3(0,0.205,0),0.5,0.9)
 	return tool.commit()
+
+func meadow() -> ShaderMaterial:
+	if grass:
+		return grass
+	var shader = Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+uniform vec3 walker = vec3(99.0);
+uniform float wind = 1.0;
+varying vec4 tint;
+void vertex(){
+	tint = COLOR;
+	vec3 at = MODEL_MATRIX[3].xyz;
+	vec3 w = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	float high = max(w.y-at.y,0.0);
+	float gust = sin(at.x*0.9+TIME*1.5)*0.6+sin(at.z*1.7+TIME*2.6+at.x)*0.4;
+	vec2 push = vec2(gust,gust*0.45)*0.20*wind;
+	vec2 away = at.xz-walker.xz;
+	float near = (1.0-smoothstep(0.25,0.85,length(away)))*step(abs(at.y-walker.y),0.6);
+	push += normalize(away+vec2(0.001))*near*0.9;
+	w.xz += push*high;
+	w.y -= near*high*0.45;
+	VERTEX = (inverse(MODEL_MATRIX)*vec4(w,1.0)).xyz;
+}
+void fragment(){
+	vec3 leaf = tint.rgb*mix(0.62,1.35,UV.y);
+	vec3 c = UV.x>0.75 ? vec3(0.16,0.36,0.14) : (UV.x>0.25 ? vec3(0.95,0.62,0.12) : leaf);
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
+	if(!FRONT_FACING) NORMAL = -NORMAL;
+}
+"""
+	grass = ShaderMaterial.new()
+	grass.shader = shader
+	return grass
 
 func tinted() -> StandardMaterial3D:
 	return model.painted()
 
-func plants(grass: Array, flowers: Array, low: float, high: float, grass_count: int, flower_count: int) -> void:
-	many(tuft_mesh(5,0.26,0.022),tinted(),scatter(grass_count,low,high,0.16),grass,0.6,1.25)
-	many(flower_mesh(),tinted(),scatter(flower_count,low,high,0.2),flowers,0.8,1.5)
+func plants(greens: Array, flowers: Array, low: float, high: float, grass_count: int, flower_count: int) -> void:
+	many(tuft_mesh(8,0.24,0.020),meadow(),scatter(grass_count,low,high,0.13),linear(greens),0.65,1.35)
+	many(flower_mesh(),meadow(),scatter(flower_count,low,high,0.2),linear(linear(flowers)),0.9,1.6)
+
+# Mesmo contraste do chão: neste modo gráfico as cores por vértice saem claras.
+func linear(cols: Array) -> Array:
+	return cols.map(func(c): return Color(pow(c.r,1.5),pow(c.g,1.5),pow(c.b,1.5)))
 
 func stone(p: Vector2, size: float, col: Color, solid: bool = true) -> void:
 	model.lumpy(self,on_ground(p,size*0.18),Vector3(size,size*0.75,size*0.9),col,col.darkened(0.2),Vector3(0,rng.randf()*TAU,0),size*0.12,2.2/size)
@@ -446,13 +566,13 @@ func decorate_spore() -> void:
 	big_mushroom(Vector2(1.3,-0.8),0.7,Color("#d9408f"),0.05)
 	for d in [[Vector2(-3.4,0.5),0.55],[Vector2(-3.1,0.95),0.32],[Vector2(2.6,2.9),0.5],[Vector2(2.95,2.45),0.3],[Vector2(1.1,-3.3),0.42]]:
 		stone(d[0],d[1],Color("#a79bb0"))
-	plants([Color("#5f9360"),Color("#83ad5c"),Color("#4f8a6f")],[Color("#f2a4cf"),Color("#fff0c0"),Color("#a9a2f0"),Color("#ff9f8a")],0.27,1.0,330,110)
+	plants([Color("#5f9360"),Color("#83ad5c"),Color("#4f8a6f")],[Color("#f2a4cf"),Color("#fff0c0"),Color("#a9a2f0"),Color("#ff9f8a")],0.27,1.0,620,120)
 	var pebble = SphereMesh.new()
 	pebble.radius = 0.06
 	pebble.height = 0.07
 	pebble.radial_segments = 8
 	pebble.rings = 4
-	many(pebble,tinted(),scatter(80,0.02,0.24,0.2),[Color("#fff4e0"),Color("#e7b7a4"),Color("#c9b9d6")],0.5,1.1)
+	many(pebble,tinted(),scatter(40,0.02,0.16,0.2),[Color("#fff4e0"),Color("#e7b7a4"),Color("#c9b9d6")],0.5,1.1)
 	# Juncos na margem e vitórias-régias.
 	for p in scatter(24,-0.22,0.05,0.24,9.0):
 		if p.y > 1.2 and p.x < 1.0:
@@ -541,7 +661,7 @@ func decorate_ember() -> void:
 			shard.mesh.radial_segments = 6
 			shard.material_override = d[2]
 		obstacles.append({"p":d[0],"r":0.24})
-	plants([Color("#c99a4c"),Color("#a9824a"),Color("#d0703f")],[Color("#ffcf6a"),Color("#ff8a5c"),Color("#ffe9c9")],0.05,2.4,260,70)
+	plants([Color("#c99a4c"),Color("#a9824a"),Color("#d0703f")],[Color("#ffcf6a"),Color("#ff8a5c"),Color("#ffe9c9")],0.05,2.4,420,80)
 	var sparks = CPUParticles3D.new()
 	var dot = SphereMesh.new()
 	dot.radius = 0.02
@@ -602,8 +722,8 @@ func decorate_moss() -> void:
 	for k in range(3):
 		var q = Vector2(-0.95+0.17*k,0.05+0.27*k)
 		model.lumpy(self,Vector3(q.x,0.0,q.y),Vector3(0.36,0.20,0.32),Color("#a7ab9c"),Color("#868b80"),Vector3.ZERO,0.03,6.0)
-	many(tuft_mesh(8,0.42,0.045),tinted(),scatter(75,0.12,1.4,0.35),[Color("#3f8a52"),Color("#5ba057"),Color("#2f7a5a")],0.7,1.3)
-	plants([Color("#5f9a4c"),Color("#7fb353"),Color("#4b8a55")],[Color("#fff3d0"),Color("#c4a8f5"),Color("#ffd66b")],0.12,1.5,360,140)
+	many(tuft_mesh(11,0.46,0.040),meadow(),scatter(75,0.12,1.4,0.35),linear([Color("#3f8a52"),Color("#5ba057"),Color("#2f7a5a")]),0.7,1.3)
+	plants([Color("#5f9a4c"),Color("#7fb353"),Color("#4b8a55")],[Color("#fff3d0"),Color("#c4a8f5"),Color("#ffd66b")],0.12,1.5,640,150)
 	add_butterflies([Color("#ffb0c8"),Color("#b0e0ff"),Color("#fff3b0"),Color("#c9f59a"),Color("#ffd2a0"),Color("#e2c6ff")])
 	spots = [["foi abraçar a árvore ancestral",Vector2(-0.85,-1.45),""],["está ouvindo o riacho",Vector2(0.7,0.85),""],["foi cheirar as flores",Vector2(1.9,1.9),""],["achou uma sombra boa",Vector2(-2.6,-0.5),""],["foi ao círculo de pedras",Vector2(-4.7,4.4),""],["foi ver as cerejeiras",Vector2(4.6,-3.4),""],["está molhando as patinhas",Vector2(-4.2,1.2),""],["está contando cogumelos",Vector2(1.8,2.5),""]]
 
@@ -690,7 +810,10 @@ func build_bed() -> void:
 		for i in range(9):
 			var a = float(i)*TAU/9.0+0.2
 			var flower = MeshInstance3D.new()
-			flower.mesh = flower_mesh()
+			var bloom = SphereMesh.new()
+			bloom.radius = 0.07
+			bloom.height = 0.10
+			flower.mesh = bloom
 			flower.material_override = model.material([Color("#ffd0e4"),Color("#fff0b8"),Color("#d3c4ff")][i%3])
 			add_child(flower)
 			flower.position = on_ground(traits.bed+Vector2.from_angle(a)*0.80)
@@ -715,7 +838,8 @@ func build_light() -> void:
 	sun.rotation_degrees = Vector3(-50,-28,0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 32.0
+	sun.directional_shadow_max_distance = 24.0
+	sun.shadow_blur = 1.6
 	add_child(sun)
 	fill = DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20,130,0)
@@ -724,17 +848,41 @@ func build_light() -> void:
 	camera = Camera3D.new()
 	camera.far = 120
 	add_child(camera)
-	var ramp = Gradient.new()
-	ramp.set_color(0,Color.WHITE)
-	ramp.set_color(1,Color("#b9bbe0"))
-	var texture = GradientTexture2D.new()
-	texture.gradient = ramp
-	texture.fill_from = Vector2(0,1)
-	texture.fill_to = Vector2(0,0)
-	texture.width = 8
-	texture.height = 128
-	sky = flat(Color.WHITE)
-	sky.albedo_texture = texture
+	var shader = Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, shadows_disabled;
+uniform vec4 low : source_color;
+uniform vec4 high : source_color;
+uniform vec4 cloud : source_color;
+uniform float night = 0.0;
+uniform float cover = 0.5;
+varying vec3 ray;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(27.1,61.7)))*4358.5); }
+float noise(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+float puffs(vec2 p){ return noise(p)*0.55+noise(p*2.1+3.0)*0.28+noise(p*4.3+7.0)*0.17; }
+void vertex(){ ray = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz-CAMERA_POSITION_WORLD; }
+void fragment(){
+	vec3 d = normalize(ray);
+	float up = d.y;
+	float around = atan(d.x,d.z);
+	vec3 c = mix(low.rgb,high.rgb,smoothstep(-0.55,0.25,up));
+	vec2 q = vec2(sin(around)*3.2+TIME*0.012,cos(around)*3.2);
+	float a = smoothstep(cover,cover+0.24,puffs(q+vec2(up*2.0,up*7.0)));
+	float b = smoothstep(cover+0.05,cover+0.30,puffs(q*1.7+vec2(9.0+TIME*0.01,up*11.0)));
+	c = mix(c,mix(cloud.rgb,low.rgb,0.45),b*0.55);
+	c = mix(c,cloud.rgb,a*0.75);
+	vec2 cell = vec2(around*26.0,up*30.0);
+	float star = step(0.93,hash(floor(cell)))*(1.0-smoothstep(0.05,0.22,length(fract(cell)-0.5)));
+	c += vec3(1.0,0.95,0.8)*star*night*(0.6+0.4*sin(TIME*2.0+hash(floor(cell))*40.0))*(1.0-a);
+	ALBEDO = c;
+}
+"""
+	sky = ShaderMaterial.new()
+	sky.shader = shader
 	plane = MeshInstance3D.new()
 	var quad = QuadMesh.new()
 	quad.size = Vector2(140,1)
@@ -774,14 +922,38 @@ func spray(cols: Array, amount: int, life: float, size: float) -> CPUParticles3D
 	add_child(node)
 	return node
 
+# Outras ilhas ao longe, desbotadas pela distância.
+func build_horizon() -> void:
+	for i in range(7):
+		var a = float(i)*TAU/7.0+0.4*sin(i*3.0)
+		var far = 24.0+4.0*sin(i*2.3)
+		var root = model.pivot(self,Vector3(sin(a)*far,-3.2+3.0*sin(i*1.7),cos(a)*far))
+		root.set_meta("home",root.position)
+		var size = 1.5+0.7*sin(i*4.1)
+		var top = flat(Color.WHITE)
+		var rock = flat(Color.WHITE)
+		for d in [[Vector3(0,0,0),Vector3(3.0,0.55,2.6),top],[Vector3(0,-0.75,0),Vector3(2.3,1.8,2.0),rock],[Vector3(0.2,-1.6,0),Vector3(1.1,1.5,1.0),rock]]:
+			model.ellipsoid(root,d[0]*size,d[1]*size,Color.WHITE).material_override = d[2]
+		for k in range(3):
+			var at = Vector3((k-1)*0.75,0.55+0.12*(k%2),0.2*sin(k*2.0))*size
+			if id=="ember":
+				model.cone(root,at,0.42*size,1.1*size,Color.WHITE,Vector3.ZERO).material_override = top
+			else:
+				model.ellipsoid(root,at+Vector3(0,0.25*size,0),Vector3(0.85,0.7,0.85)*size,Color.WHITE).material_override = top
+				model.cone(root,at,0.10*size,0.8*size,Color.WHITE,Vector3.ZERO).material_override = rock
+		for part in root.get_children():
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		far_isles.append({"root":root,"top":top,"rock":rock})
+
 func build_effects() -> void:
+	build_horizon()
 	breath = spray([Color("#fff3b0"),Color("#ff9a35"),Color("#e2452e")],64,0.45,0.13)
 	breath.spread = 13
 	breath.gravity = Vector3(0,0.8,0)
 	breath.initial_velocity_min = 1.5
 	breath.initial_velocity_max = 2.1
-	var dust = {"spore":[Color("#f3dcff"),Color("#d79bff"),Color("#ff9ad0")],"ember":[Color("#fff0b0"),Color("#ffb347"),Color("#ff6a3a")],"moss":[Color("#f6ffc9"),Color("#b7e86a"),Color("#6fc06a")]}[id]
-	puff = spray(dust,30,1.3,0.04)
+	var pollen = {"spore":[Color("#f3dcff"),Color("#d79bff"),Color("#ff9ad0")],"ember":[Color("#fff0b0"),Color("#ffb347"),Color("#ff6a3a")],"moss":[Color("#f6ffc9"),Color("#b7e86a"),Color("#6fc06a")]}[id]
+	puff = spray(pollen,30,1.3,0.04)
 	puff.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	puff.emission_sphere_radius = 0.30
 	puff.direction = Vector3.UP
@@ -806,6 +978,27 @@ func build_effects() -> void:
 	rain_drops.position.y = 5.2
 	rain_drops.emitting = false
 	add_child(rain_drops)
+	var ground_tone = {"spore":Color("#d9e8b0"),"ember":Color("#f0c68a"),"moss":Color("#cfe0a4")}[id]
+	dust = spray([ground_tone,ground_tone,ground_tone],14,0.55,0.05)
+	dust.direction = Vector3.UP
+	dust.spread = 60
+	dust.gravity = Vector3(0,-0.5,0)
+	dust.initial_velocity_min = 0.25
+	dust.initial_velocity_max = 0.6
+	for i in range(5):
+		var ripple = MeshInstance3D.new()
+		var hoop = TorusMesh.new()
+		hoop.inner_radius = 0.93
+		hoop.outer_radius = 1.0
+		hoop.rings = 28
+		hoop.ring_segments = 4
+		ripple.mesh = hoop
+		var mat = flat(Color(1,1,1,0))
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		ripple.material_override = mat
+		ripple.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(ripple)
+		rings.append({"node":ripple,"age":9.0})
 	bubbles = CPUParticles3D.new()
 	var bead = SphereMesh.new()
 	bead.radius = 0.035
@@ -824,15 +1017,12 @@ func build_effects() -> void:
 	bubbles.initial_velocity_max = 0.35
 	bubbles.emitting = false
 	add_child(bubbles)
-	notice = Label3D.new()
-	notice.text = "!"
-	notice.font_size = 110
-	notice.pixel_size = 0.005
-	notice.outline_size = 34
-	notice.modulate = Color("#ff7a5c")
-	notice.outline_modulate = Color.WHITE
+	notice = Sprite3D.new()
+	notice.pixel_size = 0.0052
 	notice.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	notice.no_depth_test = true
+	notice.render_priority = 3
+	notice.offset = Vector2(0,56)
 	notice.hide()
 	add_child(notice)
 	marker = MeshInstance3D.new()
@@ -858,12 +1048,28 @@ func update_sky(delta: float) -> void:
 	rain_drops.emitting = weather=="rain"
 	var day = {"spore":Color("#cfe6ea"),"ember":Color("#ffd9b8"),"moss":Color("#dcebc4")}[id]
 	var tone = day.lerp(Color("#93a5b8"),rain*0.8).lerp(Color("#3d3a72"),night)
-	sky.albedo_color = tone
+	var top_day = {"spore":Color("#7fb4e6"),"ember":Color("#e08a7a"),"moss":Color("#86c3c4")}[id]
+	var top_tone = top_day.lerp(Color("#6f8199"),rain*0.85).lerp(Color("#1d1c4a"),night)
+	var white = Color("#ffffff").lerp(Color("#fff0dc"),1.0 if id=="ember" else 0.2).lerp(Color("#b4c0cd"),rain).lerp(Color("#57558f"),night)
+	sky.set_shader_parameter("low",tone)
+	sky.set_shader_parameter("high",top_tone)
+	sky.set_shader_parameter("cloud",white)
+	sky.set_shader_parameter("night",night)
+	sky.set_shader_parameter("cover",lerpf(0.50,0.30,rain))
 	environment.background_color = tone
+	var isle = {"spore":Color("#8fbf94"),"ember":Color("#c08a72"),"moss":Color("#7fae86")}[id].lerp(tone,0.52)
+	var crag = Color("#8f86a8").lerp(tone,0.45)
+	for i in range(far_isles.size()):
+		var f = far_isles[i]
+		f.top.albedo_color = isle.lerp(Color("#34335f"),night*0.8)
+		f.rock.albedo_color = crag.lerp(Color("#2c2a55"),night*0.8)
+		f.root.position.y = f.root.get_meta("home").y+0.25*sin(clock*0.3+i*1.7)
+	grass.set_shader_parameter("walker",Vector3(place.x,height_now,place.y))
+	grass.set_shader_parameter("wind",1.0+rain*0.9)
 	environment.ambient_light_color = Color("#fff0e4").lerp(Color("#d5e2f2"),rain).lerp(Color("#8f95e0"),night)
-	environment.ambient_light_energy = lerpf(0.46,0.36,night)
+	environment.ambient_light_energy = lerpf(0.42,0.36,night)
 	sun.light_color = Color("#fff3e0").lerp(Color("#aab4ff"),night)
-	sun.light_energy = lerpf(lerpf(0.62,0.34,rain),0.18,night)
+	sun.light_energy = lerpf(lerpf(0.56,0.32,rain),0.18,night)
 	fill.light_energy = lerpf(0.16,0.1,night)
 	model.night = night
 
@@ -878,14 +1084,30 @@ func refresh() -> void:
 
 # Em viagens longas o dragão levanta voo.
 func take_off() -> void:
-	soaring = id=="ember" and mode!="fetch" and place.distance_to(target)>1.9
+	soaring = id=="ember" and mode!="fetch" and mode!="chase" and place.distance_to(target)>1.9
 
 func go(p: Vector2, how: String = "walk") -> void:
 	p = nav.free_spot(p)
 	target = p
 	mode = how
 	stuck = 0.0
+	plan = {}
+	model.trick_left = 0.0
 	take_off()
+
+# Vai até um lugar já sabendo o que fazer ao chegar.
+func go_and(p: Vector2, then: Dictionary) -> void:
+	go(p)
+	plan = then
+
+func feel(emote: String, seconds: float = 1.8) -> void:
+	if emote=="":
+		return
+	notice.texture = load("res://emotes/"+emote+".svg")
+	notice_left = seconds
+
+func toward_you(steps: float) -> Vector2:
+	return place+Vector2(sin(yaw),cos(yaw))*steps
 
 func visit(o: Dictionary) -> bool:
 	if mode=="sleep":
@@ -915,6 +1137,8 @@ func visit(o: Dictionary) -> bool:
 			best = p
 	target = nav.free_spot(best)
 	mode = "visit"
+	plan = {}
+	model.trick_left = 0.0
 	subject = o
 	stuck = 0.0
 	take_off()
@@ -947,10 +1171,11 @@ func perform(delta: float) -> void:
 	praise = 9.0
 	say(state.pet_name+" "+text)
 	model.react("play")
+	feel("star" if subject.kind in ["dune","geode","clam"] else ("note" if subject.kind in ["bell","stump","drumcap"] else "heart"))
 	mode = "idle"
-	wait = 4.6
-	admire = 1.7
-	glance = 4.2
+	wait = 3.0
+	admire = 1.1
+	glance = 2.6
 	refresh()
 	changed.emit()
 
@@ -959,7 +1184,8 @@ func call_to(p: Vector2) -> bool:
 		say(state.pet_name+" está dormindo...")
 		return false
 	drop_item()
-	go(p)
+	# De vez em quando está entretido demais; o teimoso, mais ainda.
+	go_and(p,{"trick":"","glance":2.4,"emote":""})
 	marker.position = Vector3(p.x,surface(p)+0.05,p.y)
 	marker_life = 0.9
 	return true
@@ -973,12 +1199,22 @@ func caress() -> bool:
 		mode = "idle"
 	wait = maxf(wait,1.6)
 	glance = 2.0
+	petted = petted+1 if petted_left>0 else 1
+	petted_left = 5.0
 	if praise>0.0 and not last_subject.is_empty():
 		# Carinho logo depois de uma arte ensina: ele passa a preferir aquilo.
 		state.enjoy(last_subject.key,3)
 		praise = 0.0
+		feel("star")
 		say(state.pet_name+" vai querer fazer isso de novo!")
+	elif petted%4==0 and not swimming:
+		model.reaction = 0.0
+		model.do_trick("roll",1.7)
+		wait = maxf(wait,2.4)
+		feel("heart",2.4)
+		say(state.pet_name+" rolou de tanto carinho!")
 	else:
+		feel("heart")
 		say(state.pet_name+" adorou o carinho!")
 	refresh()
 	changed.emit()
@@ -1045,7 +1281,34 @@ func think() -> void:
 			visit(idea.object)
 		"play":
 			visit(idea.object)
+		"beg":
+			go_and(toward_you(1.3),{"trick":"beg","seconds":3.4,"glance":4.0,"emote":"food","say":"está com fome. Tem uma frutinha?"})
+		"seek":
+			go_and(toward_you(1.6),{"trick":["sit","hop","dance"][rng.randi()%3],"seconds":2.6,"glance":4.0,"emote":"heart","say":"veio ficar pertinho de você."})
+		"stars":
+			feel("star")
+			model.do_trick("stars",5.0)
+			wait = 5.6
+			say(state.pet_name+" está olhando as estrelas.")
+		"rain":
+			if id=="ember":
+				go_and(traits.bed,{"trick":"shake","seconds":1.4,"emote":"drop","wait":7.0,"say":"se escondeu da chuva na toca."})
+				say(state.pet_name+" não gosta de se molhar!")
+			else:
+				feel("note")
+				model.do_trick("dance",3.2)
+				wait = 4.0
+				say(state.pet_name+(" está dançando na chuva!" if id=="spore" else " está sentindo a chuva nas folhas."))
+		"chase":
+			chased = butterflies[rng.randi()%butterflies.size()]
+			chase_left = 7.0
+			go(Vector2(chased.position.x,chased.position.z),"chase")
+			feel("bang")
+			say(state.pet_name+" viu uma borboleta!")
+		"quirk":
+			do_quirk(idea.quirk)
 		"nap":
+			feel("sleepy",2.4)
 			toggle_sleep()
 			napping = true
 			say(state.pet_name+" ficou com sono e vai tirar uma soneca.")
@@ -1055,8 +1318,48 @@ func think() -> void:
 		_:
 			go(place+Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(1.0,3.8))
 
+func do_quirk(q: Array) -> void:
+	wait = q[1]+0.3
+	feel(q[3])
+	say(state.pet_name+" "+q[2])
+	if q[0]=="tail":
+		spin_left = q[1]
+		model.do_trick("shake",0.1)
+	else:
+		model.do_trick(q[0],q[1])
+	if q[0]=="sneeze":
+		sneeze_left = q[1]*0.42
+	if q[0]=="sit" or q[0]=="stretch":
+		glance = q[1]
+
 func alert() -> void:
-	notice_left = 1.5
+	feel("bang",1.5)
+
+# Para onde a cabeça se vira: o que ele quer, o que passa perto, ou você.
+func pay_attention() -> void:
+	var at = null
+	if mode=="perform":
+		at = Vector3(subject.p.x,height(subject.p)+0.4,subject.p.y)
+	elif not item.is_empty():
+		at = item.node.position
+	elif mode=="chase" and is_instance_valid(chased):
+		at = chased.position
+	elif glance>0.0 and admire<=0.0:
+		at = camera.position
+	elif mode=="idle":
+		for fly in butterflies:
+			if fly.position.distance_to(model.position)<2.2:
+				at = fly.position
+				break
+	if at==null:
+		model.look_goal = Vector2.ZERO
+		return
+	var gap: Vector3 = at-(model.position+Vector3(0,0.75,0))
+	var side = wrapf(atan2(gap.x,gap.z)-heading,-PI,PI)
+	if absf(side)>2.0:
+		model.look_goal = Vector2.ZERO
+	else:
+		model.look_goal = Vector2(clampf(side,-0.75,0.75),clampf(-atan2(gap.y,Vector2(gap.x,gap.z).length()),-0.45,0.35))
 
 func arrive() -> void:
 	match mode:
@@ -1065,6 +1368,15 @@ func arrive() -> void:
 			home_spot = place
 			act = playthings.KINDS[subject.kind].get("time",1.7)
 			say(state.pet_name+" "+playthings.KINDS[subject.kind].start)
+		"chase":
+			# Quase! A borboleta sempre escapa por pouco.
+			model.do_trick("hop",1.0)
+			mode = "idle"
+			wait = 2.2
+			glance = 2.0
+			chase_left = 0.0
+			feel("star")
+			say(state.pet_name+" quase pegou a borboleta!")
 		"bed":
 			state.interact("sleep")
 			mode = "sleep"
@@ -1099,7 +1411,16 @@ func arrive() -> void:
 		_:
 			mode = "idle"
 			wait = traits.rest*rng.randf_range(0.6,1.5)
-			if swimming and rng.randf()<0.6:
+			if not plan.is_empty():
+				glance = plan.get("glance",0.0)
+				wait = maxf(wait,plan.get("wait",plan.get("seconds",1.2)+0.4))
+				feel(plan.get("emote",""))
+				if plan.get("trick","")!="":
+					model.do_trick(plan.trick,plan.seconds)
+				if plan.has("say"):
+					say(state.pet_name+" "+plan.say)
+				plan = {}
+			elif swimming and rng.randf()<0.6:
 				diving = 2.6
 	refresh()
 
@@ -1143,7 +1464,16 @@ func move(delta: float) -> void:
 	var to = target-place
 	if mode=="fetch" and not item.is_empty() and place.distance_to(Vector2(item.node.position.x,item.node.position.z))<0.42:
 		to = Vector2.ZERO
-	var reach = 0.30 if mode=="fetch" else 0.12
+	if mode=="chase":
+		chase_left -= delta
+		target = nav.free_spot(Vector2(chased.position.x,chased.position.z))
+		if chase_left<=0:
+			mode = "idle"
+			wait = 1.4
+			feel("curious")
+			say(state.pet_name+" desistiu da borboleta.")
+			return
+	var reach = 0.30 if mode=="fetch" else (0.45 if mode=="chase" else 0.12)
 	var gait = 0.0
 	if to.length()<reach and not (mode=="fetch" and not item.is_empty() and item.v.length()>1.2):
 		arrive()
@@ -1151,7 +1481,7 @@ func move(delta: float) -> void:
 		var dir = (nav.next_point(place,target,delta)-place).normalized()
 		heading = lerp_angle(heading,atan2(dir.x,dir.y),minf(delta*5.0,1.0))
 		var facing = Vector2(sin(heading),cos(heading))
-		var speed = traits.speed*(1.35 if mode=="fetch" else 1.0)
+		var speed = traits.speed*(1.35 if mode=="fetch" or mode=="chase" else 1.0)
 		if swimming:
 			speed *= 1.7
 		speed *= 1.0+0.5*flying+0.4*soar
@@ -1180,15 +1510,28 @@ func step(delta: float) -> void:
 	glance = maxf(0.0,glance-delta)
 	admire = maxf(0.0,admire-delta)
 	notice_left = maxf(0.0,notice_left-delta)
+	petted_left = maxf(0.0,petted_left-delta)
+	sneeze_left = maxf(0.0,sneeze_left-delta)
 	notice.visible = notice_left>0.0
-	notice.position = Vector3(place.x,height_now+1.45+0.06*sin(clock*9.0),place.y)
+	notice.position = Vector3(place.x,height_now+1.55+0.03*sin(clock*5.0),place.y)
+	var pop = clampf(notice_left*6.0,0.0,1.0)
+	notice.scale = Vector3.ONE*maxf(pop,0.01)
+	if mode=="sleep" and fmod(clock,5.0)<delta:
+		feel("sleepy",2.6)
+	if spin_left>0.0:
+		spin_left -= delta
+		if mode=="idle":
+			heading += delta*7.5
+			model.gait = 1.0
+	pay_attention()
 	if mode=="sleep" and mind.wants_to_wake(self):
 		toggle_sleep()
-	if mode=="idle" and glance>0.0 and admire<=0.0:
+	if mode=="idle" and glance>0.0 and admire<=0.0 and spin_left<=0.0:
 		# Olha para você depois de uma arte ou de um carinho.
 		heading = lerp_angle(heading,yaw,minf(delta*3.0,1.0))
 	if mode=="idle":
-		model.gait = lerpf(model.gait,0.0,minf(delta*7.0,1.0))
+		if spin_left<=0.0:
+			model.gait = lerpf(model.gait,0.0,minf(delta*7.0,1.0))
 		wait -= delta
 		if wait<=0:
 			think()
@@ -1242,7 +1585,7 @@ func step(delta: float) -> void:
 	model.rotation.y = heading+sin(clock*34.0)*0.16*wet
 	model.rotation.z = sin(clock*34.0+1.0)*0.12*wet
 	var front = Vector3(sin(heading),0,cos(heading))
-	breath.emitting = mode=="perform" and playthings.KINDS[subject.kind].accepts=="fire" and act<1.3 and act>0.15
+	breath.emitting = mode=="perform" and playthings.KINDS[subject.kind].accepts=="fire" and act<1.3 and act>0.15 or (sneeze_left>0.0 and sneeze_left<0.35)
 	breath.position = model.position+front*0.52+Vector3(0,0.62,0)
 	breath.direction = front+Vector3(0,0.42,0)
 	puff.emitting = (mode=="perform" and playthings.KINDS[subject.kind].accepts!="fire" and act<1.4) or wet>0.0
@@ -1258,6 +1601,23 @@ func step(delta: float) -> void:
 			dream[i].visible = k>0.01
 			dream[i].scale = Vector3.ONE*maxf(k*1.9,0.01)
 	model.rotation.x = lerpf(model.rotation.x,0.45 if diving>1.6 else (-0.3 if diving>0.0 and diving<0.7 else 0.0),minf(delta*4.0,1.0))
+	dust.emitting = model.gait>0.6 and not swimming and flying<0.2 and h>water_level()
+	dust.position = model.position+Vector3(0,0.05,0)
+	ring_wait -= delta
+	if ring_wait<=0.0 and (swimming or (h<water_level() and model.gait>0.4)) and id!="ember":
+		ring_wait = 0.45 if model.gait>0.4 else 0.95
+		var oldest = rings[0]
+		for q in rings:
+			if q.age>oldest.age:
+				oldest = q
+		oldest.age = 0.0
+		oldest.node.position = Vector3(place.x,water_level()+0.025,place.y)
+	for q in rings:
+		q.age += delta
+		var life = q.age/1.6
+		q.node.visible = life<1.0
+		q.node.scale = Vector3(0.35+life*0.95,0.15,0.35+life*0.95)
+		q.node.material_override.albedo_color.a = 0.55*(1.0-clampf(life,0.0,1.0))
 	bubbles.emitting = diving>0.0
 	bubbles.position = Vector3(place.x,maxf(water_level()-0.3,h),place.y)
 	model.sleeping = mode=="sleep"
@@ -1277,6 +1637,8 @@ func step(delta: float) -> void:
 		fly.rotation.y = -a
 		for k in range(2):
 			fly.get_child(k).rotation.z = (k*2-1)*(0.35+0.75*absf(sin(clock*9.0+i)))
+		if fly==chased and chase_left>0.0:
+			fly.position.y += 0.35
 	marker_life = maxf(0.0,marker_life-delta)
 	marker.visible = marker_life>0
 	marker.scale = Vector3.ONE*(1.6-marker_life*0.7)
@@ -1295,9 +1657,50 @@ func update_camera(delta: float) -> void:
 		tall *= frame.y/maxf(frame.x,1.0)
 	plane.scale.y = (tall+3.0)*(1.0+absf(camera.v_offset)*0.2)
 	focus = focus.lerp(wanted,minf(delta*2.5,1.0))
-	var dir = Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))
-	camera.position = focus+dir*distance
+	touched += delta
+	if touched>3.0:
+		direct(delta)
+	# Sobe por cima de morros e pedras que entrariam na frente.
+	# Basta conferir algumas vezes por segundo.
+	peek_wait -= delta
+	if peek_wait<=0.0:
+		peek_wait = 0.2
+		need_up = 0.0
+		while need_up<0.72 and pitch+need_up<1.25 and hidden(yaw,pitch+need_up):
+			need_up += 0.09
+	tilt_up = lerpf(tilt_up,need_up,minf(delta*(4.0 if need_up>tilt_up else 1.2),1.0))
+	camera.position = focus+aim(yaw,pitch+tilt_up)*distance
 	camera.look_at(focus)
+	sun.directional_shadow_max_distance = distance+7.0
+
+func aim(a: float, b: float) -> Vector3:
+	return Vector3(sin(a)*cos(b),sin(b),cos(a)*cos(b))
+
+func hidden(a: float, b: float) -> bool:
+	var dir = aim(a,b)
+	var t = 1.2
+	while t<distance:
+		var q = focus+dir*t
+		var p = Vector2(q.x,q.z)
+		if inside(p,1.0):
+			var ground = height(p)
+			if q.y<ground+0.30:
+				return true
+			for o in obstacles:
+				if q.y<ground+o.get("h",0.7) and p.distance_to(o.p)<o.r+0.18:
+					return true
+		t += 0.35
+	return false
+
+# Sem o seu dedo na tela, a câmera procura o rosto dele, sem pressa.
+func direct(delta: float) -> void:
+	if mode=="sleep" or model.trick=="roll" and model.trick_left>0.0:
+		return
+	var side = wrapf(heading-yaw,-PI,PI)
+	var ease_in = clampf((touched-3.0)*0.6,0.0,1.0)
+	var room = 0.55 if mode in ["idle","perform"] else 1.25
+	if absf(side)>room:
+		yaw += clampf(side-signf(side)*room,-1.0,1.0)*delta*0.75*ease_in
 
 func showcase() -> void:
 	follow = 0.85
@@ -1311,16 +1714,18 @@ func showcase() -> void:
 func immerse() -> void:
 	follow = 0.9
 	camera.v_offset = -0.5
-	pitch = 0.62
-	distance = 11.0
+	pitch = 0.46
+	distance = 8.6
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.fov = 38
 
 func orbit(move_by: Vector2) -> void:
+	touched = 0.0
 	yaw -= move_by.x*0.008
 	pitch = clampf(pitch+move_by.y*0.005,0.22,1.25)
 
 func zoom(factor: float) -> void:
+	touched = 0.0
 	distance = clampf(distance*factor,4.5,24.0)
 
 func pet_hit(screen: Vector2) -> bool:

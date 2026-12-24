@@ -12,6 +12,13 @@ var fly: float = 0.0
 var phase: float = 0.0
 var digging: bool = false
 var kind: String = "spore"
+# Truques: pequenas poses que passam (sentar, bocejar, rolar...).
+var trick: String = ""
+var trick_left: float = 0.0
+var trick_time: float = 1.0
+var look := Vector2.ZERO
+var look_goal := Vector2.ZERO
+var tail_fire: MeshInstance3D
 var night: float = 0.0
 var elapsed: float = 0
 var reaction: float = 0
@@ -191,6 +198,66 @@ func sculpted(parent: Node3D, part_name: String, flip: bool = false) -> MeshInst
 		item.scale.x = -1.0
 	return item
 
+static var fire_shader: Shader
+
+# Labareda animada que sempre encara a câmera, de pé.
+func flame(parent: Node3D, pos: Vector3, size: Vector2) -> MeshInstance3D:
+	if fire_shader == null:
+		fire_shader = Shader.new()
+		fire_shader.code = """
+shader_type spatial;
+render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, blend_mix;
+uniform vec4 tint : source_color = vec4(1.0,0.36,0.08,1.0);
+uniform float seed = 0.0;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*4375.5); }
+float noise(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+void vertex(){
+	vec3 side = normalize(vec3(INV_VIEW_MATRIX[2].z,0.0,-INV_VIEW_MATRIX[2].x));
+	mat4 m = mat4(vec4(side*length(MODEL_MATRIX[0].xyz),0.0),vec4(0.0,length(MODEL_MATRIX[1].xyz),0.0,0.0),vec4(INV_VIEW_MATRIX[2].xyz,0.0),MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = VIEW_MATRIX*m;
+}
+void fragment(){
+	vec2 q = vec2(UV.x*2.0-1.0,1.0-UV.y);
+	float t = TIME*1.5+seed;
+	float wob = (noise(vec2(q.x*2.0+seed,q.y*2.6-t*2.0))-0.5)*0.9+(noise(vec2(q.x*5.0,q.y*6.0-t*4.0))-0.5)*0.35;
+	float h = q.y/0.86;
+	float x = q.x+wob*0.55*smoothstep(0.05,0.9,h);
+	float width = 0.52*pow(max(1.0-h,0.0),0.72)*smoothstep(-0.02,0.20,h)*(1.0+0.35*sin(h*3.1));
+	float d = abs(x)/max(width,0.001);
+	float body = (1.0-smoothstep(0.78,1.0,d))*step(h,1.0);
+	float mid = 1.0-smoothstep(0.42,0.72,d+h*0.42);
+	float core = 1.0-smoothstep(0.18,0.46,d+h*0.80);
+	float halo = pow(max(0.0,1.0-length(vec2(q.x*1.05,(q.y-0.34)*1.5))),2.0)*0.42;
+	vec3 c = tint.rgb;
+	c = mix(c,mix(tint.rgb,vec3(1.0,0.78,0.22),0.85),mid);
+	c = mix(c,vec3(1.0,0.97,0.78),core);
+	ALBEDO = c;
+	ALPHA = max(body*0.96,halo);
+}
+"""
+	var item = MeshInstance3D.new()
+	var quad = QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.center_offset = Vector3(0,0.42,0)
+	item.mesh = quad
+	var mat = ShaderMaterial.new()
+	mat.shader = fire_shader
+	mat.set_shader_parameter("seed",fposmod(pos.x*7.3+pos.z*3.1+parent.get_instance_id()%97,50.0))
+	item.material_override = mat
+	item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(item)
+	item.position = pos
+	item.scale = Vector3(size.x,size.y,1)
+	return item
+
+func do_trick(name_of: String, seconds: float) -> void:
+	trick = name_of
+	trick_left = seconds
+	trick_time = seconds
+
 func iris_material(inner: Color, outer: Color) -> ShaderMaterial:
 	var shader = Shader.new()
 	shader.code = """
@@ -295,8 +362,7 @@ func build_ember() -> void:
 		wing_mesh(wing,side)
 	tail = pivot(creature,Vector3(0,0.40,-0.44))
 	sculpted(tail,"ember_tail")
-	for d in [[Vector3(0,0.74,-0.68),Vector3(0.24,0.42,0.24)],[Vector3(0.09,0.64,-0.66),Vector3(0.14,0.26,0.14)],[Vector3(-0.09,0.66,-0.68),Vector3(0.14,0.28,0.14)],[Vector3(0,0.60,-0.76),Vector3(0.14,0.24,0.14)]]:
-		ellipsoid(tail,d[0],d[1],Color.WHITE).material_override = glow_material
+	tail_fire = flame(tail,Vector3(0,0.50,-0.66),Vector2(0.62,0.78))
 	add_glow_light(Vector3(0,1.0,-0.7))
 
 func wing_mesh(parent: Node3D, side: int) -> void:
@@ -411,6 +477,7 @@ func build(id: String) -> void:
 		creature.queue_free()
 	for list in [eyes,legs,wings,lids]:
 		list.clear()
+	tail_fire = null
 	tuck = 1.0 if sleeping else 0.0
 	kind = id
 	creature = pivot(self,Vector3.ZERO)
@@ -430,28 +497,69 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	reaction = maxf(0,reaction-delta)
 	phase += delta*lerpf(9.0,6.0,maxf(swim,fly))
+	trick_left = maxf(0.0,trick_left-delta)
+	# k vai de 0 a 1 ao longo do truque; ease entra e sai macio.
+	var k = 1.0-trick_left/maxf(trick_time,0.01)
+	var ease_now = smoothstep(0.0,0.18,k)*(1.0-smoothstep(0.80,1.0,k)) if trick_left>0 else 0.0
+	var pose = trick if trick_left>0 else ""
 	var wave = sin(elapsed*2.5)
 	var excitement = reaction/1.5
 	var jump = absf(sin(reaction*8.0))*0.3*excitement if action=="play" and reaction>0 else 0.0
+	if pose=="dance":
+		jump += absf(sin(elapsed*6.0))*0.13*ease_now
+	elif pose=="hop":
+		jump += absf(sin(k*PI*3.0))*0.32
 	jump += absf(sin(phase))*0.05*gait*(1.0-maxf(swim,fly))
 	creature.position.y = jump - (0.08 if kind=="spore" else 0.0) - (0.14*tuck if kind!="spore" else 0.0)
-	creature.rotation.z = sin(phase)*0.05*gait
-	creature.rotation.x = lerpf(creature.rotation.x,0.18*fly,minf(delta*5.0,1.0))
+	var tilt = sin(phase)*0.05*gait
+	var lean = 0.18*fly
+	var nose = 0.0
+	match pose:
+		"sit","beg","stars":
+			lean -= (0.10 if kind=="spore" else 0.30)*ease_now
+			nose = {"sit":0.16,"beg":-0.05,"stars":-0.42}[pose]*ease_now
+		"stretch":
+			lean += (0.10 if kind=="spore" else 0.24)*ease_now
+			nose = -0.42*ease_now
+		"shake":
+			tilt += sin(elapsed*30.0)*0.14*ease_now
+		"dance":
+			tilt += sin(elapsed*6.0)*0.20*ease_now
+			nose = sin(elapsed*12.0)*0.08*ease_now
+		"sniff":
+			lean += 0.08*ease_now
+			nose = (0.38+0.05*sin(elapsed*16.0))*ease_now
+		"sneeze":
+			nose = -0.45*smoothstep(0.0,0.55,k)*(1.0-smoothstep(0.58,0.64,k))+0.55*smoothstep(0.58,0.66,k)*(1.0-smoothstep(0.8,1.0,k))
+	creature.rotation.z = tilt
+	creature.rotation.x = lerpf(creature.rotation.x,lean,minf(delta*7.0,1.0))
+	if pose=="roll":
+		# Gira em torno do meio do corpo, não das patas.
+		var turn = smoothstep(0.08,0.92,k)*TAU
+		creature.rotation.z = turn
+		creature.position.x = sin(turn)*0.42
+		creature.position.y += 0.42-cos(turn)*0.42
+	else:
+		creature.position.x = 0.0
+		if pose in ["sit","beg","stars"] and kind!="spore":
+			creature.position.y -= 0.05*ease_now
 	creature.scale.y = lerpf(creature.scale.y,(0.9 if sleeping else 1.0)+wave*0.014,minf(delta*6.0,1.0))
 	var nod = 0.0
 	if reaction>0:
 		nod = sin(reaction*16.0)*0.14*excitement if action=="feed" else -0.14*excitement
-	head.rotation.x = lerpf(head.rotation.x,(0.22 if sleeping else 0.0)+nod,minf(delta*8.0,1.0))
+	head.rotation.x = lerpf(head.rotation.x,(0.22 if sleeping else 0.0)+nod+nose+(0.0 if sleeping else look.y),minf(delta*8.0,1.0))
 	head.rotation.z = sin(elapsed*1.5)*0.035 + (0.16*excitement*sin(reaction*9.0) if action=="pet" else 0.0)
+	look = look.lerp(look_goal,minf(delta*5.0,1.0))
+	head.rotation.y = lerpf(head.rotation.y,0.0 if sleeping else look.x+(sin(k*TAU)*0.55 if pose=="look" else 0.0),minf(delta*9.0,1.0))
 	tail.rotation.y = sin(elapsed*(9.0 if reaction>0 else 2.0+gait*4.0))*(0.22+gait*0.15)
-	var blink = sleeping or fmod(elapsed,4.2)<0.13 or (action=="pet" and reaction>0.5)
+	var blink = sleeping or fmod(elapsed,4.2)<0.13 or (action=="pet" and reaction>0.5) or (pose=="stretch" and ease_now>0.6) or (pose=="sneeze" and k>0.35 and k<0.8)
 	# Olhinhos: seguem algo de vez em quando; fecham sorrindo no carinho.
 	gaze_wait -= delta
 	if gaze_wait<=0:
 		gaze_wait = 0.8+2.4*absf(sin(elapsed*7.3))
 		gaze_goal = Vector2(sin(elapsed*3.1)*0.13,cos(elapsed*5.7)*0.08)
 	gaze = gaze.lerp(gaze_goal,minf(delta*12.0,1.0))
-	var glad = (action=="pet" or action=="feed") and reaction>0.4
+	var glad = ((action=="pet" or action=="feed") and reaction>0.4) or (pose=="dance" and ease_now>0.5) or pose=="roll"
 	for i in range(eyes.size()):
 		var dims: Vector3 = eyes[i].get_meta("dims")
 		var open = lerpf(eyes[i].scale.y/dims.y,0.05 if blink or glad else 1.0,minf(delta*22.0,1.0))
@@ -480,6 +588,11 @@ func _process(delta: float) -> void:
 			leg.rotation.x = stride*0.65*gait*(1.0-fly)+0.7*fly
 		if action=="play":
 			leg.rotation.x += sin(elapsed*11.0)*0.16*excitement
+		if pose in ["sit","beg","stars"] and not front and kind!="spore":
+			leg.rotation.x -= 1.0*ease_now
+			leg.position.y -= 0.02*ease_now
+		if pose=="beg" and front:
+			leg.rotation.x += (-0.9+sin(elapsed*9.0)*0.35)*ease_now*(1.0 if side>0 else 0.35)
 		if digging and front:
 			leg.rotation.x += sin(elapsed*22.0+(0.0 if side>0 else PI))*0.7
 	for i in range(wings.size()):
@@ -494,6 +607,10 @@ func _process(delta: float) -> void:
 	var head_home: Vector3 = head.get_meta("home")
 	var rest_offset = Vector3(0,-0.13,-0.16) if kind=="spore" else Vector3(0,-0.30,0.12)
 	head.position = head_home+rest_offset*tuck
+	if tail_fire:
+		var fire_size = (0.55 if sleeping else lerpf(0.75,1.15,mood))+0.25*excitement
+		tail_fire.scale = Vector3(0.62,0.78,1.0)*fire_size
+		tail_fire.material_override.set_shader_parameter("tint",Color("#7a4dff").lerp(Color("#ff5a14"),clampf((mood-0.35)/0.3,0,1)))
 	if glow_material:
 		var tone = mood_color(mood)
 		var target = lerpf(0.02,0.34,mood)+0.05*sin(elapsed*1.8)+(0.25 if kind=="ember" else 0.0)
