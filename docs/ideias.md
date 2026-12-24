@@ -32,7 +32,7 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | C07 | Tamanho proporcional ao cenário | integrado | corpo fases | filhote bem menor que o adolescente |
 | C08 | Musgo com pernas de cervo, sem cara de corgi | integrado | corpo musgo | focinho e escamas mantidos |
 | C09 | Sobrancelhas do Brasa suaves e expressão ligada à emoção | parcial | corpo brasa emocao | Brasa tem sobrancelhas móveis; nos outros só o olhar muda |
-| C10 | Contraste da pelagem da Foxy | produzido | corpo foxy | neve azulada para a pelagem branca se destacar; aguarda a avaliação visual do dono |
+| C10 | Contraste da pelagem da Foxy | integrado | corpo foxy | neve azulada para a pelagem branca se destacar; visual aprovado pelo dono em imagens em 2026-12-24, falta ver no celular |
 | C11 | Foxy filhote | testado | corpo foxy | nasce filhote na 0.11.0, inclusive em saves antigos |
 | C12 | Movimento conforme a maturidade | parcial | animacao fases | filhote ginga e tropeça; o do adulto espera o corpo adulto |
 | C13 | Ovo e recém-nascido | próxima | fases familia | junto com a família |
@@ -84,7 +84,7 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | M01 | Casa própria: vulcão, bambu trançado, praia com gruta | testado | mundo casa | falta o dono olhar as casas no celular |
 | M02 | Uma noite por mundo e modo contemplativo | integrado | mundo noite | |
 | M03 | Árvores que somem suavemente | integrado | mundo camera | |
-| M04 | Vale Congelado da Foxy, com aurora e geleira | testado | mundo foxy | 0.11.0: vale, lago, geleira, pedras rúnicas e aurora; aguarda a avaliação visual do dono |
+| M04 | Vale Congelado da Foxy, com aurora e geleira | testado | mundo foxy | 0.11.0: vale, lago, geleira, pedras rúnicas e aurora; visual aprovado pelo dono em imagens em 2026-12-24, falta ver no celular |
 | M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | parcial | mundo foxy elementos | esculturas de gelo prontas; pegadas e neve que acumula na 0.11.1, nevasca e lago que racha na 0.11.2 |
 | M06 | Lago fundo com câmera que mergulha | adiada | mundo mochi camera | volta depois da Foxy |
 | M07 | Marcas que ficam no mundo | parcial | mundo memoria | jardim, casa e tesouros ficam; marcas no chão, não |
