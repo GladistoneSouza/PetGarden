@@ -134,6 +134,28 @@ Uma medida anterior mostrou que, perto da escultura, 24 de 29 chutes mirados no 
 - Preparar a pista: +0,085 m (-0,01 a 0,18). **Ainda sem diferença clara.** Ela faz o gelo e joga nele, mas a bola quase não vai mais longe por isso.
 - Só a Foxy foi medida, embora a mudança valha para as quatro.
 
+### Avaliar a própria ideia (0.18.0)
+
+Quando a bola cai num chão ruim, ela tem até três jeitos de jogar: ali mesmo, fazendo a própria pista, ou levando a bola ao lugar onde se lembra de que ela foi mais longe. Depois de cada jogo guarda quanto a bola andou, em média. Escolhe por sorteio: o que rendeu mais pesa mais, o pouco testado ainda ganha chance, e nada é proibido. Se um jeito para de render, ela muda de opinião.
+
+`ferramentas/avalia.gd`: 24 vidas por condição, sementes 801 a 824, 60 minutos de vida, contam os 20 finais. Critérios escritos antes: entra no jogo com pelo menos +20 cm sobre a 0.17.0; só se diz que *avaliar* ajuda com pelo menos +15 cm sobre quem tem as mesmas opções e esquece quanto renderam.
+
+| Condição | Distância por chute | Jogar ali | Fazer pista | Levar ao lugar |
+| --- | --- | --- | --- | --- |
+| 0.17.0 | 1,21 m | 53% | 47% | não existia |
+| Mesmas opções, esquece quanto renderam | 1,39 m | 48% | 25% | 27% |
+| Avalia | 1,73 m | 21% | 12% | 67% |
+
+- Avalia contra 0.17.0: +0,53 m (intervalo de 95%: 0,42 a 0,64). **Passou.**
+- Avalia contra quem esquece: +0,34 m (0,25 a 0,44). **Passou**: ter a opção nova ajuda, e avaliar ajuda mais ainda.
+- Ela foi largando a pista própria, que eu tinha programado como a boa ideia: nas contas dela, a pista rende 1,26 m, jogar ali 1,17 m e levar ao lugar 1,92 m.
+
+**Limites:**
+- As três opções são minhas, e o que conta como "render" (a bola ir longe) também. O que é dela é a opinião sobre cada uma.
+- Ela não conta o tempo gasto para levar a bola nem para soprar.
+- "Jogar ali" inclui bolas que já caíram em gelo, quando não há o que escolher.
+- Só a Foxy foi medida. Vale para as quatro, mas só ela sabe mudar o chão.
+
 Corrigido no caminho, na 0.16.0: ela mirava a partir das patas, e não da bola. Os números da 0.14.0 e da 0.15.0, acima, são de antes desse conserto.
 
 ## O que não funcionou

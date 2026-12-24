@@ -97,6 +97,21 @@ func test_discovery() -> void:
 	var other = State.new()
 	check(other.restore({"version":1,"rolls":{"ice":4,"moon":{"n":3,"far":2},"snow":{"n":"x","far":1}}}) and other.rolls.is_empty(),"broken ball memories are ignored")
 	check(other.restore({"version":1,"makes":{"iceblock":{"floor":"moon","n":3},"torch":7}}) and other.makes.is_empty(),"broken ground memories are ignored")
+	var dice = RandomNumberGenerator.new()
+	dice.seed = 3
+	for i in range(3):
+		Discovery.judge_way(s,"jogar",1.0)
+		Discovery.judge_way(s,"levar",2.0)
+	var picks = {"jogar":0,"levar":0,"preparar":0}
+	for i in range(300):
+		picks[Discovery.choose_way(s,dice,["jogar","preparar","levar"])] += 1
+	check(Discovery.best_way(s)=="levar" and picks.levar>picks.jogar*4 and picks.jogar>0 and picks.preparar>60,"she repeats what paid off, still tries the unknown and never rules anything out "+str(picks))
+	for i in range(30):
+		Discovery.judge_way(s,"levar",0.4)
+	check(Discovery.best_way(s)=="jogar","she changes her mind when an idea stops paying off")
+	s.spot = {"x":1.5,"y":-2.0,"far":2.5}
+	check(back.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and Discovery.best_way(back)=="jogar" and back.spot.x==1.5 and back.spot.y==-2.0,"her opinions and the good spot survive saving")
+	check(other.restore({"version":1,"ways":{"levar":3,"voar":{"n":3,"far":2}},"spot":{"x":"a","y":1,"far":2}}) and other.ways.is_empty() and other.spot.is_empty() and other.restore({"version":1}) and other.ways.is_empty(),"broken or missing opinions are ignored")
 	check(back.restore({"version":1,"effects":{"warmstone":3,"moon":{"n":2,"change":9}},"places":{"a,b":3,"99,1":2,"1,1":"x"}}) and back.effects.is_empty() and back.places.is_empty(),"broken discoveries are ignored")
 	for i in range(20):
 		Discovery.learn(s,"warmstone",0.0)

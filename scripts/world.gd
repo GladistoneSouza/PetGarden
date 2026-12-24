@@ -2600,6 +2600,7 @@ func arrive() -> void:
 				sound.emit("kick",1.0)
 				model.react("play")
 				if item.kicks>=4:
+					judge_game()
 					state.interact("play")
 					say(state.pet_name+" se divertiu muito!")
 					drop_item()
@@ -2702,18 +2703,51 @@ func beside(o: Dictionary, far: float = 0.5) -> Vector2:
 # prepara o chão antes de jogar. Só acontece se ela descobriu as duas coisas.
 func get_ready() -> bool:
 	item.planned = true
-	if floor_at(place)==Discovery.best_floor(state) or rng.randf()>0.7:
+	var wish = Discovery.best_floor(state)
+	if wish=="" or floor_at(place)==wish:
 		return false
+	var options = ["jogar"]
 	var o = Discovery.prepare(state,playthings.list.filter(playthings.accepts),place,8.0)
-	if o.is_empty():
+	if not o.is_empty():
+		options.append("preparar")
+	var far_spot = Vector2(state.spot.get("x",99.0),state.spot.get("y",99.0))
+	if place.distance_to(far_spot)<14.0:
+		options.append("levar")
+	item.way = Discovery.choose_way(state,rng,options)
+	if item.way=="jogar":
 		return false
 	item.held = true
 	item.since = clock
+	if item.way=="levar":
+		item.since = -99.0
+		item.spot = far_spot
+		go(far_spot)
+		feel("star",2.4)
+		say(state.pet_name+" lembrou de um lugar bom e levou a bola!")
+		return true
 	item.spot = beside(o,0.8)
 	visit(o)
 	feel("star",2.4)
 	say(state.pet_name+" teve uma ideia: levou a bola para preparar o chão!")
 	return true
+
+# Fim do jogo: valeu a pena? A lembrança do lugar também se corrige.
+func judge_game() -> void:
+	if not item.has("way") or item.get("rolls",0)==0:
+		return
+	var far = item.sum/item.rolls
+	var before = Discovery.best_way(state)
+	Discovery.judge_way(state,item.way,far)
+	if item.way=="levar" and not state.spot.is_empty():
+		if floor_at(item.spot)!=Discovery.best_floor(state):
+			state.spot = {}
+		else:
+			state.spot.far = lerpf(state.spot.far,far,0.3)
+	var best = Discovery.best_way(state)
+	if best!="" and best!=before:
+		state.live_through("fez uma descoberta","curious",0.02)
+		feel("star",2.4)
+		say(state.pet_name+" descobriu que "+Discovery.WAYS[best]+" rende mais!")
 
 # Alcançou a bola: até onde ela foi desde o último chute?
 func note_roll() -> void:
@@ -2721,6 +2755,11 @@ func note_roll() -> void:
 		return
 	var far = item.roll.from.distance_to(Vector2(item.node.position.x,item.node.position.z))
 	var best = Discovery.watch_roll(state,item.roll.floor,far)
+	var middle = item.roll.from.lerp(Vector2(item.node.position.x,item.node.position.z),0.5)
+	if far>state.spot.get("far",0.0) and item.roll.floor==Discovery.best_floor(state) and floor_at(middle)==item.roll.floor:
+		state.spot = {"x":middle.x,"y":middle.y,"far":far}
+	item.sum = item.get("sum",0.0)+far
+	item.rolls = item.get("rolls",0)+1
 	item.erase("roll")
 	if best!="":
 		state.live_through("fez uma descoberta","curious",0.02)

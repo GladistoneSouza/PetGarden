@@ -126,6 +126,63 @@ static func prepare(state: RefCounted, things: Array, here: Vector2, reach: floa
 			best = o
 	return best
 
+# Avaliar a própria ideia: cada jeito de jogar guarda quanto a bola foi longe nele.
+const WAYS = {"jogar":"jogar onde a bola caiu","preparar":"fazer a própria pista","levar":"levar a bola ao lugar de sempre"}
+const JUDGE = 3
+
+static func judge_way(state: RefCounted, way: String, far: float) -> void:
+	var e: Dictionary = state.ways.get(way,{"n":0,"far":0.0})
+	e.n += 1
+	# Lembra mais dos últimos jogos: se o mundo mudar, a opinião muda junto.
+	e.far += (far-e.far)/minf(e.n,10.0)
+	state.ways[way] = e
+
+# Sorteia um jeito. O que rende mais pesa mais; o pouco testado ainda ganha chance.
+static func choose_way(state: RefCounted, rng: RandomNumberGenerator, options: Array) -> String:
+	var top = GUESS
+	for way in options:
+		if state.ways.get(way,{}).get("n",0)>=JUDGE:
+			top = maxf(top,state.ways[way].far)
+	var pulls = []
+	var total = 0.0
+	for way in options:
+		var e = state.ways.get(way,{"n":0,"far":0.0})
+		var pull = exp(3.0*((e.far if e.n>=JUDGE else top)-top))+0.05
+		pulls.append(pull)
+		total += pull
+	var roll = rng.randf()*total
+	for i in range(options.size()):
+		roll -= pulls[i]
+		if roll<=0.0:
+			return options[i]
+	return options.back()
+
+# O jeito que rendeu claramente mais do que outro que ela também conhece.
+static func best_way(state: RefCounted) -> String:
+	var known = state.ways.keys().filter(func(w): return state.ways[w].n>=JUDGE)
+	if known.size()<2:
+		return ""
+	known.sort_custom(func(a,b): return state.ways[a].far>state.ways[b].far)
+	return known[0] if state.ways[known[0]].far>state.ways[known[1]].far*1.2 else ""
+
+static func safe_ways(value: Variant) -> Dictionary:
+	var clean = {}
+	if value is Dictionary:
+		for way in value:
+			var e = value[way]
+			if WAYS.has(way) and e is Dictionary and (e.get("n") is float or e.get("n") is int) and (e.get("far") is float or e.get("far") is int):
+				clean[way] = {"n":clampi(int(e.n),0,1000000),"far":clampf(float(e.far),0.0,30.0)}
+	return clean
+
+# Onde a bola foi mais longe, para voltar lá.
+static func safe_spot(value: Variant) -> Dictionary:
+	if value is Dictionary:
+		for k in ["x","y","far"]:
+			if not (value.get(k) is float or value.get(k) is int) or absf(value[k])>30.0:
+				return {}
+		return {"x":float(value.x),"y":float(value.y),"far":float(value.far)}
+	return {}
+
 static func safe_makes(value: Variant) -> Dictionary:
 	var clean = {}
 	if value is Dictionary:
@@ -149,6 +206,9 @@ static func sayings(state: RefCounted) -> Array:
 	var floor_kind = best_floor(state)
 	if floor_kind!="":
 		list.append("a bola vai longe "+FLOORS[floor_kind])
+	var way = best_way(state)
+	if way!="":
+		list.append(WAYS[way]+" rende mais")
 	for kind in state.makes:
 		if state.makes[kind].n>=SURE and THINGS.has(kind):
 			list.append(THINGS[kind]+" muda o chão")
