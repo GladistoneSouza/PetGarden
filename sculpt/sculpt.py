@@ -350,9 +350,91 @@ def cenario():
     o.scales(.17, .012, lambda P: np.ones(len(P)), 6)
     part('hoop', o, (-1.30, -.10, -.34), (1.30, 3.00, .34), .045)
 
+def smin(a, b, k): h = np.clip(.5+.5*(b-a)/k, 0, 1); return b*(1-h)+a*h-k*h*(1-h)
+def smax(a, b, k): return -smin(-a, -b, k)
+def wobble(P, f, seed=0.0):
+    x, y, z = P[:, 0]*f, P[:, 1]*f, P[:, 2]*f
+    return (np.sin(x+1.7*np.sin(z*.9+seed)+seed)+np.sin(y*1.3+1.3*np.sin(x*.8+seed*2))+np.sin(z*1.1+1.5*np.sin(y*.7+seed*3)))/3
+
+def moradas():
+    """Casas ocas: porta para +z, chão em y=0. O jogo abre a parede da frente quando alguém entra."""
+    vol = Sculpt(); base = '#6d5560'
+    rs = np.random.RandomState(4); ang = np.sort(rs.uniform(0, 2*np.pi, 26)); push = rs.uniform(-.16, .16, 26); tops = rs.uniform(.55, 1.0, 26)
+    def cone(P):
+        q = np.hypot(P[:, 0], P[:, 2]); a = np.arctan2(P[:, 2], P[:, 0]) % (2*np.pi); y = P[:, 1]
+        i = np.argmin(np.abs((a[:, None]-ang[None]+np.pi) % (2*np.pi)-np.pi), axis=1)       # colunas de basalto
+        step = push[i]*smooth(4.4, 1.5, y)*(y < 4.2*tops[i])
+        R = 1.02+1.95*np.clip(1-y/4.5, 0, 1.1)**1.25+step
+        return smax((q-R)*.80, y-4.45-.10*np.sin(a*5), .12)
+    def door(P):
+        x, y, z = P.T; r = np.hypot(x*1.0, np.maximum(y-.75, 0))
+        return np.maximum(smax(r-.92, np.abs(x)-.92, .1), -z)
+    def hollow(P):
+        q = np.hypot(P[:, 0], P[:, 2]); return (np.hypot(q/2.02, np.maximum(P[:, 1], 0)/2.55)-1)*1.9
+    def crater(P):
+        q = np.hypot(P[:, 0], P[:, 2]); return smax(q-.62-.22*(P[:, 1]-3.9), 3.72-P[:, 1], .1)
+    raw(vol, lambda P: smax(smax(smax(cone(P)+.05*wobble(P, 3.1), -hollow(P)+.04*wobble(P, 4, 2), .10), -door(P), .12), -crater(P), .12), base)
+    lava = lambda P: smooth(-.10, .10, P[:, 1]-(3.55-.95*np.clip(np.cos(np.arctan2(P[:, 2], P[:, 0])*4+.6)+.35*np.cos(np.arctan2(P[:, 2], P[:, 0])*7), 0, 2)))*(np.hypot(P[:, 0], P[:, 2]) > .3)
+    vol.paint(lambda P, N: smooth(.2, .9, N[:, 1])*.7, '#a5707a').paint(lambda P, N: smooth(.9, 0, P[:, 1])*.5, '#4a3644')
+    vol.paint(lambda P, N: (hollow(P) < .16)*.75, '#8a4a44').paint(lambda P, N: lava(P)*(hollow(P) > .3), '#ff8a2a').paint(lambda P, N: smooth(.15, .6, P[:, 1]-3.9)*(hollow(P) > .3), '#ffc04a')
+    part('volcano', vol, (-3.3, -.25, -3.3), (3.3, 4.75, 3.3), .088)
+
+    gr = Sculpt(); rs = np.random.RandomState(12); bl = []
+    for i in range(13):
+        a = i*2*np.pi/13+.2; bl.append(((np.cos(a)*1.72, rs.uniform(.1, .45), np.sin(a)*1.72), (rs.uniform(.52, .72), rs.uniform(.75, 1.15), rs.uniform(.52, .72))))
+    for i in range(7):
+        a = i*2*np.pi/7; bl.append(((np.cos(a)*1.0, 1.25+rs.uniform(-.1, .15), np.sin(a)*1.0), (rs.uniform(.62, .8), rs.uniform(.40, .55), rs.uniform(.62, .8))))
+    bl.append(((.1, 1.55, -.2), (.95, .42, .9))); bl.append(((-1.5, 1.0, -.7), (.6, .8, .6)))
+    core = Sculpt()
+    for c, r in bl: core.blob(c, r, '#ffffff', .10)
+    cuts = [(unit(rs.randn(3)*V(1, .7, 1)), rs.uniform(1.75, 2.15)) for _ in range(16)]
+    def rock(P):
+        d = core.eval(P); low = np.hypot(P[:, 0], P[:, 2])-2.05
+        d = smin(d, np.maximum(low, np.maximum(P[:, 1]-.35, -1.35-P[:, 1])), .18)
+        for n, o in cuts: d = smax(d, P@n-o, .05)
+        return d
+    def cave(P):
+        q = np.hypot(P[:, 0], P[:, 2]*.95); y = P[:, 1]; return (np.sqrt((q/1.62)**2+(np.maximum(y, 0)/1.36)**2)-1)*1.36
+    def mouth(P):
+        x, y, z = P.T; return np.maximum(smax(np.hypot(x, np.maximum(y-.30, 0)*1.15)-1.08, np.abs(x)-1.08, .1), -z)
+    raw(gr, lambda P: smax(smax(rock(P)+.05*wobble(P, 4.5), -cave(P)+.05*wobble(P, 5, 1), .10), -mouth(P)+.05*wobble(P, 5, 3), .12), '#cbb08c')
+    gr.paint(lambda P, N: smooth(.3, -.5, wobble(P, 2.4, 5))*.45, '#a98f7c').paint(lambda P, N: (cave(P) < .14)*.55, '#8f8a86')
+    gr.paint(lambda P, N: smooth(.12, -.10, P[:, 1])*.75, '#6f8f82').paint(lambda P, N: smooth(.45, .80, N[:, 1]+.25*wobble(P, 6, 2))*smooth(.7, 1.0, P[:, 1])*(cave(P) > .2), '#7fb255')
+    part('grotto', gr, (-2.6, -1.35, -2.6), (2.6, 2.35, 2.6), .072)
+
+    p = Sculpt(); pts = [(0, -.1, 0), (.10, .6, 0), (.28, 1.2, .02), (.52, 1.78, .04)]
+    p.limb(pts, [.15, .11, .095, .085], '#b58a62', .05)
+    p.groove(lambda P: .014*np.sin(P[:, 1]*34)*(P[:, 1] < 1.7))
+    for i in range(9):
+        a = i*2*np.pi/9+.2; d = V(np.cos(a), 0, np.sin(a)); o = V(.53, 1.82, .04); up = .22 if i % 2 else .05
+        m = o+d*.45+V(0, up+.12, 0); e = o+d*(.98-.1*(i % 3))+V(0, up-.36, 0)
+        p.leaf(o-d*.05, m+(m-o)*.35, .17, .050, (0, 1, 0)-d*.2, '#8fce58', .04).leaf(m-(e-m)*.35, e, .19, .046, (0, 1, 0)+d*.7, '#6bb04a', .04)
+    for i in range(4): a = i*1.6; p.blob((.53+np.cos(a)*.10, 1.70, .04+np.sin(a)*.10), (.075, .08, .075), '#8a5a3c', .01)
+    part('palm', p, (-.60, -.15, -1.1), (1.65, 2.35, 1.2), .036)
+
+    k = Sculpt(); rs = np.random.RandomState(3)
+    for i in range(7):
+        a = i*.9; d = V(np.cos(a), 0, np.sin(a))*rs.uniform(.10, .24); h = rs.uniform(.38, .72)
+        k.limb([(0, -.05, 0), d*.6+V(0, h*.5, 0), d*1.2+V(0, h, 0)], [.075, .06, .065], '#ffffff', .05).blob(d*1.2+V(0, h, 0), (.08, .07, .08), '#fff2ec', .04)
+    part('coral', k, (-.5, -.1, -.5), (.5, .9, .5), .034)
+    t = Sculpt().blob((0, .05, 0), (.10, .055, .10), '#ff9a6a', .05)
+    for i in range(5): a = i*2*np.pi/5; t.limb([(0, .045, 0), (np.cos(a)*.24, .03, np.sin(a)*.24)], [.065, .028], '#ff9a6a', .04)
+    dots(t, [(np.cos(i*2*np.pi/5)*q, .085-.12*q, np.sin(i*2*np.pi/5)*q) for i in range(5) for q in (.07, .14, .2)]+[(0, .1, 0)], .018, '#ffe2c4')
+    part('star', t, (-.3, -.03, -.3), (.3, .14, .3), .014)
+
+    b = Sculpt(); rs = np.random.RandomState(9)
+    for i in range(7):
+        a = i*2.4; r = .07+.035*i; o = V(np.cos(a)*r, -.08, np.sin(a)*r); h = 1.5+.75*rs.rand(); lean = V(np.cos(a), 0, np.sin(a))*.18
+        b.limb([o, o+lean*.4+V(0, h*.5, 0), o+lean*1.2+V(0, h, 0)], [.048, .042, .034], ['#9ccf5a', '#86bd52', '#b9d66a'][i % 3], .008)
+        for y in (.55, .8, .97):
+            for j in (0, 1):
+                q = a+j*2.6+y*7; c = o+lean*y+V(0, h*y, 0); e = c+V(np.cos(q)*.34, .06-.10*j, np.sin(q)*.34); b.leaf(c, c+(e-c)*1.15, .080, .034, (0, 1, 0), '#7fc24f', .02)
+    b.groove(lambda P: .012*smooth(.86, 1.0, np.cos(P[:, 1]*24)))
+    part('bamboo', b, (-.75, -.1, -.75), (.75, 2.45, .75), .030)
+
 if __name__ == '__main__':
     out = sys.argv[1]
-    for fn in (mochi, faisca, musgo, guardiao, cenario): fn()
+    for fn in (mochi, faisca, musgo, guardiao, cenario, moradas): fn()
     index = {}
     for name, (v, n, c, f, meta) in OUT.items():
         with open(f'{out}/{name}.bin', 'wb') as fh:

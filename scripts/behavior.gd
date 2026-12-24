@@ -11,9 +11,9 @@ const HUNGRY = 45
 
 # Quanto cada criatura puxa para cada lado. Os números são pesos do sorteio.
 const TEMPER = {
-	"spore": {"play":2.4,"explore":1.4,"tour":3.4,"hunt":2.8,"chase":1.0,"quirk":1.3,"wander":0.7,"seek":0.8},
-	"ember": {"play":3.4,"explore":1.4,"tour":2.8,"perch":2.2,"quirk":1.9,"wander":0.8,"seek":0.9},
-	"moss": {"play":5.0,"explore":1.4,"tour":1.3,"chase":1.0,"quirk":2.2,"wander":0.6,"seek":1.1},
+	"spore": {"play":2.4,"explore":1.4,"tour":3.4,"hunt":2.8,"chase":1.0,"quirk":1.3,"wander":0.7,"home":1.0,"seek":0.8},
+	"ember": {"play":3.4,"explore":1.4,"tour":2.8,"perch":2.2,"quirk":1.9,"wander":0.8,"home":1.0,"seek":0.9},
+	"moss": {"build":3.6,"play":5.0,"explore":1.4,"tour":1.3,"chase":1.0,"quirk":2.2,"wander":0.6,"home":1.0,"seek":1.1},
 }
 # Manias: [truque, duração, frase, balão]
 const QUIRKS = {
@@ -57,6 +57,10 @@ func decide(world: Node3D) -> Dictionary:
 			pull[key] *= 0.4+1.2*state.now_feels(LEANING[key])
 	if world.swimming:
 		pull.quirk = 0.0
+	if world.indoors:
+		pull.home = 0.0
+	if pull.has("build") and not world.home.unfinished():
+		pull.build = 0.0
 	for key in pull:
 		if not fresh(key):
 			pull[key] *= 0.35
@@ -75,7 +79,7 @@ func decide(world: Node3D) -> Dictionary:
 			var list = QUIRKS[world.id].filter(func(q): return fresh(q[0]))
 			var quirk = list[rng.randi()%list.size()]
 			return remember(quirk[0],{"what":"quirk","quirk":quirk})
-		"chase", "seek", "tour", "hunt", "perch":
+		"chase", "seek", "tour", "hunt", "perch", "home", "build":
 			return {"what":choice}
 	return {"what":"wander"}
 

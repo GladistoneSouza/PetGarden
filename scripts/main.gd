@@ -331,7 +331,7 @@ func build_habitat() -> void:
 	add_tool(row,"weather","Dia","day",Color("#e2eef7"))
 
 const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
-const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você"}
+const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha"}
 
 # O diário: como nasceu, como é, como está, e o que causou cada mudança.
 func show_diary() -> void:
@@ -579,6 +579,10 @@ func tap(pos: Vector2) -> void:
 	var at = to_world(pos)
 	if armed=="" and world.pet_hit(at):
 		world.caress()
+		return
+	if armed=="" and world.home_hit(at):
+		world.visit_home()
+		hint.text = ""
 		return
 	var spot = world.ground_at(at)
 	if spot==null:

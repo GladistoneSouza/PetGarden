@@ -1,4 +1,4 @@
-# Pet Garden — v0.7.0
+# Pet Garden — v0.8.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -37,6 +37,7 @@ Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 - `scripts/behavior.gd`: **comportamento**, decide o que fazer: descansar, cuidar, brincar, explorar ou passear.
 - `scripts/playthings.gd`: **interação**, os objetos vivos. `KINDS` diz a capacidade que cada objeto aceita; `CAN` diz as capacidades de cada criatura; `LAYOUT` diz onde ficam.
 - `scripts/shoal.gd`: os peixinhos. `scripts/forest.gd`: as árvores que nascem, crescem, envelhecem, secam e renascem.
+- `scripts/home.gd`: a casa de cada criatura (vulcão, gruta e cúpula de bambu), a parede que se abre, os tesouros e o bambuzal.
 - `scripts/pet_model.gd`: montagem, rosto e animações das criaturas.
 - `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura.
 - `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas e o save.
@@ -45,6 +46,12 @@ Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 ### Corpo e cenário
 
 Cada criatura tem largura (`body`) e alcance do focinho (`front`) em `TRAITS`. Tudo o que é sólido entra em `obstacles` com raio e altura; quem anda desvia, e o dragão voa por cima. Capim, flores e juncos não bloqueiam: o shader de `meadow()` os curva para os lados. Os testes simulam 30 minutos e falham se alguém atravessar algo ou não alcançar algum objeto.
+
+### Casas
+
+Cada criatura tem uma construção oca em `PLANS` (`home.gd`), com porta. Para os outros sistemas ela é um obstáculo comum; `go_home` leva até a porta e, com `indoors` ligado, a criatura anda reto lá dentro. O shader da parede descarta o que fica entre ela e a câmera, sem mexer na simulação. É onde ela dorme, descansa e guarda até 10 tesouros achados em geodos, areia, conchas e folhas.
+
+O Musgo constrói a dele: escolhe um bambu, corta, carrega na boca e trança, em 8 viagens. O bambu cresce de novo, e a forma e as flores são sorteadas uma vez por save (`jeito`). Tocar na casa chama a criatura para lá.
 
 ### Som
 

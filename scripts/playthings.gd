@@ -32,12 +32,12 @@ const KINDS = {
 }
 const TALL = {"hoop":3.0,"tree":3.2,"statue":1.5,"torch":1.3,"bell":1.6,"arch":1.4,"sprout":0.7,"sporebed":0.5,"dune":0.3,"warmstone":0.3,"spring":0.4}
 const LAYOUT = {
-	"spore": [["sporebed",Vector2(-6.2,1.6)],["clam",Vector2(0.4,2.4)],["clam",Vector2(4.9,1.4)],["clam",Vector2(2.0,-2.0)],["clam",Vector2(-8.8,0.4)],["fountain",Vector2(1.7,0.7)],["drumcap",Vector2(-4.7,-1.6)],["drumcap",Vector2(-2.4,-6.4)],["drumcap",Vector2(7.6,-3.9)],["drumcap",Vector2(-3.6,7.4)],["dune",Vector2(0.2,6.3)],["dune",Vector2(2.6,6.8)],["dune",Vector2(4.6,7.6)],["sporebed",Vector2(-10.2,-2.6)],["sporebed",Vector2(0.4,-7.4)],["sporebed",Vector2(8.8,-1.0)],["sporebed",Vector2(-6.0,7.0)],["sporebed",Vector2(5.6,9.2)]],
-	"ember": [["statue",Vector2(-1.75,2.4)],["statue",Vector2(0.1,3.05)],["statue",Vector2(-0.9,-2.2)],["warmstone",Vector2(-1.75,0.75)],["statue",Vector2(6.2,-0.4)],["statue",Vector2(9.6,2.0)],["torch",Vector2(-3.7,3.4)],["torch",Vector2(-2.6,4.7)],["torch",Vector2(-1.2,5.6)],["torch",Vector2(7.6,0.0)],["torch",Vector2(6.0,1.7)],["torch",Vector2(-4.0,6.4)],["torch",Vector2(-0.4,7.6)],["spring",Vector2(-5.1,2.1)],["spring",Vector2(-9.4,-3.0)],["geode",Vector2(-7.4,-1.4)],["geode",Vector2(3.4,-6.6)],["geode",Vector2(5.9,3.0)],["geode",Vector2(-9.4,4.6)],["bell",Vector2(-4.7,4.9)],["dune",Vector2(0.9,5.0)],["dune",Vector2(-3.6,-0.3)],["hoop",Vector2(-7.0,4.2)],["hoop",Vector2(7.2,4.4)],["hoop",Vector2(1.4,8.8)],["hoop",Vector2(0.5,-5.6)]],
+	"spore": [["sporebed",Vector2(-5.9,0.6)],["clam",Vector2(0.4,2.4)],["clam",Vector2(4.9,1.4)],["clam",Vector2(-1.6,1.4)],["clam",Vector2(-8.8,0.4)],["fountain",Vector2(1.7,0.7)],["drumcap",Vector2(-4.7,-1.6)],["drumcap",Vector2(-2.4,-6.4)],["drumcap",Vector2(7.6,-3.9)],["drumcap",Vector2(-3.6,7.4)],["dune",Vector2(0.2,6.3)],["dune",Vector2(2.6,6.8)],["dune",Vector2(4.6,7.6)],["sporebed",Vector2(-10.2,-2.6)],["sporebed",Vector2(-1.4,-8.4)],["sporebed",Vector2(8.8,-1.0)],["sporebed",Vector2(-6.0,7.0)],["sporebed",Vector2(5.6,9.2)]],
+	"ember": [["statue",Vector2(-1.75,2.4)],["statue",Vector2(0.1,3.05)],["statue",Vector2(-0.9,-2.2)],["warmstone",Vector2(-1.75,0.75)],["statue",Vector2(6.2,-0.4)],["statue",Vector2(9.6,2.0)],["torch",Vector2(-3.7,3.4)],["torch",Vector2(-2.6,4.7)],["torch",Vector2(-1.2,5.6)],["torch",Vector2(6.0,1.7)],["torch",Vector2(-4.0,6.4)],["torch",Vector2(-0.4,7.6)],["spring",Vector2(-5.1,2.1)],["spring",Vector2(-9.4,-3.0)],["geode",Vector2(-7.4,-1.4)],["geode",Vector2(3.4,-6.6)],["geode",Vector2(5.9,3.0)],["geode",Vector2(-9.4,4.6)],["bell",Vector2(-4.7,4.9)],["dune",Vector2(0.9,5.0)],["dune",Vector2(-3.6,-0.3)],["hoop",Vector2(-7.0,4.2)],["hoop",Vector2(7.2,4.4)],["hoop",Vector2(1.4,8.8)],["hoop",Vector2(0.5,-5.6)]],
 	"moss": [["sprout",Vector2(1.0,1.65)],["sprout",Vector2(-1.35,1.9)],["sprout",Vector2(2.7,1.2)],["sprout",Vector2(0.75,-1.3)],["sprout",Vector2(-2.5,0.2)],["log",Vector2(-0.1,3.05)],["veggie",Vector2(3.5,4.4)],["veggie",Vector2(4.5,4.4)],["veggie",Vector2(5.4,4.1)],["arch",Vector2(1.9,4.0)],["leafpile",Vector2(4.4,-2.3)],["leafpile",Vector2(-3.4,-3.9)],["stump",Vector2(-4.7,4.4)],["bell",Vector2(-0.8,5.3)],["sprout",Vector2(4.6,1.0)],["sprout",Vector2(-5.2,-1.1)],["sprout",Vector2(2.4,-4.0)],["log",Vector2(5.4,-1.0)],["leafpile",Vector2(8.6,-3.2)],["stump",Vector2(-9.0,-1.6)],["arch",Vector2(-6.8,1.9)],["log",Vector2(1.0,8.6)]],
 }
 # As árvores vivas da floresta do Musgo.
-const GROVE = [Vector2(2.9,-2.9),Vector2(-3.7,-0.8),Vector2(3.8,-0.1),Vector2(-2.9,2.8),Vector2(6.8,-1.6),Vector2(5.4,-5.4),Vector2(3.2,-6.4),Vector2(0.4,-5.6),Vector2(-2.0,-6.6),Vector2(-5.2,-5.8),Vector2(-6.6,-2.6),Vector2(-7.4,4.6),Vector2(-3.0,6.8),Vector2(-1.4,8.0),Vector2(3.0,6.6),Vector2(5.6,7.0),Vector2(7.6,0.6),Vector2(0.9,6.4),Vector2(-9.6,1.4),Vector2(-5.6,7.6)]
+const GROVE = [Vector2(2.9,-2.9),Vector2(-3.7,-0.8),Vector2(3.8,-0.1),Vector2(-2.9,2.8),Vector2(6.8,-1.6),Vector2(5.4,-5.4),Vector2(3.2,-6.4),Vector2(-0.6,-5.4),Vector2(-2.0,-6.6),Vector2(-5.2,-5.8),Vector2(-6.6,-2.6),Vector2(-7.4,4.6),Vector2(-3.0,6.8),Vector2(-1.4,8.0),Vector2(3.0,6.6),Vector2(5.6,7.0),Vector2(7.6,0.6),Vector2(0.9,6.4),Vector2(-9.6,1.4),Vector2(-5.6,7.6)]
 
 var world: Node3D
 var model: Node3D
@@ -515,3 +515,6 @@ func make_hoop(o: Dictionary, root: Node3D) -> void:
 	o.light.omni_range = 3.4
 	o.light.position = Vector3(0,2.0,0.5)
 	root.add_child(o.light)
+
+# O que rende um tesouro para levar para casa.
+const LOOT = ["geode","dune","clam","leafpile","veggie"]

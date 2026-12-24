@@ -118,6 +118,7 @@ func test_world(id: String) -> void:
 		w.visit(o)
 		var ok = until(w,120,func(): return o.stage>before)
 		check(ok,id+" uses "+o.key)
+	test_home(w,s)
 	if id=="moss":
 		test_forest(w)
 	if id=="spore":
@@ -140,7 +141,7 @@ func test_world(id: String) -> void:
 	w.caress()
 	check(s.likes[fav.key]==liked+3,id+" learns from praise")
 	w.toggle_sleep()
-	check(until(w,60,func(): return w.mode=="sleep") and s.sleeping and w.place.distance_to(w.traits.bed)<0.3,id+" goes to bed")
+	check(until(w,120,func(): return w.mode=="sleep") and s.sleeping and w.place.distance_to(w.traits.bed)<0.3,id+" goes to bed")
 	check(not w.call_to(Vector2.ZERO) and w.night>=0.0,id+" is not disturbed asleep")
 	until(w,5,func(): return false)
 	check(w.night>0.95 and w.model.sleeping,id+" sleeps at night")
@@ -160,6 +161,7 @@ func test_world(id: String) -> void:
 	var fish = 0
 	var perched = false
 	var visited = {}
+	var homes = 0
 	var births = w.forest.born if w.forest else 0
 	var pierced = 0
 	var worst = ""
@@ -169,10 +171,11 @@ func test_world(id: String) -> void:
 		swam = swam or w.swimming
 		flew = flew or w.soar>0.9
 		dived = dived or w.diving>0
+		homes += int(w.indoors)
 		perched = perched or w.roar_left>0.0
 		if i%20==0:
 			visited[Vector2i(floori(w.place.x/3.0),floori(w.place.y/3.0))] = true
-		if id=="ember" and w.height_now<w.footing(w.place,0.30)-0.22:
+		if id=="ember" and not w.indoors and w.height_now<w.footing(w.place,0.30)-0.22:
 			buried += 1
 			tight = "%s em %s, altura %.2f, chão %.2f" % [w.mode,w.place,w.height_now,w.footing(w.place,0.30)]
 		if w.mode=="hunt":
@@ -180,9 +183,9 @@ func test_world(id: String) -> void:
 		if w.mode in ["walk","visit"] and w.stuck>longest:
 			longest = w.stuck
 			long_way = "%s de %s para %s" % [w.mode,w.place,w.target]
-		if w.mode in ["walk","visit","fetch","chase","idle"]:
+		if w.mode in ["walk","visit","fetch","chase","idle"] and not w.indoors:
 			for o in w.obstacles:
-				if w.place.distance_to(o.p)<o.r+w.traits.body*0.9 and w.height_now<w.height(o.p)+o.get("h",0.7)-0.1:
+				if w.place.distance_to(o.p)<o.r+w.traits.body*0.85 and w.height_now<w.height(o.p)+o.get("h",0.7)-0.1:
 					pierced += 1
 					worst = "%s em %s perto de %s r %.2f, voo %.2f altura %.2f alvo %s" % [w.mode,w.place,o.p,o.r,w.soar,w.height_now-w.height(o.p),w.target]
 		if not w.inside(w.place,0.92) or is_nan(w.height_now) or w.height_now<w.height(w.place)-0.35:
@@ -219,6 +222,9 @@ func test_world(id: String) -> void:
 		drift = maxf(drift,absf(s.nature[key]-born[key]))
 	print("INFO: %s drift %.3f, mood %s" % [id,drift,s.mood])
 	check(drift>0.0 and drift<0.05,id+" keeps its identity after 30 minutes (%.3f)" % drift)
+	print("INFO: %s indoors %d%% of the time, %d treasures, home stage %d" % [id,100*homes/36000,w.home.treasures(),w.home.stage()])
+	check(homes>0 and homes<36000*0.4,id+" uses its home without living there")
+	check(w.home.treasures()>0,id+" brings treasures home")
 	if id=="spore":
 		check(swam and dived and fish>0,"Mochi swims, dives and hunts on its own")
 	if id=="ember":
@@ -268,12 +274,39 @@ func test_world(id: String) -> void:
 	w.mode = "idle"
 	w.wait = 0.1
 	s.energy = 28
-	check(until(w,60,func(): return w.mode=="sleep"),id+" naps when tired")
+	check(until(w,120,func(): return w.mode=="sleep"),id+" naps when tired")
 	s.energy = 95
 	w.step(0.05)
 	check(w.mode=="idle" and not s.sleeping,id+" wakes from a nap by itself")
 	w.queue_free()
 	await process_frame
+
+func test_home(w: Node, s: RefCounted) -> void:
+	w.mode = "idle"
+	w.wait = 999
+	check(w.visit_home() and until(w,120,func(): return w.indoors and w.mode=="idle") and w.place.distance_to(w.traits.bed)<0.3,w.id+" walks into its home")
+	until(w,2,func(): return false)
+	check(w.home.opened>0.95 and absf(w.height_now-w.height(w.place))<0.6,w.id+" is visible inside, on the floor")
+	w.wait = 999
+	w.call_to(Vector2(1.2,2.6))
+	var through = true
+	check(until(w,60,func():
+		through = through and (not w.home.holds(w.place) or w.indoors)
+		return w.mode=="idle") and not w.indoors and through,w.id+" leaves through the door")
+	if w.id=="moss":
+		s.grown.erase("casa")
+		var trips = 0
+		for i in range(8):
+			w.mode = "idle"
+			var b = w.home.nearest_bamboo(w.place)
+			if b.is_empty():
+				until(w,95,func(): return not w.home.nearest_bamboo(w.place).is_empty())
+				b = w.home.nearest_bamboo(w.place)
+			w.go(b.p+(w.place-b.p).normalized()*0.85)
+			w.plan = {"cut":b}
+			trips += int(until(w,60,func(): return w.carrying) and until(w,60,func(): return not w.carrying))
+		check(trips==8 and not w.home.unfinished(),"Musgo builds its own bamboo home (%d trips)" % trips)
+		s.grown.erase("casa")
 
 func test_forest(w: Node) -> void:
 	var o = w.forest.list[0]

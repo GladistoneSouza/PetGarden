@@ -21,7 +21,7 @@ PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
-INFO: spore world built in 606 ms
+INFO: spore world built in 625 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -43,6 +43,9 @@ PASS: spore uses sporebed14
 PASS: spore uses sporebed15
 PASS: spore uses sporebed16
 PASS: spore uses sporebed17
+PASS: spore walks into its home
+PASS: spore is visible inside, on the floor
+PASS: spore leaves through the door
 PASS: fish stay in deep water
 PASS: Mochi catches fish (6 of 6)
 PASS: spore can reach everything in its world []
@@ -51,18 +54,21 @@ PASS: spore goes to bed
 PASS: spore is not disturbed asleep
 PASS: spore sleeps at night
 PASS: spore wakes up
-INFO: spore idle 15% of the time, 28 different moments in 10 min
-INFO: sounds in 10 min spore { "splash": 159, "step_grass": 447, "swim": 224, "plunge": 35, "boing": 15, "sparkle": 23, "voz hum": 6, "voz happy": 34, "voz curious": 27, "bubbles": 2, "voz excited": 4, "puff": 15, "dig": 5 }
+INFO: spore idle 13% of the time, 24 different moments in 10 min
+INFO: sounds in 10 min spore { "step_grass": 321, "swim": 277, "boing": 9, "splash": 140, "sparkle": 22, "voz hum": 3, "voz excited": 7, "voz curious": 21, "puff": 12, "voz happy": 29, "plunge": 36, "bubbles": 7 }
 PASS: spore makes many sounds
 PASS: spore keeps busy
 PASS: spore never walks through scenery (0, )
 PASS: spore stays on its island for 30 minutes 
 PASS: spore explores and plays on its own
-PASS: spore never gets stuck (longest trip 15.6s, walk de (3.684995, -9.532945) para (3.7, -9.6))
-INFO: spore visited 39 areas of 3 m in 30 min; nature { "curious": 0.60564018966481, "brave": 0.47000838263843, "social": 0.52, "playful": 0.51244750985112 }
+PASS: spore never gets stuck (longest trip 17.2s, walk de (8.610063, 5.894728) para (8.7, 5.9))
+INFO: spore visited 37 areas of 3 m in 30 min; nature { "curious": 0.60785508012625, "brave": 0.46398050075228, "social": 0.52, "playful": 0.51117809690956 }
 PASS: spore explores most of the island on its own
-INFO: spore drift 0.013, mood { "curious": 0.07979338042055, "brave": 0.17794778362892, "social": 0.00030794859012, "playful": 0.13489709081523 }
-PASS: spore keeps its identity after 30 minutes (0.013)
+INFO: spore drift 0.008, mood { "curious": 0.07258788930266, "brave": 0.10218075696317, "social": 0.000303148116, "playful": 0.12202464393264 }
+PASS: spore keeps its identity after 30 minutes (0.008)
+INFO: spore indoors 9% of the time, 3 treasures, home stage 0
+PASS: spore uses its home without living there
+PASS: spore brings treasures home
 PASS: Mochi swims, dives and hunts on its own
 PASS: spore notices a wilted plant and heals it on its own
 PASS: rain waters plants
@@ -70,7 +76,7 @@ PASS: spore asks for food when hungry
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
-INFO: ember world built in 615 ms
+INFO: ember world built in 564 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -86,45 +92,50 @@ PASS: ember uses torch8
 PASS: ember uses torch9
 PASS: ember uses torch10
 PASS: ember uses torch11
-PASS: ember uses torch12
+PASS: ember uses spring12
 PASS: ember uses spring13
-PASS: ember uses spring14
+PASS: ember uses geode14
 PASS: ember uses geode15
 PASS: ember uses geode16
 PASS: ember uses geode17
-PASS: ember uses geode18
-PASS: ember uses bell19
+PASS: ember uses bell18
+PASS: ember uses dune19
 PASS: ember uses dune20
-PASS: ember uses dune21
+PASS: ember uses hoop21
 PASS: ember uses hoop22
 PASS: ember uses hoop23
 PASS: ember uses hoop24
-PASS: ember uses hoop25
+PASS: ember walks into its home
+PASS: ember is visible inside, on the floor
+PASS: ember leaves through the door
 PASS: ember can reach everything in its world []
 PASS: ember learns from praise
 PASS: ember goes to bed
 PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
-INFO: ember idle 12% of the time, 31 different moments in 10 min
-INFO: sounds in 10 min ember { "flap": 905, "step_stone": 44, "voz happy": 26, "fire": 32, "sparkle": 23, "voz excited": 42, "crack": 5, "shake": 1, "voz sneeze": 1 }
+INFO: ember idle 13% of the time, 27 different moments in 10 min
+INFO: sounds in 10 min ember { "flap": 857, "fire": 30, "sparkle": 19, "voz happy": 25, "puff": 17, "voz excited": 41, "step_stone": 98, "voz sneeze": 2, "bell": 6, "voz hum": 3, "crack": 1 }
 PASS: ember makes many sounds
 PASS: ember keeps busy
 PASS: ember never walks through scenery (0, )
 PASS: ember stays on its island for 30 minutes 
 PASS: ember explores and plays on its own
-PASS: ember never gets stuck (longest trip 7.2s, walk de (9.011635, -1.599914) para (9.0, -1.6))
-INFO: ember visited 44 areas of 3 m in 30 min; nature { "curious": 0.55572364613678, "brave": 0.70773486503992, "social": 0.424, "playful": 0.61151521508439 }
+PASS: ember never gets stuck (longest trip 7.3s, walk de (3.570748, 9.530607) para (3.6, 9.6))
+INFO: ember visited 46 areas of 3 m in 30 min; nature { "curious": 0.55901343035597, "brave": 0.70703248082926, "social": 0.424, "playful": 0.60933337865839 }
 PASS: ember explores most of the island on its own
-INFO: ember drift 0.008, mood { "curious": 0.0926005267983, "brave": 0.14374807026769, "social": 0.00030794859012, "playful": 0.13818917057992 }
-PASS: ember keeps its identity after 30 minutes (0.008)
+INFO: ember drift 0.009, mood { "curious": 0.0717507367882, "brave": 0.14450439412006, "social": 0.00030388445074, "playful": 0.11305648813764 }
+PASS: ember keeps its identity after 30 minutes (0.009)
+INFO: ember indoors 12% of the time, 4 treasures, home stage 0
+PASS: ember uses its home without living there
+PASS: ember brings treasures home
 PASS: dragon flies and roars from the heights
 PASS: dragon never enters the rock (0, )
 PASS: ember asks for food when hungry
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
-INFO: moss world built in 746 ms
+INFO: moss world built in 523 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -150,6 +161,10 @@ PASS: moss uses leafpile18
 PASS: moss uses stump19
 PASS: moss uses arch20
 PASS: moss uses log21
+PASS: moss walks into its home
+PASS: moss is visible inside, on the floor
+PASS: moss leaves through the door
+PASS: Musgo builds its own bamboo home (8 trips)
 PASS: a tree goes through its whole life and starts again
 PASS: Musgo returns a dry tree to the earth
 PASS: moss can reach everything in its world []
@@ -158,19 +173,22 @@ PASS: moss goes to bed
 PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
-INFO: moss idle 14% of the time, 21 different moments in 10 min
-INFO: sounds in 10 min moss { "crack": 23, "step_grass": 849, "grow": 48, "sparkle": 48, "voz happy": 52, "voz curious": 44, "splash": 126, "voz hum": 1 }
+INFO: moss idle 14% of the time, 27 different moments in 10 min
+INFO: sounds in 10 min moss { "step_grass": 848, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 123, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
 PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
 PASS: moss stays on its island for 30 minutes 
 PASS: moss explores and plays on its own
-PASS: moss never gets stuck (longest trip 19.0s, visit de (6.291354, -4.653597) para (6.261526, -4.71606))
-INFO: moss visited 33 areas of 3 m in 30 min; nature { "curious": 0.45098939520346, "brave": 0.35, "social": 0.568, "playful": 0.47473334062119 }
+PASS: moss never gets stuck (longest trip 19.6s, walk de (1.31325, -5.272232) para (1.2, -5.65))
+INFO: moss visited 33 areas of 3 m in 30 min; nature { "curious": 0.4560075993527, "brave": 0.35, "social": 0.568, "playful": 0.49534131013961 }
 PASS: moss explores most of the island on its own
-INFO: moss drift 0.020, mood { "curious": 0.00573538805041, "brave": 0.0, "social": 0.00030663510152, "playful": 0.27031936604583 }
-PASS: moss keeps its identity after 30 minutes (0.020)
-PASS: trees die and are born (117 births)
+INFO: moss drift 0.019, mood { "curious": 0.024859829087, "brave": 0.0, "social": 0.00030311309698, "playful": 0.26040488278188 }
+PASS: moss keeps its identity after 30 minutes (0.019)
+INFO: moss indoors 3% of the time, 5 treasures, home stage 8
+PASS: moss uses its home without living there
+PASS: moss brings treasures home
+PASS: trees die and are born (108 births)
 PASS: moss notices a wilted plant and heals it on its own
 PASS: rain waters plants
 PASS: moss asks for food when hungry
@@ -190,4 +208,4 @@ PASS: diary closes
 PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
-CHECKS: 175; FAILURES: 0
+CHECKS: 190; FAILURES: 0
