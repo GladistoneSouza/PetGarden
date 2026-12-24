@@ -24,15 +24,51 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 			return true
 	return false
 
+const PARTS = ["base","spore","ember","moss","app"]
+
 func run() -> void:
-	test_state()
-	test_nature()
-	test_collection()
-	for id in ["spore","ember","moss"]:
-		await test_world(id)
-	await test_app()
+	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, app), só elas:
+	# assim tests/rodar.sh roda uma parte por processo.
+	var parts = OS.get_cmdline_user_args()
+	if parts.is_empty():
+		parts = PARTS
+	for part in parts:
+		if not part in PARTS:
+			check(false,"unknown test part "+part)
+		if part=="base":
+			test_state()
+			test_nature()
+			test_collection()
+			test_horns()
+		elif part=="app":
+			await test_app()
+		elif part in PARTS:
+			await test_world(part)
 	print("CHECKS: %d; FAILURES: %d" % [checks,failures])
 	quit(1 if failures else 0)
+
+# Da base do chifre até a ponta mais distante. No filhote, o chifre faz parte da
+# malha da cabeça: conta só o que fica acima dela e fora da crista central.
+func horn_reach(mesh: Mesh, base: Vector3, cub: bool) -> float:
+	var far = 0.0
+	for v in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if not cub or (v.y>0.60 and v.x>0.12):
+			far = maxf(far,v.distance_to(base))
+	return far
+
+func test_horns() -> void:
+	var cub_base = {"ember":Vector3(0.27,0.40,-0.10),"moss":Vector3(0.13,0.45,-0.06)}
+	for id in cub_base:
+		var m = preload("res://scripts/pet_model.gd").new()
+		root.add_child(m)
+		m.build(id,0,1.0)
+		var before = horn_reach(load("res://models/"+id+"0_head.res"),cub_base[id],true)*m.stature()
+		m.build(id,1,0.0)
+		var horn = m.horns[1]
+		var after = horn_reach(load("res://models/"+id+"_horn.res"),horn.position,false)*horn.scale.x*m.stature()
+		print("INFO: %s horns, cub %.3f, new teenager %.3f" % [id,before,after])
+		check(before>0.3 and after>=before,id+" horns do not shrink when the cub becomes a teenager")
+		m.free()
 
 func test_state() -> void:
 	var s = State.new()

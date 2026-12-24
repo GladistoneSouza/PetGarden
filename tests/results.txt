@@ -1,3 +1,4 @@
+== base
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 PASS: feeding increases fullness
@@ -23,7 +24,15 @@ PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
-INFO: spore world built in 670 ms
+INFO: ember horns, cub 0.519, new teenager 0.520
+PASS: ember horns do not shrink when the cub becomes a teenager
+INFO: moss horns, cub 0.454, new teenager 0.483
+PASS: moss horns do not shrink when the cub becomes a teenager
+CHECKS: 25; FAILURES: 0
+== spore
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INFO: spore world built in 1321 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -78,7 +87,11 @@ PASS: spore asks for food when hungry
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
-INFO: ember world built in 586 ms
+CHECKS: 49; FAILURES: 0
+== ember
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INFO: ember world built in 1342 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -117,7 +130,7 @@ PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
 INFO: ember idle 13% of the time, 27 different moments in 10 min
-INFO: sounds in 10 min ember { "flap": 857, "fire": 30, "sparkle": 19, "voz happy": 25, "puff": 17, "voz excited": 41, "step_stone": 98, "voz sneeze": 2, "bell": 6, "voz hum": 3, "crack": 1 }
+INFO: sounds in 10 min ember { "flap": 857, "fire": 30, "sparkle": 19, "voz happy": 25, "puff": 17, "step_stone": 99, "voz excited": 41, "voz sneeze": 2, "bell": 6, "voz hum": 3, "crack": 1 }
 PASS: ember makes many sounds
 PASS: ember keeps busy
 PASS: ember never walks through scenery (0, )
@@ -137,7 +150,11 @@ PASS: ember asks for food when hungry
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
-INFO: moss world built in 408 ms
+CHECKS: 53; FAILURES: 0
+== moss
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INFO: moss world built in 1066 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -176,7 +193,7 @@ PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
 INFO: moss idle 14% of the time, 27 different moments in 10 min
-INFO: sounds in 10 min moss { "step_grass": 850, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 123, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
+INFO: sounds in 10 min moss { "step_grass": 846, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 124, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
 PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
@@ -197,6 +214,10 @@ PASS: moss asks for food when hungry
 PASS: moss rolls over after lots of petting
 PASS: moss naps when tired
 PASS: moss wakes from a nap by itself
+CHECKS: 54; FAILURES: 0
+== app
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
 PASS: every sound exists []
 PASS: mute silences everything
 PASS: sound comes back
@@ -231,8 +252,9 @@ PASS: double tap brings the interface back
 PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
-CHECKS: 213; FAILURES: 0
-WARNING: 14 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+CHECKS: 34; FAILURES: 0
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
-ERROR: 7 resources still in use at exit (run with --verbose for details).
+ERROR: 6 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
+TOTAL: 215; tudo passou

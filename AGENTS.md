@@ -17,13 +17,13 @@ Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e p
 
 ## Antes de publicar
 
-1. Testes: `XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script res://tests/test_pet.gd`
+1. Testes: `tests/rodar.sh` (tudo, em paralelo) ou só uma parte, como mostra o cabeçalho de `run` em `tests/test_pet.gd`.
    Todos precisam passar. Copie a saída para `tests/results.txt`.
 2. Mudou algo visível: gere imagens com `ferramentas/ver.sh` e olhe.
 3. Mudou um corpo: `ferramentas/esculpir.sh`, depois `godot --headless --path . --import`
    e refaça as fotos da galeria com `sculpt/cards.gd` (o cabeçalho dele diz como).
 4. Versão nova em `README.md`, `project.godot` e nos dois presets de `export_presets.cfg`.
-5. Push na `main` gera a pré-versão `teste-N`. Só documentação: `[skip ci]` no commit.
+5. Trabalhe em branch: o push dela roda só os testes. Push na `main` gera a pré-versão `teste-N`. Só documentação: `[skip ci]` no commit.
 
 Um agente por vez na `main`: faça `git pull` antes de começar.
 

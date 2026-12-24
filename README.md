@@ -1,4 +1,4 @@
-# Pet Garden — v0.10.1
+# Pet Garden — v0.10.2
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -127,7 +127,7 @@ Plantas e cogumelos crescidos murcham depois de alguns minutos com o mundo abert
 ## Testar
 
 ```bash
-XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script res://tests/test_pet.gd
+tests/rodar.sh
 ```
 
-Inclui 30 minutos simulados de vida própria por criatura. Resultado em `tests/results.txt`.
+Roda cinco partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura. Resultado em `tests/results.txt`.

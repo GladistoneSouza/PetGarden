@@ -394,6 +394,10 @@ func add_horns(base: Vector3) -> void:
 			carved(hold,kind+"_horn",side<0)
 		horns.append(horn)
 
+# Tamanho dos chifres no começo da adolescência, em relação ao final. Brasa e Musgo
+# já têm chifres quando filhotes: começar menor que isto faria os chifres encolherem.
+const FIRST_HORNS = {"spore":0.48,"ember":0.78,"moss":0.64,"frost":0.48}
+
 func grow_parts() -> void:
 	tall = 0.0
 	limb_scale = Vector3.ONE
@@ -402,7 +406,7 @@ func grow_parts() -> void:
 		return
 	var g = smoothstep(0.0,1.0,growth)
 	for horn in horns:
-		horn.scale = Vector3.ONE*lerpf(0.48,1.0,g)
+		horn.scale = Vector3.ONE*lerpf(FIRST_HORNS[kind],1.0,g)
 	tail.scale = Vector3.ONE*lerpf(0.72 if kind=="frost" else 0.86,1.0,g)
 	match kind:
 		"ember":

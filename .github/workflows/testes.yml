@@ -1,0 +1,51 @@
+name: Testes
+
+# Branches só testam; quem gera e publica APK é a main (android.yml).
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: "4.8"
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guardar o Godot entre execuções
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-editor
+          key: godot-${{ env.GODOT }}-editor
+
+      - name: Baixar o Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-editor && cd ~/godot-editor
+          base=https://github.com/godotengine/godot/releases/download/$GODOT-stable
+          for f in Godot_v$GODOT-stable_linux.x86_64.zip SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "$base/$f"
+          done
+          sha512sum --ignore-missing --strict -c SHA512-SUMS.txt
+          unzip -q Godot_v$GODOT-stable_linux.x86_64.zip
+          mv Godot_v$GODOT-stable_linux.x86_64 godot
+          rm -f *.zip
+
+      - name: Importar
+        run: |
+          sudo install ~/godot-editor/godot /usr/local/bin/godot
+          godot --headless --path . --import
+
+      - name: Testes
+        run: tests/rodar.sh

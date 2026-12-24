@@ -17,7 +17,7 @@ Adiar pode. Esquecer calado, não.
 
 Uma ideia por linha, com código fixo que nunca é reaproveitado. As etiquetas são
 minúsculas e separadas por espaço, para outro programa (Simon, SOMIAA) ler a tabela.
-Conferido no código em 2026-12-23, versão 0.10.1. Só o dono do projeto promove a validado.
+Conferido no código em 2026-12-23, versão 0.10.2. Só o dono do projeto promove a validado.
 
 ## Corpo e fases
 
@@ -27,7 +27,7 @@ Conferido no código em 2026-12-23, versão 0.10.1. Só o dono do projeto promov
 | C02 | Runas em material separado, controlando o brilho | integrado | corpo runas | acendem à noite, no carinho e ao usar fogo |
 | C03 | Corpos antigos viram filhotes | testado | corpo fases | nenhum modelo descartado |
 | C04 | Mesmo indivíduo em todas as fases | testado | nucleo fases | só o modelo muda |
-| C05 | Fase intermediária e transição gradual | parcial | corpo fases | chifres, runas, asas, pernas e cauda crescem aos poucos; espinhos ainda não, e a troca filhote-adolescente é de uma vez, no sono |
+| C05 | Fase intermediária e transição gradual | parcial | corpo fases | chifres, runas, asas, pernas e cauda crescem aos poucos; espinhos ainda não, e a troca filhote-adolescente é de uma vez, no sono; chifres do Brasa e do Musgo não encolhem mais na troca (0.10.2); os cogumelos do Mochi ainda somem de uma vez |
 | C06 | Cada espécie cresce de um jeito | testado | corpo biologia | |
 | C07 | Tamanho proporcional ao cenário | integrado | corpo fases | filhote bem menor que o adolescente |
 | C08 | Musgo com pernas de cervo, sem cara de corgi | integrado | corpo musgo | focinho e escamas mantidos |
