@@ -1,6 +1,6 @@
 # Biologia, gerações e PetWorld
 
-Registro das decisões e das ideias. O que está pronto diz "feito"; o resto é plano.
+Registro das decisões e das ideias. O que existe diz "pronto"; o resto é plano.
 
 ## Regra para criaturas novas
 
@@ -16,9 +16,11 @@ O que une todas é a linguagem dracônica e rúnica; anatomia, rosto e runas sã
 
 Futuras: Faísca (trovão) e a de pedra (com espinhos). Definir a vida antes do desenho.
 
-Três coisas diferentes:
+Coisas que não se misturam:
 
-- **Crescimento**: muda ao longo da vida, igual para todos da espécie. Feito para duas fases.
+- **Idade, maturidade, experiência, personalidade e genética** são medidas separadas.
+  Experiência adianta o corpo em no máximo um quarto da idade.
+- **Crescimento**: muda ao longo da vida, igual para todos da espécie. Pronto para duas fases.
 - **Plasticidade**: o ambiente muda o indivíduo, dentro de limites. Hoje só na personalidade.
 - **Evolução**: a população muda entre gerações, por herança. Depende da genética.
 
@@ -27,8 +29,8 @@ Três coisas diferentes:
 | Fase | Estado |
 |---|---|
 | Ovo | plano |
-| Filhote | feito (são os corpos até a 0.9; Foxy ganhou o dela) |
-| Adolescente | feito; chifres, runas, asas, pernas e cauda crescem aos poucos |
+| Filhote | pronto (são os corpos até a 0.9; Foxy ganhou o dela) |
+| Adolescente | pronto; chifres, runas, asas, pernas e cauda crescem aos poucos |
 | Adulto | plano; o Brasa adulto precisa caber na porta do vulcão |
 | Ancião | plano |
 

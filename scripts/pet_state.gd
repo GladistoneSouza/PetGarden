@@ -34,14 +34,20 @@ var mood: Dictionary = {"curious":0.0,"brave":0.0,"social":0.0,"playful":0.0}
 # Diário: para cada motivo, quantas vezes aconteceu e quanto mudou o traço.
 var diary: Dictionary = {}
 
-# Idade em horas de verdade (conta com o jogo fechado). Cada experiência inédita
-# amadurece mais seis horas: quem vive mais coisas cresce mais cedo.
+# Cinco coisas separadas: idade (age, horas de verdade, contam com o jogo fechado),
+# maturidade do corpo (maturity), experiência (diary), personalidade (nature) e,
+# no futuro, genética.
+# Experiência inédita ajuda a amadurecer, mas com teto: no máximo um quarto da idade.
+# Atenção demais não envelhece ninguém; de 72 horas, o mais precoce cai para 58.
 const PHASES = ["Filhote","Adolescente"]
 const TEEN = 72.0
 const ADULT = 336.0
 const LESSON = 6.0
+const PRECOCIOUS = 0.25
 var age: float = 0.0
 var seen: float = 0.0
+# Maturidade já alcançada antes de existir o teto: ninguém encolhe ao atualizar.
+var ripe: float = 0.0
 
 func grow_older(now: float) -> void:
 	# Relógio que volta para trás não rejuvenesce ninguém.
@@ -50,7 +56,7 @@ func grow_older(now: float) -> void:
 	seen = now
 
 func maturity() -> float:
-	return age+LESSON*diary.size()
+	return maxf(ripe,age+minf(LESSON*diary.size(),age*PRECOCIOUS))
 
 func life_phase() -> int:
 	return 1 if maturity()>=TEEN else 0
@@ -141,7 +147,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "age": age, "seen": seen, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true)}
+	return {"version": 1, "renamed": true, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true)}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -174,6 +180,9 @@ func restore(data: Variant) -> bool:
 			if why is String and why.length()<60 and diary.size()<60 and page is Dictionary and nature.has(page.get("trait")):
 				var change = page.get("change")
 				diary[why] = {"trait":page["trait"],"times":safe_int(page.get("times"),1,1000000000),"change":clampf(float(change),-1.0,1.0) if change is float or change is int else 0.0,"last":safe_int(page.get("last"),0,100000000000)}
+	# Até a 0.10.0 não havia teto: guarda a maturidade que o save já tinha.
+	var before = data.get("ripe",age+LESSON*diary.size())
+	ripe = clampf(float(before),0.0,1000000.0) if before is float or before is int else 0.0
 	return true
 
 func enjoy(key: String, amount: int) -> void:

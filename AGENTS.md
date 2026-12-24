@@ -1,0 +1,38 @@
+# Para quem for continuar o Pet Garden
+
+Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e planos),
+`docs/ideias.md` (toda ideia recebida, com estado).
+
+## Combinados com o dono
+
+- Português do Brasil, respostas curtas. Ele testa pelo celular, com os APKs de Releases.
+- Toda ideia recebida entra em `docs/ideias.md` com estado. Adiar pode; esquecer calado, não.
+- `validado` só quando ele confirmar no celular.
+- Criatura nova: primeiro como ela vive, depois o corpo. Mesma linguagem dracônica e
+  rúnica, nunca a mesma fórmula de rosto e anatomia.
+- Brasa é o dragão de fogo; Faísca está guardado para a criatura de trovão. Água e gelo
+  são elementos diferentes. O elemento decide o que ela faz; a personalidade vem do vivido.
+- As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
+- Próximos passos: observar a 0.10, Foxy e Vale Congelado, casais e genes, PetWorld.
+
+## Antes de publicar
+
+1. Testes: `XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script res://tests/test_pet.gd`
+   Todos precisam passar. Copie a saída para `tests/results.txt`.
+2. Mudou algo visível: gere imagens com `ferramentas/ver.sh` e olhe.
+3. Mudou um corpo: `ferramentas/esculpir.sh`, depois `godot --headless --path . --import`
+   e refaça as fotos da galeria com `sculpt/cards.gd` (o cabeçalho dele diz como).
+4. Versão nova em `README.md`, `project.godot` e nos dois presets de `export_presets.cfg`.
+5. Push na `main` gera a pré-versão `teste-N`. Só documentação: `[skip ci]` no commit.
+
+Um agente por vez na `main`: faça `git pull` antes de começar.
+
+## Armadilhas já encontradas
+
+- Ruído nos shaders usa hash de inteiros; com `sin`, aparecem quadrados no celular.
+- No modo Compatibility, material transparente não faz sombra: árvores têm um gêmeo só de sombra.
+- `vertex_color_is_srgb` não tem efeito aqui.
+- Use sempre um `XDG_DATA_HOME` novo nos testes, senão o save anterior interfere.
+- `assinatura/teste.keystore` é pública e serve só para teste. A chave da loja nunca entra aqui.
+- O corpo troca por fase; o indivíduo é o `pet_state.gd`. Não crie outro estado ao crescer.
+- Saves precisam continuar abrindo: todo campo novo tem valor padrão em `restore`.

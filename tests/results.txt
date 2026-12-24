@@ -23,7 +23,7 @@ PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
-INFO: spore world built in 474 ms
+INFO: spore world built in 670 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -78,7 +78,7 @@ PASS: spore asks for food when hungry
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
-INFO: ember world built in 574 ms
+INFO: ember world built in 586 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -117,7 +117,7 @@ PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
 INFO: ember idle 13% of the time, 27 different moments in 10 min
-INFO: sounds in 10 min ember { "flap": 857, "fire": 30, "sparkle": 19, "voz happy": 25, "puff": 17, "voz excited": 41, "step_stone": 99, "voz sneeze": 2, "bell": 6, "voz hum": 3, "crack": 1 }
+INFO: sounds in 10 min ember { "flap": 857, "fire": 30, "sparkle": 19, "voz happy": 25, "puff": 17, "voz excited": 41, "step_stone": 98, "voz sneeze": 2, "bell": 6, "voz hum": 3, "crack": 1 }
 PASS: ember makes many sounds
 PASS: ember keeps busy
 PASS: ember never walks through scenery (0, )
@@ -137,7 +137,7 @@ PASS: ember asks for food when hungry
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
-INFO: moss world built in 412 ms
+INFO: moss world built in 408 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -176,7 +176,7 @@ PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
 INFO: moss idle 14% of the time, 27 different moments in 10 min
-INFO: sounds in 10 min moss { "step_grass": 846, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 126, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
+INFO: sounds in 10 min moss { "step_grass": 850, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 123, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
 PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
@@ -209,8 +209,10 @@ PASS: newborns are cubs
 PASS: age counts real hours, even with the game closed
 PASS: a clock set back does not rejuvenate
 PASS: new experiences speed up growing
+PASS: a flood of experiences cannot rush growing past its ceiling
 PASS: cubs become teenagers
 PASS: age survives saving
+PASS: nobody shrinks when updating from 0.10.0
 PASS: pets from before 0.10 arrive as teenagers
 PASS: cubs have no runes
 PASS: nobody changes body while awake
@@ -229,8 +231,8 @@ PASS: double tap brings the interface back
 PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
-CHECKS: 211; FAILURES: 0
-WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+CHECKS: 213; FAILURES: 0
+WARNING: 14 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
-ERROR: 6 resources still in use at exit (run with --verbose for details).
+ERROR: 7 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)

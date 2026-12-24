@@ -5,7 +5,10 @@ Adiar pode. Esquecer calado, não.
 
 | Estado | Quer dizer |
 |---|---|
-| feito | está no jogo e nos testes ou conferido em imagem |
+| validado | você usou no celular e confirmou |
+| testado | está na versão publicada e tem teste automático |
+| integrado | está na versão publicada, conferido só em imagem |
+| produzido | pronto no repositório, mas ainda não aparece no jogo |
 | parcial | uma parte existe; a nota diz o que falta |
 | próxima | entra em uma das próximas versões |
 | adiada | tem motivo e uma condição para voltar |
@@ -14,38 +17,39 @@ Adiar pode. Esquecer calado, não.
 
 Uma ideia por linha, com código fixo que nunca é reaproveitado. As etiquetas são
 minúsculas e separadas por espaço, para outro programa (Simon, SOMIAA) ler a tabela.
-Conferido no código em 2026-12-23, versão 0.10.0.
+Conferido no código em 2026-12-23, versão 0.10.1. Só o dono do projeto promove a validado.
 
 ## Corpo e fases
 
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
-| C01 | Linguagem dracônica e rúnica comum, com anatomia própria | feito | corpo runas | 0.10 |
-| C02 | Runas em material separado, controlando o brilho | feito | corpo runas | acendem à noite, no carinho e ao usar fogo |
-| C03 | Corpos antigos viram filhotes | feito | corpo fases | nenhum modelo descartado |
-| C04 | Mesmo indivíduo em todas as fases | feito | nucleo fases | só o modelo muda |
+| C01 | Linguagem dracônica e rúnica comum, com anatomia própria | integrado | corpo runas | 0.10 |
+| C02 | Runas em material separado, controlando o brilho | integrado | corpo runas | acendem à noite, no carinho e ao usar fogo |
+| C03 | Corpos antigos viram filhotes | testado | corpo fases | nenhum modelo descartado |
+| C04 | Mesmo indivíduo em todas as fases | testado | nucleo fases | só o modelo muda |
 | C05 | Fase intermediária e transição gradual | parcial | corpo fases | chifres, runas, asas, pernas e cauda crescem aos poucos; espinhos ainda não, e a troca filhote-adolescente é de uma vez, no sono |
-| C06 | Cada espécie cresce de um jeito | feito | corpo biologia | |
-| C07 | Tamanho proporcional ao cenário | feito | corpo fases | filhote bem menor que o adolescente |
-| C08 | Musgo com pernas de cervo, sem cara de corgi | feito | corpo musgo | focinho e escamas mantidos |
+| C06 | Cada espécie cresce de um jeito | testado | corpo biologia | |
+| C07 | Tamanho proporcional ao cenário | integrado | corpo fases | filhote bem menor que o adolescente |
+| C08 | Musgo com pernas de cervo, sem cara de corgi | integrado | corpo musgo | focinho e escamas mantidos |
 | C09 | Sobrancelhas do Brasa suaves e expressão ligada à emoção | parcial | corpo brasa emocao | Brasa tem sobrancelhas móveis; nos outros só o olhar muda |
-| C10 | Contraste da pelagem da Foxy | feito | corpo foxy | rever dentro do mundo de neve, com a luz de lá |
-| C11 | Foxy filhote | feito | corpo foxy | aparece no jogo junto com o Vale Congelado |
+| C10 | Contraste da pelagem da Foxy | produzido | corpo foxy | validar com a luz do Vale Congelado, em M04 |
+| C11 | Foxy filhote | produzido | corpo foxy | filhote e adolescente esculpidos; entram no jogo com M04 |
 | C12 | Movimento conforme a maturidade | parcial | animacao fases | filhote ginga e tropeça; o do adulto espera o corpo adulto |
 | C13 | Ovo e recém-nascido | próxima | fases familia | junto com a família |
 | C14 | Adultos majestosos | adiada | corpo fases | volta depois da família; o Brasa precisa caber no vulcão |
 | C15 | Ancião e transmissão de conhecimento | adiada | fases familia | volta com três gerações rodando |
-| C16 | Experiências influenciam o corpo | parcial | biologia plasticidade | aceleram o crescimento; ainda não mudam a forma |
+| C16 | Experiências influenciam o corpo | parcial | biologia plasticidade | adiantam o crescimento, com teto; ainda não mudam a forma |
 | C17 | Variedades do Musgo: rasteiro, selvagem, arbóreo | adiada | biologia evolucao musgo | volta quando houver genes |
-| C18 | Primeiro a vida, depois o desenho | feito | biologia processo | regra em `vida.md` |
+| C18 | Primeiro a vida, depois o desenho | integrado | biologia processo | regra em `vida.md` |
 | C19 | Trovão (Faísca) e pedra com espinhos | adiada | corpo elementos | volta depois da Foxy |
-| C20 | Vento, terra e luz (Brisa, Seixo, Lúmen) | adiada | elementos | nomes guardados |
+| C20 | Vento, terra e luz (Brisa, Seixo, Lúmen) | adiada | elementos | nomes guardados; volta quando Foxy, Faísca e a de pedra estiverem no jogo |
+| C21 | Idade, maturidade, experiência, personalidade e genética separadas | parcial | nucleo biologia | experiência adianta no máximo um quarto da idade (0.10.1); falta a genética, em F02 |
 
 ## Família e gerações
 
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
-| F01 | Sortear nome para quem não quer escolher | feito | familia nome | dado ao lado do nome |
+| F01 | Sortear nome para quem não quer escolher | testado | familia nome | dado ao lado do nome |
 | F02 | Genes: tom, chifres, runas, olhos, proporções, temperamento | próxima | nucleo genetica | primeiro passo da família |
 | F03 | Casal e um filhote na mesma ilha | próxima | familia | medir o desempenho no celular com três |
 | F04 | Reprodução lenta, por maturidade, vínculo e espaço | próxima | familia populacao | |
@@ -74,9 +78,9 @@ Conferido no código em 2026-12-23, versão 0.10.0.
 
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
-| M01 | Casa própria: vulcão, bambu trançado, praia com gruta | feito | mundo casa | |
-| M02 | Uma noite por mundo e modo contemplativo | feito | mundo noite | |
-| M03 | Árvores que somem suavemente | feito | mundo camera | |
+| M01 | Casa própria: vulcão, bambu trançado, praia com gruta | validado | mundo casa | |
+| M02 | Uma noite por mundo e modo contemplativo | integrado | mundo noite | |
+| M03 | Árvores que somem suavemente | integrado | mundo camera | |
 | M04 | Vale Congelado da Foxy, com aurora e geleira | próxima | mundo foxy | |
 | M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | próxima | mundo foxy elementos | com M04, em partes |
 | M06 | Lago fundo com câmera que mergulha | adiada | mundo mochi camera | volta depois da Foxy |
@@ -90,8 +94,10 @@ Conferido no código em 2026-12-23, versão 0.10.0.
 
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
-| X01 | Ficha de cada APK comparada com a última instalada | feito | processo apk | |
-| X02 | Registrar e classificar toda ideia | feito | processo | este arquivo |
+| X01 | Ficha de cada APK comparada com a última instalada | integrado | processo apk | |
+| X02 | Registrar e classificar toda ideia | integrado | processo | este arquivo |
 | X03 | Ideias entrando sozinhas no VPS, pelo Simon | pesquisa | processo simon infra | o formato daqui já serve; falta ver o repositório do Simon |
 | X04 | Etiquetas para banco de grafos ou vetorial | pesquisa | processo somiaa dados | |
-| X05 | Testar e observar antes de novos mecanismos | feito | processo | a 0.10 fica em observação |
+| X05 | Testar e observar antes de novos mecanismos | próxima | processo | a 0.10 fica em observação no celular |
+| X06 | Separar produzido, integrado, testado e validado | integrado | processo | este arquivo |
+| X07 | Continuar o projeto por outro agente (Traycer) | integrado | processo infra | `AGENTS.md` e `ferramentas/` |

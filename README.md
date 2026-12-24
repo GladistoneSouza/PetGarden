@@ -1,4 +1,4 @@
-# Pet Garden — v0.10.0
+# Pet Garden — v0.10.1
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -24,11 +24,11 @@ Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 
 ### Crescer
 
-Todas falam a mesma língua dracônica e rúnica, cada uma com rosto e anatomia próprios. Filhotes viram adolescentes com cerca de 72 horas de vida; o tempo conta com o jogo fechado e cada experiência inédita vale seis horas. A mudança de corpo acontece durante o sono. Depois disso, chifres, runas, asas, pernas e cauda continuam crescendo por alguns dias, em ritmo e lugar próprios de cada espécie. É sempre o mesmo indivíduo: só o modelo muda.
+Todas falam a mesma língua dracônica e rúnica, cada uma com rosto e anatomia próprios. Filhotes viram adolescentes com cerca de 72 horas de vida; o tempo conta com o jogo fechado e cada experiência inédita vale seis horas, até o teto de um quarto da idade: atenção demais não envelhece ninguém. A mudança de corpo acontece durante o sono. Depois disso, chifres, runas, asas, pernas e cauda continuam crescendo por alguns dias, em ritmo e lugar próprios de cada espécie. É sempre o mesmo indivíduo: só o modelo muda.
 
 As runas são malhas à parte (`*_rune`), com material próprio: brilham à noite, no carinho e ao usar o elemento. No diário (toque no coração) dá para espiar as duas fases. O dado ao lado do nome sorteia outro.
 
-Biologia das espécies, família e PetWorld: [docs/vida.md](docs/vida.md). Toda ideia recebida, com estado: [docs/ideias.md](docs/ideias.md).
+Biologia das espécies, família e PetWorld: [docs/vida.md](docs/vida.md). Para outro agente continuar o trabalho: [AGENTS.md](AGENTS.md). Toda ideia recebida, com estado: [docs/ideias.md](docs/ideias.md).
 
 ### Elementos
 
