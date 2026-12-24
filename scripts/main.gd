@@ -434,6 +434,11 @@ func show_diary() -> void:
 	for why in reasons.slice(0,4):
 		var entry = pet.diary[why]
 		page.add_child(label("%s, %d vez%s: %s em %s" % [why.left(1).to_upper()+why.substr(1),entry.times,"" if entry.times==1 else "es",("%+.1f" % (entry.change*100)).replace(".",","),TRAIT_NAMES[entry.trait].to_lower()],14,INK))
+	var found = worlds[open_id].Discovery.sayings(pet)
+	if not found.is_empty():
+		var line = label("Descobriu que "+", ".join(found.slice(0,-1))+(" e " if found.size()>1 else "")+found.back()+".",14,INK)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		page.add_child(line)
 	if not pet.games.is_empty():
 		page.add_child(label("O que inventou",18,INK))
 		var games = pet.games.duplicate()

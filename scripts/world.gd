@@ -9,6 +9,8 @@ signal sound(what: String, pitch: float)
 signal voice(feeling: String)
 
 const Invention = preload("res://scripts/invention.gd")
+const Climate = preload("res://scripts/climate.gd")
+const Discovery = preload("res://scripts/discovery.gd")
 const Model = preload("res://scripts/pet_model.gd")
 const Playthings = preload("res://scripts/playthings.gd")
 const Navigation = preload("res://scripts/navigation.gd")
@@ -128,6 +130,14 @@ var praise: float = 0.0
 var inventing: Dictionary = {}
 var last_game: Dictionary = {}
 var game_praise: float = 0.0
+# Calor do mundo, o que a criatura sente na pele e o que ela está reparando.
+var climate := Climate.new()
+var skin: float = 0.0
+var noticing: Dictionary = {}
+var felt_before: Array = [0.0,0.0]
+var place_left: float = 0.0
+var mist: CPUParticles3D
+var mist_left: float = 2.0
 var act: float = 0.0
 var hop: float = 0.0
 var home_spot := Vector2.ZERO
@@ -221,7 +231,10 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	func():
 		build_bed()
 		build_props(),
-	bake_static,func(): nav.setup(self),build_effects,finish])
+	bake_static,func(): nav.setup(self),build_effects,func():
+		climate.setup(self)
+		skin = climate.at(place)
+		finish()])
 	return steps
 
 func setup(species: String, pet_state: RefCounted) -> void:
@@ -1686,6 +1699,23 @@ func build_effects() -> void:
 	puff.gravity = Vector3(0,0.3,0)
 	puff.initial_velocity_min = 0.2
 	puff.initial_velocity_max = 0.7
+	mist = spray([Color("#ffffff"),Color("#eaf4ff"),Color("#d5e6f8")],12,1.7,0.075)
+	var haze = mist.mesh.material
+	haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	haze.albedo_color = Color(1,1,1,0.20)
+	mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var swell = Curve.new()
+	swell.add_point(Vector2(0,0.25))
+	swell.add_point(Vector2(0.55,1.0))
+	swell.add_point(Vector2(1,0.0))
+	mist.scale_amount_curve = swell
+	mist.one_shot = true
+	mist.emitting = false
+	mist.explosiveness = 0.35
+	mist.spread = 14
+	mist.gravity = Vector3(0,0.10,0)
+	mist.initial_velocity_min = 0.22
+	mist.initial_velocity_max = 0.42
 	rain_drops = CPUParticles3D.new()
 	var streak = BoxMesh.new()
 	streak.size = Vector3(0.012,0.24,0.012)
@@ -2070,6 +2100,8 @@ func perform(delta: float) -> void:
 	place = home_spot
 	if id=="frost" and how in ["dig","pounce"]:
 		snowy = minf(1.0,snowy+0.55)
+	climate.breathe(subject.p,how)
+	noticing = {"kind":subject.kind,"p":place,"before":felt_before[0],"air":felt_before[1],"left":6.0}
 	var text = playthings.complete(subject)
 	sound.emit("party" if text.contains("festa") else "sparkle",1.0)
 	state.happiness = mini(100,state.happiness+2)
@@ -2270,6 +2302,13 @@ func think() -> void:
 			say(state.pet_name+" vai pousar no alto da montanha.")
 		"quirk":
 			do_quirk(idea.quirk)
+		"cozy":
+			feel("heart")
+			model.do_trick("sit",5.0)
+			wait = 7.0
+			say(state.pet_name+" está bem ali e não quer sair.")
+		"comfort":
+			seek_comfort(idea.need)
 		"invent", "game":
 			start_game(idea.game)
 		"nap":
@@ -2282,6 +2321,59 @@ func think() -> void:
 			say(state.pet_name+" "+idea.spot[0]+".")
 		_:
 			go(place+Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(1.0,3.8))
+
+# A pele demora um pouco a mudar. É por ela que a criatura descobre as coisas.
+func feel_heat(delta: float) -> void:
+	var here = climate.at(place)
+	skin = lerpf(skin,here,minf(delta/6.0,1.0))
+	if not noticing.is_empty():
+		noticing.left -= delta
+		if noticing.left<=0.0 or place.distance_to(noticing.p)>1.5:
+			# Desconta o que o ar mudou sozinho no meio-tempo.
+			var change = here-noticing.before-(climate.air()-noticing.air)
+			# Se o lugar já estava alterado, ela não tem como saber o que causou.
+			var clear = absf(noticing.before-noticing.air)<Discovery.NOTICE
+			if clear and Discovery.learn(state,noticing.kind,change) and Discovery.THINGS.has(noticing.kind):
+				state.live_through("fez uma descoberta","curious",0.02)
+				feel("star",2.4)
+				say(state.pet_name+" descobriu que "+Discovery.THINGS[noticing.kind]+(" esquenta!" if change>0.0 else " esfria!"))
+			noticing = {}
+	place_left -= delta
+	if place_left<=0.0 and not swimming and flying<0.2:
+		place_left = 1.5
+		Discovery.remember_place(state,place,here-climate.air())
+	# Respiração que aparece no frio, em qualquer mundo.
+	mist_left -= delta
+	if mist_left<=0.0:
+		mist_left = 3.4
+		if here<6.0 and not swimming:
+			mist.restart()
+	mist.position = model.position+(Vector3(sin(heading),0,cos(heading))*0.80+Vector3(0,0.78,0))*model.stature()*traits.scale
+	mist.direction = Vector3(sin(heading),0.35,cos(heading))
+
+func seek_comfort(need: float) -> void:
+	var idea = Discovery.relief(state,need,playthings.list.filter(playthings.accepts),place)
+	var how = "com frio" if need<0.0 else "com calor"
+	if idea.has("object"):
+		var o = idea.object
+		if o.stage>0 and playthings.KINDS[o.kind].lasts>0.0:
+			# Já está aceso: é só ficar perto.
+			go_and(o.p+(place-o.p).normalized()*(o.r+traits.front),{"trick":"sit","seconds":5.0,"wait":9.0,"emote":"heart","say":"está se aquecendo." if need<0.0 else "está se refrescando."})
+		else:
+			visit(o)
+			say(state.pet_name+" está "+how+" e já sabe o que fazer!")
+	elif idea.has("place"):
+		go_and(idea.place,{"trick":"sit","seconds":5.0,"wait":9.0,"emote":"heart","say":"achou um cantinho bom."})
+		say(state.pet_name+" está "+how+" e lembrou de um lugar.")
+	else:
+		feel("drop")
+		say(state.pet_name+" está "+how+" e foi procurar um lugar melhor.")
+		# Sem saber, experimenta: uma coisa qualquer ou um canto qualquer.
+		var o = playthings.pick(rng,[])
+		if not o.is_empty() and rng.randf()<0.5:
+			visit(o)
+		else:
+			go(place+Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(3.0,7.0))
 
 # Tipos de objeto perto dos quais dá para brincar em terra firme.
 func game_kinds() -> Array:
@@ -2397,6 +2489,8 @@ func arrive() -> void:
 		"visit":
 			mode = "perform"
 			home_spot = place
+			noticing = {}
+			felt_before = [climate.at(place),climate.air()]
 			act = playthings.KINDS[subject.kind].get("time",1.7)
 			say(state.pet_name+" "+playthings.KINDS[subject.kind].start)
 			hop_beat = 0
@@ -2681,6 +2775,8 @@ func step(delta: float) -> void:
 	playthings.step(delta)
 	praise = maxf(0.0,praise-delta)
 	game_praise = maxf(0.0,game_praise-delta)
+	climate.step(delta)
+	feel_heat(delta)
 	glance = maxf(0.0,glance-delta)
 	admire = maxf(0.0,admire-delta)
 	notice_left = maxf(0.0,notice_left-delta)

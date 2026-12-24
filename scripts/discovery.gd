@@ -1,0 +1,98 @@
+extends RefCounted
+# Descoberta: a criatura aprende, pela própria pele, o que muda o conforto dela.
+#
+#   coisas    depois de mexer em algo, ela repara se o lugar esquentou ou esfriou
+#   lugares   por onde passa, guarda quanto cada canto é mais quente ou mais frio que o ar
+#   uso       com frio ou calor, faz o que já descobriu que funciona, ou sai procurando
+#
+# Ninguém diz a ela que a pedra quente esquenta. Se a lei em climate.gd mudar, o que
+# ela aprende muda junto. Tudo fica em state.effects e state.places.
+
+# Faixa em que cada uma se sente bem, em graus.
+const COMFORT = {"spore":[20.0,28.0],"ember":[31.0,48.0],"moss":[12.0,25.0],"frost":[-18.0,-6.5]}
+const NOTICE = 2.0
+const SURE = 2
+const CORNERS = 90
+const CELL = 2.0
+# Nome da coisa na frase "descobriu que ... esquenta".
+const THINGS = {"warmstone":"a pedra","spring":"a piscininha","torch":"a tocha","statue":"a estátua","iceblock":"soprar o gelo"}
+
+# Negativo: frio. Positivo: calor. Zero: bem. Um é muito desconforto.
+static func unease(species: String, degrees: float) -> float:
+	var band = COMFORT[species]
+	if degrees<band[0]:
+		return maxf(-1.0,(degrees-band[0])/8.0)
+	return minf(1.0,maxf(0.0,degrees-band[1])/8.0)
+
+# Média do que sentiu. Devolve true na hora em que a descoberta fica firme.
+static func learn(state: RefCounted, kind: String, change: float) -> bool:
+	var e: Dictionary = state.effects.get(kind,{"n":0,"change":0.0})
+	var knew = knows(state,kind)
+	e.n += 1
+	# As primeiras vezes pesam mais, e o que muda no mundo ainda pode ser reaprendido.
+	e.change += (change-e.change)/minf(e.n,8.0)
+	state.effects[kind] = e
+	return not knew and knows(state,kind)
+
+static func knows(state: RefCounted, kind: String) -> bool:
+	var e = state.effects.get(kind,{})
+	return not e.is_empty() and e.n>=SURE and absf(e.change)>=NOTICE
+
+static func corner(p: Vector2) -> String:
+	return "%d,%d" % [roundi(p.x/CELL),roundi(p.y/CELL)]
+
+static func remember_place(state: RefCounted, p: Vector2, offset: float) -> void:
+	var key = corner(p)
+	if absf(offset)<NOTICE:
+		# O que voltou ao normal deixa de ser lembrado.
+		state.places.erase(key)
+		return
+	if not state.places.has(key) and state.places.size()>=CORNERS:
+		return
+	state.places[key] = lerpf(state.places.get(key,offset),offset,0.5)
+
+# O que fazer com frio ou calor. {} quer dizer: não sabe, vai procurar.
+static func relief(state: RefCounted, need: float, things: Array, here: Vector2) -> Dictionary:
+	var best = {}
+	var score = NOTICE
+	var wish = -signf(need)
+	for o in things:
+		if knows(state,o.kind):
+			var gain = state.effects[o.kind].change*wish-here.distance_to(o.p)*0.25
+			if gain>score:
+				score = gain
+				best = {"object":o}
+	for key in state.places:
+		var xy = key.split(",")
+		var p = Vector2(int(xy[0]),int(xy[1]))*CELL
+		var gain = state.places[key]*wish-here.distance_to(p)*0.25
+		if gain>score:
+			score = gain
+			best = {"place":p}
+	return best
+
+static func sayings(state: RefCounted) -> Array:
+	var list = []
+	for kind in state.effects:
+		if knows(state,kind) and THINGS.has(kind):
+			list.append(THINGS[kind]+(" esquenta" if state.effects[kind].change>0.0 else " esfria"))
+	return list
+
+static func safe_effects(value: Variant) -> Dictionary:
+	var clean = {}
+	if value is Dictionary:
+		for kind in value:
+			var e = value[kind]
+			if THINGS.has(kind) and e is Dictionary and (e.get("n") is float or e.get("n") is int) and (e.get("change") is float or e.get("change") is int):
+				clean[kind] = {"n":clampi(int(e.n),0,1000000),"change":clampf(float(e.change),-60.0,60.0)}
+	return clean
+
+static func safe_places(value: Variant) -> Dictionary:
+	var clean = {}
+	if value is Dictionary:
+		for key in value:
+			var n = value[key]
+			var xy = key.split(",") if key is String else []
+			if clean.size()<CORNERS and xy.size()==2 and xy[0].is_valid_int() and xy[1].is_valid_int() and absi(int(xy[0]))<8 and absi(int(xy[1]))<8 and (n is float or n is int):
+				clean[key] = clampf(float(n),-60.0,60.0)
+	return clean

@@ -6,6 +6,7 @@ extends RefCounted
 # reagir ao clima, procurar você, e então brincar, explorar ou fazer graça.
 
 const Invention = preload("res://scripts/invention.gd")
+const Discovery = preload("res://scripts/discovery.gd")
 const SLEEPY = 30
 const RESTED = 90
 const HUNGRY = 45
@@ -41,6 +42,13 @@ func decide(world: Node3D) -> Dictionary:
 		return {"what":"care","object":needy}
 	if state.fullness<HUNGRY and fresh("beg") and rng.randf()<0.7:
 		return remember("beg",{"what":"beg"})
+	# Frio ou calor: quanto mais incomoda, mais ela faz alguma coisa a respeito.
+	var need = Discovery.unease(world.id,world.skin)
+	if fresh("comfort") and rng.randf()<absf(need)*0.9:
+		return remember("comfort",{"what":"comfort","need":need})
+	# Está bem aqui, e lá fora não: dá vontade de ficar mais um pouco.
+	if need==0.0 and absf(Discovery.unease(world.id,world.climate.air()))>0.3 and rng.randf()<0.45:
+		return remember("cozy",{"what":"cozy"})
 	if world.weather=="rain" and rng.randf()<0.40:
 		return {"what":"rain"}
 	if world.weather=="night" and fresh("stars") and rng.randf()<0.5:

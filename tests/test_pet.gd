@@ -4,6 +4,7 @@ const State = preload("res://scripts/pet_state.gd")
 const Collection = preload("res://scripts/collection.gd")
 const World = preload("res://scripts/world.gd")
 const Invention = preload("res://scripts/invention.gd")
+const Discovery = preload("res://scripts/discovery.gd")
 var failures := 0
 var checks := 0
 
@@ -42,6 +43,7 @@ func run() -> void:
 			test_collection()
 			test_horns()
 			test_invention()
+			test_discovery()
 		elif part=="app":
 			await test_app()
 		elif part in PARTS:
@@ -71,6 +73,22 @@ func test_horns() -> void:
 		print("INFO: %s horns, cub %.3f, new teenager %.3f" % [id,before,after])
 		check(before>0.3 and after>=before,id+" horns do not shrink when the cub becomes a teenager")
 		m.free()
+
+func test_discovery() -> void:
+	var s = State.new()
+	s.species = "ember"
+	var stone = {"kind":"warmstone","p":Vector2(3,0)}
+	check(Discovery.relief(s,-1.0,[stone],Vector2.ZERO).is_empty(),"nobody is born knowing what warms")
+	check(not Discovery.learn(s,"warmstone",9.0) and Discovery.learn(s,"warmstone",8.0) and not Discovery.learn(s,"warmstone",9.0),"a discovery takes more than one try and happens once")
+	check(Discovery.relief(s,-1.0,[stone],Vector2.ZERO).get("object")==stone and Discovery.relief(s,1.0,[stone],Vector2.ZERO).is_empty(),"what warms is used against cold, never against heat")
+	Discovery.remember_place(s,Vector2(2,2),12.0)
+	check(Discovery.relief(s,-1.0,[],Vector2.ZERO).get("place")==Vector2(2,2),"a warm corner is remembered")
+	var back = State.new()
+	check(back.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and Discovery.knows(back,"warmstone") and back.places.size()==1,"discoveries survive saving")
+	check(back.restore({"version":1,"effects":{"warmstone":3,"moon":{"n":2,"change":9}},"places":{"a,b":3,"99,1":2,"1,1":"x"}}) and back.effects.is_empty() and back.places.is_empty(),"broken discoveries are ignored")
+	for i in range(20):
+		Discovery.learn(s,"warmstone",0.0)
+	check(not Discovery.knows(s,"warmstone"),"if the world changes, the lesson is unlearned")
 
 func test_invention() -> void:
 	var rng = RandomNumberGenerator.new()
@@ -190,6 +208,28 @@ func test_world(id: String) -> void:
 		w.visit(o)
 		var ok = until(w,120,func(): return o.stage>before)
 		check(ok,id+" uses "+o.key)
+	# O calor é de verdade: soprar fogo ou gelo muda o lugar, e a criatura descobre.
+	if id in ["ember","frost"]:
+		var kind = "torch" if id=="ember" else "iceblock"
+		w.weather = "day"
+		until(w,60,func(): return false)
+		var o = w.playthings.list.filter(func(x): return x.kind==kind and w.climate.at(x.p)-w.climate.air()<0.5 and absf(w.climate.at(x.p)-w.climate.air())<1.0)[0]
+		o.stage = 0
+		s.effects.clear()
+		for time in [0,1]:
+			w.mode = "idle"
+			w.wait = 999
+			until(w,130,func(): return w.wait<900)
+			w.wait = 999
+			w.visit(o)
+			until(w,60,func(): return w.mode=="perform")
+			until(w,6,func(): return w.mode!="perform")
+			w.wait = 999
+			until(w,12,func(): return w.noticing.is_empty())
+			if time==0:
+				var off = w.climate.at(o.p)-w.climate.air()
+				check(off>4.0 if id=="ember" else off<-4.0,"%s changes the temperature around %s (%.1f)" % [id,kind,off])
+		check(Discovery.knows(s,kind),id+" finds out what it did "+str(s.effects))
 	# Inventa, pratica e aprende com o carinho, de verdade no mundo.
 	w.weather = "day"
 	w.mode = "idle"
@@ -353,7 +393,8 @@ func test_world(id: String) -> void:
 	w.mind.recent.clear()
 	var asked = {}
 	w.happened.connect(func(text): asked["beg"] = asked.get("beg",false) or text.contains("fome"))
-	check(until(w,60,func(): return asked.get("beg",false)),id+" asks for food when hungry")
+	# Cuidar de planta murcha vem antes da fome: dá tempo para um socorro no caminho.
+	check(until(w,150,func(): return asked.get("beg",false)),id+" asks for food when hungry")
 	s.fullness = 80
 	w.mode = "idle"
 	w.place = w.nav.free_spot(Vector2(-4.4,1.6))
