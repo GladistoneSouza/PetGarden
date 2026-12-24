@@ -95,6 +95,27 @@ Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promov
 | M12 | Escorregar no lago congelado | testado | mundo foxy | atravessa o lago deslizando e escorrega de vez em quando |
 | M13 | Cavar e mergulhar na neve fofa | testado | mundo foxy | salto de raposa nos montes de neve, e cava tesouros |
 | M14 | Vegetação resistente ao frio: pinheiros nevados e arbustos secos | testado | mundo foxy | pinheiros nevados, arbustos com frutinhas e capim gelado |
+| M15 | Menos branco nos reflexos do gelo | próxima | mundo foxy grafico | 0.11.1 |
+| M16 | Respiração visível no frio | próxima | mundo foxy animacao | 0.11.1 |
+| M17 | Transição gradual entre dia, entardecer e noite | próxima | mundo luz | |
+| M18 | Esconder as bordas do terreno, visíveis na noite do Musgo | próxima | mundo musgo grafico | |
+| M19 | Foxy mais bem enquadrada no cartão da galeria | próxima | tela foxy | 0.11.1; a faixa do nome cobre as patas do filhote |
+| M20 | Efeitos ambientais mais próprios de cada habitat | adiada | mundo | volta depois de M21, para nascerem das propriedades |
+| M21 | Elementos com propriedades: atrito, neve deformável, vento, água, aroma, abrigo, luz | próxima | mundo elementos nucleo | mecanismo comum a todas as criaturas; hoje cada interação é escrita à mão |
+
+## Comportamento e vida artificial
+
+| Código | Ideia | Estado | Etiquetas | Nota |
+|---|---|---|---|---|
+| V01 | Duas criaturas iguais que ficam diferentes pelo que vivem | parcial | comportamento personalidade | medido em 2026-12-24 com quatro Foxys, quase 5 horas simuladas cada: os objetos preferidos divergem, os traços quase não; quem ganhou carinho a cada poucos minutos foi de 0,45 para 0,53 em sociável |
+| V02 | Sorteio diferente a cada abertura do mundo | próxima | comportamento nucleo | `rng.seed = hash(id)` repete a mesma sequência de escolhas; manter a semente fixa só para montar o cenário |
+| V03 | Preferência também por lugares e fenômenos: aurora, neve, companhia, solidão | próxima | comportamento memoria | hoje só se aprende a gostar de objetos |
+| V04 | Percepção de verdade: vento, sons e luz provocam a reação | próxima | comportamento percepcao | hoje "escutou a neve estalar" é uma mania sorteada; depende de M21 |
+| V05 | Orelhas e cauda reagem ao vento e aos sons | próxima | animacao percepcao | com V04 |
+| V06 | O mundo continua vivendo quando você sai | próxima | nucleo simulacao | fora dele, só as necessidades e a idade andam; com o jogo fechado, só a idade; falta decidir e lembrar sem desenhar |
+| V07 | Ao voltar, contar o que ela fez enquanto você não estava | próxima | comportamento memoria | depende de V06 |
+| V08 | Visita a outro habitat: Brasa na neve, Foxy na lagoa | adiada | social mundo | junto com M10; volta quando V03 e M21 estiverem prontos |
+| V09 | PetGarden como laboratório de vida artificial para o SOMIAA | pesquisa | somiaa comportamento | medir antes de afirmar: repetir o experimento de V01 a cada mudança |
 
 ## Processo
 
