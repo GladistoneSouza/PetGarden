@@ -101,6 +101,40 @@ static func lure(state: RefCounted, floor_kind: String) -> float:
 	var e = state.rolls.get(floor_kind,{})
 	return exp(minf(4.0,e.far if not e.is_empty() and e.n>=TRIES else GUESS))
 
+# Mexeu em algo e o chão mudou de tipo. Se já era daquele tipo, não dá para concluir nada.
+static func watch_floor(state: RefCounted, kind: String, before: String, after: String) -> bool:
+	if before==after:
+		return false
+	var e: Dictionary = state.makes.get(kind,{"floor":after,"n":0})
+	if e.floor!=after:
+		e = {"floor":after,"n":0}
+	e.n += 1
+	state.makes[kind] = e
+	return e.n==SURE
+
+# Junta duas coisas que descobriu em momentos separados: onde a bola vai longe, e o
+# que faz um chão assim. Devolve o objeto que serve, ou {} se falta alguma das duas.
+static func prepare(state: RefCounted, things: Array, here: Vector2, reach: float) -> Dictionary:
+	var wish = best_floor(state)
+	var best = {}
+	if wish=="":
+		return best
+	for o in things:
+		var e = state.makes.get(o.kind,{})
+		if not e.is_empty() and e.n>=SURE and e.floor==wish and here.distance_to(o.p)<reach:
+			reach = here.distance_to(o.p)
+			best = o
+	return best
+
+static func safe_makes(value: Variant) -> Dictionary:
+	var clean = {}
+	if value is Dictionary:
+		for kind in value:
+			var e = value[kind]
+			if THINGS.has(kind) and e is Dictionary and FLOORS.has(e.get("floor")) and (e.get("n") is float or e.get("n") is int):
+				clean[kind] = {"floor":e.floor,"n":clampi(int(e.n),0,1000000)}
+	return clean
+
 static func safe_rolls(value: Variant) -> Dictionary:
 	var clean = {}
 	if value is Dictionary:
@@ -115,6 +149,9 @@ static func sayings(state: RefCounted) -> Array:
 	var floor_kind = best_floor(state)
 	if floor_kind!="":
 		list.append("a bola vai longe "+FLOORS[floor_kind])
+	for kind in state.makes:
+		if state.makes[kind].n>=SURE and THINGS.has(kind):
+			list.append(THINGS[kind]+" muda o chão")
 	for kind in state.effects:
 		if knows(state,kind) and THINGS.has(kind):
 			list.append(THINGS[kind]+(" esquenta" if state.effects[kind].change>0.0 else " esfria"))

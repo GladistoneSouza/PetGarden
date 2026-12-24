@@ -130,7 +130,8 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V19 | Seguir o próprio rastro, para as trilhas se reforçarem | adiada | comportamento elementos coletivo | testado na 0.13.1 sem efeito claro e retirado; volta com várias criaturas no mesmo mundo, em M23 |
 | V20 | Mesma ação, resultado diferente conforme o chão: a bola desliza no gelo e para na neve, e a criatura descobre a diferença | testado | comportamento criatividade elementos | 0.14.0; experimento em `descoberta.md`; outra criatura copiar é V16 |
 | V21 | Não enjoar do que alivia o frio | recusada | comportamento elementos | testado em 120 vidas: não melhorou o jogo completo; veja `descoberta.md` |
-| V22 | Fazer o próprio gelo de propósito, para ter onde jogar a bola | próxima | comportamento criatividade elementos | a pista e a preferência já existem (0.15.0); falta ligar "soprar faz gelo" a "a bola vai longe no gelo" |
+| V22 | Fazer o próprio gelo de propósito, para ter onde jogar a bola | testado | comportamento criatividade elementos | 0.16.0; junta duas descobertas dela; experimento e limites em `descoberta.md` |
+| V23 | Notar que o plano não rendeu e tentar outro: pista maior, ou levar a bola ao lago | próxima | comportamento criatividade | com o plano, a bola não foi mais longe; falta ela avaliar o próprio plano |
 
 ## Processo
 

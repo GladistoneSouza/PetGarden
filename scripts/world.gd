@@ -140,6 +140,9 @@ var ground_mat: ShaderMaterial
 var skin: float = 0.0
 var noticing: Dictionary = {}
 var felt_before: Array = [0.0,0.0]
+var floor_before: String = ""
+# O chão ao lado do que ela mexeu, que ela espia mais um pouco, até de longe.
+var watched: Dictionary = {}
 var place_left: float = 0.0
 var mist: CPUParticles3D
 var mist_left: float = 2.0
@@ -2036,7 +2039,8 @@ func visit(o: Dictionary) -> bool:
 	if not playthings.accepts(o):
 		say(state.pet_name+" não sabe o que fazer com isso.")
 		return false
-	drop_item()
+	if not item.get("held",false):
+		drop_item()
 	# Fica do lado mais próximo que tenha chão firme no mesmo nível.
 	var best = o.p
 	var score = INF
@@ -2138,7 +2142,12 @@ func perform(delta: float) -> void:
 	if id=="frost" and how in ["dig","pounce"]:
 		snowy = minf(1.0,snowy+0.55)
 	climate.breathe(subject.p,how)
+	if item.get("held",false):
+		# Preparando o lugar de jogar: sopra também o chão livre à volta dela.
+		item.spot = place
+		climate.breathe(place+(place-subject.p).normalized()*0.9,how)
 	noticing = {"kind":subject.kind,"p":place,"before":felt_before[0],"air":felt_before[1],"left":6.0}
+	watched = {"kind":subject.kind,"p":beside(subject),"floor":floor_before,"left":10.0}
 	var text = playthings.complete(subject)
 	sound.emit("party" if text.contains("festa") else "sparkle",1.0)
 	state.happiness = mini(100,state.happiness+2)
@@ -2261,6 +2270,16 @@ func toggle_sleep() -> void:
 	changed.emit()
 
 func think() -> void:
+	if item.get("held",false):
+		# Espera o chão ficar pronto; se demorar demais, joga assim mesmo.
+		if clock-item.since<25.0 and floor_at(item.spot)!=Discovery.best_floor(state):
+			wait = 0.5
+			return
+		item.held = false
+		item.v = Vector3.ZERO
+		item.life = 0.0
+		go(place,"fetch")
+		return
 	if carrying:
 		go(home.porch())
 		plan = {"trick":"dance","seconds":2.2,"weave":true}
@@ -2375,6 +2394,14 @@ func feel_heat(delta: float) -> void:
 				feel("star",2.4)
 				say(state.pet_name+" descobriu que "+Discovery.THINGS[noticing.kind]+(" esquenta!" if change>0.0 else " esfria!"))
 			noticing = {}
+	if not watched.is_empty():
+		watched.left -= delta
+		if watched.left<=0.0:
+			if place.distance_to(watched.p)<6.0 and Discovery.watch_floor(state,watched.kind,watched.floor,floor_at(watched.p)):
+				state.live_through("fez uma descoberta","curious",0.02)
+				feel("star",2.4)
+				say(state.pet_name+" descobriu que "+Discovery.THINGS.get(watched.kind,"isso")+" muda o chão!")
+			watched = {}
 	place_left -= delta
 	if place_left<=0.0 and not swimming and flying<0.2:
 		place_left = 1.5
@@ -2528,6 +2555,7 @@ func arrive() -> void:
 			home_spot = place
 			noticing = {}
 			felt_before = [climate.at(place),climate.air()]
+			floor_before = floor_at(beside(subject))
 			act = playthings.KINDS[subject.kind].get("time",1.7)
 			say(state.pet_name+" "+playthings.KINDS[subject.kind].start)
 			hop_beat = 0
@@ -2566,6 +2594,8 @@ func arrive() -> void:
 				changed.emit()
 			else:
 				note_roll()
+				if item.kicks==0 and not item.has("planned") and get_ready():
+					return
 				item.kicks += 1
 				sound.emit("kick",1.0)
 				model.react("play")
@@ -2633,6 +2663,7 @@ func floor_at(p: Vector2) -> String:
 
 # Sorteia algumas direções; as que levam ao chão de que ela gosta pesam mais.
 func aim_kick() -> Vector2:
+	var ball = Vector2(item.node.position.x,item.node.position.z)
 	var ways = []
 	var total = 0.0
 	for i in range(6):
@@ -2640,7 +2671,7 @@ func aim_kick() -> Vector2:
 		# Perto da beira do mundo, sempre para dentro.
 		if not inside(place,0.62):
 			dir = (-place).normalized().rotated(rng.randf_range(-1.1,1.1))
-		var pull = Discovery.lure(state,floor_at(place+dir*(traits.front+0.9)))
+		var pull = Discovery.lure(state,floor_at(ball+dir*0.9))
 		ways.append([dir,pull])
 		total += pull
 	var roll = rng.randf()*total
@@ -2649,6 +2680,27 @@ func aim_kick() -> Vector2:
 		if roll<=0.0:
 			return way[0]
 	return ways.back()[0]
+
+# Um ponto do chão entre ela e o objeto, ou um pouco além.
+func beside(o: Dictionary, far: float = 0.5) -> Vector2:
+	return o.p+(place-o.p).normalized()*(o.r+far)
+
+# A bola está num chão sem graça e ela sabe fazer um melhor: leva a bola até lá e
+# prepara o chão antes de jogar. Só acontece se ela descobriu as duas coisas.
+func get_ready() -> bool:
+	item.planned = true
+	if floor_at(place)==Discovery.best_floor(state) or rng.randf()>0.7:
+		return false
+	var o = Discovery.prepare(state,playthings.list.filter(playthings.accepts),place,8.0)
+	if o.is_empty():
+		return false
+	item.held = true
+	item.since = clock
+	item.spot = beside(o,0.8)
+	visit(o)
+	feel("star",2.4)
+	say(state.pet_name+" teve uma ideia: levou a bola para preparar o chão!")
+	return true
 
 # Alcançou a bola: até onde ela foi desde o último chute?
 func note_roll() -> void:
@@ -2666,6 +2718,11 @@ func update_item(delta: float) -> void:
 	if item.is_empty():
 		return
 	var node: Node3D = item.node
+	if item.get("held",false):
+		# Na boca, à frente do focinho.
+		var nose = Vector2(sin(heading),cos(heading))*(traits.front*0.95)
+		node.position = Vector3(place.x+nose.x,height_now+0.42*model.stature(),place.y+nose.y)
+		return
 	item.v.y -= 7.0*delta
 	var pos = node.position+item.v*delta
 	var p = Vector2(pos.x,pos.z)

@@ -24,6 +24,8 @@ var effects: Dictionary = {}
 var places: Dictionary = {}
 # Até onde a bola costuma ir em cada chão.
 var rolls: Dictionary = {}
+# Que chão aparece depois de mexer em cada coisa.
+var makes: Dictionary = {}
 # Quatro camadas, da mais rápida para a mais lenta:
 #   emoção         segundos   balões e caretas (world.gd)
 #   humor          minutos    mood: some pela metade a cada 5 min
@@ -161,7 +163,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true)}
+	return {"version": 1, "renamed": true, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true)}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -190,6 +192,7 @@ func restore(data: Variant) -> bool:
 	effects = Discovery.safe_effects(data.get("effects"))
 	places = Discovery.safe_places(data.get("places"))
 	rolls = Discovery.safe_rolls(data.get("rolls"))
+	makes = Discovery.safe_makes(data.get("makes"))
 	games = Invention.safe_games(data.get("games"))
 	taste = {}
 	if data.get("taste") is Dictionary:

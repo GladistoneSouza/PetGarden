@@ -41,15 +41,19 @@ PASS: a discovery takes more than one try and happens once
 PASS: what warms is used against cold, never against heat
 PASS: a warm corner is remembered
 PASS: she notices once where the ball rolls far, and aims there
+PASS: knowing where the ball rolls is not enough to prepare the ground
+PASS: she learns what changes the ground only when it changes
+PASS: two discoveries together make a plan
 PASS: discoveries survive saving
 PASS: broken ball memories are ignored
+PASS: broken ground memories are ignored
 PASS: broken discoveries are ignored
 PASS: if the world changes, the lesson is unlearned
-CHECKS: 42; FAILURES: 0
+CHECKS: 46; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 1332 ms
+INFO: spore world built in 2741 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -86,19 +90,19 @@ PASS: spore goes to bed
 PASS: spore is not disturbed asleep
 PASS: spore sleeps at night
 PASS: spore wakes up
-INFO: spore idle 14% of the time, 25 different moments in 10 min
-INFO: sounds in 10 min spore { "plunge": 42, "voz happy": 32, "swim": 272, "splash": 157, "step_grass": 338, "voz curious": 20, "puff": 13, "sparkle": 16, "boing": 6, "voz hum": 4, "bubbles": 1, "shake": 1 }
+INFO: spore idle 15% of the time, 37 different moments in 10 min
+INFO: sounds in 10 min spore { "splash": 161, "step_grass": 348, "boing": 6, "sparkle": 19, "voz hum": 5, "voz curious": 30, "swim": 260, "puff": 12, "voz happy": 30, "plunge": 39, "bubbles": 4, "voz excited": 8, "shake": 1 }
 PASS: spore makes many sounds
 PASS: spore keeps busy
 PASS: spore never walks through scenery (0, )
 PASS: spore stays on its island for 30 minutes 
 PASS: spore explores and plays on its own
-PASS: spore never gets stuck (longest trip 16.2s, visit de (4.336942, 9.270773) para (4.243848, 9.302235))
-INFO: spore visited 43 areas of 3 m in 30 min; nature { "curious": 0.6173669858176, "brave": 0.46521572521804, "social": 0.52096, "playful": 0.51029733695894 }
+PASS: spore never gets stuck (longest trip 15.6s, visit de (-6.533287, 8.19927) para (-6.472097, 8.275431))
+INFO: spore visited 38 areas of 3 m in 30 min; nature { "curious": 0.61849471550361, "brave": 0.46412349651181, "social": 0.52096, "playful": 0.51049319843605 }
 PASS: spore explores most of the island on its own
-INFO: spore drift 0.009, mood { "curious": 0.09912193698834, "brave": 0.13403450262786, "social": 0.00058521951909, "playful": 0.09252825083271 }
-PASS: spore keeps its identity after 30 minutes (0.009)
-INFO: spore indoors 9% of the time, 2 treasures, home stage 0
+INFO: spore drift 0.010, mood { "curious": 0.12221637531274, "brave": 0.11651554904383, "social": 0.00058097752384, "playful": 0.10608864176596 }
+PASS: spore keeps its identity after 30 minutes (0.010)
+INFO: spore indoors 8% of the time, 4 treasures, home stage 0
 PASS: spore uses its home without living there
 PASS: spore brings treasures home
 PASS: Mochi swims, dives and hunts on its own
@@ -112,7 +116,7 @@ CHECKS: 53; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 1272 ms
+INFO: ember world built in 2525 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -144,7 +148,7 @@ PASS: ember uses hoop24
 PASS: ember tracks fade slowly (0.97 to 0.84)
 PASS: ember rain or snow wipes tracks faster
 PASS: ember changes the temperature around torch (9.4)
-PASS: ember finds out what it did { "torch": { "n": 2, "change": 8.14400056809518 } }
+PASS: ember finds out what it did { "torch": { "n": 2, "change": 8.1222478909192 } }
 PASS: ember performs an invention next to statue
 PASS: ember learns from praise after an invention
 PASS: ember walks into its home
@@ -157,18 +161,18 @@ PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
 INFO: ember idle 16% of the time, 45 different moments in 10 min
-INFO: sounds in 10 min ember { "flap": 790, "fire": 20, "sparkle": 19, "voz happy": 21, "voz excited": 28, "puff": 15, "step_stone": 120, "voz hum": 6, "bell": 4, "crack": 3, "voz curious": 4, "shake": 5, "voz sneeze": 1 }
+INFO: sounds in 10 min ember { "flap": 850, "puff": 20, "fire": 23, "sparkle": 10, "voz happy": 19, "voz curious": 5, "voz excited": 32, "shake": 5, "voz hum": 5, "step_stone": 53, "voz sneeze": 2 }
 PASS: ember makes many sounds
 PASS: ember keeps busy
 PASS: ember never walks through scenery (0, )
 PASS: ember stays on its island for 30 minutes 
 PASS: ember explores and plays on its own
-PASS: ember never gets stuck (longest trip 6.9s, walk de (8.936137, -1.575432) para (9.0, -1.6))
-INFO: ember visited 44 areas of 3 m in 30 min; nature { "curious": 0.59305537122416, "brave": 0.70509220829217, "social": 0.425152, "playful": 0.61676362797709 }
+PASS: ember never gets stuck (longest trip 6.5s, walk de (1.196795, -8.607588) para (1.2, -8.6))
+INFO: ember visited 44 areas of 3 m in 30 min; nature { "curious": 0.59395042367386, "brave": 0.70491518396018, "social": 0.425152, "playful": 0.61614989755337 }
 PASS: ember explores most of the island on its own
-INFO: ember drift 0.013, mood { "curious": 0.14954544581082, "brave": 0.07058782252411, "social": 0.00059475075788, "playful": 0.13310880551851 }
-PASS: ember keeps its identity after 30 minutes (0.013)
-INFO: ember indoors 11% of the time, 5 treasures, home stage 0
+INFO: ember drift 0.012, mood { "curious": 0.16557143775561, "brave": 0.10691147540453, "social": 0.00059464996877, "playful": 0.0651656973702 }
+PASS: ember keeps its identity after 30 minutes (0.012)
+INFO: ember indoors 9% of the time, 3 treasures, home stage 0
 PASS: ember uses its home without living there
 PASS: ember brings treasures home
 PASS: dragon flies and roars from the heights
@@ -181,7 +185,7 @@ CHECKS: 59; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 1045 ms
+INFO: moss world built in 956 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -223,19 +227,19 @@ PASS: moss goes to bed
 PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
-INFO: moss idle 15% of the time, 31 different moments in 10 min
-INFO: sounds in 10 min moss { "step_grass": 778, "grow": 45, "sparkle": 48, "voz happy": 47, "voz hum": 3, "voz curious": 43, "splash": 157, "crack": 20, "voz excited": 4, "throw": 1, "munch": 1 }
+INFO: moss idle 15% of the time, 34 different moments in 10 min
+INFO: sounds in 10 min moss { "step_grass": 798, "grow": 42, "crack": 21, "sparkle": 43, "voz happy": 44, "voz curious": 40, "splash": 128, "party": 3, "voz hum": 5, "voz excited": 4 }
 PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
 PASS: moss stays on its island for 30 minutes 
 PASS: moss explores and plays on its own
-PASS: moss never gets stuck (longest trip 18.7s, visit de (-2.854735, -5.78676) para (-2.79888, -5.843832))
-INFO: moss visited 35 areas of 3 m in 30 min; nature { "curious": 0.4694148363062, "brave": 0.35, "social": 0.568864, "playful": 0.49544224187759 }
+PASS: moss never gets stuck (longest trip 18.1s, visit de (-2.093583, 3.66414) para (-2.173993, 3.626386))
+INFO: moss visited 34 areas of 3 m in 30 min; nature { "curious": 0.46819269087712, "brave": 0.35, "social": 0.568864, "playful": 0.49584576700637 }
 PASS: moss explores most of the island on its own
-INFO: moss drift 0.019, mood { "curious": 0.07442994150983, "brave": 0.0, "social": 0.0005196119741, "playful": 0.26599032727481 }
+INFO: moss drift 0.019, mood { "curious": 0.01708683874089, "brave": 0.0, "social": 0.00052670149348, "playful": 0.26367810520344 }
 PASS: moss keeps its identity after 30 minutes (0.019)
-INFO: moss indoors 2% of the time, 6 treasures, home stage 8
+INFO: moss indoors 2% of the time, 3 treasures, home stage 8
 PASS: moss uses its home without living there
 PASS: moss brings treasures home
 PASS: trees die and are born (110 births)
@@ -249,7 +253,7 @@ CHECKS: 58; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 1251 ms
+INFO: frost world built in 2097 ms
 PASS: frost walks where it is called
 PASS: frost fetches and eats food
 PASS: frost chases the ball
@@ -278,8 +282,10 @@ PASS: there is snow around the ice block before the breath
 PASS: a cold breath turns snow into slippery ice
 PASS: the ice outlasts the cold
 PASS: falling snow covers the ice again
+PASS: frost prepares the ice before playing
+PASS: frost finishes the game on her own ice
 PASS: frost changes the temperature around iceblock (-18.3)
-PASS: frost finds out what it did { "iceblock": { "n": 2, "change": -11.763483840441 } }
+PASS: frost finds out what it did { "iceblock": { "n": 2, "change": -10.1521043614014 } }
 PASS: frost performs an invention next to rink
 PASS: frost learns from praise after an invention
 PASS: frost walks into its home
@@ -301,28 +307,28 @@ PASS: frost goes to bed
 PASS: frost is not disturbed asleep
 PASS: frost sleeps at night
 PASS: frost wakes up
-INFO: frost idle 15% of the time, 38 different moments in 10 min
-INFO: sounds in 10 min frost { "step_snow": 815, "step_ice": 242, "slide_ice": 12, "voz curious": 14, "voz excited": 16, "freeze": 4, "puff": 4, "sparkle": 16, "voz happy": 15, "bell": 8, "voz hum": 6, "dig": 12, "shake": 4 }
+INFO: frost idle 16% of the time, 43 different moments in 10 min
+INFO: sounds in 10 min frost { "step_snow": 701, "step_ice": 290, "bell": 12, "sparkle": 22, "voz hum": 13, "dig": 17, "voz excited": 20, "voz happy": 15, "slide_ice": 6, "shake": 3, "voz curious": 6, "freeze": 3, "puff": 3 }
 PASS: frost makes many sounds
 PASS: frost keeps busy
 PASS: frost never walks through scenery (0, )
 PASS: frost stays on its island for 30 minutes 
 PASS: frost explores and plays on its own
-PASS: frost never gets stuck (longest trip 16.8s, walk de (-3.69966, -5.285172) para (-3.614727, -5.309773))
-INFO: frost visited 36 areas of 3 m in 30 min; nature { "curious": 0.67918356366997, "brave": 0.5, "social": 0.473056, "playful": 0.6193641071462 }
+PASS: frost never gets stuck (longest trip 19.3s, walk de (4.690691, -2.137947) para (4.6, -2.2))
+INFO: frost visited 33 areas of 3 m in 30 min; nature { "curious": 0.68118356280199, "brave": 0.5, "social": 0.473056, "playful": 0.6193641071462 }
 PASS: frost explores most of the island on its own
-INFO: frost drift 0.014, mood { "curious": 0.10956243039153, "brave": 0.0, "social": 0.00056505748507, "playful": 0.1455043680591 }
+INFO: frost drift 0.014, mood { "curious": 0.1292313846135, "brave": 0.0, "social": 0.00056651229455, "playful": 0.16175261862779 }
 PASS: frost keeps its identity after 30 minutes (0.014)
-INFO: frost indoors 7% of the time, 8 treasures, home stage 0
+INFO: frost indoors 8% of the time, 9 treasures, home stage 0
 PASS: frost uses its home without living there
 PASS: frost brings treasures home
-PASS: Foxy walks on the ice and slips now and then (34)
+PASS: Foxy walks on the ice and slips now and then (48)
 PASS: Foxy never swims: the lake is solid
 PASS: frost asks for food when hungry
 PASS: frost rolls over after lots of petting
 PASS: frost naps when tired
 PASS: frost wakes from a nap by itself
-CHECKS: 67; FAILURES: 0
+CHECKS: 69; FAILURES: 0
 == app
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
@@ -365,4 +371,4 @@ WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for det
    at: cleanup (core/object/object.cpp:2609)
 ERROR: 5 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
-TOTAL: 313; tudo passou
+TOTAL: 319; tudo passou

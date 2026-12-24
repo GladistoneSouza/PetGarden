@@ -101,6 +101,25 @@ Diferença de 21,7 pontos (intervalo de 95%: 14,0 a 29,3). O que ela aprende é 
 
 **Limites:** o jogo dá a ela a categoria "gelo" pronta, igual no lago e na pista; ela não descobriu sozinha que são a mesma coisa. No experimento, fui eu que mandei soprar. Na vida normal ela faz pistas por acaso, quando brinca com a escultura, e ainda não sopra *para* ter onde jogar.
 
+## Juntar duas descobertas (0.16.0)
+
+A criatura agora também repara se o chão mudou depois de mexer em algo. Se ela sabe (1) em que chão a bola vai longe e (2) o que faz aquele chão, e a bola cai num chão sem graça, ela pega a bola na boca, leva até lá, sopra, espera congelar e joga.
+
+`ferramentas/plano.gd`: 40 minutos de vida comum, nasce sem saber nada, uma bola a cada 45 s. Contam as 13 bolas jogadas na neve, longe do lago, nos 20 minutos finais. O controle vive igual, mas esquece o que muda o chão. Critério escrito antes: plano na maioria das vidas e pelo menos +10 pontos de chutes no gelo, com intervalo acima de zero.
+
+| Versão | Vidas com plano | Chutes no gelo: completo / controle | Diferença (95%) |
+| --- | --- | --- | --- |
+| 1: sopra só na escultura (sementes 501 a 514) | 9 de 14 | 32,6% / 22,9% | +9,7 (-1,5 a 20,9): **não passou** |
+| 2: sopra também o chão livre (sementes 601 a 620) | 19 de 20 | 48,2% / 20,8% | +27,4 (20,3 a 34,5): passou |
+
+**Limites:**
+- **A regra de juntar é minha.** As duas descobertas são dela; ligar uma à outra está programado em `prepare`. Não é raciocínio geral.
+- **O jogo não ficou melhor pelo gosto dela.** A bola foi em média 0,91 m com plano e 0,87 m sem, sem diferença clara. Talvez a pista seja pequena e a bola saia logo. Não testado.
+- Só a Foxy tem algo que muda o chão.
+- Uma bola a cada 45 segundos é muito mais do que uma pessoa joga. No celular vai demorar mais.
+
+Corrigido no caminho: ela mirava a partir das patas, e não da bola. Os números da 0.14.0 e da 0.15.0, acima, são de antes desse conserto.
+
 ## O que não funcionou
 
 - **Não enjoar do que alivia o frio** (testado e recusado). A memória curta impede a criatura de repetir o cuidado com o frio, então permiti repetir quando ela já sabe o que funciona. Em 30 vidas por condição, sementes 301 a 330: só com coisas, o conforto foi de 35,3% para 42,6%; no jogo completo, com lugares, de 50,6% para 47,9% (intervalo da diferença: -11,7 a +6,5). Eu tinha exigido 10 pontos no jogo completo. Ela ainda faria cerca de 14% menos coisas fora do calor. A causa que parecia óbvia no código não era o gargalo do jogo real.

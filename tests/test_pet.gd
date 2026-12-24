@@ -88,10 +88,15 @@ func test_discovery() -> void:
 		told.append(Discovery.watch_roll(s,"snow",0.5))
 		told.append(Discovery.watch_roll(s,"ice",3.0))
 	check(told.count("ice")==1 and Discovery.lure(s,"ice")>Discovery.lure(s,"sand") and Discovery.lure(s,"sand")>Discovery.lure(s,"snow"),"she notices once where the ball rolls far, and aims there")
+	var block = {"kind":"iceblock","p":Vector2(2,0)}
+	check(Discovery.prepare(s,[block],Vector2.ZERO,8.0).is_empty(),"knowing where the ball rolls is not enough to prepare the ground")
+	check(not Discovery.watch_floor(s,"iceblock","ice","ice") and not Discovery.watch_floor(s,"iceblock","snow","ice") and Discovery.watch_floor(s,"iceblock","snow","ice"),"she learns what changes the ground only when it changes")
+	check(Discovery.prepare(s,[block],Vector2.ZERO,8.0)==block and Discovery.prepare(State.new(),[block],Vector2.ZERO,8.0).is_empty(),"two discoveries together make a plan")
 	var back = State.new()
 	check(back.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and Discovery.knows(back,"warmstone") and back.places.size()==1 and Discovery.best_floor(back)=="ice","discoveries survive saving")
 	var other = State.new()
 	check(other.restore({"version":1,"rolls":{"ice":4,"moon":{"n":3,"far":2},"snow":{"n":"x","far":1}}}) and other.rolls.is_empty(),"broken ball memories are ignored")
+	check(other.restore({"version":1,"makes":{"iceblock":{"floor":"moon","n":3},"torch":7}}) and other.makes.is_empty(),"broken ground memories are ignored")
 	check(back.restore({"version":1,"effects":{"warmstone":3,"moon":{"n":2,"change":9}},"places":{"a,b":3,"99,1":2,"1,1":"x"}}) and back.effects.is_empty() and back.places.is_empty(),"broken discoveries are ignored")
 	for i in range(20):
 		Discovery.learn(s,"warmstone",0.0)
@@ -255,6 +260,21 @@ func test_world(id: String) -> void:
 			w.climate.step(0.1)
 		check(w.floor_at(beside)=="snow","falling snow covers the ice again")
 		w.weather = "day"
+		# Sabe as duas coisas: leva a bola, sopra e joga na pista que fez.
+		s.rolls = {"ice":{"n":5,"far":2.2},"snow":{"n":5,"far":0.9}}
+		s.makes = {"iceblock":{"floor":"ice","n":2}}
+		var made = false
+		for time in range(6):
+			w.climate.glaze.fill(0.0)
+			s.energy = 90
+			w.throw_item("ball",block.p+Vector2(2.4,0.6))
+			made = until(w,90,func(): return w.item.is_empty() or w.item.get("held",false)) and not w.item.is_empty()
+			if made:
+				break
+		check(made and until(w,60,func(): return not w.item.is_empty() and not w.item.held and w.item.kicks>0) and w.floor_at(block.p+Vector2(0.9,0))=="ice",id+" prepares the ice before playing")
+		check(until(w,90,func(): return w.item.is_empty()),id+" finishes the game on her own ice")
+		s.rolls.clear()
+		s.makes.clear()
 	# O calor é de verdade: soprar fogo ou gelo muda o lugar, e a criatura descobre.
 	if id in ["ember","frost"]:
 		var kind = "torch" if id=="ember" else "iceblock"
