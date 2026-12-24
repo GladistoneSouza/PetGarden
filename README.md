@@ -1,4 +1,4 @@
-# Pet Garden — v0.8.2
+# Pet Garden — v0.9.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -38,6 +38,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 
 - Toque no chão: chama a criatura. Toque nela: carinho. Toque num objeto: ela vai brincar com ele.
 - Fruta e Bola: toque no botão e depois no cenário, ou arraste do botão até lá.
+- Dois toques no cenário: **modo contemplativo**, sem interface, com a câmera passeando sozinha. Dois toques trazem tudo de volta.
 - Arraste gira a câmera; pinça ou roda do mouse aproxima.
 - Último botão alterna dia, noite e chuva. Voltar retorna à galeria.
 
@@ -64,6 +65,12 @@ Cada criatura tem largura (`body`) e alcance do focinho (`front`) em `TRAITS`. T
 Cada criatura tem uma construção oca em `PLANS` (`home.gd`), com porta. Para os outros sistemas ela é um obstáculo comum; `go_home` leva até a porta e, com `indoors` ligado, a criatura anda reto lá dentro. O shader da parede descarta o que fica entre ela e a câmera, sem mexer na simulação. É onde ela dorme, descansa e guarda até 10 tesouros achados em geodos, areia, conchas e folhas.
 
 O Musgo constrói a dele: escolhe um bambu, corta, carrega na boca e trança, em 8 viagens. O bambu cresce de novo, e a forma e as flores são sorteadas uma vez por save (`jeito`). Tocar na casa chama a criatura para lá.
+
+### Noite
+
+`NIGHTS` (`world.gd`) guarda a paleta de cada mundo: violeta e turquesa na lagoa, âmbar e vermelho na montanha, esmeralda e dourado na floresta. O que brilha não usa luz de verdade, que é cara no celular: cogumelos (`shroom_material`), cristais, peixes e água têm emissão ligada a `night`, com discos de clarão no chão (`build_halos`). As flores fecham as pétalas no próprio shader do capim.
+
+Árvores entre a câmera e a criatura somem inteiras e aos poucos (`leafy`), sem pontilhado.
 
 ### Som
 

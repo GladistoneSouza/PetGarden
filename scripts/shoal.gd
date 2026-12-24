@@ -7,6 +7,8 @@ var world: Node3D
 var waters: Array[Vector2] = []
 var list: Array = []
 var clock: float = 0.0
+var lit: float = 0.0
+var cove: Array[Vector2] = []
 var leap_wait: float = 3.0
 
 func setup(owner_world: Node3D, amount: int) -> void:
@@ -20,17 +22,21 @@ func setup(owner_world: Node3D, amount: int) -> void:
 				waters.append(p)
 			y += 0.45
 		x += 0.45
+	for p in waters:
+		if p.distance_to(world.home.porch())<2.6:
+			cove.append(p)
 	var shader = Shader.new()
 	shader.code = """
 shader_type spatial;
 uniform vec4 tint : source_color;
 uniform float beat = 6.0;
+uniform float night = 0.0;
 varying vec4 paint;
 void vertex(){
 	paint = COLOR;
 	VERTEX.x += sin(VERTEX.z*8.0+TIME*beat)*0.16*(0.22-VERTEX.z);
 }
-void fragment(){ ALBEDO = paint.rgb*tint.rgb; ROUGHNESS = 0.4; RIM = 0.3; }
+void fragment(){ ALBEDO = paint.rgb*tint.rgb; ROUGHNESS = 0.4; RIM = 0.3; EMISSION = ALBEDO*vec3(1.3,1.9,2.0)*night*(0.75+0.25*sin(TIME*1.5+beat)); }
 """
 	for i in range(amount):
 		var node = MeshInstance3D.new()
@@ -61,6 +67,10 @@ func catch_fish(f: Dictionary) -> void:
 
 func step(delta: float, hunter: Vector2, hunted: Dictionary) -> void:
 	clock += delta
+	if absf(lit-world.night)>0.01:
+		lit = world.night
+		for f in list:
+			f.node.material_override.set_shader_parameter("night",lit)
 	leap_wait -= delta
 	for f in list:
 		if f.gone>0.0:
@@ -85,6 +95,9 @@ func step(delta: float, hunter: Vector2, hunted: Dictionary) -> void:
 			way = away.normalized().rotated(sin(clock*2.2+f.size*9.0)*0.9)
 		elif way.length()<0.4 or world.rng.randf()<delta*0.05:
 			f.goal = waters[world.rng.randi()%waters.size()]
+			# Enquanto ela dorme, metade do cardume vem para a entrada da gruta.
+			if world.mode=="sleep" and f.size>1.05 and not cove.is_empty():
+				f.goal = cove[world.rng.randi()%cove.size()]
 			if f.goal.distance_to(f.p)>5.0:
 				f.goal = f.p+(f.goal-f.p).normalized()*3.0
 		var pace = 1.55 if scared else 0.55

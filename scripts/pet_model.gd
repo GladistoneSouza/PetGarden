@@ -37,6 +37,10 @@ var glow_material: StandardMaterial3D
 var glow_light: OmniLight3D
 var glow_strength: float = 0.0
 var tuck: float = 0.0
+# -1 soltando o ar, 1 cheio. Só conta quando dorme.
+var breathing: float = 0.0
+var blanket: Array = []
+var petals: Array = []
 
 func material(color: Color, roughness: float = 0.75) -> StandardMaterial3D:
 	var mat = StandardMaterial3D.new()
@@ -433,13 +437,26 @@ func build_moss() -> void:
 		sculpted(ear,"moss_ear",side<0)
 	for i in range(6):
 		var a = float(i)*TAU/6.0
-		ellipsoid(head,Vector3(cos(a)*0.12+0.02,0.57,sin(a)*0.12+0.12),Vector3(0.18,0.05,0.12),Color("#fff6e6"),Vector3(0,-a,0.32))
+		petals.append(ellipsoid(head,Vector3(cos(a)*0.12+0.02,0.57,sin(a)*0.12+0.12),Vector3(0.18,0.05,0.12),Color("#fff6e6"),Vector3(0,-a,0.32)))
 	ellipsoid(head,Vector3(0.02,0.59,0.12),Vector3(0.12,0.09,0.12),Color.WHITE).material_override = glow_material
 	for p in [Vector3(-0.31,0.72,-0.30),Vector3(0.33,0.66,-0.38),Vector3(0.03,0.86,-0.40)]:
 		ellipsoid(creature,p,Vector3(0.09,0.09,0.09),Color.WHITE).material_override = glow_material
 	tail = pivot(creature,Vector3(0,0.42,-0.50))
 	sculpted(tail,"moss_tail")
+	# Cobertor de folhas para dormir.
+	for i in range(12):
+		var side = float(i%3-1)
+		var row = float(i/3)
+		var tint = [Color("#d9a441"),Color("#8fc858"),Color("#c9793f"),Color("#6fae58"),Color("#e6bd58")][i%5]
+		var leaf = ellipsoid(creature,Vector3(side*0.36,0.92-0.17*absf(side)-0.05*row,-0.02-0.19*row),Vector3(0.52,0.07,0.36),tint,Vector3(-0.22-0.08*row,side*0.35+0.3*sin(i*2.0),-side*0.80))
+		leaf.set_meta("size",leaf.scale)
+		blanket.append(leaf)
 	add_glow_light(Vector3(0,1.7,0.1))
+
+# A flor da cabeça troca de cor a cada noite bem dormida.
+func bloom(turn: int) -> void:
+	for petal in petals:
+		petal.material_override.albedo_color = [Color("#fff6e6"),Color("#ffc4dc"),Color("#ffe08a"),Color("#cdbdff"),Color("#ffb08a"),Color("#bfe6ff")][turn%6]
 
 func remember_pose() -> void:
 	for leg in legs:
@@ -550,7 +567,8 @@ func _process(delta: float) -> void:
 		creature.position.x = 0.0
 		if pose in ["sit","beg","stars"] and kind!="spore":
 			creature.position.y -= 0.05*ease_now
-	creature.scale.y = lerpf(creature.scale.y,(0.9 if sleeping else 1.0)+wave*0.014,minf(delta*6.0,1.0))
+	breathing = sin(elapsed*1.6) if sleeping else 0.0
+	creature.scale.y = lerpf(creature.scale.y,(0.9 if sleeping else 1.0)+(breathing*0.040 if sleeping else wave*0.014),minf(delta*6.0,1.0))
 	var nod = 0.0
 	if reaction>0:
 		nod = sin(reaction*16.0)*0.14*excitement if action=="feed" else -0.14*excitement
@@ -558,7 +576,11 @@ func _process(delta: float) -> void:
 	head.rotation.z = sin(elapsed*1.5)*0.035 + (0.16*excitement*sin(reaction*9.0) if action=="pet" else 0.0)
 	look = look.lerp(look_goal,minf(delta*5.0,1.0))
 	head.rotation.y = lerpf(head.rotation.y,0.0 if sleeping else look.x+(sin(k*TAU)*0.55 if pose=="look" else 0.0),minf(delta*9.0,1.0))
-	tail.rotation.y = sin(elapsed*(9.0 if reaction>0 else 2.0+gait*4.0))*(0.22+gait*0.15)
+	tail.rotation.y = lerpf(sin(elapsed*(9.0 if reaction>0 else 2.0+gait*4.0))*(0.22+gait*0.15),-2.25 if kind=="ember" else 0.0,tuck)
+	if kind=="ember":
+		# Dorme com a cauda em volta do corpo, a chama perto do focinho.
+		tail.rotation.x = -0.50*tuck
+		tail.position = Vector3(0,0.40,-0.44).lerp(Vector3(0.34,0.26,-0.12),tuck)
 	var blink = sleeping or fmod(elapsed,4.2)<0.13 or (action=="pet" and reaction>0.5) or (pose=="stretch" and ease_now>0.6) or (pose=="sneeze" and k>0.35 and k<0.8)
 	# Olhinhos: seguem algo de vez em quando; fecham sorrindo no carinho.
 	gaze_wait -= delta
@@ -614,6 +636,11 @@ func _process(delta: float) -> void:
 	var head_home: Vector3 = head.get_meta("home")
 	var rest_offset = Vector3(0,-0.13,-0.16) if kind=="spore" else Vector3(0,-0.30,0.12)
 	head.position = head_home+rest_offset*tuck
+	# As folhas do cobertor abrem uma por uma.
+	for i in range(blanket.size()):
+		var over = clampf(tuck*2.2-0.12*i,0.0,1.0)
+		blanket[i].visible = over>0.02
+		blanket[i].scale = blanket[i].get_meta("size")*maxf(over,0.02)
 	if tail_fire:
 		var fire_size = (0.55 if sleeping else lerpf(0.75,1.15,mood))+0.25*excitement
 		tail_fire.scale = Vector3(0.62,0.78,1.0)*fire_size

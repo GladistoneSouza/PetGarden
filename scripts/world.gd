@@ -53,8 +53,20 @@ var fallen_fruit = null
 var perches: Array = []
 var geysers: Array = []
 var veil: Shader
+var shade_mat := ShaderMaterial.new()
+var water_mat: ShaderMaterial
+var shroom_mat: ShaderMaterial
+var halo_mat: ShaderMaterial
+var halos: Array = []
+var shines: Array = []
+var watching: bool = false
+var drips: CPUParticles3D
+var drip_left: float = 0.0
+var snore: CPUParticles3D
+var visitors: Array = []
+var breath_ring: float = 0.0
 var veils: Array = []
-const LEAFY = ["crown","trunk","pine","palm","bamboo"]
+const LEAFY = {"crown":[0.0,1.0],"trunk":[1.9,0.40],"pine":[1.5,0.50],"palm":[2.2,0.85],"bamboo":[2.2,0.60]}
 var roar_left: float = 0.0
 var climb: float = -99.0
 var ready_now: bool = false
@@ -153,6 +165,7 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 		model.sleeping = state.sleeping
 		model.build(id)
 		model.scale = Vector3.ONE*traits.scale
+		model.bloom(int(state.grown.get("florada",0)))
 		build_light()]
 	for part in range(6):
 		steps.append(build_field.bind(part,6))
@@ -487,6 +500,7 @@ uniform vec4 shallow : source_color;
 uniform vec4 deep : source_color;
 uniform vec4 foam : source_color;
 uniform float glow = 0.0;
+uniform float night = 0.0;
 varying vec3 wp;
 void vertex(){
 	wp = VERTEX;
@@ -502,7 +516,9 @@ void fragment(){
 	float streak = smoothstep(0.2,0.9,sin(wp.x*14.0+wp.z*9.0)+sin(wp.y*5.0+TIME*7.0)*0.4)*fall;
 	c = mix(c,foam.rgb,clamp(edge*(1.0-fall)*0.85+glint+streak*0.6,0.0,1.0));
 	ALBEDO = c;
-	EMISSION = c*glow;
+	EMISSION = c*glow*(1.0+0.35*night*sin(TIME*0.9+wp.x));
+	// À noite a beirada e os reflexos ficam turquesa.
+	EMISSION += (1.0-step(0.01,glow))*night*vec3(0.10,0.62,0.66)*clamp(edge*(1.0-fall)*0.9+glint*1.6+0.20,0.0,1.0);
 	ROUGHNESS = 0.25;
 	SPECULAR = 0.35;
 	ALPHA = clamp(mix(0.50,0.80,smoothstep(0.0,0.7,d))+edge*0.3+fall*0.2+glow,0.0,1.0)*(1.0-smoothstep(0.25,0.95,fall+0.12*streak));
@@ -510,6 +526,7 @@ void fragment(){
 """
 	var mat = ShaderMaterial.new()
 	mat.shader = shader
+	water_mat = mat
 	var lava = id=="ember"
 	mat.set_shader_parameter("shallow",Color("#ffb03a") if lava else Color("#7ddcd6"))
 	mat.set_shader_parameter("deep",Color("#ff5a2a") if lava else Color("#2f86b0"))
@@ -606,43 +623,75 @@ func build_props() -> void:
 			multi.set_instance_color(i,d.list[i][1])
 		var node = MultiMeshInstance3D.new()
 		node.multimesh = multi
-		node.material_override = leafy(Color.WHITE) if d.mesh in LEAFY else clear_view(model.painted())
+		node.material_override = leafy(Color.WHITE,LEAFY[d.mesh][0],LEAFY[d.mesh][1]) if LEAFY.has(d.mesh) else clear_view(model.painted())
 		if d.shine!=Color.BLACK:
 			node.material_override.emission_enabled = true
 			node.material_override.emission = d.shine
 			node.material_override.emission_energy_multiplier = 0.45
 			node.material_override.roughness = 0.25
+			shines.append(node.material_override)
+			for e in d.list:
+				halos.append([e[0].origin+Vector3(0,0.05,0),e[0].basis.x.length()*1.5,d.shine.lightened(0.25)])
 		add_child(node)
+		if LEAFY.has(d.mesh):
+			shade_for(node)
 
 # Árvores e pinheiros se desfazem quando ficam entre a câmera e a criatura.
-func leafy(col: Color) -> ShaderMaterial:
+func leafy(col: Color, tall: float = 0.0, girth: float = 1.0) -> ShaderMaterial:
 	if veil==null:
 		veil = Shader.new()
+		shade_mat.shader = Shader.new()
+		shade_mat.shader.code = "shader_type spatial;"
 		veil.code = """
 shader_type spatial;
-render_mode diffuse_burley;
+render_mode blend_mix, depth_draw_always, cull_back;
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform vec3 eye = vec3(0.0,50.0,0.0);
 uniform vec3 pet = vec3(0.0);
-varying vec3 wp;
-void vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
-void fragment(){
+uniform float tall = 0.0;
+uniform float girth = 1.0;
+varying float seen;
+// A planta some inteira e aos poucos, sem pontilhado: mede quanto o tronco e a
+// copa se aproximam da linha entre a câmera e a criatura.
+void vertex(){
 	vec3 line = pet-eye;
-	float t = dot(wp-eye,line)/dot(line,line);
-	float off = length(wp-(eye+line*clamp(t,0.0,1.0)));
-	float cut = (1.0-smoothstep(0.75,1.45,off))*(1.0-smoothstep(0.84,0.93,t));
-	cut = max(cut,1.0-smoothstep(1.5,3.5,length(wp-eye)));
-	float grain = fract(52.9829189*fract(dot(floor(FRAGCOORD.xy),vec2(0.06711056,0.00583715))));
-	if (cut*1.02>grain) discard;
+	float size = length(MODEL_MATRIX[0].xyz)*girth;
+	seen = 1.0;
+	for (int i=0;i<4;i++){
+		vec3 at = (MODEL_MATRIX*vec4(0.0,tall*float(i)/3.0,0.0,1.0)).xyz;
+		float t = dot(at-eye,line)/dot(line,line);
+		float off = length(at-(eye+line*clamp(t,0.0,1.0)));
+		float hides = (1.0-smoothstep(size+0.25,size+1.15,off))*(1.0-smoothstep(0.86,0.96,t));
+		hides = max(hides,1.0-smoothstep(size+1.4,size+3.4,length(at-eye)));
+		seen = min(seen,1.0-hides);
+	}
+}
+void fragment(){
+	if (seen<0.02) discard;
 	ALBEDO = COLOR.rgb*albedo.rgb;
 	ROUGHNESS = 0.85;
+	ALPHA = seen;
 }
 """
 	var mat = ShaderMaterial.new()
 	mat.shader = veil
 	mat.set_shader_parameter("albedo",col)
+	mat.set_shader_parameter("tall",tall)
+	mat.set_shader_parameter("girth",girth)
 	veils.append(mat)
 	return mat
+
+# Material translúcido não faz sombra; um dublê invisível faz por ele.
+func shade_for(node: GeometryInstance3D) -> void:
+	var twin = MultiMeshInstance3D.new() if node is MultiMeshInstance3D else MeshInstance3D.new()
+	if node is MultiMeshInstance3D:
+		twin.multimesh = node.multimesh
+	else:
+		twin.mesh = node.mesh
+	twin.material_override = shade_mat
+	twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(twin)
 
 func clear_view(mat: StandardMaterial3D) -> StandardMaterial3D:
 	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
@@ -653,8 +702,9 @@ func clear_view(mat: StandardMaterial3D) -> StandardMaterial3D:
 func prop_node(parent: Node3D, mesh: String, col: Color) -> MeshInstance3D:
 	var item = MeshInstance3D.new()
 	item.mesh = load("res://models/"+mesh+".res")
-	if mesh in LEAFY:
-		item.material_override = leafy(col)
+	if LEAFY.has(mesh):
+		item.material_override = leafy(col,LEAFY[mesh][0],LEAFY[mesh][1])
+		shade_for(item)
 	else:
 		item.material_override = clear_view(model.painted())
 		item.material_override.albedo_color = col
@@ -732,6 +782,7 @@ func flower_mesh() -> Mesh:
 		for v in [p,q,c]:
 			tool.set_normal(Vector3(v.x,0.8,v.z).normalized())
 			tool.set_uv(Vector2(kind,high))
+			tool.set_uv2(Vector2(1.0 if kind<0.1 and Vector2(v.x,v.z).length()>0.05 else 0.0,0.0))
 			tool.add_vertex(v)
 	# O caule começa abaixo do chão, para nunca flutuar em ladeira.
 	for a in [0.0,PI*0.5]:
@@ -761,9 +812,14 @@ render_mode cull_disabled, specular_disabled;
 uniform vec3 walker = vec3(99.0);
 uniform float wind = 1.0;
 uniform float girth = 0.5;
+uniform float night = 0.0;
 varying vec4 tint;
 void vertex(){
 	tint = COLOR;
+	// UV2 marca a ponta das pétalas: à noite elas se fecham num botão.
+	float shut = UV2.x*night;
+	VERTEX.xz *= 1.0-0.72*shut;
+	VERTEX.y += 0.075*shut;
 	vec3 at = MODEL_MATRIX[3].xyz;
 	vec3 w = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	float high = max(w.y-at.y,0.0);
@@ -825,10 +881,13 @@ func crystal(p: Vector2, size: float, warm: bool) -> void:
 func big_mushroom(p: Vector2, size: float, col: Color, lean: float) -> void:
 	var root = model.pivot(self,on_ground(p,-0.04))
 	root.rotation = Vector3(0,rng.randf()*TAU,lean)
-	model.lumpy(root,Vector3(0,size*0.45,0),Vector3(0.26,1.0,0.26)*size,Color("#eadff0"),Color("#cbbbe0"),Vector3.ZERO,0.02,6.0)
+	var foot = model.lumpy(root,Vector3(0,size*0.45,0),Vector3(0.26,1.0,0.26)*size,Color("#eadff0"),Color("#cbbbe0"),Vector3.ZERO,0.02,6.0)
 	var keep = model.accent
 	model.accent = col
-	model.wavy_cap(root,Vector3(0,size*0.82,0),size*0.52,size*0.40,Vector3.ZERO,rng.randf()*TAU,11)
+	var cap = model.wavy_cap(root,Vector3(0,size*0.82,0),size*0.52,size*0.40,Vector3.ZERO,rng.randf()*TAU,11)
+	foot.set_meta("shroom",true)
+	cap.get_child(0).set_meta("shroom",true)
+	halos.append([on_ground(p,0.05),size*1.25,col.lightened(0.15)])
 	model.accent = keep
 	# Chapéu baixo bloqueia inteiro; o alto, só o pé.
 	obstacles.append({"p":p,"r":0.2*size if size>1.7 else 0.54*size,"h":size*1.2})
@@ -976,13 +1035,17 @@ func decorate_moss() -> void:
 	# A árvore ancestral.
 	var old = Vector2(-1.7,-2.3)
 	var root = model.pivot(self,on_ground(old,-0.05))
-	model.lumpy(root,Vector3(0,0.85,0),Vector3(0.95,2.3,0.9),Color("#8a6650"),Color("#6d4c42"),Vector3.ZERO,0.10,3.0).material_override = leafy(Color.WHITE)
+	var bole = model.lumpy(root,Vector3(0,0.85,0),Vector3(0.95,2.3,0.9),Color("#8a6650"),Color("#6d4c42"),Vector3.ZERO,0.10,3.0)
+	bole.material_override = leafy(Color.WHITE,1.0,0.50)
+	shade_for(bole)
 	for i in range(6):
 		var a = float(i)*TAU/6.0+0.3
 		model.lumpy(root,Vector3(cos(a)*0.55,0.08,sin(a)*0.55),Vector3(0.8,0.30,0.30),Color("#8a6650"),Color("#6d4c42"),Vector3(0,-a,-0.35),0.04,5.0)
 	for d in [[Vector3(0,2.55,0),1.9],[Vector3(0.85,2.15,0.35),1.35],[Vector3(-0.85,2.2,0.25),1.4],[Vector3(0.1,2.1,0.85),1.25],[Vector3(0,2.2,-0.8),1.4]]:
 		var c = Color("#5fa257").lightened(0.06*(d[0].y-2.1)*3.0)
-		model.lumpy(root,d[0],Vector3(1,0.72,1)*d[1],c,Color("#3f7d52"),Vector3.ZERO,0.15,3.2).material_override = leafy(Color.WHITE)
+		var top = model.lumpy(root,d[0],Vector3(1,0.72,1)*d[1],c,Color("#3f7d52"),Vector3.ZERO,0.15,3.2)
+		top.material_override = leafy(Color.WHITE,0.0,0.8*d[1])
+		shade_for(top)
 	obstacles.append({"p":old,"r":0.85,"h":3.2})
 	# Círculo de pedras na clareira.
 	for i in range(7):
@@ -1038,6 +1101,11 @@ func add_butterflies(cols: Array) -> void:
 # Junta o cenário parado em poucas malhas: centenas de peças viram uma ou duas
 # chamadas de desenho, o que faz diferença no celular.
 func bake_static() -> void:
+	bake_group(false)
+	bake_group(true)
+	build_halos()
+
+func bake_group(shroom: bool) -> void:
 	var loose = pads+butterflies+dream+[model,playthings,forest,home]
 	var verts = PackedVector3Array()
 	var norms = PackedVector3Array()
@@ -1051,6 +1119,8 @@ func bake_static() -> void:
 		if child is MeshInstance3D:
 			parts.append(child)
 		for item in parts:
+			if item.has_meta("shroom")!=shroom:
+				continue
 			var mat = item.material_override
 			if not mat is StandardMaterial3D or mat.emission_enabled or mat.shading_mode==BaseMaterial3D.SHADING_MODE_UNSHADED:
 				continue
@@ -1075,6 +1145,8 @@ func bake_static() -> void:
 				order[k] += from
 			index.append_array(order)
 			done.append(item)
+	if verts.is_empty():
+		return
 	for k in range(norms.size()):
 		norms[k] = norms[k].normalized()
 	var arrays = []
@@ -1087,12 +1159,71 @@ func bake_static() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	var scenery = MeshInstance3D.new()
 	scenery.mesh = mesh
-	scenery.material_override = model.painted()
+	scenery.material_override = shroom_material() if shroom else model.painted()
 	for item in done:
 		if is_instance_valid(item):
 			item.mesh = null
 			item.hide()
 	add_child(scenery)
+
+# Cogumelos: iguais aos outros de dia, bioluminescentes à noite.
+func shroom_material() -> ShaderMaterial:
+	var shader = Shader.new()
+	shader.code = """
+shader_type spatial;
+uniform float night = 0.0;
+varying vec3 wp;
+void vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
+void fragment(){
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.85;
+	float pulse = 0.78+0.22*sin(TIME*0.8+floor(wp.x*0.7)*1.9+floor(wp.z*0.7)*2.7);
+	EMISSION = COLOR.rgb*COLOR.rgb*night*pulse*0.95;
+}
+"""
+	shroom_mat = ShaderMaterial.new()
+	shroom_mat.shader = shader
+	return shroom_mat
+
+# Clarão no chão em volta do que brilha: um disco macio, mais barato que luz.
+func build_halos() -> void:
+	if halos.is_empty():
+		return
+	var shader = Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled;
+uniform float night = 0.0;
+varying vec4 tint;
+void vertex(){ tint = COLOR; }
+void fragment(){
+	float d = length(UV-0.5)*2.0;
+	ALBEDO = tint.rgb;
+	ALPHA = pow(max(1.0-d,0.0),1.8)*0.62*night;
+}
+"""
+	halo_mat = ShaderMaterial.new()
+	halo_mat.shader = shader
+	var quad = PlaneMesh.new()
+	quad.size = Vector2(2,2)
+	var multi = MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.use_colors = true
+	multi.mesh = quad
+	multi.instance_count = halos.size()
+	for i in range(halos.size()):
+		var at: Vector3 = halos[i][0]
+		var p = Vector2(at.x,at.z)
+		# Inclina o disco junto com o terreno.
+		var up = Vector3(height(p-Vector2(0.4,0))-height(p+Vector2(0.4,0)),0.8,height(p-Vector2(0,0.4))-height(p+Vector2(0,0.4))).normalized()
+		var side = up.cross(Vector3.BACK).normalized()
+		multi.set_instance_transform(i,Transform3D(Basis(side,up,side.cross(up)).scaled(Vector3.ONE*halos[i][1]),at+up*0.10))
+		multi.set_instance_color(i,halos[i][2])
+	var node = MultiMeshInstance3D.new()
+	node.multimesh = multi
+	node.material_override = halo_mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
 
 func build_bed() -> void:
 	var base = on_ground(traits.bed)
@@ -1155,6 +1286,7 @@ uniform vec4 high : source_color;
 uniform vec4 cloud : source_color;
 uniform float night = 0.0;
 uniform float cover = 0.5;
+uniform vec4 star_tone : source_color = vec4(1.0);
 varying vec3 ray;
 float hash(vec2 p){
 	// Só inteiros: sin() de número grande dá resultados diferentes em GPU de celular.
@@ -1181,8 +1313,8 @@ void fragment(){
 	c = mix(c,mix(cloud.rgb,low.rgb,0.45),b*0.55);
 	c = mix(c,cloud.rgb,a*0.75);
 	vec2 cell = vec2(around*26.0,up*30.0);
-	float star = step(0.93,hash(floor(cell)))*(1.0-smoothstep(0.05,0.22,length(fract(cell)-0.5)));
-	c += vec3(1.0,0.95,0.8)*star*night*(0.6+0.4*sin(TIME*2.0+hash(floor(cell))*40.0))*(1.0-a);
+	float star = step(0.93,hash(floor(cell)))*(1.0-smoothstep(0.03,0.14,length(fract(cell)-0.5)));
+	c += star_tone.rgb*star*night*(0.6+0.4*sin(TIME*2.0+hash(floor(cell))*40.0))*(1.0-a);
 	ALBEDO = c;
 }
 """
@@ -1262,8 +1394,63 @@ func build_glowbugs() -> void:
 	glowbugs.initial_velocity_max = 0.28
 	glowbugs.preprocess = 4.0
 
+# Quem aparece quando ele dorme, e o que o corpo solta.
+func build_night_details() -> void:
+	drips = spray([Color("#eafcff"),Color("#a9e6f5"),Color("#8fd6ee")],26,0.55,0.035)
+	drips.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	drips.emission_box_extents = Vector3(0.42,0.12,0.42)
+	drips.direction = Vector3.DOWN
+	drips.spread = 12
+	drips.gravity = Vector3(0,-4.5,0)
+	drips.initial_velocity_min = 0.1
+	drips.initial_velocity_max = 0.5
+	if id=="ember":
+		snore = spray([Color("#fff0b0"),Color("#ffb040"),Color("#ff5a24")],10,1.5,0.030)
+		snore.spread = 16
+		snore.gravity = Vector3(0,0.35,0)
+		snore.initial_velocity_min = 0.35
+		snore.initial_velocity_max = 0.75
+	if id=="moss":
+		var perch = [Vector3(0.30,0.72,0.10),Vector3(-0.26,0.80,0.24),Vector3(0.02,0.98,0.34),Vector3(-0.20,0.56,-0.46),Vector3(0.24,0.60,-0.36),Vector3(0.52,0.26,0.46),Vector3(-0.50,0.22,0.30)]
+		for i in range(perch.size()):
+			var bug = model.ellipsoid(self,Vector3.ZERO,Vector3.ONE*0.055,Color("#fff3a0"))
+			bug.material_override = flat(Color("#fff3a0"))
+			bug.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			bug.hide()
+			visitors.append({"node":bug,"seat":perch[i],"calm":0.0})
+
+func night_details(delta: float) -> void:
+	var asleep = mode=="sleep"
+	drip_left = maxf(0.0,drip_left-delta)
+	drips.emitting = drip_left>0.0 and not swimming
+	drips.position = model.position+Vector3(0,0.42,0)
+	if snore:
+		# Uma faisquinha a cada vez que solta o ar.
+		snore.emitting = asleep and model.breathing<-0.35
+		var out = Vector3(sin(heading),0.25,cos(heading))
+		snore.position = model.position+out*0.72
+		snore.direction = out
+	if id=="spore" and asleep:
+		breath_ring -= delta
+		if breath_ring<=0.0:
+			breath_ring = 3.9
+			ring_at(place+Vector2(sin(heading),cos(heading))*-0.9 if height(place)>water_level() else place)
+			ring_at(home.plan.p+home.plan.dir*0.75)
+	for i in range(visitors.size()):
+		var v = visitors[i]
+		v.calm = move_toward(v.calm,1.0 if asleep and night>0.6 else 0.0,delta*(0.09+0.02*i))
+		v.node.visible = v.calm>0.02
+		if not v.node.visible:
+			continue
+		var a = clock*(0.7+0.11*i)+i*2.1
+		var roam = model.position+Vector3(cos(a)*1.5,1.1+0.35*sin(a*1.7),sin(a)*1.5)
+		# Voa em volta, chega perto e pousa.
+		v.node.position = roam.lerp(model.to_global(v.seat) if is_inside_tree() else model.position,smoothstep(0.35,1.0,v.calm))
+		v.node.material_override.albedo_color = Color("#fff3a0").lerp(Color("#5f7a2a"),0.5+0.5*sin(clock*1.6+i*1.3))
+
 func build_effects() -> void:
 	build_glowbugs()
+	build_night_details()
 	build_horizon()
 	breath = spray([Color("#fff3b0"),Color("#ff9a35"),Color("#e2452e")],64,0.45,0.13)
 	breath.spread = 13
@@ -1364,16 +1551,25 @@ func next_weather() -> String:
 	weather = WEATHERS[(WEATHERS.find(weather)+1)%WEATHERS.size()]
 	return weather
 
+# Cada mundo tem a sua noite: violeta e turquesa, âmbar e vermelho, esmeralda e
+# dourado.
+const NIGHTS = {
+	"spore": {"low":Color("#54409a"),"high":Color("#17134a"),"cloud":Color("#3f86b4"),"ambient":Color("#8e84f4"),"sun":Color("#8fd6ff"),"star":Color("#c8fbff"),"power":0.40},
+	"ember": {"low":Color("#7a3030"),"high":Color("#260f22"),"cloud":Color("#a04a30"),"ambient":Color("#d88a72"),"sun":Color("#ffab78"),"star":Color("#ffd9a0"),"power":0.36},
+	"moss": {"low":Color("#23685a"),"high":Color("#0b2433"),"cloud":Color("#4f9468"),"ambient":Color("#5aa79c"),"sun":Color("#ffe39a"),"star":Color("#fff0b4"),"power":0.27},
+}
+
 func update_sky(delta: float) -> void:
+	var dusk = NIGHTS[id]
 	night = move_toward(night,1.0 if is_dark() else 0.0,delta*0.8)
 	rain = move_toward(rain,1.0 if weather=="rain" else 0.0,delta*0.8)
 	rain_drops.emitting = weather=="rain"
 	rain_drops.position = Vector3(place.x,surface(place)+6.0,place.y)
 	var day = {"spore":Color("#cfe6ea"),"ember":Color("#ffd9b8"),"moss":Color("#dcebc4")}[id]
-	var tone = day.lerp(Color("#93a5b8"),rain*0.8).lerp(Color("#3d3a72"),night)
+	var tone = day.lerp(Color("#93a5b8"),rain*0.8).lerp(dusk.low,night)
 	var top_day = {"spore":Color("#7fb4e6"),"ember":Color("#e08a7a"),"moss":Color("#86c3c4")}[id]
-	var top_tone = top_day.lerp(Color("#6f8199"),rain*0.85).lerp(Color("#1d1c4a"),night)
-	var white = Color("#ffffff").lerp(Color("#fff0dc"),1.0 if id=="ember" else 0.2).lerp(Color("#b4c0cd"),rain).lerp(Color("#57558f"),night)
+	var top_tone = top_day.lerp(Color("#6f8199"),rain*0.85).lerp(dusk.high,night)
+	var white = Color("#ffffff").lerp(Color("#fff0dc"),1.0 if id=="ember" else 0.2).lerp(Color("#b4c0cd"),rain).lerp(dusk.cloud,night)
 	sky.set_shader_parameter("low",tone)
 	sky.set_shader_parameter("high",top_tone)
 	sky.set_shader_parameter("cloud",white)
@@ -1384,17 +1580,28 @@ func update_sky(delta: float) -> void:
 	var crag = Color("#8f86a8").lerp(tone,0.45)
 	for i in range(far_isles.size()):
 		var f = far_isles[i]
-		f.top.albedo_color = isle.lerp(Color("#34335f"),night*0.8)
-		f.rock.albedo_color = crag.lerp(Color("#2c2a55"),night*0.8)
+		f.top.albedo_color = isle.lerp(dusk.high.lerp(dusk.low,0.45),night*0.85)
+		f.rock.albedo_color = crag.lerp(dusk.high.lerp(dusk.low,0.25),night*0.85)
 		f.root.position.y = f.root.get_meta("home").y+0.25*sin(clock*0.3+i*1.7)
 	grass.set_shader_parameter("walker",Vector3(place.x,height_now,place.y))
 	grass.set_shader_parameter("wind",1.0+rain*0.9)
-	environment.ambient_light_color = Color("#fff0e4").lerp(Color("#d5e2f2"),rain).lerp(Color("#8f95e0"),night)
-	environment.ambient_light_energy = lerpf(0.42,0.36,night)
-	sun.light_color = Color("#fff3e0").lerp(Color("#aab4ff"),night)
+	environment.ambient_light_color = Color("#fff0e4").lerp(Color("#d5e2f2"),rain).lerp(dusk.ambient,night)
+	environment.ambient_light_energy = lerpf(0.42,dusk.power,night)
+	sun.light_color = Color("#fff3e0").lerp(dusk.sun,night)
 	sun.light_energy = lerpf(lerpf(0.56,0.32,rain),0.18,night)
 	fill.light_energy = lerpf(0.16,0.1,night)
 	model.night = night
+	sky.set_shader_parameter("star_tone",dusk.star)
+	grass.set_shader_parameter("night",night)
+	if water_mat:
+		water_mat.set_shader_parameter("night",night)
+	if shroom_mat:
+		shroom_mat.set_shader_parameter("night",night)
+	if halo_mat:
+		halo_mat.set_shader_parameter("night",night)
+	for mat in shines:
+		# Cristais acesos pelo calor, respirando devagar.
+		mat.emission_energy_multiplier = lerpf(0.45,1.05+0.25*sin(clock*0.9),night)
 
 # ---------------------------------------------------------------- comportamento
 
@@ -1686,6 +1893,9 @@ func drop_item() -> void:
 func toggle_sleep() -> void:
 	if mode=="sleep":
 		state.interact("sleep")
+		if id=="moss" and state.energy>=90:
+			state.grown["florada"] = (int(state.grown.get("florada",0))+1)%6
+			model.bloom(int(state.grown["florada"]))
 		mode = "idle"
 		napping = false
 		wait = 1.5
@@ -2142,6 +2352,7 @@ func step(delta: float) -> void:
 	var was_swimming = swimming
 	swimming = id=="spore" and h<water_level()-0.16
 	if was_swimming and not swimming and height_now>-0.3:
+		drip_left = 4.0
 		wet = 1.0
 	wet = maxf(0.0,wet-delta*0.9)
 	diving = maxf(0.0,diving-delta) if swimming else 0.0
@@ -2242,6 +2453,7 @@ func step(delta: float) -> void:
 	if forest:
 		forest.step(delta)
 	home.step(delta)
+	night_details(delta)
 	for g in geysers:
 		g.wait -= delta
 		g.jet.emitting = g.wait<0.0
@@ -2312,7 +2524,13 @@ func update_camera(delta: float) -> void:
 	plane.scale.y = (tall+3.0)*(1.0+absf(camera.v_offset)*0.2)
 	focus = focus.lerp(wanted,minf(delta*2.5,1.0))
 	touched += delta
-	if touched>3.0:
+	if watching and touched>4.0:
+		# Só observando: a câmera passeia devagar em volta dele.
+		var calm = minf((touched-4.0)*0.3,1.0)
+		yaw += delta*0.055*calm
+		distance = lerpf(distance,8.2+2.4*sin(clock*0.07),delta*0.25*calm)
+		pitch = lerpf(pitch,0.40+0.14*sin(clock*0.05+1.0),delta*0.25*calm)
+	elif touched>3.0:
 		direct(delta)
 	# Sobe por cima de morros e pedras que entrariam na frente.
 	# Basta conferir algumas vezes por segundo.

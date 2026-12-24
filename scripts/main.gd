@@ -41,6 +41,10 @@ var gallery_margin: MarginContainer
 var habitat_margin: MarginContainer
 var hint_left: float = 0.0
 var opening: String = ""
+var tap_left: float = 0.0
+var tap_at := Vector2.ZERO
+var quiet: Label
+var quiet_left: float = 0.0
 var diary: Button = null
 var curtain: ColorRect
 var curtain_picture: TextureRect
@@ -234,6 +238,9 @@ func make_card(id: String) -> Control:
 func show_gallery() -> void:
 	commit_name()
 	disarm()
+	tap_left = 0.0
+	if open_id!="":
+		watch(false)
 	open_id = ""
 	if diary:
 		diary.queue_free()
@@ -254,6 +261,15 @@ func build_habitat() -> void:
 	stage.gui_input.connect(on_stage_input)
 	habitat.add_child(stage)
 	full(stage)
+	quiet = label("",16,Color.WHITE)
+	quiet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quiet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quiet.add_theme_color_override("font_outline_color",Color(0.2,0.18,0.32,0.85))
+	quiet.add_theme_constant_override("outline_size",6)
+	habitat.add_child(quiet)
+	quiet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	quiet.offset_top = -92
+	quiet.offset_bottom = -60
 	habitat_margin = margins(14)
 	habitat.add_child(habitat_margin)
 	full(habitat_margin)
@@ -567,12 +583,37 @@ func on_stage_input(event: InputEvent) -> void:
 				press_at = event.position
 				dragging = touches.size()>1
 			elif not dragging:
-				tap(event.position)
+				press(event.position)
 	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		if event.position.distance_to(press_at)>12:
 			dragging = true
 		if dragging and touches.size()<2:
 			world.orbit(event.relative)
+
+# Dois toques no cenário escondem a interface; mais dois trazem de volta. O toque
+# no chão espera um instante para saber se vem outro; no bichinho, nunca.
+func press(pos: Vector2) -> void:
+	var double = tap_left>0.0 and pos.distance_to(tap_at)<48.0
+	tap_left = 0.0
+	if double:
+		watch(not worlds[open_id].watching)
+	elif not worlds[open_id].watching and (armed!="" or worlds[open_id].pet_hit(to_world(pos))):
+		tap(pos)
+	else:
+		tap_at = pos
+		tap_left = 0.30
+
+func watch(on: bool) -> void:
+	disarm()
+	worlds[open_id].watching = on
+	worlds[open_id].touched = 0.0
+	habitat_margin.visible = not on
+	DisplayServer.screen_set_keep_on(on)
+	whisper("Só observando. Dois toques para voltar." if on else "")
+
+func whisper(text: String) -> void:
+	quiet.text = text
+	quiet_left = 3.0 if text!="" else 0.0
 
 func tap(pos: Vector2) -> void:
 	var world = worlds[open_id]
@@ -663,6 +704,15 @@ func show_hint(text: String) -> void:
 
 func _process(delta: float) -> void:
 	watch_speed(delta)
+	if tap_left>0.0:
+		tap_left -= delta
+		if tap_left<=0.0 and open_id!="":
+			if worlds[open_id].watching:
+				whisper("Dois toques para voltar.")
+			else:
+				tap(tap_at)
+	quiet_left = maxf(0.0,quiet_left-delta)
+	quiet.modulate.a = clampf(quiet_left,0.0,1.0)
 	if open_id=="":
 		sounds.scene("",0.0,0.0)
 	else:
@@ -702,7 +752,9 @@ func fit() -> void:
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
-		if open_id != "":
+		if open_id != "" and worlds[open_id].watching:
+			watch(false)
+		elif open_id != "":
 			show_gallery()
 		else:
 			persist()

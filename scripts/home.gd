@@ -26,6 +26,7 @@ var shown: float = 0.0
 var light: OmniLight3D
 var stalks: Array = []
 var stick: Node3D
+var motes: CPUParticles3D
 
 func setup(owner_world: Node3D) -> void:
 	world = owner_world
@@ -126,7 +127,8 @@ void fragment(){
 	float up = (wp.y-centre.y)/tall;
 	float cut = bite*open*smoothstep(-0.20,0.12,side+up*0.55-0.08)*smoothstep(0.02,0.09,up);
 	float grain = fract(52.9829189*fract(dot(floor(FRAGCOORD.xy),vec2(0.06711056,0.00583715))));
-	if (cut>grain) discard;
+	// Borda quase limpa: só um fiapo de grão para não serrilhar.
+	if (cut>0.44+0.12*grain) discard;
 	vec3 c = pow(paint,vec3(depth))*tint.rgb;
 	if (!FRONT_FACING) c *= 0.45;
 	ALBEDO = c;
@@ -143,7 +145,7 @@ void fragment(){
 		c = mix(c,vec3(1.0,0.42,0.08),hot);
 		c *= 1.0-0.35*(1.0-smoothstep(0.05,0.20,seam))*dark*(1.0-hot);
 		ALBEDO = c;
-		EMISSION = vec3(1.0,0.38,0.06)*hot*(0.75+0.25*sin(TIME*1.7+wp.y*2.0));
+		EMISSION = vec3(1.0,0.38,0.06)*hot*(0.78+0.34*sin(TIME*1.1-wp.y*1.6+0.6*sin(wp.x+wp.z)));
 	}
 	EMISSION += c*glow*smoothstep(0.42,0.75,paint.r-paint.b);
 }
@@ -167,6 +169,17 @@ func build_ember() -> void:
 		gem.material_override.emission_enabled = true
 		gem.material_override.emission = d[2].darkened(0.35)
 		gem.material_override.emission_energy_multiplier = 0.6
+
+	# Brasas subindo dentro do covil.
+	motes = world.spray([Color("#ffe08a"),Color("#ff9a3c"),Color("#ff4a1c")],26,3.6,0.026)
+	motes.position = position+Vector3(0,0.15,0)
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(1.5,0.1,1.5)
+	motes.direction = Vector3.UP
+	motes.spread = 25
+	motes.gravity = Vector3(0,0.06,0)
+	motes.initial_velocity_min = 0.25
+	motes.initial_velocity_max = 0.55
 
 func build_spore() -> void:
 	sculpted("grotto",0.0)
@@ -385,6 +398,8 @@ func step(delta: float) -> void:
 			mat.set_shader_parameter("open",opened)
 		if crater:
 			crater.visible = opened<0.35
+	if motes:
+		motes.emitting = opened>0.3
 	light.light_energy = (0.25+0.75*opened)*(0.45+0.55*world.night)*(2.6 if world.id=="ember" else 0.8)
 	if pieces and shown!=float(stage()):
 		shown = move_toward(shown,float(stage()),delta*0.6)
