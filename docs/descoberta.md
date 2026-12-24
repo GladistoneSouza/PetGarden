@@ -86,6 +86,21 @@ A ideia veio do dono: empurrar a bola no gelo deveria ser diferente de empurrar 
 - **Primeira versão do teste não servia**: até quem esquecia chutava para o gelo em 87% das vezes, porque uma regra antiga mandava a bola para o centro do mundo, onde fica o lago. A regra mudou: agora só vale perto da beira do mundo.
 - Gostar de ver a bola ir longe foi escolha minha. O que ela descobre é onde isso acontece.
 
+## O gelo que ela mesma faz (0.15.0)
+
+Neve esfriada 10 graus abaixo do normal do lugar vira gelo liso. Um sopro na escultura faz uma pista de uns 7 m². Nela a bola desliza e a própria Foxy pode escorregar. A neve cobre a pista em até 4 minutos, ou 1 minuto se estiver nevando.
+
+Pergunta: o que ela aprendeu no lago serve nesse gelo? `ferramentas/pista.gd`, 12 vidas por grupo: 30 bolas no lago, depois 30 na borda de pistas feitas pelo sopro, longe do lago.
+
+| Grupo | Primeiro chute para a pista |
+| --- | --- |
+| Aprendeu no lago | 70% |
+| Esquece tudo | 48% |
+
+Diferença de 21,7 pontos (intervalo de 95%: 14,0 a 29,3). O que ela aprende é sobre o tipo de chão, não sobre o lugar; por isso vale em outro canto.
+
+**Limites:** o jogo dá a ela a categoria "gelo" pronta, igual no lago e na pista; ela não descobriu sozinha que são a mesma coisa. No experimento, fui eu que mandei soprar. Na vida normal ela faz pistas por acaso, quando brinca com a escultura, e ainda não sopra *para* ter onde jogar.
+
 ## O que não funcionou
 
 - **Não enjoar do que alivia o frio** (testado e recusado). A memória curta impede a criatura de repetir o cuidado com o frio, então permiti repetir quando ela já sabe o que funciona. Em 30 vidas por condição, sementes 301 a 330: só com coisas, o conforto foi de 35,3% para 42,6%; no jogo completo, com lugares, de 50,6% para 47,9% (intervalo da diferença: -11,7 a +6,5). Eu tinha exigido 10 pontos no jogo completo. Ela ainda faria cerca de 14% menos coisas fora do calor. A causa que parecia óbvia no código não era o gargalo do jogo real.

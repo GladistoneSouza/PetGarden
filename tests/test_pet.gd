@@ -232,6 +232,29 @@ func test_world(id: String) -> void:
 		var before_paws = w.tracks.turn
 		w.tracks.leave_paw(trail,0.0,1.0,1.0)
 		check((w.tracks.turn-before_paws+160)%160==2 and w.tracks.paws[before_paws].p.distance_to(w.on_ground(trail,0.0))<0.5,"Foxy leaves paw prints in the snow")
+	if id=="frost":
+		var block = w.playthings.list.filter(func(x): return x.kind=="iceblock")[0]
+		var beside = block.p+Vector2(0.9,0)
+		# Na vida simulada acima ela já pode ter soprado aqui.
+		w.climate.puffs.clear()
+		w.climate.glaze.fill(0.0)
+		for i in range(900):
+			w.climate.step(0.1)
+		w.climate.glaze.fill(0.0)
+		check(w.floor_at(beside)=="snow","there is snow around the ice block before the breath")
+		w.climate.breathe(block.p,"freeze")
+		for i in range(300):
+			w.climate.step(0.1)
+		check(w.floor_at(beside)=="ice" and w.floor_at(block.p+Vector2(4,0))=="snow","a cold breath turns snow into slippery ice")
+		w.climate.puffs.clear()
+		for i in range(600):
+			w.climate.step(0.1)
+		check(w.floor_at(beside)=="ice","the ice outlasts the cold")
+		w.weather = "rain"
+		for i in range(900):
+			w.climate.step(0.1)
+		check(w.floor_at(beside)=="snow","falling snow covers the ice again")
+		w.weather = "day"
 	# O calor é de verdade: soprar fogo ou gelo muda o lugar, e a criatura descobre.
 	if id in ["ember","frost"]:
 		var kind = "torch" if id=="ember" else "iceblock"

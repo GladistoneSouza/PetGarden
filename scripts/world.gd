@@ -239,6 +239,8 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	bake_static,func(): nav.setup(self),build_effects,func():
 		climate.setup(self)
 		tracks.setup(self,ground_mat)
+		if id=="frost":
+			climate.show_ice(ground_mat)
 		skin = climate.at(place)
 		finish()])
 	return steps
@@ -317,6 +319,10 @@ func ice_in(p: Vector2) -> float:
 
 func on_ice(p: Vector2) -> bool:
 	return id=="frost" and ice_in(p)>0.10
+
+# Escorrega: o lago, ou neve que o frio transformou em gelo.
+func slick(p: Vector2) -> bool:
+	return on_ice(p) or (id=="frost" and climate.ice_at(p)>0.5)
 
 const RIVER = [Vector2(-1.5,4.0),Vector2(-5.2,4.6),Vector2(-8.4,2.4),Vector2(-8.9,-1.0),Vector2(-7.0,-3.9),Vector2(-3.4,-3.6),Vector2(-0.5,-2.2)]
 const RIVER_EAST = [Vector2(5.5,2.4),Vector2(8.0,4.4),Vector2(9.2,7.0),Vector2(12.6,9.6)]
@@ -517,6 +523,8 @@ uniform highp sampler2D tracks : filter_nearest, repeat_disable;
 uniform highp float track_age = 0.0;
 uniform vec4 tread : source_color = vec4(0.5,0.4,0.3,1.0);
 uniform float trodden = 0.0;
+uniform sampler2D glaze : filter_linear, repeat_disable;
+uniform float icy = 0.0;
 varying vec3 at;
 varying vec3 up;
 varying vec4 base;
@@ -556,6 +564,12 @@ void fragment(){
 	path = smoothstep(0.08,0.55,path+0.12*(wide-0.5))*flatness*dry*trodden;
 	c *= 1.0+dash*mix(-0.22,0.26,hash(id+9.0))*flatness*dry*strokes*(1.0-path);
 	c = mix(c,pow(tread.rgb,vec3(0.72))*(0.9+0.2*wide)*0.8,path);
+	if (icy>0.0){
+		float ice = texture(glaze,(at.xz+13.5)/27.0).r;
+		ice = smoothstep(0.38,0.58,ice+0.16*(wide-0.5))*flatness;
+		float crack = 1.0-smoothstep(0.0,0.035,abs(noise(at.xz*1.6+31.0)-0.5));
+		c = mix(c,mix(vec3(0.30,0.56,0.80),vec3(0.62,0.84,0.95),noise(at.xz*2.2+7.0))+crack*0.12,ice*0.85);
+	}
 	float band = noise(vec2(at.y*9.0+noise(at.xz*1.7)*2.0,noise(at.xz*2.0)));
 	c *= 1.0+(band-0.5)*0.42*(1.0-flatness);
 	float ripple = pow(1.0-abs(sin(at.x*5.0+noise(at.xz*2.0+TIME*0.4)*5.0)*sin(at.z*5.0-noise(at.xz*2.3-TIME*0.3)*5.0)),5.0);
@@ -2610,7 +2624,7 @@ func arrive() -> void:
 # Que chão é este, para o que rola em cima dele.
 func floor_at(p: Vector2) -> String:
 	if id=="frost":
-		return "ice" if on_ice(p) else "snow"
+		return "ice" if slick(p) else "snow"
 	if height(p)<water_level()-0.05:
 		return "water"
 	if id=="spore" and (sandy(p)>0.5 or height(p)<0.13):
@@ -2792,7 +2806,7 @@ func move(delta: float) -> void:
 		heading = lerp_angle(heading,atan2(dir.x,dir.y),minf(delta*5.0,1.0))
 		var facing = Vector2(sin(heading),cos(heading))
 		var speed = traits.speed*(1.35 if mode in ["fetch","chase","hunt"] else 1.0)
-		var grounded = not swimming and flying<0.2 and not on_ice(place)
+		var grounded = not swimming and flying<0.2 and not slick(place)
 		if grounded:
 			speed *= 1.0+Tracks.EASIER*tracks.wear(place)
 		if swimming:
@@ -2829,7 +2843,7 @@ func move(delta: float) -> void:
 				wait = 1.0
 	if slip>0.0:
 		gait = 0.0
-	elif gait>0.0 and model.gait>0.6 and mode in ["walk","chase"] and on_ice(place) and rng.randf()<delta*0.10:
+	elif gait>0.0 and model.gait>0.6 and mode in ["walk","chase"] and slick(place) and rng.randf()<delta*0.10:
 		# De vez em quando as patas fogem e ela gira no gelo.
 		slip = 1.1
 		sound.emit("slide_ice",1.35)
@@ -3047,9 +3061,9 @@ func listen(delta: float, h: float) -> void:
 			elif h<water_level():
 				sound.emit("splash",1.0)
 			else:
-				if not on_ice(place) and not indoors:
+				if not slick(place) and not indoors:
 					tracks.leave_paw(place,heading,1.0 if pace%2==0 else -1.0,traits.scale*model.stature())
-				sound.emit(("step_ice" if on_ice(place) else "step_snow") if id=="frost" else "step_stone" if id=="ember" else "step_grass",1.15 if id=="moss" else 1.0)
+				sound.emit(("step_ice" if slick(place) else "step_snow") if id=="frost" else "step_stone" if id=="ember" else "step_grass",1.15 if id=="moss" else 1.0)
 	flap_wait -= delta
 	if flying>0.5 and flap_wait<=0.0:
 		flap_wait = 0.37

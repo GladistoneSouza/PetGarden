@@ -126,10 +126,11 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V15 | Descobrir um uso novo para um objeto, não só brincar ao lado dele | testado | comportamento criatividade elementos | 0.13.0: descobre e usa; a revisão mostrou que o ganho de conforto vem quase todo de lembrar lugares, veja `descoberta.md` |
 | V16 | Imitar a invenção de outra criatura, com erros: começo de cultura | adiada | comportamento criatividade coletivo | volta com F03 ou M23 |
 | V17 | Umidade e solo fértil, para Musgo e Mochi também terem o que descobrir | próxima | comportamento elementos | mesma mecânica do calor |
-| V18 | Água que congela e derrete, vapor, neve que some perto do fogo | próxima | mundo elementos | consequência visível de M22 |
+| V18 | Água que congela e derrete, vapor, neve que some perto do fogo | parcial | mundo elementos | 0.15.0: o sopro da Foxy transforma neve em gelo liso, e a neve o cobre de novo; faltam água, vapor e fogo |
 | V19 | Seguir o próprio rastro, para as trilhas se reforçarem | adiada | comportamento elementos coletivo | testado na 0.13.1 sem efeito claro e retirado; volta com várias criaturas no mesmo mundo, em M23 |
 | V20 | Mesma ação, resultado diferente conforme o chão: a bola desliza no gelo e para na neve, e a criatura descobre a diferença | testado | comportamento criatividade elementos | 0.14.0; experimento em `descoberta.md`; outra criatura copiar é V16 |
 | V21 | Não enjoar do que alivia o frio | recusada | comportamento elementos | testado em 120 vidas: não melhorou o jogo completo; veja `descoberta.md` |
+| V22 | Fazer o próprio gelo de propósito, para ter onde jogar a bola | próxima | comportamento criatividade elementos | a pista e a preferência já existem (0.15.0); falta ligar "soprar faz gelo" a "a bola vai longe no gelo" |
 
 ## Processo
 
