@@ -1,0 +1,97 @@
+# Registro de ideias
+
+Regra: nem toda ideia é implementada agora, mas toda ideia recebida entra aqui com um estado.
+Adiar pode. Esquecer calado, não.
+
+| Estado | Quer dizer |
+|---|---|
+| feito | está no jogo e nos testes ou conferido em imagem |
+| parcial | uma parte existe; a nota diz o que falta |
+| próxima | entra em uma das próximas versões |
+| adiada | tem motivo e uma condição para voltar |
+| recusada | tem motivo técnico |
+| pesquisa | ainda não sabemos como fazer |
+
+Uma ideia por linha, com código fixo que nunca é reaproveitado. As etiquetas são
+minúsculas e separadas por espaço, para outro programa (Simon, SOMIAA) ler a tabela.
+Conferido no código em 2026-12-23, versão 0.10.0.
+
+## Corpo e fases
+
+| Código | Ideia | Estado | Etiquetas | Nota |
+|---|---|---|---|---|
+| C01 | Linguagem dracônica e rúnica comum, com anatomia própria | feito | corpo runas | 0.10 |
+| C02 | Runas em material separado, controlando o brilho | feito | corpo runas | acendem à noite, no carinho e ao usar fogo |
+| C03 | Corpos antigos viram filhotes | feito | corpo fases | nenhum modelo descartado |
+| C04 | Mesmo indivíduo em todas as fases | feito | nucleo fases | só o modelo muda |
+| C05 | Fase intermediária e transição gradual | parcial | corpo fases | chifres, runas, asas, pernas e cauda crescem aos poucos; espinhos ainda não, e a troca filhote-adolescente é de uma vez, no sono |
+| C06 | Cada espécie cresce de um jeito | feito | corpo biologia | |
+| C07 | Tamanho proporcional ao cenário | feito | corpo fases | filhote bem menor que o adolescente |
+| C08 | Musgo com pernas de cervo, sem cara de corgi | feito | corpo musgo | focinho e escamas mantidos |
+| C09 | Sobrancelhas do Brasa suaves e expressão ligada à emoção | parcial | corpo brasa emocao | Brasa tem sobrancelhas móveis; nos outros só o olhar muda |
+| C10 | Contraste da pelagem da Foxy | feito | corpo foxy | rever dentro do mundo de neve, com a luz de lá |
+| C11 | Foxy filhote | feito | corpo foxy | aparece no jogo junto com o Vale Congelado |
+| C12 | Movimento conforme a maturidade | parcial | animacao fases | filhote ginga e tropeça; o do adulto espera o corpo adulto |
+| C13 | Ovo e recém-nascido | próxima | fases familia | junto com a família |
+| C14 | Adultos majestosos | adiada | corpo fases | volta depois da família; o Brasa precisa caber no vulcão |
+| C15 | Ancião e transmissão de conhecimento | adiada | fases familia | volta com três gerações rodando |
+| C16 | Experiências influenciam o corpo | parcial | biologia plasticidade | aceleram o crescimento; ainda não mudam a forma |
+| C17 | Variedades do Musgo: rasteiro, selvagem, arbóreo | adiada | biologia evolucao musgo | volta quando houver genes |
+| C18 | Primeiro a vida, depois o desenho | feito | biologia processo | regra em `vida.md` |
+| C19 | Trovão (Faísca) e pedra com espinhos | adiada | corpo elementos | volta depois da Foxy |
+| C20 | Vento, terra e luz (Brisa, Seixo, Lúmen) | adiada | elementos | nomes guardados |
+
+## Família e gerações
+
+| Código | Ideia | Estado | Etiquetas | Nota |
+|---|---|---|---|---|
+| F01 | Sortear nome para quem não quer escolher | feito | familia nome | dado ao lado do nome |
+| F02 | Genes: tom, chifres, runas, olhos, proporções, temperamento | próxima | nucleo genetica | primeiro passo da família |
+| F03 | Casal e um filhote na mesma ilha | próxima | familia | medir o desempenho no celular com três |
+| F04 | Reprodução lenta, por maturidade, vínculo e espaço | próxima | familia populacao | |
+| F05 | Diferença sutil entre machos e fêmeas | próxima | corpo genetica | |
+| F06 | Reconhecer cada um pela aparência | próxima | corpo genetica | depende de F02 |
+| F07 | Tela "Nasceu um filhotinho!" com nome | próxima | familia nome | |
+| F08 | Pais morrem e a família continua | adiada | familia legado | volta quando houver duas gerações |
+| F09 | Legado: árvore, fotos, diário, objetos, construções | adiada | familia legado | junto com F08, nunca depois |
+| F10 | Vida infinita opcional | adiada | familia legado | junto com F08 |
+| F11 | Filhotes aprendem hábitos dos pais | adiada | familia memoria | volta depois de F03 |
+
+## PetWorld
+
+| Código | Ideia | Estado | Etiquetas | Nota |
+|---|---|---|---|---|
+| P01 | Dois projetos, um núcleo | próxima | nucleo petworld | `pet_state.gd` já não depende de tela; falta separar os genes |
+| P02 | Três casais por espécie, 24 fundadores | próxima | petworld populacao | primeiro sem tela, só dados |
+| P03 | Simular sem desenhar, longe do celular | próxima | petworld infra | cabe no GitHub Actions ou no VPS, sem placa de vídeo |
+| P04 | Ilha grande com quatro biomas e centro neutro | adiada | petworld mundo | volta quando a simulação der resultado |
+| P05 | Você observa, eles se viram | adiada | petworld | com P04 |
+| P06 | Amizade, imitação, território, cooperação, cuidado parental | pesquisa | petworld coletivo | medir em P02, uma por vez |
+| P07 | Influência emocional coletiva | pesquisa | petworld coletivo emocao | |
+| P08 | RTX 3090 do trabalho para modelos de IA | adiada | infra | só com autorização; a simulação não precisa dela |
+
+## Mundos
+
+| Código | Ideia | Estado | Etiquetas | Nota |
+|---|---|---|---|---|
+| M01 | Casa própria: vulcão, bambu trançado, praia com gruta | feito | mundo casa | |
+| M02 | Uma noite por mundo e modo contemplativo | feito | mundo noite | |
+| M03 | Árvores que somem suavemente | feito | mundo camera | |
+| M04 | Vale Congelado da Foxy, com aurora e geleira | próxima | mundo foxy | |
+| M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | próxima | mundo foxy elementos | com M04, em partes |
+| M06 | Lago fundo com câmera que mergulha | adiada | mundo mochi camera | volta depois da Foxy |
+| M07 | Marcas que ficam no mundo | parcial | mundo memoria | jardim, casa e tesouros ficam; marcas no chão, não |
+| M08 | Raízes e plantas crescendo onde descansa | parcial | mundo musgo | flores na cama e cobertor de folhas; raízes não |
+| M09 | Árvore ancestral oca e plataformas altas | adiada | mundo musgo | volta com caminhos em mais de um andar |
+| M10 | Visitas entre mundos | adiada | mundo social | vira parte de P04 |
+| M11 | Elementos que interagem entre si | adiada | elementos mundo | depende de M10 |
+
+## Processo
+
+| Código | Ideia | Estado | Etiquetas | Nota |
+|---|---|---|---|---|
+| X01 | Ficha de cada APK comparada com a última instalada | feito | processo apk | |
+| X02 | Registrar e classificar toda ideia | feito | processo | este arquivo |
+| X03 | Ideias entrando sozinhas no VPS, pelo Simon | pesquisa | processo simon infra | o formato daqui já serve; falta ver o repositório do Simon |
+| X04 | Etiquetas para banco de grafos ou vetorial | pesquisa | processo somiaa dados | |
+| X05 | Testar e observar antes de novos mecanismos | feito | processo | a 0.10 fica em observação |

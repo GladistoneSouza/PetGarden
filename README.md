@@ -28,7 +28,7 @@ Todas falam a mesma língua dracônica e rúnica, cada uma com rosto e anatomia 
 
 As runas são malhas à parte (`*_rune`), com material próprio: brilham à noite, no carinho e ao usar o elemento. No diário (toque no coração) dá para espiar as duas fases. O dado ao lado do nome sorteia outro.
 
-Biologia das espécies, família e PetWorld: [docs/vida.md](docs/vida.md).
+Biologia das espécies, família e PetWorld: [docs/vida.md](docs/vida.md). Toda ideia recebida, com estado: [docs/ideias.md](docs/ideias.md).
 
 ### Elementos
 
