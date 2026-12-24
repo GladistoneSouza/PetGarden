@@ -25,6 +25,12 @@ func _ready() -> void:
 	var config = ConfigFile.new()
 	if config.load(SETTINGS)==OK and LEVELS.has(config.get_value("audio","level","all")):
 		level = config.get_value("audio","level","all")
+	# Volume pensado para alto-falante de celular, com limitador contra estouro.
+	if AudioServer.get_bus_effect_count(0)==0:
+		AudioServer.set_bus_volume_db(0,5.0)
+		var guard = AudioEffectHardLimiter.new()
+		guard.ceiling_db = -7.0
+		AudioServer.add_bus_effect(0,guard)
 	for i in range(10):
 		var player = AudioStreamPlayer.new()
 		add_child(player)
