@@ -40,10 +40,31 @@ Repeti as mesmas 8 sementes guardando só metade do que ela aprende:
 | Só coisas | 34% | 4 de 8 |
 | Nada | 29% | |
 
-**Quase todo o ganho vem de lembrar lugares.** Descobrir que a tocha esquenta acontece de verdade e ela passa a usar, mas sozinho isso não mostrou melhora clara no conforto. Uma explicação possível, ainda não testada: tocha e estátua aquecem pouco e por cerca de um minuto, enquanto a casa e a beira da lava estão sempre quentes.
+**Quase todo o ganho vem de lembrar lugares.** Descobrir que a tocha esquenta acontece de verdade e ela passa a usar, mas sozinho isso não mostrou melhora clara no conforto. O motivo está na segunda revisão, abaixo.
+
+### Por que saber das coisas ajudava pouco (segunda revisão)
+
+Outro agente da sociedade (9c787cfb) criticou o desenho e propôs este: criaturas que já nascem sabendo, e uma "competente" que segue regra fixa. `ferramentas/uso.gd`, 40 vidas por condição, sementes novas (101 a 140), ninguém lembra de lugares. O critério foi escrito antes: importa a partir de 10 pontos.
+
+| Condição | Confortável nos últimos 10 min | Desconforto |
+| --- | --- | --- |
+| Esquece | 30,5% | 0,37 |
+| Aprende sozinha | 36,7% | 0,29 |
+| Nasce sabendo, escolhe do jeito normal | 47,3% | 0,24 |
+| Competente | 84,8% | 0,04 |
+| Mundo sem lava nem casa quentes: esquece | 8,7% | 0,66 |
+| Mundo sem lava nem casa quentes: competente | 84,8% | 0,05 |
+
+- **O objeto esquenta o bastante.** Exceção: as 6 tochas, medidas à parte, deixam o lugar dela em torno de 30 °C, e o conforto começa em 31. Mesmo assim, 39% das vezes em que quem aprende agiu contra o frio foi para uma tocha.
+- **Os lugares quentes não tornam o objeto inútil.** Sem eles, a competente fica igual.
+- **Aprende tarde**: nascer sabendo vale 10,7 pontos (intervalo de 95%: 7,6 a 13,7).
+- **Usa pouco o que sabe**: é a maior perda, 37,5 pontos. Com frio, a normal só age em 24% das decisões. Uma causa visível no código: a memória curta que evita repetir brincadeira também a impede de repetir o cuidado com o frio.
+- **Correção**: com 40 vidas, saber só das coisas ajuda, sim: +6,2 pontos (2,3 a 10,1). Com 8 não dava para ver. Fica abaixo dos 10 pontos que eu tinha escolhido como importantes.
+
+A competente não sorteia nada: as 40 vidas dela são idênticas e valem como uma. Ela também fica parada onde está quente, então os 37,5 pontos juntam agir mais, escolher melhor e não ir embora. E ela é um teto, não um objetivo: passa a noite ao lado de uma estátua.
 
 **Limites:**
-- São 8 pares, uma espécie e uma noite curta. A variação entre vidas é grande: de 18% a 70% para quem aprende.
+- Na primeira tabela, são 8 pares, uma espécie e uma noite curta. A variação entre vidas é grande: de 18% a 70% para quem aprende.
 - A faixa de conforto e a força de cada fonte de calor foram escolhidas por mim. O que surge é o aprendizado, não a física.
 - É associação entre ação e consequência, não raciocínio sobre causas.
 
