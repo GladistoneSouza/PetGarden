@@ -6,8 +6,8 @@ var grid := AStarGrid2D.new()
 var path: PackedVector2Array = []
 var path_goal := Vector2(99,99)
 var path_age: float = 0.0
-const CELL = 0.16
-const SPAN = 52
+const CELL = 0.2
+const SPAN = 58
 
 func cell(p: Vector2) -> Vector2i:
 	return Vector2i(clampi(roundi(p.x/CELL),-SPAN,SPAN),clampi(roundi(p.y/CELL),-SPAN,SPAN))
@@ -20,8 +20,17 @@ func setup(owner_world: Node3D) -> void:
 	grid.update()
 	for x in range(-SPAN,SPAN+1):
 		for y in range(-SPAN,SPAN+1):
-			if not open_at(Vector2(x,y)*CELL):
+			var p = Vector2(x,y)*CELL
+			# O dragão só pisa onde há chão plano; as encostas ele sobrevoa.
+			if not world.inside(p,0.89) or (world.id=="ember" and world.relief(p,world.traits.body+0.08)>0.40):
 				grid.set_point_solid(Vector2i(x,y))
+	for o in world.obstacles:
+		var reach = o.r+world.traits.body
+		for x in range(floori((o.p.x-reach)/CELL),ceili((o.p.x+reach)/CELL)+1):
+			for y in range(floori((o.p.y-reach)/CELL),ceili((o.p.y+reach)/CELL)+1):
+				var c = Vector2i(x,y)
+				if grid.is_in_boundsv(c) and o.p.distance_to(Vector2(c)*CELL)<reach:
+					grid.set_point_solid(c)
 	# Quem voa alcança qualquer clareira; os outros, só a maior área ligada.
 	if world.id=="ember":
 		return
@@ -55,7 +64,7 @@ func walkable(a: Vector2, b: Vector2) -> bool:
 func open_at(p: Vector2) -> bool:
 	if not world.inside(p,0.89):
 		return false
-	for o in world.obstacles:
+	for o in world.blocks_near(p):
 		if p.distance_to(o.p)<o.r+world.traits.body:
 			return false
 	return true
@@ -66,13 +75,17 @@ func free_cell(p: Vector2) -> Vector2i:
 		return c
 	var best = c
 	var score = INF
-	for x in range(-SPAN,SPAN+1):
-		for y in range(-SPAN,SPAN+1):
-			var n = Vector2i(x,y)
-			var d = p.distance_squared_to(Vector2(n)*CELL)
-			if d<score and not grid.is_point_solid(n):
-				score = d
-				best = n
+	# Procura em anéis, do mais perto para o mais longe.
+	for ring in range(1,SPAN*2):
+		for k in range(-ring,ring+1):
+			for n in [Vector2i(c.x+k,c.y-ring),Vector2i(c.x+k,c.y+ring),Vector2i(c.x-ring,c.y+k),Vector2i(c.x+ring,c.y+k)]:
+				if grid.is_in_boundsv(n) and not grid.is_point_solid(n):
+					var d = p.distance_squared_to(Vector2(n)*CELL)
+					if d<score:
+						score = d
+						best = n
+		if score<pow((ring+0.5)*CELL,2.0):
+			break
 	return best
 
 func free_spot(p: Vector2) -> Vector2:

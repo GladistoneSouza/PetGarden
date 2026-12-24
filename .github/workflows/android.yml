@@ -81,6 +81,11 @@ jobs:
             dup=$("$tools/aapt" dump xmltree "$f" AndroidManifest.xml | grep "android:authorities" | sed 's/.*="\([^"]*\)" (Raw.*/\1/' | tee /dev/stderr | sort | uniq -d)
             if [ -n "$dup" ]; then echo "Identificação repetida no manifesto: $dup"; exit 1; fi
           done
+          # Ficha de cada APK, comparada com o último que instalou no celular.
+          bom=$(cat assinatura/ultimo-instalado.txt)
+          ref=""
+          curl -fsSL --retry 3 -o /tmp/bom.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/teste-$bom/PetGarden-celular-$bom.apk" && ref=/tmp/bom.apk
+          python3 assinatura/ficha.py "$tools" saida/PetGarden-celular-*.apk "$ref" "$bom" | tee saida/FICHA.md
           cd saida && sha256sum *.apk | tee SHA256.txt
 
       - uses: actions/upload-artifact@v4
@@ -142,7 +147,7 @@ jobs:
           sleep 60
           "$adb" exec-out screencap -p > galeria.png
           "$adb" shell input tap 540 600
-          sleep 40
+          sleep 80
           "$adb" exec-out screencap -p > lagoa.png
           "$adb" logcat -d > log.txt
           grep -iE " godot *:|relaunch|config changes|Destroying Godot|Force quit" log.txt | head -80 || true
@@ -190,6 +195,8 @@ jobs:
         run: |
           sha256sum -c SHA256.txt
           tag="teste-$GITHUB_RUN_NUMBER"
-          gh release create "$tag" PetGarden-*.apk SHA256.txt --prerelease --target "$GITHUB_SHA" \
+          gh release create "$tag" PetGarden-*.apk SHA256.txt FICHA.md --prerelease --target "$GITHUB_SHA" \
             --title "Pet Garden, teste $GITHUB_RUN_NUMBER" \
-            --notes "**Celular:** baixe PetGarden-celular-$GITHUB_RUN_NUMBER.apk. **PC com Waydroid:** o outro. Commit ${GITHUB_SHA::7}."
+            --notes "**Celular:** baixe PetGarden-celular-$GITHUB_RUN_NUMBER.apk. **PC com Waydroid:** o outro. Commit ${GITHUB_SHA::7}.
+
+          $(cat FICHA.md)"

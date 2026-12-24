@@ -26,6 +26,7 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 
 func run() -> void:
 	test_state()
+	test_nature()
 	test_collection()
 	for id in ["spore","ember","moss"]:
 		await test_world(id)
@@ -51,6 +52,25 @@ func test_state() -> void:
 	check(s.restore({"version":1,"species":"ember","name":" ","fullness":-20,"energy":"wrong","likes":{"a":99,"b":"x"},"grown":[1]}),"malformed fields handled")
 	check(s.pet_name=="Faísca" and s.fullness==0 and s.energy==80 and s.likes=={"a":50,"b":0} and s.grown.is_empty(),"invalid values normalized")
 
+func test_nature() -> void:
+	var a = State.new()
+	a.live_through("susto","brave",-0.02)
+	var first = State.BORN.spore.brave-a.nature.brave
+	var after = a.nature.brave
+	a.live_through("susto","brave",-0.02)
+	check(first>(after-a.nature.brave)*10.0,"a first experience marks much more than a repeated one")
+	check(a.mood.brave<-0.1,"mood reacts at once")
+	a.calm_down(1800.0)
+	check(absf(a.mood.brave)<0.01 and a.nature.brave==a.now_feels("brave")-a.mood.brave,"mood fades in half an hour, nature stays")
+	var b = State.new()
+	for i in range(3000):
+		a.live_through("susto","brave",-0.01)
+		b.live_through("vitória","brave",0.01)
+	check(a.nature.brave<0.2 and b.nature.brave>0.7,"same species, different lives, different nature")
+	var c = State.new()
+	check(c.restore(JSON.parse_string(JSON.stringify(a.snapshot()))) and is_equal_approx(c.nature.brave,a.nature.brave) and c.diary.susto.times==3002,"nature and diary are saved")
+	check(c.restore({"version":1,"species":"moss","nature":{"brave":"x"},"diary":{"a":3,"b":{"trait":"zzz"}}}) and c.nature==State.BORN.moss and c.diary.is_empty(),"broken diary handled")
+
 func test_collection() -> void:
 	var path = "user://test_collection.json"
 	var c = Collection.new()
@@ -73,6 +93,7 @@ func test_collection() -> void:
 func test_world(id: String) -> void:
 	var s = State.new()
 	s.species = id
+	s.nature = State.BORN[id].duplicate()
 	s.rename("")
 	var w = World.new()
 	var started = Time.get_ticks_msec()
@@ -91,10 +112,16 @@ func test_world(id: String) -> void:
 	check(w.throw_item("ball",Vector2(0,2.4)) and until(w,80,func(): return w.item.is_empty()) and s.energy==70,id+" chases the ball")
 	for o in w.playthings.list:
 		w.wait = 999
+		if o.kind=="tree":
+			continue
 		var before = o.stage
 		w.visit(o)
-		var ok = until(w,60,func(): return o.stage>before)
+		var ok = until(w,120,func(): return o.stage>before)
 		check(ok,id+" uses "+o.key)
+	if id=="moss":
+		test_forest(w)
+	if id=="spore":
+		test_fish(w,s)
 	var lost = []
 	for o in w.playthings.list:
 		w.visit(o)
@@ -126,6 +153,14 @@ func test_world(id: String) -> void:
 	var flew = false
 	var dived = false
 	var longest = 0.0
+	var born = s.nature.duplicate()
+	var long_way = ""
+	var buried = 0
+	var tight = ""
+	var fish = 0
+	var perched = false
+	var visited = {}
+	var births = w.forest.born if w.forest else 0
 	var pierced = 0
 	var worst = ""
 	for i in range(36000):
@@ -134,7 +169,17 @@ func test_world(id: String) -> void:
 		swam = swam or w.swimming
 		flew = flew or w.soar>0.9
 		dived = dived or w.diving>0
-		longest = maxf(longest,w.stuck if w.mode in ["walk","visit"] else 0.0)
+		perched = perched or w.roar_left>0.0
+		if i%20==0:
+			visited[Vector2i(floori(w.place.x/3.0),floori(w.place.y/3.0))] = true
+		if id=="ember" and w.height_now<w.footing(w.place,0.30)-0.22:
+			buried += 1
+			tight = "%s em %s, altura %.2f, chão %.2f" % [w.mode,w.place,w.height_now,w.footing(w.place,0.30)]
+		if w.mode=="hunt":
+			fish += 1
+		if w.mode in ["walk","visit"] and w.stuck>longest:
+			longest = w.stuck
+			long_way = "%s de %s para %s" % [w.mode,w.place,w.target]
 		if w.mode in ["walk","visit","fetch","chase","idle"]:
 			for o in w.obstacles:
 				if w.place.distance_to(o.p)<o.r+w.traits.body*0.9 and w.height_now<w.height(o.p)+o.get("h",0.7)-0.1:
@@ -142,6 +187,7 @@ func test_world(id: String) -> void:
 					worst = "%s em %s perto de %s r %.2f, voo %.2f altura %.2f alvo %s" % [w.mode,w.place,o.p,o.r,w.soar,w.height_now-w.height(o.p),w.target]
 		if not w.inside(w.place,0.92) or is_nan(w.height_now) or w.height_now<w.height(w.place)-0.35:
 			safe = false
+			tight = "%s em %s dentro %s altura %.2f chão %.2f" % [w.mode,w.place,w.inside(w.place,0.92),w.height_now,w.height(w.place)]
 	# Parado mesmo: sem andar, sem brincar e sem nenhum truque.
 	var still = 0
 	var awake = 0
@@ -163,13 +209,23 @@ func test_world(id: String) -> void:
 	check(noises.size()>=8,id+" makes many sounds")
 	check(awake>6000 and still<awake*0.35 and did.size()>=20,id+" keeps busy")
 	check(pierced==0,id+" never walks through scenery (%d, %s)" % [pierced,worst])
-	check(safe,id+" stays on its island for 30 minutes")
+	check(safe,id+" stays on its island for 30 minutes "+tight)
 	check(modes.has("walk") and modes.has("perform") and modes.has("idle"),id+" explores and plays on its own")
-	check(longest<39.0,id+" never gets stuck (longest trip %.1fs)" % longest)
+	check(longest<39.0,id+" never gets stuck (longest trip %.1fs, %s)" % [longest,long_way])
+	print("INFO: %s visited %d areas of 3 m in 30 min; nature %s" % [id,visited.size(),s.nature])
+	check(visited.size()>=20,id+" explores most of the island on its own")
+	var drift = 0.0
+	for key in s.nature:
+		drift = maxf(drift,absf(s.nature[key]-born[key]))
+	print("INFO: %s drift %.3f, mood %s" % [id,drift,s.mood])
+	check(drift>0.0 and drift<0.05,id+" keeps its identity after 30 minutes (%.3f)" % drift)
 	if id=="spore":
-		check(swam and dived,"Mochi swims and dives")
+		check(swam and dived and fish>0,"Mochi swims, dives and hunts on its own")
 	if id=="ember":
-		check(flew,"dragon flies")
+		check(flew and perched,"dragon flies and roars from the heights")
+		check(buried==0,"dragon never enters the rock (%d, %s)" % [buried,tight])
+	if id=="moss":
+		check(w.forest.born>births and w.forest.fallen>0,"trees die and are born (%d births)" % (w.forest.born-births))
 	var plant = null
 	for o in w.playthings.list:
 		if w.playthings.KINDS[o.kind].has("fresh"):
@@ -203,7 +259,7 @@ func test_world(id: String) -> void:
 	check(until(w,60,func(): return asked.get("beg",false)),id+" asks for food when hungry")
 	s.fullness = 80
 	w.mode = "idle"
-	w.place = w.nav.free_spot(Vector2(-3.0,3.4))
+	w.place = w.nav.free_spot(Vector2(-4.4,1.6))
 	w.step(0.05)
 	for i in range(4):
 		w.caress()
@@ -219,11 +275,39 @@ func test_world(id: String) -> void:
 	w.queue_free()
 	await process_frame
 
+func test_forest(w: Node) -> void:
+	var o = w.forest.list[0]
+	var seen = {}
+	for i in range(7):
+		o.age = 999.0
+		w.forest.step(0.05)
+		seen[o.phase] = true
+	check(seen.size()==7,"a tree goes through its whole life and starts again")
+	o.phase = w.forest.DRY
+	w.wait = 999
+	w.visit(o)
+	check(until(w,120,func(): return o.phase!=w.forest.DRY),"Musgo returns a dry tree to the earth")
+
+func test_fish(w: Node, s: RefCounted) -> void:
+	var wet = true
+	for i in range(1200):
+		w.shoal.step(0.05,w.place,{})
+		for f in w.shoal.list:
+			wet = wet and w.shoal.deep(f.p)
+	check(wet,"fish stay in deep water")
+	var caught = 0
+	for i in range(6):
+		s.fullness = 50
+		w.wait = 999
+		w.hunt(w.shoal.near(w.place,99.0))
+		until(w,20,func(): return w.mode!="hunt")
+		caught += int(s.fullness>50)
+	check(caught>=2 and caught<=6,"Mochi catches fish (%d of 6)" % caught)
+	s.fullness = 80
+
 func test_app() -> void:
 	var app = load("res://main.tscn").instantiate()
 	root.add_child(app)
-	while app.worlds.size()<3:
-		await process_frame
 	await process_frame
 	# Todo som pedido no código precisa existir.
 	var missing = []
@@ -244,17 +328,25 @@ func test_app() -> void:
 	app.sounds.next_level()
 	app.sounds.play("tap")
 	check(app.sounds.played==count+1 and app.sounds.level=="all","sound comes back")
-	check(app.worlds.size()==3 and app.gallery.visible and not app.habitat.visible,"opens on the gallery")
+	check(app.worlds.is_empty() and app.gallery.visible and not app.habitat.visible,"opens on the gallery")
 	app.cards.ember.button.pressed.emit()
-	await process_frame
-	check(app.open_id=="ember" and app.habitat.visible and app.name_edit.text=="Faísca","card opens its world")
+	while app.open_id=="":
+		await process_frame
+	check(app.worlds.size()==1 and app.open_id=="ember" and app.habitat.visible and app.name_edit.text=="Faísca","card opens its world")
 	app.name_edit.text = "Brasinha"
 	app.show_gallery()
 	check(app.collection.pets.ember.pet_name=="Brasinha" and app.cards.ember.name.text=="Brasinha","rename reaches the gallery")
 	check(app.collection.pets.spore.pet_name=="Mochi","other pets keep their names")
+	check(app.worlds.ember.process_mode==Node.PROCESS_MODE_DISABLED,"closed worlds are still")
 	app.enter("spore")
+	while app.open_id=="":
+		await process_frame
 	await process_frame
 	await process_frame
+	app.show_diary()
+	check(app.diary!=null,"diary opens")
+	app.diary.pressed.emit()
+	check(app.diary==null,"diary closes")
 	app.use_tool("weather")
 	check(app.worlds.spore.weather=="night" and app.tools.weather.label.text=="Noite","weather button cycles")
 	var w = app.worlds.spore
@@ -264,8 +356,8 @@ func test_app() -> void:
 	var at = w.camera.unproject_position(w.model.global_position+Vector3(0,0.42,0))
 	app.tap(at*app.stage.size/Vector2(app.views.spore.size))
 	check(app.collection.pets.spore.bond==before+1,"tapping the pet caresses it")
-	var spot = w.camera.unproject_position(w.on_ground(Vector2(1.0,3.2)))
+	var spot = w.camera.unproject_position(w.on_ground(Vector2(-4.4,1.8)))
 	var found = w.ground_at(spot)
-	check(found!=null and found.distance_to(Vector2(1.0,3.2))<0.15,"tap finds the ground under the finger")
+	check(found!=null and found.distance_to(Vector2(-4.4,1.8))<0.15,"tap finds the ground under the finger")
 	app.queue_free()
 	await process_frame

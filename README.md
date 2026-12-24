@@ -1,4 +1,4 @@
-# Pet Garden — v0.6.0
+# Pet Garden — v0.7.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -8,7 +8,7 @@ Extraia o ZIP, importe `project.godot` no Godot 4 e pressione F5. Testado no God
 
 ## APK de teste
 
-Cada push roda os testes, gera dois APKs pelo Gradle (`celular`, arm64, e `pc-waydroid`, x86_64), instala os dois num Android 16 emulado, abre o jogo e publica em [Releases](../../releases), numa pré-versão por branch. Ainda falta validar em aparelho físico.
+Cada push roda os testes, gera dois APKs pelo Gradle (`celular`, arm64, e `pc-waydroid`, x86_64), instala os dois num Android 16 emulado, abre o jogo e publica em [Releases](../../releases), numa pré-versão. A nota de cada versão traz a ficha do APK (tamanho, SHA-256, version code, assinatura) comparada com a última que instalou no celular, anotada em `assinatura/ultimo-instalado.txt`.
 
 `assinatura/teste.keystore` (alias e senha `petgarden`) assina só esses APKs de teste, para um instalar por cima do outro. Para publicar em loja, crie uma chave privada e nunca a coloque no repositório.
 
@@ -16,9 +16,9 @@ Cada push roda os testes, gera dois APKs pelo Gradle (`celular`, arm64, e `pc-wa
 
 | Criatura | Habitat | O que sabe fazer |
 | --- | --- | --- |
-| Mochi | Lagoa dos Cogumelos | nada, mergulha, espalha esporos, abre conchas, liga o chafariz, pula em cogumelos, cava tesouros |
-| Faísca | Montanha das Brasas | voa, sopra fogo em estátuas e tochas, esquenta a fonte termal, abre geodos, toca o sino, cava |
-| Musgo | Floresta Ancestral | cuida de flores, horta e trepadeira, pula nas folhas, dança no toco, toca o sino |
+| Mochi | Lagoa dos Cogumelos | nada no lago e no rio, mergulha, caça peixinhos, espalha esporos, abre conchas, liga o chafariz, pula em cogumelos, cava tesouros |
+| Faísca | Montanha das Brasas | voa, pousa nas montanhas e ruge, atravessa arcos, sopra fogo em estátuas e tochas, esquenta a fonte termal, abre geodos, toca o sino, cava |
+| Musgo | Floresta Ancestral | cuida da floresta viva, de flores, horta e trepadeira, pula nas folhas, dança no toco, toca o sino |
 
 Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 
@@ -36,6 +36,7 @@ Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 - `scripts/navigation.gd`: **navegação**, encontra caminhos (A*) e evita obstáculos.
 - `scripts/behavior.gd`: **comportamento**, decide o que fazer: descansar, cuidar, brincar, explorar ou passear.
 - `scripts/playthings.gd`: **interação**, os objetos vivos. `KINDS` diz a capacidade que cada objeto aceita; `CAN` diz as capacidades de cada criatura; `LAYOUT` diz onde ficam.
+- `scripts/shoal.gd`: os peixinhos. `scripts/forest.gd`: as árvores que nascem, crescem, envelhecem, secam e renascem.
 - `scripts/pet_model.gd`: montagem, rosto e animações das criaturas.
 - `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura.
 - `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas e o save.
@@ -55,9 +56,16 @@ Todo o áudio é sintetizado por `sculpt/sounds.py` (numpy e ffmpeg), sem materi
 
 As poses curtas (sentar, rolar, espreguiçar, espirrar...) ficam em `do_trick`, no `pet_model.gd`, e os balões em `emotes/`.
 
-### Personalidade adaptativa
+### Personalidade em camadas
 
-Cada criatura guarda quanto gosta de cada objeto (`likes`). Brincar soma 1; carinho até 9 segundos depois soma mais 3. Ao decidir sozinha, ela sorteia com peso `1 + min(4, gosto × 0,35)`. É simples, observável e testável.
+| Camada | Muda em | Onde |
+| --- | --- | --- |
+| Emoção | segundos | balões e caretas (`feel`) |
+| Humor | minutos | `mood`, some pela metade a cada 5 min |
+| Hábitos | horas | `likes`, quanto gosta de cada objeto |
+| Personalidade | dias | `nature`: curiosidade, coragem, carinho, brincadeira |
+
+Cada experiência passa por `live_through(motivo, traço, quanto)`. O humor sente na hora; a personalidade recebe um décimo, e a primeira vez de cada coisa vale por 20. `behavior.gd` usa a soma das duas nos pesos do sorteio. O diário (toque no coração) mostra como nasceu, como está, os motivos de cada mudança e a chance da última escolha. O experimento que levou a isso está em `experimentos/`.
 
 ### Criar uma criatura nova
 
@@ -72,7 +80,7 @@ Cada criatura guarda quanto gosta de cada objeto (`likes`). Brincar soma 1; cari
 
 Se a taxa cair de 40 quadros por segundo por alguns segundos, `main.gd` reduz a qualidade em até três níveis (resolução 3D, suavização e sombras).
 
-O cenário parado de cada ilha é unido em poucas malhas (`bake_static`), os mundos carregam um por quadro, e com um habitat aberto os outros pausam.
+O cenário parado de cada ilha é unido em poucas malhas (`bake_static`), a galeria usa fotos paradas (`cards/`, geradas por `sculpt/cards.gd`), e cada mundo só é montado quando você entra. O relevo é pré-calculado numa grade e os obstáculos ficam separados por região.
 
 ### Plantas que murcham
 

@@ -1,3 +1,5 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
 PASS: feeding increases fullness
 PASS: petting increases happiness
 PASS: playing uses energy, bond grows
@@ -7,53 +9,68 @@ PASS: sleep recovers energy
 PASS: no suffering below floors
 PASS: malformed fields handled
 PASS: invalid values normalized
+PASS: a first experience marks much more than a repeated one
+PASS: mood reacts at once
+PASS: mood fades in half an hour, nature stays
+PASS: same species, different lives, different nature
+PASS: nature and diary are saved
+PASS: broken diary handled
 PASS: collection saved
 PASS: collection round trip keeps pets separate
 PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
-INFO: spore world built in 492 ms
+INFO: spore world built in 606 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
 PASS: spore uses sporebed0
-PASS: spore uses sporebed1
-PASS: spore uses sporebed2
-PASS: spore uses sporebed3
+PASS: spore uses clam1
+PASS: spore uses clam2
+PASS: spore uses clam3
 PASS: spore uses clam4
-PASS: spore uses clam5
-PASS: spore uses fountain6
+PASS: spore uses fountain5
+PASS: spore uses drumcap6
 PASS: spore uses drumcap7
 PASS: spore uses drumcap8
-PASS: spore uses dune9
+PASS: spore uses drumcap9
 PASS: spore uses dune10
 PASS: spore uses dune11
-PASS: spore uses sporebed12
+PASS: spore uses dune12
 PASS: spore uses sporebed13
-PASS: spore uses drumcap14
+PASS: spore uses sporebed14
+PASS: spore uses sporebed15
+PASS: spore uses sporebed16
+PASS: spore uses sporebed17
+PASS: fish stay in deep water
+PASS: Mochi catches fish (6 of 6)
 PASS: spore can reach everything in its world []
 PASS: spore learns from praise
 PASS: spore goes to bed
 PASS: spore is not disturbed asleep
 PASS: spore sleeps at night
 PASS: spore wakes up
-INFO: spore idle 15% of the time, 26 different moments in 10 min
-INFO: sounds in 10 min spore { "voz curious": 23, "step_grass": 529, "splash": 80, "swim": 159, "puff": 11, "sparkle": 25, "voz happy": 19, "voz hum": 11, "plunge": 16, "boing": 24, "voz excited": 10, "bubbles": 6 }
+INFO: spore idle 15% of the time, 28 different moments in 10 min
+INFO: sounds in 10 min spore { "splash": 159, "step_grass": 447, "swim": 224, "plunge": 35, "boing": 15, "sparkle": 23, "voz hum": 6, "voz happy": 34, "voz curious": 27, "bubbles": 2, "voz excited": 4, "puff": 15, "dig": 5 }
 PASS: spore makes many sounds
 PASS: spore keeps busy
 PASS: spore never walks through scenery (0, )
-PASS: spore stays on its island for 30 minutes
+PASS: spore stays on its island for 30 minutes 
 PASS: spore explores and plays on its own
-PASS: spore never gets stuck (longest trip 13.6s)
-PASS: Mochi swims and dives
+PASS: spore never gets stuck (longest trip 15.6s, walk de (3.684995, -9.532945) para (3.7, -9.6))
+INFO: spore visited 39 areas of 3 m in 30 min; nature { "curious": 0.60564018966481, "brave": 0.47000838263843, "social": 0.52, "playful": 0.51244750985112 }
+PASS: spore explores most of the island on its own
+INFO: spore drift 0.013, mood { "curious": 0.07979338042055, "brave": 0.17794778362892, "social": 0.00030794859012, "playful": 0.13489709081523 }
+PASS: spore keeps its identity after 30 minutes (0.013)
+PASS: Mochi swims, dives and hunts on its own
 PASS: spore notices a wilted plant and heals it on its own
 PASS: rain waters plants
 PASS: spore asks for food when hungry
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
-INFO: ember world built in 627 ms
+INFO: ember world built in 615 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -68,33 +85,46 @@ PASS: ember uses torch7
 PASS: ember uses torch8
 PASS: ember uses torch9
 PASS: ember uses torch10
-PASS: ember uses spring11
-PASS: ember uses geode12
-PASS: ember uses geode13
-PASS: ember uses geode14
-PASS: ember uses bell15
-PASS: ember uses dune16
-PASS: ember uses dune17
+PASS: ember uses torch11
+PASS: ember uses torch12
+PASS: ember uses spring13
+PASS: ember uses spring14
+PASS: ember uses geode15
+PASS: ember uses geode16
+PASS: ember uses geode17
+PASS: ember uses geode18
+PASS: ember uses bell19
+PASS: ember uses dune20
+PASS: ember uses dune21
+PASS: ember uses hoop22
+PASS: ember uses hoop23
+PASS: ember uses hoop24
+PASS: ember uses hoop25
 PASS: ember can reach everything in its world []
 PASS: ember learns from praise
 PASS: ember goes to bed
 PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
-INFO: ember idle 20% of the time, 27 different moments in 10 min
-INFO: sounds in 10 min ember { "fire": 37, "flap": 591, "voz excited": 19, "sparkle": 42, "voz happy": 47, "step_stone": 70, "bell": 6, "voz hum": 3, "voz sneeze": 3, "crack": 6, "shake": 4 }
+INFO: ember idle 12% of the time, 31 different moments in 10 min
+INFO: sounds in 10 min ember { "flap": 905, "step_stone": 44, "voz happy": 26, "fire": 32, "sparkle": 23, "voz excited": 42, "crack": 5, "shake": 1, "voz sneeze": 1 }
 PASS: ember makes many sounds
 PASS: ember keeps busy
 PASS: ember never walks through scenery (0, )
-PASS: ember stays on its island for 30 minutes
+PASS: ember stays on its island for 30 minutes 
 PASS: ember explores and plays on its own
-PASS: ember never gets stuck (longest trip 5.3s)
-PASS: dragon flies
+PASS: ember never gets stuck (longest trip 7.2s, walk de (9.011635, -1.599914) para (9.0, -1.6))
+INFO: ember visited 44 areas of 3 m in 30 min; nature { "curious": 0.55572364613678, "brave": 0.70773486503992, "social": 0.424, "playful": 0.61151521508439 }
+PASS: ember explores most of the island on its own
+INFO: ember drift 0.008, mood { "curious": 0.0926005267983, "brave": 0.14374807026769, "social": 0.00030794859012, "playful": 0.13818917057992 }
+PASS: ember keeps its identity after 30 minutes (0.008)
+PASS: dragon flies and roars from the heights
+PASS: dragon never enters the rock (0, )
 PASS: ember asks for food when hungry
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
-INFO: moss world built in 681 ms
+INFO: moss world built in 746 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -116,20 +146,31 @@ PASS: moss uses sprout14
 PASS: moss uses sprout15
 PASS: moss uses sprout16
 PASS: moss uses log17
+PASS: moss uses leafpile18
+PASS: moss uses stump19
+PASS: moss uses arch20
+PASS: moss uses log21
+PASS: a tree goes through its whole life and starts again
+PASS: Musgo returns a dry tree to the earth
 PASS: moss can reach everything in its world []
 PASS: moss learns from praise
 PASS: moss goes to bed
 PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
-INFO: moss idle 15% of the time, 26 different moments in 10 min
-INFO: sounds in 10 min moss { "voz curious": 38, "splash": 219, "step_grass": 780, "grow": 28, "sparkle": 37, "voz happy": 38, "voz yawn": 4, "voz excited": 6, "boing": 18, "bell": 6, "voz hum": 4 }
+INFO: moss idle 14% of the time, 21 different moments in 10 min
+INFO: sounds in 10 min moss { "crack": 23, "step_grass": 849, "grow": 48, "sparkle": 48, "voz happy": 52, "voz curious": 44, "splash": 126, "voz hum": 1 }
 PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
-PASS: moss stays on its island for 30 minutes
+PASS: moss stays on its island for 30 minutes 
 PASS: moss explores and plays on its own
-PASS: moss never gets stuck (longest trip 19.5s)
+PASS: moss never gets stuck (longest trip 19.0s, visit de (6.291354, -4.653597) para (6.261526, -4.71606))
+INFO: moss visited 33 areas of 3 m in 30 min; nature { "curious": 0.45098939520346, "brave": 0.35, "social": 0.568, "playful": 0.47473334062119 }
+PASS: moss explores most of the island on its own
+INFO: moss drift 0.020, mood { "curious": 0.00573538805041, "brave": 0.0, "social": 0.00030663510152, "playful": 0.27031936604583 }
+PASS: moss keeps its identity after 30 minutes (0.020)
+PASS: trees die and are born (117 births)
 PASS: moss notices a wilted plant and heals it on its own
 PASS: rain waters plants
 PASS: moss asks for food when hungry
@@ -143,7 +184,10 @@ PASS: opens on the gallery
 PASS: card opens its world
 PASS: rename reaches the gallery
 PASS: other pets keep their names
+PASS: closed worlds are still
+PASS: diary opens
+PASS: diary closes
 PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
-CHECKS: 139; FAILURES: 0
+CHECKS: 175; FAILURES: 0

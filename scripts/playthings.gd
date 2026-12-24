@@ -6,7 +6,7 @@ extends Node3D
 
 const CAN = {
 	"spore": ["swim","spores","bounce","dig"],
-	"ember": ["fire","claw","ring","dig"],
+	"ember": ["fire","claw","ring","dig","loop"],
 	"moss": ["growth","bounce","ring","spin"],
 }
 const KINDS = {
@@ -15,6 +15,8 @@ const KINDS = {
 	"sprout": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.12,"start":"está cuidando da plantinha.","done":"fez a plantinha crescer!","full":"fez a flor desabrochar!","fresh":240.0,"worry":"uma plantinha murcha!","healed":"cuidou da plantinha. Olha ela de pé!"},
 	"log": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.55,"start":"está brincando no tronco.","done":"fez nascer um cogumelo no tronco!","full":"encheu o tronco de cogumelos!"},
 	"sporebed": {"accepts":"spores","steps":3,"lasts":0.0,"radius":0.34,"start":"está espalhando esporos.","done":"fez nascer um cogumelo!","full":"criou um jardinzinho de cogumelos!","fresh":300.0,"worry":"uns cogumelos tristinhos!","healed":"deixou os cogumelos felizes de novo!"},
+	"hoop": {"accepts":"loop","steps":1,"lasts":35.0,"radius":0.95,"time":2.6,"start":"vai passar voando pelo arco!","done":"atravessou o arco e acendeu tudo!"},
+	"tree": {"accepts":"growth","steps":1,"lasts":0.0,"radius":0.34,"time":2.0,"start":"está abraçando a árvore.","done":"","worry":"uma árvore seca.","healed":""},
 	"clam": {"accepts":"swim","steps":1,"lasts":40.0,"radius":0.46,"start":"está fazendo cócegas na concha.","done":"achou uma pérola na concha!"},
 	"fountain": {"accepts":"swim","steps":1,"lasts":22.0,"radius":0.48,"start":"está apertando a pedra da fonte.","done":"ligou o chafariz!"},
 	"drumcap": {"accepts":"bounce","steps":1,"lasts":6.0,"radius":0.6,"hop":0.75,"time":2.6,"start":"está pulando no cogumelo!","done":"pulou bem alto!"},
@@ -28,12 +30,14 @@ const KINDS = {
 	"stump": {"accepts":"spin","steps":1,"lasts":5.0,"radius":0.46,"hop":0.10,"time":2.4,"start":"está dançando no toco!","done":"fez um showzinho no toco!"},
 	"arch": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.7,"start":"está cuidando da trepadeira.","done":"fez a trepadeira subir!","full":"cobriu o arco de flores!"},
 }
-const TALL = {"statue":1.5,"torch":1.3,"bell":1.6,"arch":1.4,"sprout":0.7,"sporebed":0.5,"dune":0.3,"warmstone":0.3,"spring":0.4}
+const TALL = {"hoop":3.0,"tree":3.2,"statue":1.5,"torch":1.3,"bell":1.6,"arch":1.4,"sprout":0.7,"sporebed":0.5,"dune":0.3,"warmstone":0.3,"spring":0.4}
 const LAYOUT = {
-	"spore": [["sporebed",Vector2(-2.3,2.2)],["sporebed",Vector2(-1.9,-2.2)],["sporebed",Vector2(0.7,3.25)],["sporebed",Vector2(3.0,-1.2)],["clam",Vector2(-0.5,0.4)],["clam",Vector2(4.9,2.9)],["fountain",Vector2(1.0,1.6)],["drumcap",Vector2(-4.6,1.9)],["drumcap",Vector2(-6.0,0.7)],["dune",Vector2(-2.9,4.2)],["dune",Vector2(-0.8,4.9)],["dune",Vector2(5.4,5.2)],["sporebed",Vector2(-4.6,-2.3)],["sporebed",Vector2(4.0,-3.2)],["drumcap",Vector2(1.6,-4.6)]],
-	"ember": [["statue",Vector2(-1.75,2.4)],["statue",Vector2(0.1,3.05)],["statue",Vector2(-0.62,-2.05)],["warmstone",Vector2(-1.75,0.75)],["statue",Vector2(4.72,-4.5)],["statue",Vector2(5.2,0.4)],["torch",Vector2(-3.7,3.4)],["torch",Vector2(-2.6,4.7)],["torch",Vector2(-1.2,5.6)],["torch",Vector2(3.9,-0.4)],["torch",Vector2(6.0,1.5)],["spring",Vector2(-5.1,2.1)],["geode",Vector2(-4.8,-1.6)],["geode",Vector2(2.3,-4.9)],["geode",Vector2(5.9,3.0)],["bell",Vector2(-4.7,4.9)],["dune",Vector2(0.9,5.0)],["dune",Vector2(-4.2,0.2)]],
-	"moss": [["sprout",Vector2(1.0,1.65)],["sprout",Vector2(-1.35,1.9)],["sprout",Vector2(2.7,1.2)],["sprout",Vector2(0.75,-1.3)],["sprout",Vector2(-2.5,0.2)],["log",Vector2(-0.1,3.05)],["veggie",Vector2(3.5,4.4)],["veggie",Vector2(4.5,4.4)],["veggie",Vector2(5.4,4.1)],["arch",Vector2(1.9,4.0)],["leafpile",Vector2(4.4,-2.3)],["leafpile",Vector2(-3.4,-3.9)],["stump",Vector2(-4.7,4.4)],["bell",Vector2(-0.8,5.3)],["sprout",Vector2(4.6,1.0)],["sprout",Vector2(-5.2,-1.1)],["sprout",Vector2(2.4,-4.0)],["log",Vector2(5.4,-1.0)]],
+	"spore": [["sporebed",Vector2(-6.2,1.6)],["clam",Vector2(0.4,2.4)],["clam",Vector2(4.9,1.4)],["clam",Vector2(2.0,-2.0)],["clam",Vector2(-8.8,0.4)],["fountain",Vector2(1.7,0.7)],["drumcap",Vector2(-4.7,-1.6)],["drumcap",Vector2(-2.4,-6.4)],["drumcap",Vector2(7.6,-3.9)],["drumcap",Vector2(-3.6,7.4)],["dune",Vector2(0.2,6.3)],["dune",Vector2(2.6,6.8)],["dune",Vector2(4.6,7.6)],["sporebed",Vector2(-10.2,-2.6)],["sporebed",Vector2(0.4,-7.4)],["sporebed",Vector2(8.8,-1.0)],["sporebed",Vector2(-6.0,7.0)],["sporebed",Vector2(5.6,9.2)]],
+	"ember": [["statue",Vector2(-1.75,2.4)],["statue",Vector2(0.1,3.05)],["statue",Vector2(-0.9,-2.2)],["warmstone",Vector2(-1.75,0.75)],["statue",Vector2(6.2,-0.4)],["statue",Vector2(9.6,2.0)],["torch",Vector2(-3.7,3.4)],["torch",Vector2(-2.6,4.7)],["torch",Vector2(-1.2,5.6)],["torch",Vector2(7.6,0.0)],["torch",Vector2(6.0,1.7)],["torch",Vector2(-4.0,6.4)],["torch",Vector2(-0.4,7.6)],["spring",Vector2(-5.1,2.1)],["spring",Vector2(-9.4,-3.0)],["geode",Vector2(-7.4,-1.4)],["geode",Vector2(3.4,-6.6)],["geode",Vector2(5.9,3.0)],["geode",Vector2(-9.4,4.6)],["bell",Vector2(-4.7,4.9)],["dune",Vector2(0.9,5.0)],["dune",Vector2(-3.6,-0.3)],["hoop",Vector2(-7.0,4.2)],["hoop",Vector2(7.2,4.4)],["hoop",Vector2(1.4,8.8)],["hoop",Vector2(0.5,-5.6)]],
+	"moss": [["sprout",Vector2(1.0,1.65)],["sprout",Vector2(-1.35,1.9)],["sprout",Vector2(2.7,1.2)],["sprout",Vector2(0.75,-1.3)],["sprout",Vector2(-2.5,0.2)],["log",Vector2(-0.1,3.05)],["veggie",Vector2(3.5,4.4)],["veggie",Vector2(4.5,4.4)],["veggie",Vector2(5.4,4.1)],["arch",Vector2(1.9,4.0)],["leafpile",Vector2(4.4,-2.3)],["leafpile",Vector2(-3.4,-3.9)],["stump",Vector2(-4.7,4.4)],["bell",Vector2(-0.8,5.3)],["sprout",Vector2(4.6,1.0)],["sprout",Vector2(-5.2,-1.1)],["sprout",Vector2(2.4,-4.0)],["log",Vector2(5.4,-1.0)],["leafpile",Vector2(8.6,-3.2)],["stump",Vector2(-9.0,-1.6)],["arch",Vector2(-6.8,1.9)],["log",Vector2(1.0,8.6)]],
 }
+# As árvores vivas da floresta do Musgo.
+const GROVE = [Vector2(2.9,-2.9),Vector2(-3.7,-0.8),Vector2(3.8,-0.1),Vector2(-2.9,2.8),Vector2(6.8,-1.6),Vector2(5.4,-5.4),Vector2(3.2,-6.4),Vector2(0.4,-5.6),Vector2(-2.0,-6.6),Vector2(-5.2,-5.8),Vector2(-6.6,-2.6),Vector2(-7.4,4.6),Vector2(-3.0,6.8),Vector2(-1.4,8.0),Vector2(3.0,6.6),Vector2(5.6,7.0),Vector2(7.6,0.6),Vector2(0.9,6.4),Vector2(-9.6,1.4),Vector2(-5.6,7.6)]
 
 var world: Node3D
 var model: Node3D
@@ -44,7 +48,11 @@ func setup(owner_world: Node3D) -> void:
 	world = owner_world
 	model = world.model
 	var number = 0
-	for entry in LAYOUT[world.id]:
+	var entries = LAYOUT[world.id].duplicate()
+	if world.id=="moss":
+		for p in GROVE:
+			entries.append(["tree",p])
+	for entry in entries:
 		var kind: Dictionary = KINDS[entry[0]]
 		var o = {"key":entry[0]+str(number),"kind":entry[0],"p":entry[1],"r":kind.radius,"stage":0,"shown":0.0,"left":0.0,"thirst":0.0,"wilted":false,"droop":0.0,"parts":[],"flames":[],"light":null}
 		number += 1
@@ -68,6 +76,8 @@ func accepts(o: Dictionary) -> bool:
 	return CAN[world.id].has(KINDS[o.kind].accepts)
 
 func ready_for(o: Dictionary) -> bool:
+	if o.kind=="tree":
+		return accepts(o) and world.forest.wants(o)
 	return accepts(o) and o.stage<KINDS[o.kind].steps
 
 # Escolhe com o que brincar: tudo tem chance, mas os favoritos têm mais.
@@ -87,7 +97,8 @@ func pick(rng: RandomNumberGenerator, tired_of: Array = []) -> Dictionary:
 	return pool.back() if not pool.is_empty() else {}
 
 func weight(o: Dictionary) -> float:
-	return 1.0+minf(4.0,float(world.state.likes.get(o.key,0))*0.35)
+	# O que está por perto chama mais atenção numa ilha grande.
+	return (1.0+minf(4.0,float(world.state.likes.get(o.key,0))*0.35))*(0.35 if o.kind=="tree" else 1.0)/(1.0+world.place.distance_to(o.p)*0.16)
 
 func overlay(node: Node, mat: Material) -> void:
 	if node is GeometryInstance3D:
@@ -116,6 +127,8 @@ func near(p: Vector2, reach: float) -> Dictionary:
 
 func complete(o: Dictionary) -> String:
 	var kind: Dictionary = KINDS[o.kind]
+	if o.kind=="tree":
+		return world.forest.tend(o)
 	o.thirst = 0.0
 	if o.wilted:
 		o.wilted = false
@@ -140,6 +153,8 @@ func all_lit() -> bool:
 func step(delta: float) -> void:
 	clock += delta
 	for o in list:
+		if o.kind=="tree":
+			continue
 		var kind: Dictionary = KINDS[o.kind]
 		if o.left>0:
 			o.left -= delta
@@ -484,3 +499,19 @@ func make_arch(o: Dictionary, root: Node3D) -> void:
 				model.ellipsoid(flower,Vector3(cos(a)*0.07,sin(a)*0.07,0),Vector3(0.12,0.08,0.04),Color("#ffb0d0") if i%4==0 else Color("#fff0b0"),Vector3(0,0,a))
 			model.ellipsoid(flower,Vector3(0,0,0.02),Vector3(0.07,0.07,0.05),Color("#ffd257"))
 			part(o,flower,3.0)
+
+func make_tree(o: Dictionary, root: Node3D) -> void:
+	world.forest.adopt(o,root)
+
+func make_hoop(o: Dictionary, root: Node3D) -> void:
+	# Arco de pedra que se acende quando o dragão o atravessa voando.
+	root.rotation.y = atan2(-o.p.x,-o.p.y)+PI/2-0.35
+	world.prop_node(root,"hoop",Color("#b5a4ae"))
+	for i in range(7):
+		var a = PI*float(i)/6.0
+		flames(o,root,Vector3(cos(a)*1.08,1.75+sin(a)*1.08,0),0.50)
+	o.light = OmniLight3D.new()
+	o.light.light_color = Color("#ff9a45")
+	o.light.omni_range = 3.4
+	o.light.position = Vector3(0,2.0,0.5)
+	root.add_child(o.light)

@@ -12,6 +12,52 @@ var sleeping: bool = false
 # Quanto gosta de cada objeto do seu mundo, e o que já fez crescer nele.
 var likes: Dictionary = {}
 var grown: Dictionary = {}
+# Quatro camadas, da mais rápida para a mais lenta:
+#   emoção         segundos   balões e caretas (world.gd)
+#   humor          minutos    mood: some pela metade a cada 5 min
+#   hábitos        horas      likes: o que aprendeu a gostar
+#   personalidade  dias       nature: muda um tiquinho por experiência
+# A primeira vez de cada coisa marca muito mais do que as repetições, então uma
+# experiência excepcional ainda consegue mudar alguém.
+const BORN = {
+	"spore": {"curious":0.60,"brave":0.45,"social":0.50,"playful":0.50},
+	"ember": {"curious":0.55,"brave":0.70,"social":0.40,"playful":0.60},
+	"moss": {"curious":0.45,"brave":0.35,"social":0.55,"playful":0.45},
+}
+const MOOD_HALF = 300.0
+const MOOD_GAIN = 4.0
+const MOOD_LIMIT = 0.30
+const NATURE_GAIN = 0.1
+const FIRST_TIME = 20.0
+var nature: Dictionary = BORN.spore.duplicate()
+var mood: Dictionary = {"curious":0.0,"brave":0.0,"social":0.0,"playful":0.0}
+# Diário: para cada motivo, quantas vezes aconteceu e quanto mudou o traço.
+var diary: Dictionary = {}
+
+func live_through(why: String, trait_name: String, amount: float) -> void:
+	mood[trait_name] = clampf(mood[trait_name]+amount*MOOD_GAIN,-MOOD_LIMIT,MOOD_LIMIT)
+	if not diary.has(why):
+		if diary.size()>=60:
+			return
+		diary[why] = {"trait":trait_name,"times":0,"change":0.0,"last":0}
+	var page: Dictionary = diary[why]
+	var weight = FIRST_TIME if page.times==0 else 1.0
+	var push = amount*NATURE_GAIN*weight
+	var now: float = nature[trait_name]
+	# Quanto mais perto do extremo, menos muda.
+	nature[trait_name] = clampf(now+(push*(1.0-now) if push>0.0 else push*now),0.05,0.95)
+	page.times += 1
+	page.change += nature[trait_name]-now
+	page.last = int(Time.get_unix_time_from_system())
+
+func calm_down(delta: float) -> void:
+	var keep = pow(0.5,delta/MOOD_HALF)
+	for key in mood:
+		mood[key] *= keep
+
+# Como está agora: a personalidade com o humor do momento por cima.
+func now_feels(trait_name: String) -> float:
+	return clampf(nature[trait_name]+mood[trait_name],0.05,0.95)
 
 func interact(action: String) -> bool:
 	if action == "sleep":
@@ -60,7 +106,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate()}
+	return {"version": 1, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true)}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -76,6 +122,15 @@ func restore(data: Variant) -> bool:
 	sleeping = data.get("sleeping", false) == true
 	likes = safe_counts(data.get("likes"), 50)
 	grown = safe_counts(data.get("grown"), 10)
+	nature = safe_traits(data.get("nature"),BORN[species],0.05,0.95)
+	mood = safe_traits(data.get("mood"),{"curious":0.0,"brave":0.0,"social":0.0,"playful":0.0},-MOOD_LIMIT,MOOD_LIMIT)
+	diary = {}
+	if data.get("diary") is Dictionary:
+		for why in data["diary"]:
+			var page = data["diary"][why]
+			if why is String and why.length()<60 and diary.size()<60 and page is Dictionary and nature.has(page.get("trait")):
+				var change = page.get("change")
+				diary[why] = {"trait":page["trait"],"times":safe_int(page.get("times"),1,1000000000),"change":clampf(float(change),-1.0,1.0) if change is float or change is int else 0.0,"last":safe_int(page.get("last"),0,100000000000)}
 	return true
 
 func enjoy(key: String, amount: int) -> void:
@@ -93,3 +148,12 @@ func safe_int(value: Variant, fallback: int, maximum: int) -> int:
 	if not (value is int or value is float):
 		return fallback
 	return int(clampf(float(value), 0, maximum))
+
+func safe_traits(value: Variant, base: Dictionary, low: float, high: float) -> Dictionary:
+	var clean = base.duplicate()
+	if value is Dictionary:
+		for key in clean:
+			var number = value.get(key)
+			if number is float or number is int:
+				clean[key] = clampf(float(number),low,high)
+	return clean

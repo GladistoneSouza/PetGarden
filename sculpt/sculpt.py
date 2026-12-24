@@ -283,9 +283,76 @@ def guardiao():
     s.paint(lambda P, N: smooth(.45, .9, N[:, 1])*smooth(.75, .1, P[:, 1])*.45, '#8fa06a')
     part('statue', s, (-.60, -.05, -.46), (.60, 1.30, .46), .031)
 
+# ------------------------------------------------------------------ cenário
+# Peças em tons claros e neutros: a cor final vem de cada cópia no jogo.
+def raw(s, f, col, k=.03): s.shapes.append((f, rgb(col), k)); return s
+
+def cenario():
+    for name, seed, r in (('rock_a', 3, (.50, .40, .46)), ('rock_b', 8, (.52, .30, .40)), ('rock_c', 21, (.36, .58, .34))):
+        rs = np.random.RandomState(seed); s = Sculpt(); base = Sculpt().blob((0, r[1]*.55, 0), r, '#ffffff')
+        for _ in range(2):
+            a = rs.uniform(0, 6.28); base.blob((np.cos(a)*r[0]*.6, r[1]*.35, np.sin(a)*r[2]*.6), np.array(r)*rs.uniform(.45, .65), '#ffffff', .05)
+        cuts = []
+        for _ in range(13):
+            n = unit(rs.randn(3)*V(1, .8, 1)); cuts.append((n, (np.abs(n)*r).sum()*rs.uniform(.50, .74)+n[1]*r[1]*.55))
+        def f(P, b=base, c=cuts):
+            d = b.eval(P)
+            for n, o in c:
+                e = P@n-o; h = np.clip(.5+.5*(d-e)/.035, 0, 1); d = e*(1-h)+d*h+.035*h*(1-h)
+            return d
+        raw(s, f, '#d6d1d6').scales(.30, .010, lambda P: np.ones(len(P)), seed)
+        s.paint(lambda P, N: smooth(.35, .95, N[:, 1])*.8, '#f4f0ee').paint(lambda P, N: smooth(.10, -.02, P[:, 1])*.6, '#9d949e')
+        part(name, s, (-.75, -.12, -.72), (.75, 1.10, .72), .042)
+    t = Sculpt()
+    t.limb([(0, -.05, 0), (.03, .55, .02), (-.02, 1.15, 0), (.02, 1.75, .02)], [.20, .135, .115, .09], '#d8c6b8', .06)
+    for i in range(5):
+        a = i*1.257+.3; d = V(np.cos(a), 0, np.sin(a)); t.limb([(0, .16, 0), d*.22+V(0, .05, 0), d*.40+V(0, -.06, 0)], [.10, .075, .03], '#cbb7a8', .07)
+    for a, y, L in ((.4, 1.15, .52), (2.6, 1.32, .46), (4.5, 1.22, .50)):
+        d = V(np.cos(a), 0, np.sin(a)); t.limb([(0, y, 0), d*L*.5+V(0, y+.24, 0), d*L+V(0, y+.55, 0)], [.07, .055, .035], '#d8c6b8', .05)
+    t.groove(lambda P: .010*np.cos(np.arctan2(P[:, 2], P[:, 0])*9+P[:, 1]*5)*smooth(0, .3, P[:, 1]))
+    t.paint(lambda P, N: smooth(.3, .95, np.sin(np.arctan2(P[:, 2], P[:, 0])*7+np.sin(P[:, 1]*9)))*.5, '#9b8474')
+    part('trunk', t, (-.66, -.14, -.66), (.66, 1.98, .66), .040)
+    c = Sculpt(); rs = np.random.RandomState(5)
+    for q, r in (((0, .08, 0), .60), ((.46, -.10, .10), .43), ((-.42, -.08, .22), .44), ((.05, -.12, -.46), .43), ((.10, -.10, .48), .40), ((-.30, .22, -.24), .38), ((.28, .30, .16), .36), ((0, .46, 0), .33)): c.blob(q, (r, r*.86, r), '#e9efe4', .05)
+    c.scales(.17, .055, lambda P: np.ones(len(P)), 4)
+    c.paint(lambda P, N: smooth(.2, 1.0, N[:, 1])*smooth(-.2, .6, P[:, 1]), '#ffffff').paint(lambda P, N: smooth(.1, -.55, P[:, 1])*.8, '#a9b8a6')
+    part('crown', c, (-1.05, -.72, -1.05), (1.05, .95, 1.05), .058)
+    n = Sculpt(); n.limb([(0, -.05, 0), (0, .5, 0)], [.10, .07], '#8a6a5c', .02)
+    for i, (y, h, r) in enumerate([(.20, .62, .46), (.50, .56, .37), (.80, .50, .28), (1.08, .44, .18)]):
+        def f(P, y=y, h=h, r=r, i=i):
+            a = np.arctan2(P[:, 2], P[:, 0]); q = np.hypot(P[:, 0], P[:, 2]); w = 1+.13*np.cos(a*8+i*1.3)+.05*np.cos(a*17)
+            t_ = (P[:, 1]-y+.07*(q/r)**2)/h; lim = r*np.clip(1-t_, 0, 1.4)**.85*w
+            return np.maximum((q-lim)*.62, -t_*h*.8-.0)
+        raw(n, f, '#eee6dc', .015)
+    n.paint(lambda P, N: smooth(.1, -.7, N[:, 1])*.7, '#9c8f8a')
+    part('pine', n, (-.62, -.10, -.62), (.62, 1.62, .62), .040)
+    x = Sculpt(); rs = np.random.RandomState(2)
+    for i, (px, pz, h, w, lx, lz) in enumerate([(0, 0, 1.0, .13, .03, -.02), (.17, .06, .66, .10, .34, .10), (-.16, .08, .58, .10, -.36, .14), (.02, -.17, .52, .09, .02, -.40), (-.05, .19, .40, .08, -.10, .46)]):
+        ax = unit(V(lx, 1, lz)); u = unit(np.cross(ax, V(.3, .1, 1))); v = np.cross(ax, u)
+        def f(P, o=V(px, -.06, pz), ax=ax, u=u, v=v, h=h, w=w):
+            q = P-o; y = q@ax; a, b = q@u, q@v; m = np.maximum.reduce([np.abs(a), np.abs(a*.5+b*.866), np.abs(a*.5-b*.866)])
+            return np.maximum.reduce([m-w, (y-h)*.75+m*.62, -y])
+        raw(x, f, '#ffffff' if i % 2 == 0 else '#e6e2ff', .008)
+    x.paint(lambda P, N: smooth(.45, .0, P[:, 1])*.6, '#b9aede').paint(lambda P, N: smooth(.55, .9, N[:, 0]*.6+N[:, 1]*.6+N[:, 2]*.3)*.8, '#ffffff')
+    part('crystal', x, (-.55, -.12, -.55), (.55, 1.12, .62), .031)
+    f_ = Sculpt().blob((0, 0, .03), (.075, .095, .17), '#ffffff', .03).blob((0, -.02, -.10), (.040, .055, .12), '#f3f3f3', .05)
+    f_.leaf((0, .0, -.17), (0, .13, -.33), .055, .016, (1, 0, 0), '#ffe9d2', .02).leaf((0, 0, -.17), (0, -.11, -.31), .050, .016, (1, 0, 0), '#ffe9d2', .02)
+    f_.leaf((0, .07, .06), (0, .16, -.09), .055, .014, (1, 0, 0), '#ffe9d2', .02)
+    for k in (-1, 1): f_.leaf((k*.06, -.03, .06), (k*.15, -.08, -.05), .035, .010, (0, 1, 0), '#ffe9d2', .015)
+    f_.paint(lambda P, N: smooth(-.02, -.09, P[:, 1]), '#fff8ec').paint(lambda P, N: smooth(.3, .8, np.sin(P[:, 2]*42+1.2))*smooth(-.03, .04, P[:, 1])*.55, '#d9a48c')
+    for k in (-1, 1): dots(f_, [(k*.055, .022, .135)], .024, '#ffffff'); dots(f_, [(k*.060, .022, .140)], .017, '#191524')
+    part('fish', f_, (-.20, -.17, -.38), (.20, .21, .25), .0125)
+    o = Sculpt()
+    raw(o, lambda P: np.hypot(np.hypot(P[:, 0], P[:, 1]-1.75)-.98, P[:, 2])-.125, '#cfc6cb')
+    for i in range(12):
+        a = i*np.pi/6; o.blob((np.cos(a)*.98, 1.75+np.sin(a)*.98, 0), (.19, .19, .17), '#bdb1ba' if i % 2 else '#dcd4d6', .02)
+    for k in (-1, 1): o.limb([(k*.55, 0, 0), (k*.60, .5, 0), (k*.66, 1.05, 0)], [.24, .16, .14], '#b3a7b0', .06)
+    o.scales(.17, .012, lambda P: np.ones(len(P)), 6)
+    part('hoop', o, (-1.30, -.10, -.34), (1.30, 3.00, .34), .045)
+
 if __name__ == '__main__':
     out = sys.argv[1]
-    for fn in (mochi, faisca, musgo, guardiao): fn()
+    for fn in (mochi, faisca, musgo, guardiao, cenario): fn()
     index = {}
     for name, (v, n, c, f, meta) in OUT.items():
         with open(f'{out}/{name}.bin', 'wb') as fh:

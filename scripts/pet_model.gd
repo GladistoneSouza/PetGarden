@@ -209,7 +209,14 @@ shader_type spatial;
 render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, blend_mix;
 uniform vec4 tint : source_color = vec4(1.0,0.36,0.08,1.0);
 uniform float seed = 0.0;
-float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*4375.5); }
+float hash(vec2 p){
+	// Só inteiros: sin() de número grande dá resultados diferentes em GPU de celular.
+	uvec2 q = uvec2(ivec2(floor(p+0.5))+32768);
+	uint h = q.x*1597334677u ^ q.y*3812015801u;
+	h = (h^(h>>15u))*2246822519u;
+	h ^= h>>13u;
+	return float(h&65535u)/65535.0;
+}
 float noise(vec2 p){
 	vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
 	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);

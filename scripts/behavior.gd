@@ -11,9 +11,9 @@ const HUNGRY = 45
 
 # Quanto cada criatura puxa para cada lado. Os números são pesos do sorteio.
 const TEMPER = {
-	"spore": {"play":3.0,"explore":3.0,"chase":1.6,"quirk":1.6,"wander":1.4,"seek":0.8},
-	"ember": {"play":4.0,"explore":2.4,"chase":0.0,"quirk":2.4,"wander":1.8,"seek":1.0},
-	"moss": {"play":2.6,"explore":1.8,"chase":1.2,"quirk":3.0,"wander":1.0,"seek":1.2},
+	"spore": {"play":2.4,"explore":1.4,"tour":3.4,"hunt":2.8,"chase":1.0,"quirk":1.3,"wander":0.7,"seek":0.8},
+	"ember": {"play":3.4,"explore":1.4,"tour":2.8,"perch":2.2,"quirk":1.9,"wander":0.8,"seek":0.9},
+	"moss": {"play":5.0,"explore":1.4,"tour":1.3,"chase":1.0,"quirk":2.2,"wander":0.6,"seek":1.1},
 }
 # Manias: [truque, duração, frase, balão]
 const QUIRKS = {
@@ -21,7 +21,12 @@ const QUIRKS = {
 	"ember": [["sneeze",1.8,"espirrou uma faísca!",""],["tail",2.6,"está correndo atrás do rabo!","star"],["shake",1.1,"se sacudiu todo.",""],["sit",3.0,"está de guarda na montanha.",""],["hop",1.4,"está cheio de energia!","star"],["stretch",2.0,"esticou as asas.",""]],
 	"moss": [["sniff",2.4,"está cheirando uma flor.","heart"],["sit",4.0,"está ouvindo a floresta.","note"],["stretch",2.6,"bocejou bem devagar.","sleepy"],["roll",1.8,"rolou na grama!","star"],["look",2.6,"escutou alguma coisa...","curious"]],
 }
+# Que traço da personalidade puxa cada vontade.
+const LEANING = {"explore":"curious","tour":"curious","hunt":"brave","perch":"brave","chase":"curious","seek":"social","play":"playful","quirk":"playful"}
 var recent: Array[String] = []
+# O último sorteio, para o diário mostrar quanto foi vontade e quanto foi acaso.
+var chances: Dictionary = {}
+var last_choice: String = ""
 
 func decide(world: Node3D) -> Dictionary:
 	var rng: RandomNumberGenerator = world.rng
@@ -43,6 +48,13 @@ func decide(world: Node3D) -> Dictionary:
 	pull.seek *= 1.0+minf(state.bond,40)/20.0
 	if world.weather!="day" or world.swimming:
 		pull.chase = 0.0
+	# Com fome, o peixinho fica bem mais interessante.
+	if pull.has("hunt"):
+		pull.hunt *= 1.0+clampf((85.0-state.fullness)/40.0,0.0,1.2)
+	# As experiências mexem no jeito de cada um (veja pet_state.gd).
+	for key in LEANING:
+		if pull.has(key):
+			pull[key] *= 0.4+1.2*state.now_feels(LEANING[key])
 	if world.swimming:
 		pull.quirk = 0.0
 	for key in pull:
@@ -63,7 +75,7 @@ func decide(world: Node3D) -> Dictionary:
 			var list = QUIRKS[world.id].filter(func(q): return fresh(q[0]))
 			var quirk = list[rng.randi()%list.size()]
 			return remember(quirk[0],{"what":"quirk","quirk":quirk})
-		"chase", "seek":
+		"chase", "seek", "tour", "hunt", "perch":
 			return {"what":choice}
 	return {"what":"wander"}
 
@@ -72,10 +84,15 @@ func draw(rng: RandomNumberGenerator, pull: Dictionary) -> String:
 	for key in pull:
 		total += pull[key]
 	var roll = rng.randf()*total
+	chances = {}
+	for key in pull:
+		chances[key] = pull[key]/total
 	for key in pull:
 		roll -= pull[key]
 		if roll<=0:
+			last_choice = key
 			return key
+	last_choice = "wander"
 	return "wander"
 
 # Memória curta: o que acabou de fazer perde a graça por um tempo.

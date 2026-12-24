@@ -37,10 +37,15 @@ var touches: Dictionary = {}
 var press_at := Vector2.ZERO
 var dragging := false
 var pinch: float = 0.0
-var turn: int = 0
 var gallery_margin: MarginContainer
 var habitat_margin: MarginContainer
 var hint_left: float = 0.0
+var opening: String = ""
+var diary: Button = null
+var curtain: ColorRect
+var curtain_picture: TextureRect
+var curtain_label: Label
+var curtain_bar: ProgressBar
 # Qualidade gráfica: baixa sozinha se o aparelho não acompanhar.
 var quality: int = 0
 var slow: float = 0.0
@@ -67,25 +72,10 @@ func _ready() -> void:
 		views[id] = view
 	build_gallery()
 	build_habitat()
+	build_curtain()
 	set_quality(0)
 	habitat.hide()
 	fit()
-	# Um mundo por quadro, para a galeria aparecer na hora.
-	for id in ORDER:
-		cards[id].name.text = "Acordando..."
-		await get_tree().process_frame
-		await get_tree().process_frame
-		var world = World.new()
-		views[id].add_child(world)
-		world.setup(id,collection.pets[id])
-		world.showcase()
-		world.happened.connect(func(text): on_happened(id,text))
-		world.changed.connect(func(): persist(); refresh())
-		# Só o mundo aberto faz barulho.
-		world.sound.connect(func(what,pitch): if id==open_id: sounds.play(what,pitch))
-		world.voice.connect(func(feeling): if id==open_id: sounds.speak(id,feeling))
-		worlds[id] = world
-		cards[id].name.text = collection.pets[id].pet_name
 	var timer = Timer.new()
 	timer.wait_time = 25
 	timer.timeout.connect(func(): collection.tick(); persist(); refresh())
@@ -200,7 +190,8 @@ func make_card(id: String) -> Control:
 	card.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	var picture = TextureRect.new()
-	picture.texture = views[id].get_texture()
+	# Foto parada: o mundo só acorda quando você entra.
+	picture.texture = load("res://cards/"+id+".png")
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -243,9 +234,10 @@ func make_card(id: String) -> Control:
 func show_gallery() -> void:
 	commit_name()
 	disarm()
-	if open_id != "":
-		worlds[open_id].showcase()
 	open_id = ""
+	if diary:
+		diary.queue_free()
+		diary = null
 	habitat.hide()
 	gallery.show()
 	fit()
@@ -292,6 +284,10 @@ func build_habitat() -> void:
 	var badge = PanelContainer.new()
 	badge.add_theme_stylebox_override("panel",box(Color(1,1,1,0.88),26,8))
 	top.add_child(badge)
+	badge.mouse_filter = Control.MOUSE_FILTER_STOP
+	badge.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.pressed:
+			show_diary())
 	var badge_row = HBoxContainer.new()
 	badge_row.add_theme_constant_override("separation",0)
 	badge.add_child(badge_row)
@@ -334,6 +330,67 @@ func build_habitat() -> void:
 	add_tool(row,"sleep","Dormir","sleep",Color("#e3e0f6"))
 	add_tool(row,"weather","Dia","day",Color("#e2eef7"))
 
+const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
+const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você"}
+
+# O diário: como nasceu, como é, como está, e o que causou cada mudança.
+func show_diary() -> void:
+	sounds.play("tap")
+	var pet = worlds[open_id].state
+	var mind = worlds[open_id].mind
+	if diary:
+		diary.queue_free()
+	diary = Button.new()
+	diary.flat = true
+	diary.focus_mode = Control.FOCUS_NONE
+	diary.pressed.connect(func(): diary.queue_free(); diary = null)
+	full_child(diary)
+	var veil = ColorRect.new()
+	veil.color = Color(0.2,0.18,0.32,0.45)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	diary.add_child(full(veil))
+	var middle = CenterContainer.new()
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	diary.add_child(full(middle))
+	var sheet = PanelContainer.new()
+	sheet.custom_minimum_size.x = 420
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.add_theme_stylebox_override("panel",box(CREAM,26,20))
+	middle.add_child(sheet)
+	var page = VBoxContainer.new()
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_theme_constant_override("separation",8)
+	sheet.add_child(page)
+	page.add_child(label("Diário de "+pet.pet_name,22,INK))
+	for key in TRAIT_NAMES:
+		page.add_child(label("%s: nasceu %d, hoje %d" % [TRAIT_NAMES[key],roundi(pet.BORN[open_id][key]*100),roundi(pet.nature[key]*100)],15,INK))
+		var bar = ProgressBar.new()
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.show_percentage = false
+		bar.max_value = 1.0
+		bar.step = 0.001
+		bar.value = pet.now_feels(key)
+		bar.custom_minimum_size.y = 9
+		bar.add_theme_stylebox_override("background",box(Color("#e4deea"),4,0))
+		bar.add_theme_stylebox_override("fill",box(Color("#b07fd0"),4,0))
+		page.add_child(bar)
+	page.add_child(label("A barra mostra como está agora, com o humor.",13,Color("#7d7690")))
+	page.add_child(label("O que mais marcou",18,INK))
+	var reasons = pet.diary.keys()
+	reasons.sort_custom(func(a,b): return absf(pet.diary[a].change)>absf(pet.diary[b].change))
+	if reasons.is_empty():
+		page.add_child(label("Ainda não viveu nada marcante.",15,INK))
+	for why in reasons.slice(0,6):
+		var entry = pet.diary[why]
+		page.add_child(label("%s, %d vez%s: %s em %s" % [why.left(1).to_upper()+why.substr(1),entry.times,"" if entry.times==1 else "es",("%+.1f" % (entry.change*100)).replace(".",","),TRAIT_NAMES[entry.trait].to_lower()],14,INK))
+	if mind.chances.has(mind.last_choice):
+		var text = label("Última escolha: %s. A chance era de %d%%." % [WISHES[mind.last_choice],roundi(mind.chances[mind.last_choice]*100)],14,INK)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		page.add_child(text)
+	page.add_child(label("Versão "+str(ProjectSettings.get_setting("application/config/version"))+". Toque para fechar.",13,Color("#7d7690")))
+	for item in page.get_children():
+		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 func add_meter(parent: Control, key: String, title: String, col: Color) -> void:
 	var stack = VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -372,17 +429,68 @@ func add_tool(parent: Control, key: String, title: String, shape: String, col: C
 		# Também dá para arrastar do botão direto para o cenário.
 		b.button_up.connect(func(): drag_drop(key))
 
+func build_curtain() -> void:
+	curtain = full_child(ColorRect.new())
+	curtain.color = CREAM
+	var middle = CenterContainer.new()
+	curtain.add_child(middle)
+	full(middle)
+	var column = VBoxContainer.new()
+	column.add_theme_constant_override("separation",16)
+	middle.add_child(column)
+	var frame = Panel.new()
+	frame.custom_minimum_size = Vector2(400,240)
+	frame.add_theme_stylebox_override("panel",box(Color.WHITE,28,0))
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	column.add_child(frame)
+	curtain_picture = TextureRect.new()
+	curtain_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	curtain_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	frame.add_child(curtain_picture)
+	full(curtain_picture)
+	curtain_label = label("",20,INK)
+	curtain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(curtain_label)
+	curtain_bar = ProgressBar.new()
+	curtain_bar.show_percentage = false
+	curtain_bar.max_value = 1.0
+	curtain_bar.custom_minimum_size.y = 10
+	curtain_bar.add_theme_stylebox_override("background",box(Color("#ebe6ef"),5,0))
+	curtain_bar.add_theme_stylebox_override("fill",box(Color("#b07fd0"),5,0))
+	column.add_child(curtain_bar)
+	curtain.hide()
+
 func enter(id: String) -> void:
-	if worlds.size()<ORDER.size():
+	if opening!="" or open_id!="":
 		return
-	open_id = id
 	sounds.play("open")
+	if not worlds.has(id):
+		opening = id
+		curtain_picture.texture = load("res://cards/"+id+".png")
+		curtain_label.text = "Acordando "+collection.pets[id].pet_name+"..."
+		curtain_bar.value = 0.0
+		curtain.show()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var world = World.new()
+		views[id].add_child(world)
+		world.process_mode = Node.PROCESS_MODE_DISABLED
+		await world.setup_slowly(id,collection.pets[id],func(k): curtain_bar.value = k)
+		world.happened.connect(func(text): on_happened(id,text))
+		world.changed.connect(func(): persist(); refresh())
+		# Só o mundo aberto faz barulho.
+		world.sound.connect(func(what,pitch): if id==open_id: sounds.play(what,pitch))
+		world.voice.connect(func(feeling): if id==open_id: sounds.speak(id,feeling))
+		worlds[id] = world
+		opening = ""
+	open_id = id
 	var world = worlds[id]
 	world.immerse()
 	stage.texture = views[id].get_texture()
 	name_edit.text = world.state.pet_name
 	gallery.hide()
 	habitat.show()
+	curtain.hide()
 	show_hint("Toque no chão, nos objetos ou no bichinho")
 	on_happened(id,World.TRAITS[id].title)
 	fit()
@@ -478,6 +586,9 @@ func tap(pos: Vector2) -> void:
 	if armed != "":
 		world.throw_item(armed,spot)
 		disarm()
+	elif world.shoal and not world.shoal.near(spot,0.75).is_empty():
+		world.hunt(world.shoal.near(spot,0.75))
+		hint.text = ""
 	elif not world.playthings.near(spot,0.42).is_empty():
 		world.visit(world.playthings.near(spot,0.42))
 		hint.text = ""
@@ -558,26 +669,21 @@ func _process(delta: float) -> void:
 	hint.modulate.a = clampf(hint_left,0.0,1.0)
 	toast_left = maxf(0,toast_left-delta)
 	toast_box.modulate.a = move_toward(toast_box.modulate.a,1.0 if toast_left>0 else 0.0,delta*4.0)
-	# Na galeria, um mundo é redesenhado por quadro: tudo vivo sem pesar.
-	if open_id=="":
-		turn = (turn+1)%ORDER.size()
-		views[ORDER[turn]].render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func fit() -> void:
 	var scale_now = clampf(float(get_window().size.x)/maxf(get_viewport_rect().size.x,1.0),1.0,2.0)
 	var room = get_viewport_rect().size
 	for id in views:
 		if not worlds.has(id):
-			views[id].size = Vector2i(Vector2(room.x-38,212)*scale_now)
+			views[id].render_target_update_mode = SubViewport.UPDATE_DISABLED
 		elif id==open_id:
 			views[id].size = Vector2i(room*scale_now)
 			views[id].render_target_update_mode = SubViewport.UPDATE_ALWAYS
 			worlds[id].process_mode = Node.PROCESS_MODE_INHERIT
 		else:
-			views[id].size = Vector2i(Vector2(room.x-38,212)*scale_now)
-			views[id].render_target_update_mode = SubViewport.UPDATE_ONCE
-			# Com um habitat aberto, os outros esperam para poupar bateria.
-			worlds[id].process_mode = Node.PROCESS_MODE_INHERIT if open_id=="" else Node.PROCESS_MODE_DISABLED
+			views[id].render_target_update_mode = SubViewport.UPDATE_DISABLED
+			# Fechado, o mundo dorme e não gasta nada.
+			worlds[id].process_mode = Node.PROCESS_MODE_DISABLED
 	if not OS.has_feature("mobile"):
 		return
 	# Afasta a interface do furo da câmera e da barra de gestos.

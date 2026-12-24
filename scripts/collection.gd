@@ -13,6 +13,7 @@ func reset() -> void:
 	for id in State.SPECIES:
 		var pet = State.new()
 		pet.species = id
+		pet.nature = State.BORN[id].duplicate()
 		pet.rename("")
 		pets[id] = pet
 
