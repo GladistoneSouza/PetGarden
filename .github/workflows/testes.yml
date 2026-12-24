@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GODOT: "4.8"
+  VERSAO: "4.8"
 
 jobs:
   testes:
@@ -27,19 +27,19 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/godot-editor
-          key: godot-${{ env.GODOT }}-editor
+          key: godot-${{ env.VERSAO }}-editor
 
       - name: Baixar o Godot
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/godot-editor && cd ~/godot-editor
-          base=https://github.com/godotengine/godot/releases/download/$GODOT-stable
-          for f in Godot_v$GODOT-stable_linux.x86_64.zip SHA512-SUMS.txt; do
+          base=https://github.com/godotengine/godot/releases/download/$VERSAO-stable
+          for f in Godot_v$VERSAO-stable_linux.x86_64.zip SHA512-SUMS.txt; do
             curl -fsSL --retry 3 -O "$base/$f"
           done
           sha512sum --ignore-missing --strict -c SHA512-SUMS.txt
-          unzip -q Godot_v$GODOT-stable_linux.x86_64.zip
-          mv Godot_v$GODOT-stable_linux.x86_64 godot
+          unzip -q Godot_v$VERSAO-stable_linux.x86_64.zip
+          mv Godot_v$VERSAO-stable_linux.x86_64 godot
           rm -f *.zip
 
       - name: Importar
