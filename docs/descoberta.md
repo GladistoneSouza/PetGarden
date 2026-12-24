@@ -29,9 +29,21 @@ Nenhuma linha diz ao Brasa que acender algo resolve o frio.
 
 Nos últimos 10 minutos, quem aprende ficou melhor nos 8 pares. As sementes (31 a 38) não foram usadas para ajustar nada. Antes dos últimos ajustes, outras 6 sementes novas deram 46% contra 20%.
 
+### De onde vem o ganho (revisão do mesmo dia)
+
+Repeti as mesmas 8 sementes guardando só metade do que ela aprende:
+
+| Guarda | Confortável nos últimos 10 min | Melhor que "esquece" |
+| --- | --- | --- |
+| Coisas e lugares | 49% | 8 de 8 |
+| Só lugares | 44% | 6 de 8 |
+| Só coisas | 34% | 4 de 8 |
+| Nada | 29% | |
+
+**Quase todo o ganho vem de lembrar lugares.** Descobrir que a tocha esquenta acontece de verdade e ela passa a usar, mas sozinho isso não mostrou melhora clara no conforto. Uma explicação possível, ainda não testada: tocha e estátua aquecem pouco e por cerca de um minuto, enquanto a casa e a beira da lava estão sempre quentes.
+
 **Limites:**
 - São 8 pares, uma espécie e uma noite curta. A variação entre vidas é grande: de 18% a 70% para quem aprende.
-- O experimento não separa o que veio de descobrir coisas do que veio de lembrar lugares.
 - A faixa de conforto e a força de cada fonte de calor foram escolhidas por mim. O que surge é o aprendizado, não a física.
 - É associação entre ação e consequência, não raciocínio sobre causas.
 

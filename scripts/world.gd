@@ -11,6 +11,7 @@ signal voice(feeling: String)
 const Invention = preload("res://scripts/invention.gd")
 const Climate = preload("res://scripts/climate.gd")
 const Discovery = preload("res://scripts/discovery.gd")
+const Tracks = preload("res://scripts/tracks.gd")
 const Model = preload("res://scripts/pet_model.gd")
 const Playthings = preload("res://scripts/playthings.gd")
 const Navigation = preload("res://scripts/navigation.gd")
@@ -132,6 +133,8 @@ var last_game: Dictionary = {}
 var game_praise: float = 0.0
 # Calor do mundo, o que a criatura sente na pele e o que ela está reparando.
 var climate := Climate.new()
+var tracks := Tracks.new()
+var ground_mat: ShaderMaterial
 var skin: float = 0.0
 var noticing: Dictionary = {}
 var felt_before: Array = [0.0,0.0]
@@ -233,6 +236,7 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 		build_props(),
 	bake_static,func(): nav.setup(self),build_effects,func():
 		climate.setup(self)
+		tracks.setup(self,ground_mat)
 		skin = climate.at(place)
 		finish()])
 	return steps
@@ -507,6 +511,10 @@ shader_type spatial;
 render_mode specular_disabled;
 uniform float strokes = 1.0;
 uniform float waterline = 0.0;
+uniform highp sampler2D tracks : filter_nearest, repeat_disable;
+uniform highp float track_age = 0.0;
+uniform vec4 tread : source_color = vec4(0.5,0.4,0.3,1.0);
+uniform float trodden = 0.0;
 varying vec3 at;
 varying vec3 up;
 varying vec4 base;
@@ -522,6 +530,12 @@ float noise(vec2 p){
 	vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
 	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
 }
+// O mesmo desconto de tracks.gd: metade a cada unidade de idade.
+float worn(ivec2 i){
+	if (i.x<0||i.y<0||i.x>104||i.y>104) return 0.0;
+	highp vec2 t = texelFetch(tracks,i,0).rg;
+	return t.r*exp2(t.g-track_age);
+}
 void vertex(){ at = VERTEX; up = NORMAL; base = COLOR; }
 void fragment(){
 	vec3 c = pow(base.rgb,vec3(1.45));
@@ -533,7 +547,13 @@ void fragment(){
 	vec2 id = floor(cell);
 	vec2 f = fract(cell)-vec2(0.3+0.4*hash(id),0.5);
 	float dash = (1.0-smoothstep(0.03,0.13,abs(f.x+f.y*0.35)))*(1.0-smoothstep(0.18,0.40,abs(f.y)))*step(0.42,hash(id+3.0));
-	c *= 1.0+dash*mix(-0.22,0.26,hash(id+9.0))*flatness*dry*strokes;
+	vec2 q = at.xz*4.0+52.0;
+	vec2 g = fract(q); g = g*g*(3.0-2.0*g);
+	ivec2 qi = ivec2(floor(q));
+	float path = mix(mix(worn(qi),worn(qi+ivec2(1,0)),g.x),mix(worn(qi+ivec2(0,1)),worn(qi+ivec2(1,1)),g.x),g.y);
+	path = smoothstep(0.08,0.55,path+0.12*(wide-0.5))*flatness*dry*trodden;
+	c *= 1.0+dash*mix(-0.22,0.26,hash(id+9.0))*flatness*dry*strokes*(1.0-path);
+	c = mix(c,pow(tread.rgb,vec3(0.72))*(0.9+0.2*wide)*0.8,path);
 	float band = noise(vec2(at.y*9.0+noise(at.xz*1.7)*2.0,noise(at.xz*2.0)));
 	c *= 1.0+(band-0.5)*0.42*(1.0-flatness);
 	float ripple = pow(1.0-abs(sin(at.x*5.0+noise(at.xz*2.0+TIME*0.4)*5.0)*sin(at.z*5.0-noise(at.xz*2.3-TIME*0.3)*5.0)),5.0);
@@ -557,7 +577,8 @@ func build_ground() -> void:
 			var h = height(p)
 			verts.append(Vector3(p.x,h,p.y))
 			colors.append(ground_color(p,h))
-	grid_mesh(RINGS+1,verts,colors,turf())
+	ground_mat = turf()
+	grid_mesh(RINGS+1,verts,colors,ground_mat)
 
 # Barranco e pedra por baixo da ilha flutuante.
 func build_skirt() -> void:
@@ -2725,6 +2746,9 @@ func move(delta: float) -> void:
 		heading = lerp_angle(heading,atan2(dir.x,dir.y),minf(delta*5.0,1.0))
 		var facing = Vector2(sin(heading),cos(heading))
 		var speed = traits.speed*(1.35 if mode in ["fetch","chase","hunt"] else 1.0)
+		var grounded = not swimming and flying<0.2 and not on_ice(place)
+		if grounded:
+			speed *= 1.0+Tracks.EASIER*tracks.wear(place)
 		if swimming:
 			speed *= 1.7
 		speed *= 1.0+0.5*flying+0.4*soar
@@ -2748,6 +2772,8 @@ func move(delta: float) -> void:
 			next = place
 		place = next if mode=="bed" else keep_out(keep_out(next))
 		gait = 1.0
+		if grounded:
+			tracks.press(place,delta)
 		if stuck>60.0:
 			# Rede de segurança: nunca ficar preso tentando chegar a um lugar.
 			if mode=="bed" or mode=="fetch":
@@ -2776,6 +2802,7 @@ func step(delta: float) -> void:
 	praise = maxf(0.0,praise-delta)
 	game_praise = maxf(0.0,game_praise-delta)
 	climate.step(delta)
+	tracks.step(delta)
 	feel_heat(delta)
 	glance = maxf(0.0,glance-delta)
 	admire = maxf(0.0,admire-delta)
@@ -2866,6 +2893,9 @@ func step(delta: float) -> void:
 	goal += 0.22*flying+soar*(0.95+0.10*sin(clock*2.4))
 	if id=="ember" and (soar>0.02 or flying>0.05):
 		goal = maxf(goal,maxf(footing(place),footing(place+Vector2(sin(heading),cos(heading))*0.55))+0.12)
+	if id=="ember" and not indoors:
+		# Encostado numa ladeira, o corpo largo se apoia nela em vez de entrar na pedra.
+		goal = maxf(goal,footing(place,0.30)-0.12)
 	goal = maxf(goal,climb)
 	climb = -99.0
 	if soar>0.02:
@@ -2970,6 +3000,8 @@ func listen(delta: float, h: float) -> void:
 			elif h<water_level():
 				sound.emit("splash",1.0)
 			else:
+				if not on_ice(place) and not indoors:
+					tracks.leave_paw(place,heading,1.0 if pace%2==0 else -1.0,traits.scale*model.stature())
 				sound.emit(("step_ice" if on_ice(place) else "step_snow") if id=="frost" else "step_stone" if id=="ember" else "step_grass",1.15 if id=="moss" else 1.0)
 	flap_wait -= delta
 	if flying>0.5 and flap_wait<=0.0:

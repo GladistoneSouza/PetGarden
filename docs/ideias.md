@@ -17,7 +17,7 @@ Adiar pode. Esquecer calado, não.
 
 Uma ideia por linha, com código fixo que nunca é reaproveitado. As etiquetas são
 minúsculas e separadas por espaço, para outro programa (Simon, SOMIAA) ler a tabela.
-Conferido no código em 2026-12-23, versão 0.13.0. Só o dono do projeto promove a validado.
+Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promove a validado.
 
 ## Corpo e fases
 
@@ -85,9 +85,9 @@ Conferido no código em 2026-12-23, versão 0.13.0. Só o dono do projeto promov
 | M02 | Uma noite por mundo e modo contemplativo | integrado | mundo noite | |
 | M03 | Árvores que somem suavemente | integrado | mundo camera | |
 | M04 | Vale Congelado da Foxy, com aurora e geleira | testado | mundo foxy | 0.11.0: vale, lago, geleira, pedras rúnicas e aurora; visual aprovado pelo dono em imagens em 2026-12-24, falta ver no celular |
-| M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | parcial | mundo foxy elementos | esculturas de gelo prontas; pegadas e neve que acumula na 0.12.1, nevasca e lago que racha depois |
+| M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | parcial | mundo foxy elementos | esculturas de gelo e pegadas (0.13.1) prontas; faltam neve que acumula no cenário, nevasca e lago que racha |
 | M06 | Lago fundo com câmera que mergulha | adiada | mundo mochi camera | volta depois da Foxy |
-| M07 | Marcas que ficam no mundo | parcial | mundo memoria | jardim, casa e tesouros ficam; marcas no chão, não |
+| M07 | Marcas que ficam no mundo | parcial | mundo memoria | jardim, casa e tesouros ficam; trilhas e pegadas aparecem e o tempo apaga (0.13.1) |
 | M08 | Raízes e plantas crescendo onde descansa | parcial | mundo musgo | flores na cama e cobertor de folhas; raízes não |
 | M09 | Árvore ancestral oca e plataformas altas | adiada | mundo musgo | volta com caminhos em mais de um andar |
 | M10 | Visitas entre mundos | adiada | mundo social | vira parte de P04 |
@@ -123,10 +123,11 @@ Conferido no código em 2026-12-23, versão 0.13.0. Só o dono do projeto promov
 | V12 | Sete dias sem interferência com as quatro juntas | pesquisa | somiaa comportamento coletivo | roda sem tela; medir regiões preferidas, conforto, cooperação e conflito, comparando com um mundo em que ninguém altera nada |
 | V13 | Vida sem LLM: necessidades, percepção, memória, aprendizado simples e acaso com pesos | integrado | comportamento somiaa | já é assim; programar as condições, não os acontecimentos |
 | V14 | Inventar brincadeiras: combinar, avaliar, praticar, variar e aprender com o carinho | testado | comportamento criatividade | 0.12.0; estudo, experimento e limites em `criatividade.md` |
-| V15 | Descobrir um uso novo para um objeto, não só brincar ao lado dele | testado | comportamento criatividade elementos | 0.13.0: descobre para que as coisas servem e usa quando precisa; experimento em `descoberta.md` |
+| V15 | Descobrir um uso novo para um objeto, não só brincar ao lado dele | testado | comportamento criatividade elementos | 0.13.0: descobre e usa; a revisão mostrou que o ganho de conforto vem quase todo de lembrar lugares, veja `descoberta.md` |
 | V16 | Imitar a invenção de outra criatura, com erros: começo de cultura | adiada | comportamento criatividade coletivo | volta com F03 ou M23 |
 | V17 | Umidade e solo fértil, para Musgo e Mochi também terem o que descobrir | próxima | comportamento elementos | mesma mecânica do calor |
 | V18 | Água que congela e derrete, vapor, neve que some perto do fogo | próxima | mundo elementos | consequência visível de M22 |
+| V19 | Seguir o próprio rastro, para as trilhas se reforçarem | adiada | comportamento elementos coletivo | testado na 0.13.1 sem efeito claro e retirado; volta com várias criaturas no mesmo mundo, em M23 |
 
 ## Processo
 

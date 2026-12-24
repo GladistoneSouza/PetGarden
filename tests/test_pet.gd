@@ -208,6 +208,23 @@ func test_world(id: String) -> void:
 		w.visit(o)
 		var ok = until(w,120,func(): return o.stage>before)
 		check(ok,id+" uses "+o.key)
+	# O chão guarda por onde ela passou, e o tempo apaga.
+	w.weather = "day"
+	var trail = w.nav.free_spot(Vector2(-3.0,4.5))
+	for i in range(20):
+		w.tracks.press(trail,0.1)
+	var fresh_wear = w.tracks.wear(trail)
+	w.tracks.step(120.0)
+	var later = w.tracks.wear(trail)
+	check(fresh_wear>0.8 and later<fresh_wear and later>0.5,id+" tracks fade slowly (%.2f to %.2f)" % [fresh_wear,later])
+	w.weather = "rain"
+	w.tracks.step(120.0)
+	check(w.tracks.wear(trail)/later<later/fresh_wear,id+" rain or snow wipes tracks faster")
+	w.weather = "day"
+	if id=="frost":
+		var before_paws = w.tracks.turn
+		w.tracks.leave_paw(trail,0.0,1.0,1.0)
+		check((w.tracks.turn-before_paws+160)%160==2 and w.tracks.paws[before_paws].p.distance_to(w.on_ground(trail,0.0))<0.5,"Foxy leaves paw prints in the snow")
 	# O calor é de verdade: soprar fogo ou gelo muda o lugar, e a criatura descobre.
 	if id in ["ember","frost"]:
 		var kind = "torch" if id=="ember" else "iceblock"

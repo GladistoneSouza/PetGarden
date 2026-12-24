@@ -3,6 +3,7 @@ extends SceneTree
 #   godot --headless --path . --script res://ferramentas/calor.gd -- ember 1 aprende
 #   godot --headless --path . --script res://ferramentas/calor.gd -- ember 1 esquece
 # Uma noite inteira. "esquece" é o controle: sente frio igual, mas nunca guarda o que descobriu.
+# "so_coisas" e "so_lugares" guardam só metade, para saber de onde vem o ganho.
 const World = preload("res://scripts/world.gd")
 const State = preload("res://scripts/pet_state.gd")
 const Discovery = preload("res://scripts/discovery.gd")
@@ -28,8 +29,9 @@ func run() -> void:
 	for i in range(20*60*10):
 		w.step(0.1)
 		s.energy = 90
-		if a[2]=="esquece":
+		if a[2] in ["esquece","so_lugares"]:
 			s.effects.clear()
+		if a[2] in ["esquece","so_coisas"]:
 			s.places.clear()
 		if first<0.0 and not Discovery.sayings(s).is_empty():
 			first = i*0.1/60.0

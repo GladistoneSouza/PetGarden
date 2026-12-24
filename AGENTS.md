@@ -1,7 +1,7 @@
 # Para quem for continuar o Pet Garden
 
 Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e planos),
-`docs/ideias.md` (toda ideia recebida, com estado), `docs/criatividade.md` e `docs/descoberta.md` (estudos e experimentos).
+`docs/ideias.md` (toda ideia recebida, com estado), `docs/criatividade.md`, `docs/descoberta.md` e `docs/rastros.md` (estudos e experimentos, com o que falhou).
 
 ## Combinados com o dono
 

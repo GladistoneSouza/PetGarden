@@ -1,4 +1,4 @@
-# Pet Garden — v0.13.0
+# Pet Garden — v0.13.1
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -58,6 +58,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 - `scripts/navigation.gd`: **navegação**, encontra caminhos (A*) e evita obstáculos.
 - `scripts/behavior.gd`: **comportamento**, decide o que fazer: descansar, cuidar, brincar, explorar ou passear.
 - `scripts/climate.gd`: **calor**, a primeira lei comum aos mundos. `scripts/discovery.gd`: **descoberta**, a criatura aprende o que esquenta ou esfria e usa. Experimento em [docs/descoberta.md](docs/descoberta.md).
+- `scripts/tracks.gd`: **rastros**, pegadas e trilhas que o tempo e a neve apagam. Estudo em [docs/rastros.md](docs/rastros.md).
 - `scripts/invention.gd`: **criatividade**, inventa brincadeiras, avalia, pratica e aprende com o carinho. Estudo e experimento em [docs/criatividade.md](docs/criatividade.md).
 - `scripts/playthings.gd`: **interação**, os objetos vivos. `KINDS` diz a capacidade que cada objeto aceita; `CAN` diz as capacidades de cada criatura; `LAYOUT` diz onde ficam.
 - `scripts/shoal.gd`: os peixinhos. `scripts/forest.gd`: as árvores que nascem, crescem, envelhecem, secam e renascem.
