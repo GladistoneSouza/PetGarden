@@ -24,10 +24,10 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 			return true
 	return false
 
-const PARTS = ["base","spore","ember","moss","app"]
+const PARTS = ["base","spore","ember","moss","frost","app"]
 
 func run() -> void:
-	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, app), só elas:
+	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, frost, app), só elas:
 	# assim tests/rodar.sh roda uma parte por processo.
 	var parts = OS.get_cmdline_user_args()
 	if parts.is_empty():
@@ -121,6 +121,13 @@ func test_collection() -> void:
 	check(c.save(path),"collection saved")
 	var d = Collection.new()
 	check(d.load_save(path) and d.snapshot()==c.snapshot(),"collection round trip keeps pets separate")
+	# Save da 0.10.x, sem a Foxy: os três ficam como estavam e ela nasce filhote.
+	var before = c.snapshot()
+	before.pets.erase("frost")
+	before.pets.ember.age = 400.0
+	var after = Collection.new()
+	check(after.restore(JSON.parse_string(JSON.stringify(before))) and after.pets.ember.bond==9 and after.pets.ember.life_phase()==1 and after.pets.moss.pet_name=="Broto","old saves keep their creatures when Foxy arrives")
+	check(after.pets.frost.pet_name=="Foxy" and after.pets.frost.life_phase()==0 and after.pets.frost.age==0.0,"Foxy arrives as a cub in old saves")
 	var old = Collection.new()
 	check(old.restore({"version":1,"species":"spore","name":"Pipoca","fullness":55,"happiness":66,"energy":77,"bond":12,"sleeping":false}),"0.2 save accepted")
 	check(old.pets.spore.pet_name=="Pipoca" and old.pets.spore.bond==12 and old.pets.ember.bond==0,"0.2 progress goes to its own species")
@@ -164,6 +171,8 @@ func test_world(id: String) -> void:
 		test_forest(w)
 	if id=="spore":
 		test_fish(w,s)
+	if id=="frost":
+		test_snow(w,s)
 	var lost = []
 	for o in w.playthings.list:
 		w.visit(o)
@@ -202,6 +211,8 @@ func test_world(id: String) -> void:
 	var fish = 0
 	var perched = false
 	var visited = {}
+	var slips = 0
+	var on_lake = 0
 	var homes = 0
 	var births = w.forest.born if w.forest else 0
 	var pierced = 0
@@ -213,6 +224,8 @@ func test_world(id: String) -> void:
 		flew = flew or w.soar>0.9
 		dived = dived or w.diving>0
 		homes += int(w.indoors)
+		slips += int(w.slip>1.05)
+		on_lake += int(w.on_ice(w.place))
 		perched = perched or w.roar_left>0.0
 		if i%20==0:
 			visited[Vector2i(floori(w.place.x/3.0),floori(w.place.y/3.0))] = true
@@ -268,6 +281,9 @@ func test_world(id: String) -> void:
 	check(w.home.treasures()>0,id+" brings treasures home")
 	if id=="spore":
 		check(swam and dived and fish>0,"Mochi swims, dives and hunts on its own")
+	if id=="frost":
+		check(on_lake>0 and slips>0,"Foxy walks on the ice and slips now and then (%d)" % slips)
+		check(not swam,"Foxy never swims: the lake is solid")
 	if id=="ember":
 		check(flew and perched,"dragon flies and roars from the heights")
 		check(buried==0,"dragon never enters the rock (%d, %s)" % [buried,tight])
@@ -362,6 +378,62 @@ func test_forest(w: Node) -> void:
 	w.visit(o)
 	check(until(w,120,func(): return o.phase!=w.forest.DRY),"Musgo returns a dry tree to the earth")
 
+func test_snow(w: Node, s: RefCounted) -> void:
+	# O gelo é liso e no mesmo nível em todo o lago, e nada fica em cima dele.
+	var flat_ice = true
+	var clear = true
+	for x in range(-40,41):
+		for y in range(-40,41):
+			var p = Vector2(x,y)*0.2
+			if w.ice_in(p)>0.25 and w.inside(p,0.85):
+				flat_ice = flat_ice and absf(w.height(p)-w.ICE)<0.03
+				clear = clear and (w.nav.open_at(p) or w.ice_in(p)<0.9)
+	check(flat_ice,"the frozen lake is level")
+	check(clear,"nothing blocks the middle of the ice")
+	# Atravessa o lago deslizando, sempre sobre o gelo depois do embalo.
+	for o in w.playthings.list:
+		if o.kind=="rink":
+			w.mode = "idle"
+			w.wait = 999
+			w.visit(o)
+			check(until(w,60,func(): return w.mode=="perform"),"Foxy reaches "+o.key)
+			var from = w.place
+			var solid = true
+			until(w,5,func():
+				solid = solid and w.ice_in(w.place)>-0.35
+				return w.mode!="perform")
+			check(solid and from.distance_to(w.place)>4.0 and not w.nav.blocked(w.place),"Foxy slides across the lake from "+o.key)
+	# Neve cai, junta no pelo, e ela sacode.
+	w.mode = "idle"
+	w.wait = 999
+	w.weather = "rain"
+	w.snowy = 0.0
+	until(w,30,func(): return false)
+	check(w.snowy>=1.0,"snow gathers on the fur")
+	w.wait = 0.0
+	w.step(0.05)
+	check(w.snowy<0.1 and w.model.trick=="shake","Foxy shakes the snow off")
+	w.weather = "day"
+	# Dormindo, a cauda sai de trás e chega à frente do corpo.
+	for phase in [0,1]:
+		w.model.build("frost",phase,1.0)
+		var tips = []
+		for asleep in [false,true]:
+			w.model.sleeping = asleep
+			for i in range(80):
+				w.model._process(0.05)
+			var tip = -9.0
+			for item in w.model.tail.find_children("*","MeshInstance3D",true,false):
+				if item.mesh is ArrayMesh:
+					var to_body = w.model.tail.get_parent().global_transform.affine_inverse()*item.global_transform
+					for v in item.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+						tip = maxf(tip,(to_body*v).z)
+			tips.append(tip)
+		# Zero é o meio do corpo: a ponta tem de passar dele, vindo de trás.
+		check(tips[0]<0.0 and tips[1]>0.1,"Foxy curls its tail around the body in phase %d (%.2f to %.2f)" % [phase,tips[0],tips[1]])
+		w.model.sleeping = false
+	w.grow_model()
+
 func test_fish(w: Node, s: RefCounted) -> void:
 	var wet = true
 	for i in range(1200):
@@ -385,11 +457,11 @@ func test_app() -> void:
 	await process_frame
 	# Todo som pedido no código precisa existir.
 	var missing = []
-	for id in ["spore","ember","moss"]:
+	for id in ["spore","ember","moss","frost"]:
 		for feeling in ["happy","happy2","excited","curious","ask","yawn","hum","grumble","snore"]:
 			if app.sounds.stream(id+"_"+feeling)==null:
 				missing.append(id+"_"+feeling)
-	for what in ["step_grass1","step_grass3","step_stone2","splash3","swim","plunge","bubbles","flap","fire","shake","boing","dig","grow","puff","bell","crack","sparkle","party","munch","kick","throw","tap","open","ember_sneeze"]:
+	for what in ["step_grass1","step_grass3","step_stone2","splash3","swim","plunge","bubbles","flap","fire","shake","boing","dig","grow","puff","bell","crack","sparkle","party","munch","kick","throw","tap","open","ember_sneeze","step_snow1","step_snow3","step_ice2","slide_ice","freeze"]:
 		if app.sounds.stream(what)==null:
 			missing.append(what)
 	check(missing.is_empty(),"every sound exists "+str(missing))

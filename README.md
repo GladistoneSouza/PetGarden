@@ -1,4 +1,4 @@
-# Pet Garden — v0.10.2
+# Pet Garden — v0.11.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -19,6 +19,7 @@ Cada push roda os testes, gera dois APKs pelo Gradle (`celular`, arm64, e `pc-wa
 | Mochi | Lagoa dos Cogumelos | nada no lago e no rio, mergulha, caça peixinhos, espalha esporos, abre conchas, liga o chafariz, pula em cogumelos, cava tesouros |
 | Brasa | Montanha das Brasas | voa, pousa nas montanhas e ruge, atravessa arcos, sopra fogo em estátuas e tochas, esquenta a fonte termal, abre geodos, toca o sino, cava |
 | Musgo | Floresta Ancestral | cuida da floresta viva, de flores, horta e trepadeira, pula nas folhas, dança no toco, toca o sino |
+| Foxy | Vale Congelado | desliza no lago congelado (às vezes escorrega), caça de focinho nos montes de neve, cava tesouros, toca os cristais, esculpe blocos de gelo com o sopro, sacode a neve do pelo |
 
 Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 
@@ -39,7 +40,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 | Água | Mochi | pronta |
 | Fogo | Brasa | pronta |
 | Natureza | Musgo | pronta |
-| Gelo e neve | Foxy, raposa dracônica do Vale Congelado | corpo pronto (filhote e adolescente), mundo a seguir |
+| Gelo e neve | Foxy, raposa dracônica do Vale Congelado | pronta |
 | Trovão | Faísca | nome reservado |
 
 ## Controles
@@ -130,4 +131,4 @@ Plantas e cogumelos crescidos murcham depois de alguns minutos com o mundo abert
 tests/rodar.sh
 ```
 
-Roda cinco partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura. Resultado em `tests/results.txt`.
+Roda seis partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura. Resultado em `tests/results.txt`.

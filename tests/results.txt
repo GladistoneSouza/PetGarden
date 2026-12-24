@@ -20,6 +20,8 @@ PASS: nature and diary are saved
 PASS: broken diary handled
 PASS: collection saved
 PASS: collection round trip keeps pets separate
+PASS: old saves keep their creatures when Foxy arrives
+PASS: Foxy arrives as a cub in old saves
 PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
@@ -28,11 +30,11 @@ INFO: ember horns, cub 0.519, new teenager 0.520
 PASS: ember horns do not shrink when the cub becomes a teenager
 INFO: moss horns, cub 0.454, new teenager 0.483
 PASS: moss horns do not shrink when the cub becomes a teenager
-CHECKS: 25; FAILURES: 0
+CHECKS: 27; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 1321 ms
+INFO: spore world built in 3887 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -91,7 +93,7 @@ CHECKS: 49; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 1342 ms
+INFO: ember world built in 3623 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -154,7 +156,7 @@ CHECKS: 53; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 1066 ms
+INFO: moss world built in 3807 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -215,6 +217,72 @@ PASS: moss rolls over after lots of petting
 PASS: moss naps when tired
 PASS: moss wakes from a nap by itself
 CHECKS: 54; FAILURES: 0
+== frost
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INFO: frost world built in 2819 ms
+PASS: frost walks where it is called
+PASS: frost fetches and eats food
+PASS: frost chases the ball
+PASS: frost uses rink0
+PASS: frost uses rink1
+PASS: frost uses drift2
+PASS: frost uses drift3
+PASS: frost uses drift4
+PASS: frost uses drift5
+PASS: frost uses drift6
+PASS: frost uses dune7
+PASS: frost uses dune8
+PASS: frost uses dune9
+PASS: frost uses dune10
+PASS: frost uses chime11
+PASS: frost uses chime12
+PASS: frost uses chime13
+PASS: frost uses chime14
+PASS: frost uses iceblock15
+PASS: frost uses iceblock16
+PASS: frost uses iceblock17
+PASS: frost walks into its home
+PASS: frost is visible inside, on the floor
+PASS: frost leaves through the door
+PASS: the frozen lake is level
+PASS: nothing blocks the middle of the ice
+PASS: Foxy reaches rink0
+PASS: Foxy slides across the lake from rink0
+PASS: Foxy reaches rink1
+PASS: Foxy slides across the lake from rink1
+PASS: snow gathers on the fur
+PASS: Foxy shakes the snow off
+PASS: Foxy curls its tail around the body in phase 0 (-0.24 to 0.16)
+PASS: Foxy curls its tail around the body in phase 1 (-0.20 to 1.07)
+PASS: frost can reach everything in its world []
+PASS: frost learns from praise
+PASS: frost goes to bed
+PASS: frost is not disturbed asleep
+PASS: frost sleeps at night
+PASS: frost wakes up
+INFO: frost idle 11% of the time, 29 different moments in 10 min
+INFO: sounds in 10 min frost { "step_ice": 324, "slide_ice": 10, "sparkle": 14, "voz happy": 10, "voz hum": 9, "step_snow": 890, "voz excited": 13, "voz curious": 8, "freeze": 1, "puff": 1, "bell": 14, "dig": 9, "shake": 1 }
+PASS: frost makes many sounds
+PASS: frost keeps busy
+PASS: frost never walks through scenery (0, )
+PASS: frost stays on its island for 30 minutes 
+PASS: frost explores and plays on its own
+PASS: frost never gets stuck (longest trip 21.1s, walk de (8.329567, 6.144976) para (8.400001, 6.2))
+INFO: frost visited 35 areas of 3 m in 30 min; nature { "curious": 0.65644410391286, "brave": 0.5, "social": 0.472, "playful": 0.61081820878551 }
+PASS: frost explores most of the island on its own
+INFO: frost drift 0.006, mood { "curious": 0.07342203786719, "brave": 0.0, "social": 0.00030339336246, "playful": 0.08523442196848 }
+PASS: frost keeps its identity after 30 minutes (0.006)
+INFO: frost indoors 10% of the time, 7 treasures, home stage 0
+PASS: frost uses its home without living there
+PASS: frost brings treasures home
+PASS: Foxy walks on the ice and slips now and then (30)
+PASS: Foxy never swims: the lake is solid
+PASS: frost asks for food when hungry
+PASS: frost rolls over after lots of petting
+PASS: frost naps when tired
+PASS: frost wakes from a nap by itself
+CHECKS: 56; FAILURES: 0
 == app
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
@@ -253,8 +321,8 @@ PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
 CHECKS: 34; FAILURES: 0
-WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
-ERROR: 6 resources still in use at exit (run with --verbose for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
-TOTAL: 215; tudo passou
+TOTAL: 273; tudo passou

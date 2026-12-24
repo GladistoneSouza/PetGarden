@@ -1,6 +1,7 @@
 """Todos os sons do jogo, sintetizados do zero (numpy + ffmpeg). Nada de terceiros.
 
-Uso: python3 sculpt/sounds.py sounds/
+Uso: python3 sculpt/sounds.py sounds/ [começo dos nomes...]
+Sem nomes, grava tudo; "frost" grava só o que tem frost no nome.
 Os ambientes e músicas são circulares: o fim emenda no começo sem estalo.
 """
 import subprocess, sys
@@ -49,22 +50,23 @@ def join(*xs, gap=.03):
 
 S = {}
 # ------------------------------------------------------------ vozes
+def speaker(who, K, b, q=1.0):
+    v = lambda pts, d, **k: voice([(t, b*m) for t, m in pts], d, **{**K, **k})
+    S[who+'_happy'] = join(v([(0, .95), (.4, 1.45), (1, 1.25)], .20*q), v([(0, 1.2), (.5, 1.75), (1, 1.5)], .28*q))
+    S[who+'_happy2'] = v([(0, 1.0), (.25, 1.5), (.5, 1.25), (.75, 1.7), (1, 1.4)], .46*q)
+    S[who+'_excited'] = join(v([(0, 1.2), (1, 1.7)], .11*q), v([(0, 1.3), (1, 1.9)], .11*q), v([(0, 1.5), (.4, 2.1), (1, 1.8)], .24*q), gap=.035)
+    S[who+'_curious'] = v([(0, 1.0), (.45, .95), (1, 1.65)], .36*q)
+    S[who+'_ask'] = join(v([(0, 1.25), (.3, 1.4), (1, .95)], .42*q), v([(0, 1.1), (.4, 1.3), (1, 1.05)], .34*q), gap=.10)
+    S[who+'_yawn'] = v([(0, .9), (.35, 1.35), (1, .55)], .95*q, breath=.12, a=.12, r=.35)
+    S[who+'_hum'] = join(v([(0, 1.0), (1, 1.0)], .17*q), v([(0, 1.26), (1, 1.26)], .17*q), v([(0, 1.5), (1, 1.5)], .30*q), gap=.05)
+    S[who+'_grumble'] = v([(0, .9), (.5, .72), (1, .62)], .42*q)
+    S[who+'_snore'] = join(voice([(0, b*.36), (1, b*.42)], .75, **{**K, 'breath': .5, 'a': .25, 'r': .3}), voice([(0, b*.50), (1, b*.34)], .8, **{**K, 'breath': .35, 'a': .2, 'r': .45}), gap=.35)
 def voices():
     M = dict(formants=[((350, 620, 420), 210, 1.), ((1100, 1500, 1200), 320, .35)], tilt=1.25, breath=.012)       # Mochi: redonda, "mruu"
     E = dict(formants=[((500, 900, 600), 260, 1.), ((1700, 2300, 1700), 480, .55)], tilt=.95, breath=.03, rasp=.32, vib=(11, .02))  # Faísca: rouquinha
     G = dict(formants=[((420, 560, 460), 160, 1.), ((900, 1000, 900), 260, .15)], tilt=1.7, breath=.05, vib=(5, .018), a=.05, r=.14)  # Musgo: flauta de madeira
     for who, K, b in (('spore', M, 520.), ('ember', E, 400.), ('moss', G, 610.)):
-        v = lambda pts, d, **k: voice([(t, b*m) for t, m in pts], d, **{**K, **k})
-        q = 1.0 if who != 'moss' else 1.35
-        S[who+'_happy'] = join(v([(0, .95), (.4, 1.45), (1, 1.25)], .20*q), v([(0, 1.2), (.5, 1.75), (1, 1.5)], .28*q))
-        S[who+'_happy2'] = v([(0, 1.0), (.25, 1.5), (.5, 1.25), (.75, 1.7), (1, 1.4)], .46*q)
-        S[who+'_excited'] = join(v([(0, 1.2), (1, 1.7)], .11*q), v([(0, 1.3), (1, 1.9)], .11*q), v([(0, 1.5), (.4, 2.1), (1, 1.8)], .24*q), gap=.035)
-        S[who+'_curious'] = v([(0, 1.0), (.45, .95), (1, 1.65)], .36*q)
-        S[who+'_ask'] = join(v([(0, 1.25), (.3, 1.4), (1, .95)], .42*q), v([(0, 1.1), (.4, 1.3), (1, 1.05)], .34*q), gap=.10)
-        S[who+'_yawn'] = v([(0, .9), (.35, 1.35), (1, .55)], .95*q, breath=.12, a=.12, r=.35)
-        S[who+'_hum'] = join(v([(0, 1.0), (1, 1.0)], .17*q), v([(0, 1.26), (1, 1.26)], .17*q), v([(0, 1.5), (1, 1.5)], .30*q), gap=.05)
-        S[who+'_grumble'] = v([(0, .9), (.5, .72), (1, .62)], .42*q)
-        S[who+'_snore'] = join(voice([(0, b*.36), (1, b*.42)], .75, **{**K, 'breath': .5, 'a': .25, 'r': .3}), voice([(0, b*.50), (1, b*.34)], .8, **{**K, 'breath': .35, 'a': .2, 'r': .45}), gap=.35)
+        speaker(who, K, b, 1.0 if who != 'moss' else 1.35)
     S['ember_sneeze'] = join(voice([(0, 380), (1, 760)], .34, **{**E, 'breath': .15}), band(int(.22*SR), 700, 6000, -.3, 9)*np.exp(-T(.22)*16)*.5*3, gap=.06)
 
 # ------------------------------------------------------------ efeitos
@@ -146,6 +148,7 @@ def ambients():
 
 # ------------------------------------------------------------ musiquinhas
 def music():
+    global piece
     def piece(name, bpm, root, scale, chords, seed, tone, dens):
         r = np.random.RandomState(seed); beat = 60/bpm; bars = 16; n = int(bars*4*beat*SR); x = np.zeros(n); hz = lambda m: root*2**(m/12)
         motif = [r.randint(0, len(scale)) for _ in range(8)]
@@ -167,9 +170,29 @@ def music():
     piece('music_ember', 84, 440.0, mnr, [(0, 3, 7), (-4, 0, 3), (3, 7, 10), (-2, 2, 5)], 9, lambda f: pluck(f, 1.2), (.9, .5, .7, .45))
     piece('music_moss', 62, 392.0, maj, [(0, 4, 7), (5, 9, 12), (-3, 0, 4), (2, 5, 9)], 14, lambda f: pluck(f, 2.0), (.8, .25, .5, .2))
 
-voices(); effects(); ambients(); music()
+# ------------------------------------------------------------ Vale Congelado
+# Vem por último e só usa ruído com semente própria: não muda os sons dos outros mundos.
+def frost():
+    speaker('frost', dict(formants=[((560, 860, 640), 230, 1.), ((1500, 2100, 1650), 380, .45)], tilt=1.2, breath=.05, vib=(7, .014)), 690.)   # Foxy: fina e arejada
+    for i in range(3):
+        n = int(.17*SR); t = T(.17); x = band(n, 700, 4200, -.3, 120+i)*(np.exp(-t*34)+.7*np.exp(-np.abs(t-.075)*60))
+        S[f'step_snow{i+1}'] = x*env(n, .010, .05)                                                   # neve que range
+        t = T(.12); S[f'step_ice{i+1}'] = .5*band(len(t), 2200, 8000, 0, 130+i)*np.exp(-t*95)+np.sin(2*np.pi*(1250+170*i)*t)*np.exp(-t*60)*.5
+    d = 1.7; t = T(d); S['slide_ice'] = (band(len(t), 1100, 5200, -.5, 140)*.6+.35*np.sin(2*np.pi*np.cumsum(620+520*(t/d)+30*np.sin(2*np.pi*7*t))/SR))*env(len(t), .18, .9)
+    x = np.zeros(int(1.7*SR)); r = np.random.RandomState(141)
+    for k in range(26): put(x, bell(1500+r.uniform(0, 2600), .35, .6)*.16*(.3+k/26), .05+.9*(k/26)**.8)
+    put(x, band(int(1.0*SR), 1500, 7000, -.3, 142)*env(int(1.0*SR), .3, .6)*.22, 0); x[-4000:] *= np.linspace(1, 0, 4000); S['freeze'] = x
+    n = int(24*SR); x = band(n, 200, 900, -.6, 143)*slow(n, 6, 144, .2, .9)*.6+band(n, 1100, 2100, -.4, 145)*slow(n, 4.5, 146, .0, .35)*.45
+    for _ in range(16): put(x, bell(r.uniform(1500, 3400), .9, .4)*r.uniform(.05, .22), r.rand()*24)
+    for _ in range(12): put(x, band(int(.03*SR), 900, 6000, 0, 147+_)*np.exp(-T(.03)*150)*r.uniform(.2, .7), r.rand()*24)
+    S['amb_frost'] = x
+    S['amb_snow'] = band(n, 180, 800, -.6, 170)*slow(n, 7, 171, .5, 1.)*.8+band(n, 1500, 5000, -.8, 172)*slow(n, 5, 173, .1, .4)*.35
+    piece('music_frost', 66, 466.16, [0, 2, 4, 7, 9], [(-3, 0, 4), (5, 9, 12), (0, 4, 7), (-5, -1, 2)], 23, lambda f: bell(f, 2.2, .8), (.75, .25, .55, .30))
+
+voices(); effects(); ambients(); music(); frost()
 out = sys.argv[1]
 for k, x in S.items():
+    if len(sys.argv) > 2 and not any(w in k for w in sys.argv[2:]): continue
     loop = k.startswith(('amb_', 'music_'))
     x = x-np.mean(x)
     if loop: x = np.tanh(x/np.sqrt(np.mean(x**2))*.11*1.2)/1.2

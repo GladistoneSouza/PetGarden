@@ -834,9 +834,67 @@ def moradas():
     b.groove(lambda P: .012*smooth(.86, 1.0, np.cos(P[:, 1]*24)))
     part('bamboo', b, (-.75, -.1, -.75), (.75, 2.45, .75), .030)
 
+def prism(o, ax, h, w, sides=6):
+    """Coluna de gelo facetada, com ponta."""
+    o, ax = V(*o), unit(V(*ax)); u = unit(np.cross(ax, V(.3, .1, 1))); v = np.cross(ax, u)
+    ang = [i*2*np.pi/sides for i in range(sides)]
+    def f(P):
+        q = P-o; y = q@ax; a, b = q@u, q@v; m = np.maximum.reduce([a*np.cos(t)+b*np.sin(t) for t in ang])
+        return np.maximum.reduce([m-w*(1-.25*np.clip(y/h, 0, 1)), (y-h)*.72+m*.69, -y-.3])
+    return f
+
+def vale():
+    """Vale Congelado: a casa na geleira, o pinheiro nevado e o arbusto de inverno."""
+    snow, ice, deep, bright = '#f2f7ff', '#a8d2f0', '#4c86c8', '#d8f1ff'
+    g = Frost(); rs = np.random.RandomState(7); blocks = []
+    # Parede de blocos de gelo talhados, um encostado no outro, e um teto cortado em planos.
+    for i in range(13):
+        a = i*2*np.pi/13+.24; out = V(np.cos(a), 0, np.sin(a))
+        blocks.append(prism(out*rs.uniform(1.62, 1.78)-V(0, .2, 0), (-out[0]*.20+rs.uniform(-.08, .08), 1, -out[2]*.20+rs.uniform(-.08, .08)), rs.uniform(1.75, 2.75), rs.uniform(.52, .66), 5+i % 2))
+    cuts = [(unit(V(np.cos(b)*.80, rs.uniform(.75, 1.05), np.sin(b)*.80)), rs.uniform(2.12, 2.28)) for b in np.arange(7)*2*np.pi/7+.3]
+    cuts += [(unit(V(np.cos(b), .22, np.sin(b))), rs.uniform(1.92, 2.05)) for b in np.arange(9)*2*np.pi/9]+[(unit(V(.10, 1, .06)), 2.36)]
+    spikes_ = [prism(o, ax, h, w) for o, ax, h, w in (((-1.0, .4, -1.35), (-.22, 1, -.16), 3.1, .46), ((.35, .5, -1.55), (.08, 1, -.20), 3.6, .52), ((1.45, .2, -1.05), (.30, 1, -.10), 2.5, .40),
+        ((-1.85, .0, -.35), (-.42, 1, .05), 1.9, .34), ((1.95, .0, .15), (.45, 1, .10), 1.6, .30), ((-1.65, .0, .95), (-.30, 1, .22), 1.25, .26), ((1.55, .0, 1.15), (.28, 1, .26), 1.35, .26))]
+    def rock(P):
+        d = np.maximum.reduce([P@n-o for n, o in cuts])
+        for b in blocks: d = smin(d, b(P), .04)
+        for s in spikes_: d = smin(d, s(P), .05)
+        return d
+    def cave(P):
+        q = np.hypot(P[:, 0], P[:, 2]); return (np.sqrt((q/1.62)**2+(np.maximum(P[:, 1], 0)/1.95)**2)-1)*1.5
+    def mouth(P):
+        x, y, z = P.T; return np.maximum(smax(np.hypot(x, np.maximum(y-.80, 0))-.98, np.abs(x)-.98, .1), -z)
+    raw(g, lambda P: smax(smax(rock(P), -cave(P)+.04*wobble(P, 4, 1), .08), -mouth(P), .10), ice)
+    g.paint(lambda P, N: smooth(1.1, -.1, P[:, 1])*.55, deep).paint(lambda P, N: smooth(.25, .8, wobble(P, 2.6, 5))*.45, bright)
+    g.paint(lambda P, N: (cave(P) < .13)*.60, '#6fb2ea').paint(lambda P, N: smooth(.62, .86, N[:, 1])*(cave(P) > .2), snow)
+    part('glacier', g, (-3.0, -.25, -2.7), (3.0, 4.35, 2.7), .078)
+
+    n = Frost(); n.limb([(0, -.05, 0), (0, .5, 0)], [.10, .07], '#7d6672', .02)
+    for i, (y, h, r) in enumerate([(.20, .62, .46), (.50, .56, .37), (.80, .50, .28), (1.08, .44, .18)]):
+        def f(P, y=y, h=h, r=r, i=i):
+            a = np.arctan2(P[:, 2], P[:, 0]); q = np.hypot(P[:, 0], P[:, 2]); w = 1+.13*np.cos(a*8+i*1.3)+.05*np.cos(a*17)
+            t_ = (P[:, 1]-y+.07*(q/r)**2)/h; lim = r*np.clip(1-t_, 0, 1.4)**.85*w
+            return np.maximum((q-lim)*.62, -t_*h*.8)
+        raw(n, f, '#4f8f96', .015)
+    n.paint(lambda P, N: smooth(.1, -.7, N[:, 1])*.6, '#356a7c')
+    n.paint(lambda P, N: smooth(-.10, .35, N[:, 1]+.30*wobble(P, 9, 2))*smooth(.24, .34, P[:, 1])*.95, snow)
+    part('snowpine', n, (-.62, -.10, -.62), (.62, 1.62, .62), .040)
+
+    k = Frost(); rs = np.random.RandomState(11)
+    for i in range(9):
+        a = i*2.4; d = V(np.cos(a), 0, np.sin(a)); h = rs.uniform(.42, .72); r = rs.uniform(.18, .34)
+        tip = d*r+V(0, h, 0); mid = d*r*.45+V(0, h*.55, 0)
+        k.limb([(0, -.05, 0), mid, tip], [.034, .026, .014], '#8b6788', .02)
+        for s in (-1, 1):
+            e = mid+(tip-mid)*.35+V(np.cos(a+s)*.14, .15, np.sin(a+s)*.14); k.limb([mid+(tip-mid)*.3, e], [.020, .011], '#a57a9c', .01)
+            if (i+s) % 3 == 0: k.blob(e, (.040, .040, .040), '#e2557c', .004)
+        k.blob(tip, (.042, .030, .042), snow, .01)
+    k.blob((0, .0, 0), (.24, .09, .24), snow, .04)
+    part('winterbush', k, (-.55, -.10, -.55), (.55, .92, .55), .022)
+
 if __name__ == '__main__':
     out = sys.argv[1]
-    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas):
+    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale):
         if len(sys.argv) < 3 or fn.__name__ in sys.argv[2:]: fn()
     index = {}
     for name, (v, n, c, f, meta) in OUT.items():

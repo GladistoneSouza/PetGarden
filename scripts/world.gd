@@ -24,6 +24,7 @@ const TRAITS = {
 	"spore": {"title": "Lagoa dos Cogumelos", "about": "Curioso e dócil", "speed": 1.0, "rest": 1.0, "scale": 0.88, "body": 0.50, "front": 1.02, "water": 0.0, "bed": Vector2(1.4,-5.55)},
 	"ember": {"title": "Montanha das Brasas", "about": "Enérgico e teimoso", "speed": 1.5, "rest": 0.6, "scale": 0.86, "body": 0.40, "front": 0.78, "water": -0.06, "bed": Vector2(-7.0,-7.0)},
 	"moss": {"title": "Floresta Ancestral", "about": "Tranquilo e sonolento", "speed": 1.15, "rest": 1.5, "scale": 0.86, "body": 0.40, "front": 0.76, "water": 0.02, "bed": Vector2(1.2,-7.7)},
+	"frost": {"title": "Vale Congelado", "about": "Esperta e brincalhona", "speed": 1.3, "rest": 0.9, "scale": 0.84, "body": 0.40, "front": 0.80, "water": -0.60, "bed": Vector2(-0.6,-7.5)},
 }
 const WEATHERS = ["day","night","rain"]
 
@@ -66,7 +67,9 @@ var snore: CPUParticles3D
 var visitors: Array = []
 var breath_ring: float = 0.0
 var veils: Array = []
-const LEAFY = {"crown":[0.0,1.0],"trunk":[1.9,0.40],"pine":[1.5,0.50],"palm":[2.2,0.85],"bamboo":[2.2,0.60]}
+var burst: CPUParticles3D
+var inks: Array = []
+const LEAFY = {"crown":[0.0,1.0],"trunk":[1.9,0.40],"pine":[1.5,0.50],"snowpine":[1.5,0.50],"palm":[2.2,0.85],"bamboo":[2.2,0.60]}
 var roar_left: float = 0.0
 var climb: float = -99.0
 var ready_now: bool = false
@@ -151,6 +154,10 @@ var was_fire: bool = false
 var was_diving: bool = false
 var was_soaring: bool = false
 var hop_beat: int = 0
+# Só da Foxy: neve na pelagem (0 a 1), escorregão em curso e mergulho na neve.
+var snowy: float = 0.0
+var slip: float = 0.0
+var dive_nose: float = 0.0
 
 # O corpo da fase atual. Só muda de fase enquanto dorme: adormece filhote, acorda maior.
 func grow_model() -> void:
@@ -234,7 +241,7 @@ func finish() -> void:
 		indoors = true
 		mode = "sleep"
 	else:
-		place = nav.free_spot({"spore":Vector2(-4.7,1.2),"ember":Vector2(-0.6,1.7),"moss":Vector2(0.2,1.7)}[id])
+		place = nav.free_spot({"spore":Vector2(-4.7,1.2),"ember":Vector2(-0.6,1.7),"moss":Vector2(0.2,1.7),"frost":Vector2(-1.6,4.4)}[id])
 	height_now = surface(place)
 	night = 1.0 if is_dark() else 0.0
 	ready_now = true
@@ -274,6 +281,19 @@ func peak(p: Vector2, c: Vector2, tall: float, wide: float, top: float) -> float
 func mesa(p: Vector2, c: Vector2, r: float, tall: float, n: float) -> float:
 	return tall*smoothstep(r+0.50,r+0.05,p.distance_to(c)+n*0.12)
 
+# Lago congelado: o gelo é chão, no mesmo nível em toda parte. Positivo é dentro.
+const ICE = 0.06
+const LAKE = Vector2(1.3,0.7)
+const BROOK = [Vector2(4.6,2.6),Vector2(7.4,5.2),Vector2(10.4,8.4),Vector2(12.0,9.8)]
+
+func ice_in(p: Vector2) -> float:
+	var q = (p-LAKE)*Vector2(1.0,1.22)
+	var a = q.angle()
+	return maxf(4.3+0.40*sin(a*2.0+0.5)+0.26*sin(a*3.0+2.0)-q.length(),0.75-along(p,BROOK))
+
+func on_ice(p: Vector2) -> bool:
+	return id=="frost" and ice_in(p)>0.10
+
 const RIVER = [Vector2(-1.5,4.0),Vector2(-5.2,4.6),Vector2(-8.4,2.4),Vector2(-8.9,-1.0),Vector2(-7.0,-3.9),Vector2(-3.4,-3.6),Vector2(-0.5,-2.2)]
 const RIVER_EAST = [Vector2(5.5,2.4),Vector2(8.0,4.4),Vector2(9.2,7.0),Vector2(12.6,9.6)]
 const RIVER_NORTH = [Vector2(3.4,-3.0),Vector2(5.0,-6.2),Vector2(3.4,-9.0),Vector2(4.2,-13.5)]
@@ -283,6 +303,21 @@ func along(p: Vector2, line: Array) -> float:
 	for i in range(line.size()-1):
 		best = minf(best,gap_to(p,line[i],line[i+1]))
 	return best
+
+# No vale, o bosque nunca fecha uma trilha nem cerca um lugar de interesse.
+func on_trail(p: Vector2) -> bool:
+	if id!="frost":
+		return false
+	for tour in TOURS.frost:
+		if along(p,tour)<1.35:
+			return true
+	for spot in spots:
+		if p.distance_to(spot[1])<1.35:
+			return true
+	for o in playthings.list:
+		if p.distance_to(o.p)<o.r+1.25:
+			return true
+	return false
 
 func raw_height(p: Vector2) -> float:
 	var n = noise.get_noise_2d(p.x*1.6,p.y*1.6)
@@ -323,6 +358,12 @@ func raw_height(p: Vector2) -> float:
 			h = lerpf(h,0.18,smoothstep(4.6,3.3,p.distance_to(Home.PLANS.ember.p)))
 			h = lerpf(h,-0.5,smoothstep(1.05,0.6,p.distance_to(Vector2(1.7,1.7))+n*0.2))
 			return lerpf(h,-0.42,smoothstep(0.75,0.35,along(p,LAVA)+n*0.15))
+		"frost":
+			# Neve fofa em ondas macias, morros nos cantos e o lago liso no meio.
+			var h = 0.46+0.13*sin(p.x*0.8+1.0)*cos(p.y*0.7)+n*0.10
+			h += bump(p,Vector2(8.4,-6.4),1.7,2.5)+bump(p,Vector2(-7.6,-6.8),1.5,2.4)+bump(p,Vector2(-8.2,5.4),1.0,2.2)+bump(p,Vector2(1.6,9.0),0.7,2.2)
+			h = lerpf(h,0.40,smoothstep(3.9,2.9,p.distance_to(Home.PLANS.frost.p)))
+			return lerpf(h,ICE,smoothstep(-0.95,0.0,ice_in(p)))
 		_:
 			var h = 0.34+0.13*sin(p.x*0.9+0.5)+0.12*cos(p.y*1.1)+n*0.14
 			h += bump(p,Vector2(5.0,-3.9),1.0,1.8)+bump(p,Vector2(-4.9,4.3),0.7,1.6)+bump(p,Vector2(-8.0,-6.5),1.5,2.8)+bump(p,Vector2(8.6,-7.0),1.2,2.4)
@@ -401,6 +442,11 @@ func ground_color(p: Vector2, h: float) -> Color:
 			var hot = minf(p.distance_to(Vector2(1.7,1.7))-0.35,minf(along(p,LAVA),p.distance_to(Vector2(-7.0,-7.0))-2.6))
 			var ash = Color("#3b2630").lerp(Color("#8a5650"),smoothstep(3.0,2.4,p.distance_to(Home.PLANS.ember.p)))
 			return ash.lerp(c,smoothstep(0.40,1.0,hot))
+		"frost":
+			# Neve azulada, nunca branca pura: quem é branca aqui é a Foxy.
+			var snow = Color("#93abd0").lerp(Color("#b3c8e2"),n)
+			var c = snow.lerp(Color("#6f8cc0"),steep*0.8)
+			return c.lerp(Color("#7fb4dc"),smoothstep(-0.30,0.05,ice_in(p)))
 		_:
 			var grass = Color("#518c50").lerp(Color("#7aa656"),n)
 			return Color("#a08d6c").lerp(grass,smoothstep(0.0,0.16,h))
@@ -481,7 +527,7 @@ void fragment(){
 	var mat = ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("waterline",water_level() if id!="ember" else -9.0)
-	mat.set_shader_parameter("strokes",0.6 if id=="ember" else 1.0)
+	mat.set_shader_parameter("strokes",{"ember":0.6,"frost":0.35}.get(id,1.0))
 	return mat
 
 func build_ground() -> void:
@@ -499,7 +545,7 @@ func build_ground() -> void:
 func build_skirt() -> void:
 	var verts = PackedVector3Array()
 	var colors = PackedColorArray()
-	var soil = {"spore":Color("#a77f6d"),"ember":Color("#6b4350"),"moss":Color("#7d6350")}[id]
+	var soil = {"spore":Color("#a77f6d"),"ember":Color("#6b4350"),"moss":Color("#7d6350"),"frost":Color("#6f86b4")}[id]
 	for row in range(9):
 		var k = float(row)/8.0
 		for s in range(SECTORS):
@@ -515,7 +561,75 @@ func build_skirt() -> void:
 			colors.append(c.darkened(0.12*(0.5+0.5*sin(a*17.0))*k))
 	grid_mesh(9,verts,colors,model.painted())
 
+# Gelo: placa lisa com rachaduras, bolhas presas e um brilho que anda com a câmera.
+func build_ice() -> void:
+	var shader = Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform float night = 0.0;
+varying vec3 wp;
+vec2 seed2(vec2 p){
+	uvec2 q = uvec2(ivec2(floor(p+0.5))+32768);
+	uint h = q.x*1597334677u ^ q.y*3812015801u;
+	h = (h^(h>>15u))*2246822519u; h ^= h>>13u;
+	return vec2(float(h&1023u),float((h>>10u)&1023u))/1023.0;
+}
+float crack(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p);
+	float a = 9.0; float b = 9.0;
+	for (int x=-1;x<=1;x++) for (int y=-1;y<=1;y++){
+		vec2 g = vec2(float(x),float(y));
+		vec2 r = g+seed2(i+g)-f;
+		float d = dot(r,r);
+		if (d<a){ b = a; a = d; } else if (d<b) b = d;
+	}
+	return sqrt(b)-sqrt(a);
+}
+void vertex(){ wp = VERTEX; }
+void fragment(){
+	// A margem é recortada por pixel, para não aparecer a grade da malha.
+	float shore = (COLOR.r-0.5)*2.0;
+	float fall = COLOR.g;
+	if (shore<0.0) discard;
+	vec3 c = mix(vec3(0.60,0.80,0.91),vec3(0.17,0.43,0.66),smoothstep(0.02,0.75,shore));
+	vec2 p = wp.xz+0.10*vec2(sin(wp.z*3.0),sin(wp.x*2.6));
+	float big = 1.0-smoothstep(0.0,0.030,crack(p*0.55));
+	float small = 1.0-smoothstep(0.0,0.045,crack(p*1.7+7.0));
+	c = mix(c,vec3(0.78,0.91,0.98),clamp(big*0.75+small*0.22,0.0,1.0)*(1.0-fall));
+	float sheen = smoothstep(0.55,1.0,sin(wp.x*0.9+wp.z*1.4+CAMERA_POSITION_WORLD.x*0.5)*0.5+0.5)*0.12;
+	c += sheen*(1.0-fall);
+	// Cascata congelada: cortinas verticais.
+	c = mix(c,mix(vec3(0.45,0.70,0.88),vec3(0.80,0.93,1.0),0.5+0.5*sin(wp.x*11.0+wp.z*13.0)),fall);
+	ALBEDO = c;
+	EMISSION = vec3(0.05,0.30,0.36)*night*(0.35+big*0.9);
+	ROUGHNESS = 0.22;
+	SPECULAR = 0.45;
+}
+"""
+	water_mat = ShaderMaterial.new()
+	water_mat.shader = shader
+	var verts = PackedVector3Array()
+	var colors = PackedColorArray()
+	var dry = PackedByteArray()
+	for row in range(RINGS+1):
+		for s in range(SECTORS):
+			var p = polar(row,s)
+			var deep = ice_in(p)
+			verts.append(Vector3(p.x,ICE+0.012,p.y))
+			colors.append(Color(clampf(0.5+deep*0.25,0,1),0,0))
+			dry.append(1 if deep<0.0 else 0)
+	for s in range(SECTORS):
+		var p = polar(RINGS,s)*1.02
+		verts.append(Vector3(p.x,ICE-1.5-0.5*absf(sin(s*1.9)),p.y))
+		colors.append(Color(clampf(0.5+ice_in(polar(RINGS,s))*0.25,0,1),1,0))
+		dry.append(dry[RINGS*SECTORS+s])
+	grid_mesh(RINGS+2,verts,colors,water_mat,func(q): return dry[q[0]]+dry[q[1]]+dry[q[2]]+dry[q[3]]==4)
+
 func build_water() -> void:
+	if id=="frost":
+		build_ice()
+		return
 	var shader = Shader.new()
 	shader.code = """
 shader_type spatial;
@@ -612,6 +726,7 @@ func scatter(count: int, low: float, high: float, gap: float, max_steep: float =
 				free = false
 				break
 		if room>0.5:
+			free = free and not on_trail(p)
 			# Pista livre para atravessar os arcos voando.
 			for o in playthings.list:
 				if o.kind=="hoop" and p.distance_to(o.p)<2.8:
@@ -1110,6 +1225,57 @@ func decorate_moss() -> void:
 	add_butterflies([Color("#ffb0c8"),Color("#b0e0ff"),Color("#fff3b0"),Color("#c9f59a"),Color("#ffd2a0"),Color("#e2c6ff")])
 	spots = [["foi abraçar a árvore ancestral",Vector2(-0.85,-1.45),""],["está ouvindo o riacho",Vector2(0.7,0.85),""],["foi cheirar as flores",Vector2(1.9,1.9),""],["achou uma sombra boa",Vector2(-2.6,-0.5),""],["foi ao círculo de pedras",Vector2(-3.7,4.0),""],["foi ver as cerejeiras",Vector2(6.6,-5.2),""],["foi conhecer o lago da mata",Vector2(6.2,4.9),""],["entrou na mata fechada",Vector2(-7.4,-4.4),""],["está molhando as patinhas",Vector2(-4.2,1.2),""],["está contando cogumelos",Vector2(1.8,2.5),""]]
 
+func ice_spire(p: Vector2, size: float, col: Color) -> void:
+	add_prop("crystal",on_ground(p,-0.03),Vector3(1.0,1.25,1.0)*size,Vector3(0,rng.randf()*TAU,0),col,Color("#2f7ff5"))
+	obstacles.append({"p":p,"r":0.32*size,"h":size*1.3})
+
+func snowy_pine(p: Vector2, size: float) -> void:
+	add_prop("snowpine",on_ground(p,-0.03),Vector3(1.0,1.15,1.0)*size,Vector3(0,rng.randf()*TAU,0),Color.WHITE.darkened(rng.randf()*0.08))
+	obstacles.append({"p":p,"r":0.44*size,"h":1.8*size})
+
+# Pedra antiga com uma runa acesa: a mesma escrita que a Foxy tem no corpo.
+func rune_stone(p: Vector2, tall: float, sign_of: int, toward: Vector2) -> void:
+	var root = model.pivot(self,on_ground(p,-0.05))
+	root.rotation.y = atan2(toward.x-p.x,toward.y-p.y)
+	model.lumpy(root,Vector3(0,tall*0.5,0),Vector3(0.52,tall*1.08,0.36),Color("#8296bd"),Color("#5f74a4"),Vector3.ZERO,0.035,4.0)
+	model.ellipsoid(root,Vector3(0,tall*0.99,0),Vector3(0.46,0.16,0.34),Color("#d3e2f3"))
+	var lines = [[[-0.10,0.0,0.0,0.30],[0.10,0.0,0.0,0.30],[0.0,-0.24,0.0,0.30]],[[-0.11,0.12,0.0,0.26],[0.11,0.12,0.0,0.26],[-0.11,0.12,0.0,-0.02],[0.11,0.12,0.0,-0.02],[0.0,-0.02,0.0,-0.24]],[[0.0,-0.24,0.0,0.26],[0.0,0.10,0.12,0.22],[0.0,-0.04,0.12,0.08],[0.0,0.10,-0.12,0.22]]][sign_of%3]
+	var ink = flat(Color("#8fdcff"))
+	for l in lines:
+		var a = Vector3(l[0],l[1],0)
+		var b = Vector3(l[2],l[3],0)
+		var bar = model.ellipsoid(root,(a+b)*0.5+Vector3(0,tall*0.56,0.185),Vector3(0.050,a.distance_to(b)*1.12,0.045),Color.WHITE)
+		bar.rotation.z = -atan2(b.x-a.x,b.y-a.y)
+		bar.material_override = ink
+		bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inks.append(ink)
+	halos.append([on_ground(p,0.05),0.9,Color("#5fc4ff")])
+	obstacles.append({"p":p,"r":0.28,"h":tall})
+
+func decorate_frost() -> void:
+	spots = [["foi ao mirante ver o vale",Vector2(-7.2,4.6),""],["está olhando o próprio reflexo no gelo",Vector2(1.2,0.6),""],["foi cheirar os pinheiros",Vector2(-3.9,-1.6),""],["subiu o morro nevado do leste",Vector2(7.6,-5.0),""],["foi ver a cascata congelada",Vector2(8.7,6.4),""],["achou frutinhas de inverno",Vector2(4.6,5.6),""],["foi escutar o vento entre as agulhas de gelo",Vector2(3.7,-6.3),""]]
+	# Agulhas de gelo abraçando a geleira.
+	for d in [[Vector2(-4.5,-8.3),1.9],[Vector2(3.1,-8.8),2.1],[Vector2(-3.4,-9.9),1.4],[Vector2(4.3,-7.4),1.2],[Vector2(-5.2,-6.8),1.1],[Vector2(1.6,-10.3),1.5]]:
+		ice_spire(d[0],d[1],Color("#9fd4ff"))
+	# Mirante: um círculo de pedras rúnicas, onde ela vê a aurora.
+	var watch = Vector2(-7.4,4.6)
+	for i in range(5):
+		rune_stone(watch+Vector2.from_angle(PI*0.72+i*PI*0.33)*1.65,0.85+0.22*sin(i*2.3),i,watch)
+	for d in [[Vector2(-4.6,-2.6),1.3],[Vector2(-5.5,-1.5),1.0],[Vector2(-5.7,-3.5),1.5],[Vector2(6.9,-2.4),1.3],[Vector2(6.0,-3.5),1.0],[Vector2(3.4,6.6),1.2],[Vector2(-2.4,7.4),1.1]]:
+		snowy_pine(d[0],d[1])
+	for p in scatter(30,0.16,2.6,1.6,0.9,6.4,1.15):
+		snowy_pine(p,rng.randf_range(0.95,1.75))
+	for p in scatter(9,0.20,2.6,2.6,0.8,6.0,1.15):
+		ice_spire(p,rng.randf_range(0.6,1.1),[Color("#9fd4ff"),Color("#b9c4ff"),Color("#a5ecf5")][rng.randi()%3])
+	for p in scatter(12,0.16,2.2,1.9,0.7,4.8,1.15):
+		stone(p,rng.randf_range(0.4,0.9),Color("#8fa2c6"))
+	# Plantas que aguentam o frio: arbustos secos com frutinhas e capim gelado.
+	for p in scatter(24,0.16,2.2,1.1,0.7,4.4,0.55):
+		var size = rng.randf_range(0.75,1.15)
+		add_prop("winterbush",on_ground(p,-0.02),Vector3.ONE*size,Vector3(0,rng.randf()*TAU,0),Color.WHITE)
+		obstacles.append({"p":p,"r":0.24*size,"h":0.7*size})
+	many(tuft_mesh(7,0.26,0.018),meadow(),scatter(330,0.24,2.2,0.28),linear([Color("#b9cbe0"),Color("#a6b4d8"),Color("#c9b9d4")]),0.6,1.2)
+
 func add_butterflies(cols: Array) -> void:
 	for col in cols:
 		var fly = model.pivot(self,Vector3.ZERO)
@@ -1253,7 +1419,7 @@ func build_bed() -> void:
 	var base = on_ground(traits.bed)
 	if id=="spore":
 		return
-	var col = {"spore":Color("#9fc07a"),"ember":Color("#d0a060"),"moss":Color("#74a052")}[id]
+	var col = {"spore":Color("#9fc07a"),"ember":Color("#d0a060"),"moss":Color("#74a052"),"frost":Color("#c3d6ee")}[id]
 	for i in range(12):
 		var a = float(i)*TAU/12.0
 		model.ellipsoid(self,base+Vector3(cos(a)*0.52,0.05,sin(a)*0.52),Vector3(0.36,0.17,0.20),col.darkened(0.08*(i%3)),Vector3(0,-a+PI*0.5,0.15))
@@ -1311,6 +1477,7 @@ uniform vec4 cloud : source_color;
 uniform float night = 0.0;
 uniform float cover = 0.5;
 uniform vec4 star_tone : source_color = vec4(1.0);
+uniform float aurora = 0.0;
 varying vec3 ray;
 float hash(vec2 p){
 	// Só inteiros: sin() de número grande dá resultados diferentes em GPU de celular.
@@ -1339,6 +1506,19 @@ void fragment(){
 	vec2 cell = vec2(around*26.0,up*30.0);
 	float star = step(0.93,hash(floor(cell)))*(1.0-smoothstep(0.03,0.14,length(fract(cell)-0.5)));
 	c += star_tone.rgb*star*night*(0.6+0.4*sin(TIME*2.0+hash(floor(cell))*40.0))*(1.0-a);
+	if (aurora>0.01){
+		// Cortinas de luz: a borda de baixo é nítida e o resto se desfaz para cima.
+		for (int i=0;i<3;i++){
+			float k = float(i);
+			float bend = sin(around*(2.0+k)+TIME*(0.10+0.03*k)+k*2.1)*0.075+sin(around*5.0-TIME*0.13+k)*0.030;
+			float t = up-(-0.20+0.13*k+bend);
+			float veil = smoothstep(0.0,0.03,t)*exp(-t*(6.0-k));
+			float rays = 0.45+0.55*noise(vec2(d.x,d.z)/length(d.xz)*16.0+vec2(k*9.0+TIME*0.25,up*1.5));
+			float where_ = smoothstep(0.15,0.60,noise(vec2(d.x,d.z)/length(d.xz)*1.7+vec2(TIME*0.03+k*5.0,k*3.0)));
+			vec3 tone = mix(vec3(0.16,0.95,0.62),vec3(0.52,0.28,0.98),smoothstep(0.02,0.24,t));
+			c += tone*veil*rays*where_*aurora*1.15;
+		}
+	}
 	ALBEDO = c;
 }
 """
@@ -1397,7 +1577,7 @@ func build_horizon() -> void:
 			model.ellipsoid(root,d[0]*size,d[1]*size,Color.WHITE).material_override = d[2]
 		for k in range(3):
 			var at = Vector3((k-1)*0.75,0.55+0.12*(k%2),0.2*sin(k*2.0))*size
-			if id=="ember":
+			if id in ["ember","frost"]:
 				model.cone(root,at,0.42*size,1.1*size,Color.WHITE,Vector3.ZERO).material_override = top
 			else:
 				model.ellipsoid(root,at+Vector3(0,0.25*size,0),Vector3(0.85,0.7,0.85)*size,Color.WHITE).material_override = top
@@ -1408,7 +1588,7 @@ func build_horizon() -> void:
 
 # Vaga-lumes acendem quando escurece, em todos os mundos.
 func build_glowbugs() -> void:
-	glowbugs = spray([Color("#fff6b0"),Color("#e8ff8a"),Color("#ffe27a")] if id!="ember" else [Color("#ffd9a0"),Color("#ffb45a"),Color("#ff8a4a")],46,5.0,0.035)
+	glowbugs = spray([Color("#e6fbff"),Color("#9fe6ff"),Color("#b9b4ff")] if id=="frost" else [Color("#fff6b0"),Color("#e8ff8a"),Color("#ffe27a")] if id!="ember" else [Color("#ffd9a0"),Color("#ffb45a"),Color("#ff8a4a")],46,5.0,0.035)
 	glowbugs.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	glowbugs.emission_box_extents = Vector3(5.5,0.6,5.5)
 	glowbugs.direction = Vector3.UP
@@ -1476,17 +1656,28 @@ func build_effects() -> void:
 	build_glowbugs()
 	build_night_details()
 	build_horizon()
-	breath = spray([Color("#fff3b0"),Color("#ff9a35"),Color("#e2452e")],64,0.45,0.13)
+	breath = spray([Color("#ffffff"),Color("#b9ecff"),Color("#5fb4f5")] if id=="frost" else [Color("#fff3b0"),Color("#ff9a35"),Color("#e2452e")],64,0.45,0.13)
 	breath.spread = 13
 	breath.gravity = Vector3(0,0.8,0)
 	breath.initial_velocity_min = 1.5
 	breath.initial_velocity_max = 2.1
-	var pollen = {"spore":[Color("#f3dcff"),Color("#d79bff"),Color("#ff9ad0")],"ember":[Color("#fff0b0"),Color("#ffb347"),Color("#ff6a3a")],"moss":[Color("#f6ffc9"),Color("#b7e86a"),Color("#6fc06a")]}[id]
+	var pollen = {"spore":[Color("#f3dcff"),Color("#d79bff"),Color("#ff9ad0")],"ember":[Color("#fff0b0"),Color("#ffb347"),Color("#ff6a3a")],"moss":[Color("#f6ffc9"),Color("#b7e86a"),Color("#6fc06a")],"frost":[Color("#ffffff"),Color("#dcefff"),Color("#a9d4f5")]}[id]
 	puff = spray(pollen,30,1.3,0.04)
 	puff.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	puff.emission_sphere_radius = 0.30
 	puff.direction = Vector3.UP
 	puff.spread = 70
+	if id=="frost":
+		burst = spray([Color("#ffffff"),Color("#f0f8ff"),Color("#cfe4f7")],54,1.1,0.05)
+		burst.one_shot = true
+		burst.explosiveness = 0.55
+		burst.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		burst.emission_sphere_radius = 0.35
+		burst.direction = Vector3.UP
+		burst.spread = 85
+		burst.gravity = Vector3(0,-3.2,0)
+		burst.initial_velocity_min = 1.2
+		burst.initial_velocity_max = 2.4
 	puff.gravity = Vector3(0,0.3,0)
 	puff.initial_velocity_min = 0.2
 	puff.initial_velocity_max = 0.7
@@ -1506,8 +1697,26 @@ func build_effects() -> void:
 	rain_drops.initial_velocity_max = 7.0
 	rain_drops.position.y = 5.2
 	rain_drops.emitting = false
+	if id=="frost":
+		# Aqui neva: flocos grandes e lentos no lugar dos riscos de chuva.
+		rain_drops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var flake = SphereMesh.new()
+		flake.radius = 0.035
+		flake.height = 0.06
+		flake.radial_segments = 6
+		flake.rings = 3
+		flake.material = flat(Color("#ffffff"))
+		rain_drops.mesh = flake
+		rain_drops.amount = 260
+		rain_drops.lifetime = 5.0
+		rain_drops.spread = 14
+		rain_drops.initial_velocity_min = 1.0
+		rain_drops.initial_velocity_max = 1.6
+		rain_drops.gravity = Vector3(0.10,-0.05,0.04)
+		rain_drops.scale_amount_min = 0.6
+		rain_drops.scale_amount_max = 1.3
 	add_child(rain_drops)
-	var ground_tone = {"spore":Color("#d9e8b0"),"ember":Color("#f0c68a"),"moss":Color("#cfe0a4")}[id]
+	var ground_tone = {"spore":Color("#d9e8b0"),"ember":Color("#f0c68a"),"moss":Color("#cfe0a4"),"frost":Color("#f4faff")}[id]
 	dust = spray([ground_tone,ground_tone,ground_tone],14,0.55,0.05)
 	dust.direction = Vector3.UP
 	dust.spread = 60
@@ -1570,8 +1779,8 @@ func is_dark() -> bool:
 func next_weather() -> String:
 	# A primeira chuva assusta uns e encanta outros; depois eles se acostumam.
 	if weather=="night":
-		state.live_through("ouviu a chuva cair","brave",-0.0075 if id=="ember" and state.nature.brave>0.4 else 0.004)
-		state.live_through("viu a chuva chegar","curious",0.0025)
+		state.live_through("sentiu a neve cair" if id=="frost" else "ouviu a chuva cair","brave",-0.0075 if id=="ember" and state.nature.brave>0.4 else 0.004)
+		state.live_through("viu a neve chegar" if id=="frost" else "viu a chuva chegar","curious",0.0025)
 	weather = WEATHERS[(WEATHERS.find(weather)+1)%WEATHERS.size()]
 	return weather
 
@@ -1581,6 +1790,7 @@ const NIGHTS = {
 	"spore": {"low":Color("#54409a"),"high":Color("#17134a"),"cloud":Color("#3f86b4"),"ambient":Color("#8e84f4"),"sun":Color("#8fd6ff"),"star":Color("#c8fbff"),"power":0.40},
 	"ember": {"low":Color("#7a3030"),"high":Color("#260f22"),"cloud":Color("#a04a30"),"ambient":Color("#d88a72"),"sun":Color("#ffab78"),"star":Color("#ffd9a0"),"power":0.36},
 	"moss": {"low":Color("#23685a"),"high":Color("#0b2433"),"cloud":Color("#4f9468"),"ambient":Color("#5aa79c"),"sun":Color("#ffe39a"),"star":Color("#fff0b4"),"power":0.27},
+	"frost": {"low":Color("#2c4a86"),"high":Color("#0c1536"),"cloud":Color("#3f6aa8"),"ambient":Color("#6f9ae6"),"sun":Color("#a9dcff"),"star":Color("#e6f6ff"),"power":0.34},
 }
 
 func update_sky(delta: float) -> void:
@@ -1589,18 +1799,20 @@ func update_sky(delta: float) -> void:
 	rain = move_toward(rain,1.0 if weather=="rain" else 0.0,delta*0.8)
 	rain_drops.emitting = weather=="rain"
 	rain_drops.position = Vector3(place.x,surface(place)+6.0,place.y)
-	var day = {"spore":Color("#cfe6ea"),"ember":Color("#ffd9b8"),"moss":Color("#dcebc4")}[id]
+	var day = {"spore":Color("#cfe6ea"),"ember":Color("#ffd9b8"),"moss":Color("#dcebc4"),"frost":Color("#d3e2f4")}[id]
 	var tone = day.lerp(Color("#93a5b8"),rain*0.8).lerp(dusk.low,night)
-	var top_day = {"spore":Color("#7fb4e6"),"ember":Color("#e08a7a"),"moss":Color("#86c3c4")}[id]
+	var top_day = {"spore":Color("#7fb4e6"),"ember":Color("#e08a7a"),"moss":Color("#86c3c4"),"frost":Color("#7fa6dc")}[id]
 	var top_tone = top_day.lerp(Color("#6f8199"),rain*0.85).lerp(dusk.high,night)
 	var white = Color("#ffffff").lerp(Color("#fff0dc"),1.0 if id=="ember" else 0.2).lerp(Color("#b4c0cd"),rain).lerp(dusk.cloud,night)
 	sky.set_shader_parameter("low",tone)
 	sky.set_shader_parameter("high",top_tone)
 	sky.set_shader_parameter("cloud",white)
 	sky.set_shader_parameter("night",night)
+	if id=="frost":
+		sky.set_shader_parameter("aurora",night*(1.0-rain*0.8))
 	sky.set_shader_parameter("cover",lerpf(0.50,0.30,rain))
 	environment.background_color = tone
-	var isle = {"spore":Color("#8fbf94"),"ember":Color("#c08a72"),"moss":Color("#7fae86")}[id].lerp(tone,0.52)
+	var isle = {"spore":Color("#8fbf94"),"ember":Color("#c08a72"),"moss":Color("#7fae86"),"frost":Color("#c3d6ec")}[id].lerp(tone,0.52)
 	var crag = Color("#8f86a8").lerp(tone,0.45)
 	for i in range(far_isles.size()):
 		var f = far_isles[i]
@@ -1623,6 +1835,8 @@ func update_sky(delta: float) -> void:
 		shroom_mat.set_shader_parameter("night",night)
 	if halo_mat:
 		halo_mat.set_shader_parameter("night",night)
+	for i in range(inks.size()):
+		inks[i].albedo_color = Color("#6fb4e6").lerp(Color("#b4f4ff"),night*(0.75+0.25*sin(clock*1.1+i*1.3)))
 	for mat in shines:
 		# Cristais acesos pelo calor, respirando devagar.
 		mat.emission_energy_multiplier = lerpf(0.45,1.05+0.25*sin(clock*0.9),night)
@@ -1662,6 +1876,7 @@ const TOURS = {
 	"spore": [[Vector2(1.5,2.6),Vector2(4.6,1.2),Vector2(3.0,-2.0),Vector2(0.0,-2.3),Vector2(-2.2,0.6),Vector2(1.0,3.2)],[Vector2(-1.5,4.0),Vector2(-5.2,4.6),Vector2(-8.4,2.4),Vector2(-8.9,-1.0),Vector2(-7.0,-3.9),Vector2(-3.4,-3.6),Vector2(-0.5,-2.0)],[Vector2(4.5,1.8),Vector2(7.6,4.0),Vector2(8.9,6.4),Vector2(7.6,4.0),Vector2(3.0,1.0)],[Vector2(3.0,-2.2),Vector2(4.7,-5.8),Vector2(3.4,-8.6),Vector2(4.7,-5.8),Vector2(2.0,-1.0)]],
 	"ember": [[Vector2(2.6,-3.6),Vector2(6.5,-5.6),Vector2(9.0,-3.6),Vector2(7.0,1.6),Vector2(2.6,0.4)],[Vector2(-3.6,-5.2),Vector2(-4.6,-8.6),Vector2(-8.6,-4.8),Vector2(-9.0,-1.0),Vector2(-3.0,-1.0)],[Vector2(-3.0,6.6),Vector2(-8.0,6.0),Vector2(-9.0,2.8),Vector2(-4.0,2.4)],[Vector2(6.4,4.6),Vector2(8.6,8.4),Vector2(1.6,9.2),Vector2(-2.0,5.0)]],
 	"moss": [[Vector2(3.0,-6.0),Vector2(7.0,-5.4),Vector2(9.0,-1.4)],[Vector2(-5.0,-5.4),Vector2(-8.6,-4.0),Vector2(-9.0,2.6),Vector2(-5.4,3.4)],[Vector2(2.6,7.4),Vector2(-3.6,8.4),Vector2(-7.4,6.6)]],
+	"frost": [[Vector2(-3.4,3.2),Vector2(-1.4,0.8),Vector2(1.4,-1.0),Vector2(4.0,0.6),Vector2(1.6,2.6)],[Vector2(-5.0,4.8),Vector2(-8.8,2.0),Vector2(-9.0,-2.4),Vector2(-4.4,-4.6)],[Vector2(5.4,-1.6),Vector2(8.6,-3.6),Vector2(9.2,1.4),Vector2(7.4,5.0),Vector2(4.4,2.4)],[Vector2(-0.6,5.6),Vector2(1.8,8.2),Vector2(5.4,8.0),Vector2(3.6,4.6)]],
 }
 
 func tour() -> void:
@@ -1676,7 +1891,7 @@ func tour() -> void:
 	var loop = points.slice(near_one)+points.slice(0,near_one)
 	go(loop.pop_front())
 	route = loop
-	say(state.pet_name+{"spore":" saiu para nadar.","ember":" foi dar uma volta lá no alto!","moss":" foi passear pela mata."}[id])
+	say(state.pet_name+{"spore":" saiu para nadar.","ember":" foi dar uma volta lá no alto!","moss":" foi passear pela mata.","frost":" foi deixar pegadas pelo vale."}[id])
 
 # Vai para casa: primeiro até a porta, depois entra andando.
 func go_home(todo: Dictionary) -> void:
@@ -1771,6 +1986,9 @@ func visit(o: Dictionary) -> bool:
 		# Entra de frente, pelo lado mais perto.
 		var axis = Vector2(sin(o.root.rotation.y),cos(o.root.rotation.y))*1.7
 		best = o.p+axis if place.distance_to(o.p+axis)<place.distance_to(o.p-axis) else o.p-axis
+	if o.kind=="rink":
+		# Pega embalo já em cima do gelo, de frente para a outra margem.
+		best = o.p+(LAKE-o.p).normalized()*(o.r+traits.body+0.25)
 	target = nav.free_spot(best)
 	mode = "visit"
 	plan = {}
@@ -1794,6 +2012,22 @@ func perform(delta: float) -> void:
 		flying = 1.0
 		if act<=delta:
 			home_spot = far
+	elif how=="slide":
+		# Atravessa o lago deslizando, com uma volta inteira no meio.
+		var far = nav.free_spot(LAKE+(LAKE-subject.p)*0.62)
+		var k = 1.0-pow(1.0-clampf((2.9-act)/2.8,0.0,1.0),2.2)
+		place = home_spot.lerp(far,k)
+		var way = far-home_spot
+		heading = atan2(way.x,way.y)+TAU*smoothstep(0.30,0.80,k)
+		if act<=delta:
+			home_spot = far
+			place = far
+	elif how=="pounce" and act<1.6:
+		# Raposa caçando: escuta, salta alto e cai de focinho na neve.
+		if act>1.0:
+			place = home_spot.lerp(subject.p,(1.6-act)/0.6)
+		elif act<0.40:
+			place = subject.p.lerp(home_spot,1.0-act/0.40)
 	elif how=="bounce" or how=="spin":
 		# Sobe no brinquedo e volta para onde estava.
 		place = place.move_toward(subject.p if act>0.45 else home_spot,delta*3.4)
@@ -1805,7 +2039,11 @@ func perform(delta: float) -> void:
 	hop = top+absf(sin(act*5.2))*playthings.KINDS[subject.kind].get("hop",0.0) if act>0.1 else 0.0
 	if how=="loop":
 		hop = 1.45*sin(clampf(1.0-act/2.6,0.0,1.0)*PI)
-	model.digging = how=="dig" and act>0.25
+	if how=="pounce":
+		var k = clampf((1.6-act)/0.6,0.0,1.0)
+		hop = 0.95*sin(k*PI)+(0.30*sin(clampf(act/0.40,0.0,1.0)*PI) if act<0.40 else 0.0)
+		dive_nose = lerpf(-0.45,1.05,k)*float(act<1.6 and act>0.35)
+	model.digging = how=="dig" and act>0.25 or how=="pounce" and act<1.0 and act>0.40
 	# Um som a cada pulo, badalada ou escavada.
 	var beat = int((playthings.KINDS[subject.kind].get("time",1.7)-act)*(1.66 if how=="bounce" else 2.6))
 	if beat>hop_beat and act>0.25:
@@ -1815,12 +2053,17 @@ func perform(delta: float) -> void:
 		elif how=="dig":
 			sound.emit("dig",1.0)
 		elif how=="ring" and beat%2==0:
-			sound.emit("bell",1.0+0.12*(beat%4))
+			sound.emit("bell",subject.get("tone",1.0)*(1.0+0.12*(beat%4)))
+		elif how=="pounce" and act<1.0 and act>0.3:
+			sound.emit("dig",1.2)
 	if act>0:
 		return
 	hop = 0.0
 	model.digging = false
+	dive_nose = 0.0
 	place = home_spot
+	if id=="frost" and how in ["dig","pounce"]:
+		snowy = minf(1.0,snowy+0.55)
 	var text = playthings.complete(subject)
 	sound.emit("party" if text.contains("festa") else "sparkle",1.0)
 	state.happiness = mini(100,state.happiness+2)
@@ -1832,7 +2075,7 @@ func perform(delta: float) -> void:
 		treasure = true
 	say(state.pet_name+" "+text)
 	model.react("play")
-	feel("star" if subject.kind in ["dune","geode","clam"] else ("note" if subject.kind in ["bell","stump","drumcap"] else "heart"))
+	feel("star" if subject.kind in ["dune","geode","clam","drift"] else ("note" if subject.kind in ["bell","stump","drumcap","chime"] else "heart"))
 	mode = "idle"
 	wait = 3.0
 	admire = 1.1
@@ -1896,7 +2139,7 @@ func throw_item(what: String, p: Vector2) -> bool:
 	p = nav.free_spot(p)
 	var node = model.pivot(self,Vector3(p.x,surface(p)+2.0,p.y))
 	if what=="food":
-		var col = {"spore":Color("#ff6f8a"),"ember":Color("#ff8a3a"),"moss":Color("#8a6ad8")}[id]
+		var col = {"spore":Color("#ff6f8a"),"ember":Color("#ff8a3a"),"moss":Color("#8a6ad8"),"frost":Color("#e2557c")}[id]
 		model.ellipsoid(node,Vector3.ZERO,Vector3(0.26,0.25,0.26),col)
 		model.ellipsoid(node,Vector3(0,0.14,0),Vector3(0.03,0.12,0.03),Color("#6c4939"))
 		model.ellipsoid(node,Vector3(0.07,0.17,0),Vector3(0.14,0.04,0.08),Color("#629c55"))
@@ -1941,9 +2184,12 @@ func think() -> void:
 		go(home.porch())
 		plan = {"trick":"dance","seconds":2.2,"weave":true}
 		return
+	if snowy>=1.0:
+		shake_snow()
+		return
 	if treasure:
 		treasure = false
-		go_home({"trick":"sit","seconds":2.6,"wait":3.6,"emote":"star","stash":true,"say":"guardou %s em casa." % {"ember":"um cristal","spore":"uma estrela-do-mar","moss":"uma fruta"}[id]})
+		go_home({"trick":"sit","seconds":2.6,"wait":3.6,"emote":"star","stash":true,"say":"guardou %s em casa." % {"ember":"um cristal","spore":"uma estrela-do-mar","moss":"uma fruta","frost":"um cristal de gelo"}[id]})
 		say(state.pet_name+" achou uma coisa e vai levar para casa!")
 		return
 	var idea: Dictionary = mind.decide(self)
@@ -1962,11 +2208,16 @@ func think() -> void:
 			feel("star")
 			model.do_trick("stars",5.0)
 			wait = 5.6
-			say(state.pet_name+" está olhando as estrelas.")
+			say(state.pet_name+(" está olhando a aurora." if id=="frost" else " está olhando as estrelas."))
 		"rain":
 			if id=="ember":
 				go_home({"trick":"shake","seconds":1.4,"emote":"drop","wait":7.0,"say":"se escondeu da chuva na toca."})
 				say(state.pet_name+" não gosta de se molhar!")
+			elif id=="frost":
+				feel("star")
+				model.do_trick("stars",3.4)
+				wait = 4.2
+				say(state.pet_name+" está pegando flocos de neve com a língua.")
 			else:
 				feel("note")
 				model.do_trick("dance",3.2)
@@ -2012,6 +2263,13 @@ func think() -> void:
 			say(state.pet_name+" "+idea.spot[0]+".")
 		_:
 			go(place+Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(1.0,3.8))
+
+# Muita neve no pelo: sacode tudo de uma vez.
+func shake_snow() -> void:
+	do_quirk(["shake",1.3,"sacudiu a neve da pelagem!","star"])
+	state.live_through("sacudiu a neve","playful",0.002)
+	burst.restart()
+	snowy = 0.0
 
 func do_quirk(q: Array) -> void:
 	wait = q[1]+0.3
@@ -2067,9 +2325,11 @@ func arrive() -> void:
 			act = playthings.KINDS[subject.kind].get("time",1.7)
 			say(state.pet_name+" "+playthings.KINDS[subject.kind].start)
 			hop_beat = 0
-			var opening = {"loop":"flap","growth":"grow","spores":"puff","swim":"bubbles","claw":"crack","ring":"bell","dig":"dig","spin":"party"}
+			var opening = {"loop":"flap","growth":"grow","spores":"puff","swim":"bubbles","claw":"crack","ring":"bell","dig":"dig","spin":"party","slide":"slide_ice","freeze":"freeze"}
 			if opening.has(playthings.KINDS[subject.kind].accepts):
-				sound.emit(opening[playthings.KINDS[subject.kind].accepts],1.0)
+				sound.emit(opening[playthings.KINDS[subject.kind].accepts],subject.get("tone",1.0))
+			if subject.kind=="drift":
+				model.do_trick("sniff",1.0)
 		"chase":
 			# Quase! A borboleta sempre escapa por pouco.
 			model.do_trick("hop",1.0)
@@ -2299,6 +2559,8 @@ func move(delta: float) -> void:
 		if swimming:
 			speed *= 1.7
 		speed *= 1.0+0.5*flying+0.4*soar
+		if slip>0.0:
+			speed *= 1.5
 		var push = clampf(facing.dot(dir),0.15,1.0)
 		var next = place+(facing*0.35+dir*0.65).normalized()*speed*push*delta
 		if soaring and soar<0.6:
@@ -2324,6 +2586,14 @@ func move(delta: float) -> void:
 			else:
 				mode = "idle"
 				wait = 1.0
+	if slip>0.0:
+		gait = 0.0
+	elif gait>0.0 and model.gait>0.6 and mode in ["walk","chase"] and on_ice(place) and rng.randf()<delta*0.10:
+		# De vez em quando as patas fogem e ela gira no gelo.
+		slip = 1.1
+		sound.emit("slide_ice",1.35)
+		feel("bang",1.0)
+		say(state.pet_name+" escorregou no gelo!")
 	model.gait = lerpf(model.gait,gait,minf(delta*7.0,1.0))
 
 func step(delta: float) -> void:
@@ -2340,6 +2610,14 @@ func step(delta: float) -> void:
 	notice_left = maxf(0.0,notice_left-delta)
 	petted_left = maxf(0.0,petted_left-delta)
 	sneeze_left = maxf(0.0,sneeze_left-delta)
+	slip = maxf(0.0,slip-delta)
+	if mode!="perform":
+		dive_nose = 0.0
+	if id=="frost":
+		if weather=="rain" and not indoors:
+			snowy = minf(1.0,snowy+delta/28.0)
+		model.snow = snowy
+		burst.position = model.position+Vector3(0,0.75,0)
 	roar_left = maxf(0.0,roar_left-delta)
 	notice.visible = notice_left>0.0
 	notice.position = Vector3(place.x,height_now+1.55+0.03*sin(clock*5.0),place.y)
@@ -2436,10 +2714,10 @@ func step(delta: float) -> void:
 	if swimming:
 		height_now = maxf(height_now,h+0.02)
 	model.position = Vector3(place.x,height_now,place.y)
-	model.rotation.y = heading+sin(clock*34.0)*0.16*wet
+	model.rotation.y = heading+sin(clock*34.0)*0.16*wet+TAU*smoothstep(0.0,1.0,1.0-slip/1.1)*float(slip>0.0)
 	model.rotation.z = sin(clock*34.0+1.0)*0.12*wet
 	var front = Vector3(sin(heading),0,cos(heading))
-	breath.emitting = mode=="perform" and playthings.KINDS[subject.kind].accepts=="fire" and act<1.3 and act>0.15 or (sneeze_left>0.0 and sneeze_left<0.35) or (roar_left>0.0 and roar_left<1.5)
+	breath.emitting = mode=="perform" and playthings.KINDS[subject.kind].accepts in ["fire","freeze"] and act<1.3 and act>0.15 or (sneeze_left>0.0 and sneeze_left<0.35) or (roar_left>0.0 and roar_left<1.5)
 	breath.position = model.position+front*0.52+Vector3(0,0.62,0)
 	breath.direction = front+Vector3(0,1.3 if roar_left>0.0 else 0.42,0)
 	puff.emitting = (mode=="perform" and playthings.KINDS[subject.kind].accepts!="fire" and act<1.4) or wet>0.0
@@ -2454,7 +2732,7 @@ func step(delta: float) -> void:
 			var k = clampf(dream_level*3.0-float(i)*0.22,0.0,1.0)
 			dream[i].visible = k>0.01
 			dream[i].scale = Vector3.ONE*maxf(k*1.9,0.01)
-	model.rotation.x = lerpf(model.rotation.x,0.45 if diving>1.6 else (-0.3 if diving>0.0 and diving<0.7 else 0.0),minf(delta*4.0,1.0))
+	model.rotation.x = lerpf(model.rotation.x,0.45 if diving>1.6 else (-0.3 if diving>0.0 and diving<0.7 else dive_nose),minf(delta*(9.0 if dive_nose!=0.0 else 4.0),1.0))
 	listen(delta,h)
 	dust.emitting = model.gait>0.6 and not swimming and flying<0.2 and h>water_level()
 	glowbugs.emitting = night>0.6 and rain<0.4
@@ -2520,13 +2798,13 @@ func listen(delta: float, h: float) -> void:
 			elif h<water_level():
 				sound.emit("splash",1.0)
 			else:
-				sound.emit("step_stone" if id=="ember" else "step_grass",1.15 if id=="moss" else 1.0)
+				sound.emit(("step_ice" if on_ice(place) else "step_snow") if id=="frost" else "step_stone" if id=="ember" else "step_grass",1.15 if id=="moss" else 1.0)
 	flap_wait -= delta
 	if flying>0.5 and flap_wait<=0.0:
 		flap_wait = 0.37
 		sound.emit("flap",1.0)
 	if breath.emitting and not was_fire:
-		sound.emit("fire",1.3 if sneeze_left>0.0 else 1.0)
+		sound.emit("puff" if id=="frost" else "fire",1.3 if sneeze_left>0.0 else 1.0)
 	if breath.emitting:
 		model.flare = 1.0
 	was_fire = breath.emitting

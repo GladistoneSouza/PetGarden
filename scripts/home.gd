@@ -8,9 +8,10 @@ const PLANS = {
 	"spore": {"p":Vector2(1.4,-5.2),"dir":Vector2(0,1),"r":2.25,"tall":2.0,"shelf":1.30,"name":"a gruta"},
 	"ember": {"p":Vector2(-7.0,-7.0),"dir":Vector2(0.970,0.243),"r":2.95,"tall":4.5,"shelf":1.55,"name":"o vulcão"},
 	"moss": {"p":Vector2(1.2,-7.7),"dir":Vector2(0,1),"r":1.40,"tall":1.9,"shelf":1.02,"name":"a casinha de bambu"},
+	"frost": {"p":Vector2(-0.6,-7.4),"dir":Vector2(0,1),"r":2.40,"tall":3.4,"shelf":1.24,"name":"a caverna de gelo"},
 }
 const STAGES = 8
-const TREASURES = {"ember":"cristal","spore":"estrela-do-mar","moss":"fruta"}
+const TREASURES = {"ember":"cristal","spore":"estrela-do-mar","moss":"fruta","frost":"cristal de gelo"}
 var world: Node3D
 var plan: Dictionary
 var shell: ShaderMaterial
@@ -36,7 +37,7 @@ func setup(owner_world: Node3D) -> void:
 	light = OmniLight3D.new()
 	light.omni_range = 3.4
 	light.omni_attenuation = 1.4
-	light.light_color = {"ember":Color("#ff8a3c"),"spore":Color("#8fe6e0"),"moss":Color("#ffe6a0")}[world.id]
+	light.light_color = {"ember":Color("#ff8a3c"),"spore":Color("#8fe6e0"),"moss":Color("#ffe6a0"),"frost":Color("#8fd4ff")}[world.id]
 	light.position = Vector3(0,1.1,-0.2)
 	add_child(light)
 	call("build_"+world.id)
@@ -180,6 +181,26 @@ func build_ember() -> void:
 	motes.gravity = Vector3(0,0.06,0)
 	motes.initial_velocity_min = 0.25
 	motes.initial_velocity_max = 0.55
+
+# Geleira oca: ninho de neve fofa, cristais acesos e pó de gelo no ar.
+func build_frost() -> void:
+	sculpted("glacier",0.0)
+	for d in [[Vector3(-1.25,0,-0.75),0.55,Color("#9fd4ff")],[Vector3(1.20,0,-0.85),0.48,Color("#b9b4ff")],[Vector3(0.10,0,-1.45),0.62,Color("#a5ecf5")]]:
+		var gem = world.prop_node(self,"crystal",d[2])
+		gem.position = d[0]
+		gem.scale = Vector3.ONE*d[1]
+		gem.material_override.emission_enabled = true
+		gem.material_override.emission = Color("#2f7ff5")
+		gem.material_override.emission_energy_multiplier = 0.6
+	motes = world.spray([Color("#ffffff"),Color("#cfeeff"),Color("#9fd4ff")],18,4.0,0.018)
+	motes.position = position+Vector3(0,1.2,0)
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	motes.emission_sphere_radius = 1.0
+	motes.direction = Vector3.DOWN
+	motes.spread = 60
+	motes.gravity = Vector3(0,-0.03,0)
+	motes.initial_velocity_min = 0.05
+	motes.initial_velocity_max = 0.18
 
 func build_spore() -> void:
 	sculpted("grotto",0.0)
@@ -367,6 +388,9 @@ func build_stash() -> void:
 		match world.id:
 			"ember":
 				thing = world.prop_node(self,"crystal",[Color("#ff9ab0"),Color("#9fd4ff"),Color("#ffd257"),Color("#b795ff")][i%4])
+				thing.scale = Vector3.ONE*0.30
+			"frost":
+				thing = world.prop_node(self,"crystal",[Color("#9fe6ff"),Color("#c4baff"),Color("#ffd0ea"),Color("#a9f5e2")][i%4])
 				thing.scale = Vector3.ONE*0.30
 			"spore":
 				thing = world.prop_node(self,"star",[Color.WHITE,Color("#ffd7e6"),Color("#fff0a8")][i%3])

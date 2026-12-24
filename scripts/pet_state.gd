@@ -1,7 +1,7 @@
 extends RefCounted
 
-const SPECIES = ["spore", "ember", "moss"]
-const DEFAULT_NAMES = ["Mochi", "Brasa", "Musgo"]
+const SPECIES = ["spore", "ember", "moss", "frost"]
+const DEFAULT_NAMES = ["Mochi", "Brasa", "Musgo", "Foxy"]
 var species: String = "spore"
 var pet_name: String = "Mochi"
 var fullness: int = 70
@@ -23,6 +23,7 @@ const BORN = {
 	"spore": {"curious":0.60,"brave":0.45,"social":0.50,"playful":0.50},
 	"ember": {"curious":0.55,"brave":0.70,"social":0.40,"playful":0.60},
 	"moss": {"curious":0.45,"brave":0.35,"social":0.55,"playful":0.45},
+	"frost": {"curious":0.65,"brave":0.50,"social":0.45,"playful":0.60},
 }
 const MOOD_HALF = 300.0
 const MOOD_GAIN = 4.0
@@ -68,7 +69,8 @@ func growth() -> float:
 const NAMES = {
 	"spore": ["Mochi","Pérola","Coral","Maré","Jujuba","Búzio","Garoa","Lótus","Alga","Bolha","Ametista","Riacho"],
 	"ember": ["Brasa","Âmbar","Centelha","Magma","Fagulha","Rubi","Carvão","Cinábrio","Pimenta","Vesúvio","Fênix","Canela"],
-	"moss": ["Musgo","Avelã","Broto","Samambaia","Jacarandá","Hera","Sálvia","Ipê","Trevo","Oliva","Cedro","Jade"]}
+	"moss": ["Musgo","Avelã","Broto","Samambaia","Jacarandá","Hera","Sálvia","Ipê","Trevo","Oliva","Cedro","Jade"],
+	"frost": ["Foxy","Neve","Aurora","Floco","Geada","Cristal","Nevasca","Luna","Boreal","Opala","Safira","Bruma"]}
 
 func random_name() -> String:
 	var others = NAMES[species].filter(func(n): return n!=pet_name)

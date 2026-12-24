@@ -43,6 +43,13 @@ func _draw() -> void:
 				draw_circle(c+o,7,Color("#8fb0cf"))
 			for x in [-7,0,7]:
 				draw_line(c+Vector2(x,9),c+Vector2(x-2,14),Color("#5a94cf"),2.5,true)
+		"snow":
+			for i in range(3):
+				var d = Vector2.from_angle(i*PI/3.0+PI/6.0)
+				draw_line(c-d*13,c+d*13,Color("#6fa6dc"),2.8,true)
+				for side in [-1,1]:
+					for turn in [-0.7,0.7]:
+						draw_line(c+d*side*7.5,c+d*side*7.5+(d*side).rotated(turn)*5.0,Color("#6fa6dc"),2.2,true)
 		"all","effects","mute":
 			draw_colored_polygon(PackedVector2Array([c+Vector2(-12,-4),c+Vector2(-6,-4),c+Vector2(1,-11),c+Vector2(1,11),c+Vector2(-6,4),c+Vector2(-12,4)]),ink)
 			if shape=="mute":

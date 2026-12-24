@@ -13,7 +13,7 @@ Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e p
 - Brasa é o dragão de fogo; Faísca está guardado para a criatura de trovão. Água e gelo
   são elementos diferentes. O elemento decide o que ela faz; a personalidade vem do vivido.
 - As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
-- Próximos passos: observar a 0.10, Foxy e Vale Congelado, casais e genes, PetWorld.
+- Próximos passos: observar a Foxy e o Vale Congelado, pegadas e nevasca, casais e genes, PetWorld.
 
 ## Antes de publicar
 

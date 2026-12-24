@@ -378,6 +378,10 @@ func show_runes() -> void:
 #   Musgo espicha as pernas (atravessa o mato), Foxy enche a cauda (cobertor de neve).
 # Chifres e galhadas crescem em todos.
 var horns: Array[Node3D] = []
+# Neve acumulada no pelo da Foxy, de 0 a 1.
+var snow: float = 0.0
+var flakes: Array[Node3D] = []
+var tail_home := Vector3.ZERO
 var brows: Array[Node3D] = []
 var shell: Node3D
 var tall: float = 0.0
@@ -592,6 +596,14 @@ func build_frost() -> void:
 	tail = pivot(creature,Vector3(0,0.42,-0.48))
 	carved(tail,"frost_tail")
 	add_glow_light(Vector3(0,1.3,-0.4))
+	snow_caps()
+
+func snow_caps() -> void:
+	for d in [[head,Vector3(0.0,0.47,-0.06),Vector3(0.40,0.12,0.34)],[creature,Vector3(0.10,0.80,-0.22),Vector3(0.36,0.14,0.40)],[creature,Vector3(-0.12,0.77,-0.40),Vector3(0.30,0.12,0.28)]]:
+		var cap = ellipsoid(d[0],d[1],d[2],Color("#f7fbff"))
+		cap.set_meta("size",cap.scale)
+		cap.hide()
+		flakes.append(cap)
 
 func leaf_blanket() -> void:
 	# Cobertor de folhas para dormir.
@@ -680,6 +692,7 @@ func build_frost_baby() -> void:
 	tail = pivot(creature,Vector3(0,0.42,-0.46))
 	sculpted(tail,"frost0_tail")
 	add_glow_light(Vector3(0,1.3,-0.4))
+	snow_caps()
 
 # A flor da cabeça troca de cor a cada noite bem dormida.
 func bloom(turn: int) -> void:
@@ -690,6 +703,7 @@ func remember_pose() -> void:
 	for leg in legs:
 		leg.set_meta("home", leg.position)
 	head.set_meta("home", head.position)
+	tail_home = tail.position
 	for wing in wings:
 		wing.set_meta("home", wing.position)
 		wing.set_meta("rest", wing.rotation)
@@ -727,7 +741,7 @@ func build(id: String, phase_of: int = 1, grown_up: float = 1.0) -> void:
 	if is_instance_valid(creature):
 		remove_child(creature)
 		creature.queue_free()
-	for list in [eyes,legs,wings,lids,ears,petals,blanket,runes,horns,brows]:
+	for list in [eyes,legs,wings,lids,ears,petals,blanket,runes,horns,brows,ears,flakes]:
 		list.clear()
 	tail_fire = null
 	tuck = 1.0 if sleeping else 0.0
@@ -810,11 +824,18 @@ func _process(delta: float) -> void:
 	head.rotation.z = sin(elapsed*1.5)*0.035 + (0.16*excitement*sin(reaction*9.0) if action=="pet" else 0.0)
 	look = look.lerp(look_goal,minf(delta*5.0,1.0))
 	head.rotation.y = lerpf(head.rotation.y,0.0 if sleeping else look.x+(sin(k*TAU)*0.55 if pose=="look" else 0.0),minf(delta*9.0,1.0))
-	tail.rotation.y = lerpf(sin(elapsed*(9.0 if reaction>0 else 2.0+gait*4.0))*(0.22+gait*0.15),-2.25 if kind=="ember" else 0.0,tuck)
+	tail.rotation.y = lerpf(sin(elapsed*(9.0 if reaction>0 else 2.0+gait*4.0))*(0.22+gait*0.15),{"ember":-2.25,"frost":-1.43}.get(kind,0.0),tuck)
+	for cap in flakes:
+		cap.visible = snow>0.12
+		cap.scale = cap.get_meta("size")*Vector3(1.0,snow,1.0)*lerpf(0.55,1.0,snow)
 	if kind=="ember":
 		# Dorme com a cauda em volta do corpo, a chama perto do focinho.
 		tail.rotation.x = -0.50*tuck
 		tail.position = Vector3(0,0.40,-0.44).lerp(Vector3(0.34,0.26,-0.12),tuck)
+	if kind=="frost":
+		# Deita a cauda de lado e enrola em volta do corpo, até o focinho.
+		tail.rotation.z = -1.45*tuck
+		tail.position = tail_home.lerp(Vector3(-0.06,0.30,-0.42),tuck)
 	var blink = sleeping or fmod(elapsed,4.2)<0.13 or (action=="pet" and reaction>0.5) or (pose=="stretch" and ease_now>0.6) or (pose=="sneeze" and k>0.35 and k<0.8)
 	# Olhinhos: seguem algo de vez em quando; fecham sorrindo no carinho.
 	gaze_wait -= delta

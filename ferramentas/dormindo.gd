@@ -10,7 +10,7 @@ func run():
 	var sun=DirectionalLight3D.new(); sun.rotation_degrees=Vector3(-50,-28,0); sun.light_energy=.6; root.add_child(sun)
 	var cam=Camera3D.new(); root.add_child(cam); cam.fov=22; cam.position=Vector3(0,6,14); cam.look_at(Vector3(0,.5,0))
 	var x=-5.0
-	for id in ["spore","ember","moss"]:
+	for id in ["spore","ember","moss","frost"]:
 		for a in [0.5,2.2]:
 			var m=Model.new(); root.add_child(m); m.build(id); m.sleeping=true; m.position=Vector3(x,0,0); m.rotation.y=a; x+=2.0
 	for f in range(80): await process_frame

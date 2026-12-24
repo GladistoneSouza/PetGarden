@@ -6,8 +6,8 @@ const SETTINGS = "user://settings.cfg"
 const LEVELS = ["all","effects","mute"]
 # Volume em dB. O que não está na lista usa BASE.
 const BASE = -11.0
-const VOLUME = {"step_grass":-19.0,"step_stone":-19.0,"splash":-17.0,"swim":-18.0,"flap":-20.0,"dig":-15.0,"puff":-17.0,"munch":-8.0,"bell":-9.0,"fire":-8.0,"tap":-19.0,"open":-15.0,"sparkle":-14.0,"party":-12.0,"grow":-14.0,"snore":-17.0,"throw":-17.0,"kick":-11.0,"plunge":-11.0,"voice":-9.0}
-const MANY = {"step_grass":3,"step_stone":3,"splash":3}
+const VOLUME = {"step_grass":-19.0,"step_stone":-19.0,"step_snow":-18.0,"step_ice":-21.0,"slide_ice":-15.0,"freeze":-13.0,"splash":-17.0,"swim":-18.0,"flap":-20.0,"dig":-15.0,"puff":-17.0,"munch":-8.0,"bell":-9.0,"fire":-8.0,"tap":-19.0,"open":-15.0,"sparkle":-14.0,"party":-12.0,"grow":-14.0,"snore":-17.0,"throw":-17.0,"kick":-11.0,"plunge":-11.0,"voice":-9.0}
+const MANY = {"step_snow":3,"step_ice":3,"step_grass":3,"step_stone":3,"splash":3}
 const AMBIENT = -13.0
 const MUSIC = -20.0
 const SILENCE = -60.0
@@ -35,11 +35,12 @@ func _ready() -> void:
 		var player = AudioStreamPlayer.new()
 		add_child(player)
 		voices.append(player)
-	for id in ["spore","ember","moss"]:
+	for id in ["spore","ember","moss","frost"]:
 		add_loop("amb_"+id)
 		add_loop("music_"+id)
 	add_loop("amb_night")
 	add_loop("amb_rain")
+	add_loop("amb_snow")
 
 func add_loop(sound: String) -> void:
 	var player = AudioStreamPlayer.new()
@@ -98,7 +99,7 @@ func scene(id: String, night: float, rain: float) -> void:
 	if id!="":
 		goals["amb_"+id] = lerpf(1.0,0.35,night)*lerpf(1.0,0.45,rain)
 		goals["amb_night"] = night*(1.0-rain*0.8)*0.8
-		goals["amb_rain"] = rain
+		goals["amb_snow" if id=="frost" else "amb_rain"] = rain
 		goals["music_"+id] = lerpf(1.0,0.6,night)
 
 func _process(delta: float) -> void:

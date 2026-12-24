@@ -9,7 +9,7 @@ const Glyph = preload("res://scripts/glyph.gd")
 const INK = Color("#3b3654")
 const MUTED = Color("#766f8f")
 const CREAM = Color("#f6f1ea")
-const ORDER = ["spore","ember","moss"]
+const ORDER = ["spore","ember","moss","frost"]
 const SOUND_NAMES = {"all":"Som e música","effects":"Só sons","mute":"Mudo"}
 const WEATHER_NAMES = {"day":"Dia","night":"Noite","rain":"Chuva"}
 
@@ -174,14 +174,6 @@ func build_gallery() -> void:
 	scroll.add_child(list)
 	for id in ORDER:
 		list.add_child(make_card(id))
-	var soon = PanelContainer.new()
-	soon.add_theme_stylebox_override("panel",box(Color("#e4ebf4"),24,20))
-	soon.mouse_filter = Control.MOUSE_FILTER_PASS
-	var lines = VBoxContainer.new()
-	soon.add_child(lines)
-	lines.add_child(label("Vale Congelado",20,Color("#5a7596")))
-	lines.add_child(label("Alguém está chocando no gelo. Em breve!",15,Color("#7189a6")))
-	list.add_child(soon)
 
 func full_child(node: Control) -> Control:
 	add_child(node)
@@ -721,8 +713,9 @@ func refresh() -> void:
 	var asleep = world.mode=="sleep" or world.mode=="bed"
 	tools.sleep.label.text = "Acordar" if asleep else "Dormir"
 	tools.sleep.glyph.change("wake" if asleep else "sleep")
-	tools.weather.label.text = WEATHER_NAMES[world.weather]
-	tools.weather.glyph.change(world.weather)
+	var snowing = world.weather=="rain" and world.id=="frost"
+	tools.weather.label.text = "Neve" if snowing else WEATHER_NAMES[world.weather]
+	tools.weather.glyph.change("snow" if snowing else world.weather)
 
 func watch_speed(delta: float) -> void:
 	if open_id=="" or delta<=0.0 or quality>=3:

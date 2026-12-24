@@ -17,7 +17,7 @@ Adiar pode. Esquecer calado, não.
 
 Uma ideia por linha, com código fixo que nunca é reaproveitado. As etiquetas são
 minúsculas e separadas por espaço, para outro programa (Simon, SOMIAA) ler a tabela.
-Conferido no código em 2026-12-23, versão 0.10.2. Só o dono do projeto promove a validado.
+Conferido no código em 2026-12-23, versão 0.11.0. Só o dono do projeto promove a validado.
 
 ## Corpo e fases
 
@@ -32,8 +32,8 @@ Conferido no código em 2026-12-23, versão 0.10.2. Só o dono do projeto promov
 | C07 | Tamanho proporcional ao cenário | integrado | corpo fases | filhote bem menor que o adolescente |
 | C08 | Musgo com pernas de cervo, sem cara de corgi | integrado | corpo musgo | focinho e escamas mantidos |
 | C09 | Sobrancelhas do Brasa suaves e expressão ligada à emoção | parcial | corpo brasa emocao | Brasa tem sobrancelhas móveis; nos outros só o olhar muda |
-| C10 | Contraste da pelagem da Foxy | produzido | corpo foxy | validar com a luz do Vale Congelado, em M04 |
-| C11 | Foxy filhote | produzido | corpo foxy | filhote e adolescente esculpidos; entram no jogo com M04 |
+| C10 | Contraste da pelagem da Foxy | produzido | corpo foxy | neve azulada para a pelagem branca se destacar; aguarda a avaliação visual do dono |
+| C11 | Foxy filhote | testado | corpo foxy | nasce filhote na 0.11.0, inclusive em saves antigos |
 | C12 | Movimento conforme a maturidade | parcial | animacao fases | filhote ginga e tropeça; o do adulto espera o corpo adulto |
 | C13 | Ovo e recém-nascido | próxima | fases familia | junto com a família |
 | C14 | Adultos majestosos | adiada | corpo fases | volta depois da família; o Brasa precisa caber no vulcão |
@@ -45,8 +45,8 @@ Conferido no código em 2026-12-23, versão 0.10.2. Só o dono do projeto promov
 | C20 | Vento, terra e luz (Brisa, Seixo, Lúmen) | adiada | elementos | nomes guardados; volta quando Foxy, Faísca e a de pedra estiverem no jogo |
 | C21 | Idade, maturidade, experiência, personalidade e genética separadas | parcial | nucleo biologia | experiência adianta no máximo um quarto da idade (0.10.1); falta a genética, em F02 |
 | C22 | Cogumelos do Mochi somem aos poucos | adiada | corpo mochi fases | hoje somem de uma vez na troca; volta junto com os espinhos, em C05 |
-| C23 | Foxy sacode a neve da pelagem | próxima | animacao foxy | com M04 |
-| C24 | Foxy se enrola na cauda para dormir | próxima | animacao foxy | com M04 |
+| C23 | Foxy sacode a neve da pelagem | testado | animacao foxy | junta neve quando neva ou cava, e sacode |
+| C24 | Foxy se enrola na cauda para dormir | testado | animacao foxy | a cauda vem de trás até o focinho, nas duas fases |
 
 ## Família e gerações
 
@@ -84,17 +84,17 @@ Conferido no código em 2026-12-23, versão 0.10.2. Só o dono do projeto promov
 | M01 | Casa própria: vulcão, bambu trançado, praia com gruta | testado | mundo casa | falta o dono olhar as casas no celular |
 | M02 | Uma noite por mundo e modo contemplativo | integrado | mundo noite | |
 | M03 | Árvores que somem suavemente | integrado | mundo camera | |
-| M04 | Vale Congelado da Foxy, com aurora e geleira | próxima | mundo foxy | |
-| M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | próxima | mundo foxy elementos | com M04, em partes |
+| M04 | Vale Congelado da Foxy, com aurora e geleira | testado | mundo foxy | 0.11.0: vale, lago, geleira, pedras rúnicas e aurora; aguarda a avaliação visual do dono |
+| M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | parcial | mundo foxy elementos | esculturas de gelo prontas; pegadas e neve que acumula na 0.11.1, nevasca e lago que racha na 0.11.2 |
 | M06 | Lago fundo com câmera que mergulha | adiada | mundo mochi camera | volta depois da Foxy |
 | M07 | Marcas que ficam no mundo | parcial | mundo memoria | jardim, casa e tesouros ficam; marcas no chão, não |
 | M08 | Raízes e plantas crescendo onde descansa | parcial | mundo musgo | flores na cama e cobertor de folhas; raízes não |
 | M09 | Árvore ancestral oca e plataformas altas | adiada | mundo musgo | volta com caminhos em mais de um andar |
 | M10 | Visitas entre mundos | adiada | mundo social | vira parte de P04 |
 | M11 | Elementos que interagem entre si | adiada | elementos mundo | depende de M10 |
-| M12 | Escorregar no lago congelado | próxima | mundo foxy | com M04; ela anda no gelo, não nada |
-| M13 | Cavar e mergulhar na neve fofa | próxima | mundo foxy | com M04 |
-| M14 | Vegetação resistente ao frio: pinheiros nevados e arbustos secos | próxima | mundo foxy | com M04 |
+| M12 | Escorregar no lago congelado | testado | mundo foxy | atravessa o lago deslizando e escorrega de vez em quando |
+| M13 | Cavar e mergulhar na neve fofa | testado | mundo foxy | salto de raposa nos montes de neve, e cava tesouros |
+| M14 | Vegetação resistente ao frio: pinheiros nevados e arbustos secos | testado | mundo foxy | pinheiros nevados, arbustos com frutinhas e capim gelado |
 
 ## Processo
 

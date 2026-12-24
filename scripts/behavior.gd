@@ -14,12 +14,14 @@ const TEMPER = {
 	"spore": {"play":2.4,"explore":1.4,"tour":3.4,"hunt":2.8,"chase":1.0,"quirk":1.3,"wander":0.7,"home":1.0,"seek":0.8},
 	"ember": {"play":3.4,"explore":1.4,"tour":2.8,"perch":2.2,"quirk":1.9,"wander":0.8,"home":1.0,"seek":0.9},
 	"moss": {"build":3.6,"play":5.0,"explore":1.4,"tour":1.3,"chase":1.0,"quirk":2.2,"wander":0.6,"home":1.0,"seek":1.1},
+	"frost": {"play":4.4,"explore":1.6,"tour":2.2,"quirk":2.0,"wander":0.8,"home":1.0,"seek":1.0},
 }
 # Manias: [truque, duração, frase, balão]
 const QUIRKS = {
 	"spore": [["stretch",2.2,"está se espreguiçando.",""],["roll",1.6,"deu uma cambalhota!","star"],["sniff",2.0,"está cheirando a grama.","curious"],["dance",2.6,"está dançando sozinho.","note"],["look",2.4,"está olhando em volta.",""]],
 	"ember": [["sneeze",1.8,"espirrou uma faísca!",""],["tail",2.6,"está correndo atrás do rabo!","star"],["shake",1.1,"se sacudiu todo.",""],["sit",3.0,"está de guarda na montanha.",""],["hop",1.4,"está cheio de energia!","star"],["stretch",2.0,"esticou as asas.",""]],
 	"moss": [["sniff",2.4,"está cheirando uma flor.","heart"],["sit",4.0,"está ouvindo a floresta.","note"],["stretch",2.6,"bocejou bem devagar.","sleepy"],["roll",1.8,"rolou na grama!","star"],["look",2.6,"escutou alguma coisa...","curious"]],
+	"frost": [["tail",2.4,"está correndo atrás da própria cauda!","star"],["look",2.4,"escutou a neve estalar...","curious"],["sit",3.2,"está sentada, escutando o vento.","note"],["stretch",2.2,"se espreguiçou toda.",""],["roll",1.7,"rolou na neve!","star"],["hop",1.4,"está saltitando na neve fofa!","star"]],
 }
 # Que traço da personalidade puxa cada vontade.
 const LEANING = {"explore":"curious","tour":"curious","hunt":"brave","perch":"brave","chase":"curious","seek":"social","play":"playful","quirk":"playful"}

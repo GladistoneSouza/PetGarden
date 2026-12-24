@@ -8,6 +8,7 @@ const CAN = {
 	"spore": ["swim","spores","bounce","dig"],
 	"ember": ["fire","claw","ring","dig","loop"],
 	"moss": ["growth","bounce","ring","spin"],
+	"frost": ["pounce","dig","slide","ring","freeze"],
 }
 const KINDS = {
 	"statue": {"accepts":"fire","steps":1,"lasts":75.0,"radius":0.38,"start":"está soprando fogo na estátua!","done":"acendeu a estátua!"},
@@ -29,12 +30,17 @@ const KINDS = {
 	"leafpile": {"accepts":"bounce","steps":1,"lasts":5.0,"radius":0.52,"hop":0.55,"time":2.2,"start":"pulou no monte de folhas!","done":"espalhou folhas para todo lado!"},
 	"stump": {"accepts":"spin","steps":1,"lasts":5.0,"radius":0.46,"hop":0.10,"time":2.4,"start":"está dançando no toco!","done":"fez um showzinho no toco!"},
 	"arch": {"accepts":"growth","steps":3,"lasts":0.0,"radius":0.7,"start":"está cuidando da trepadeira.","done":"fez a trepadeira subir!","full":"cobriu o arco de flores!"},
+	"drift": {"accepts":"pounce","steps":1,"lasts":16.0,"radius":0.55,"time":2.8,"start":"escutou alguma coisa embaixo da neve...","done":"mergulhou de focinho na neve fofa!"},
+	"rink": {"accepts":"slide","steps":1,"lasts":10.0,"radius":0.16,"time":2.9,"start":"pegou embalo no gelo!","done":"atravessou o lago escorregando!"},
+	"chime": {"accepts":"ring","steps":1,"lasts":8.0,"radius":0.42,"hop":0.16,"start":"está tocando os cristais!","done":"fez os cristais cantarem!"},
+	"iceblock": {"accepts":"freeze","steps":3,"lasts":0.0,"radius":0.46,"time":2.0,"start":"está soprando gelo no bloco.","done":"esculpiu mais um pedaço no gelo!","full":"terminou uma escultura de gelo!"},
 }
-const TALL = {"hoop":3.0,"tree":3.2,"statue":1.5,"torch":1.3,"bell":1.6,"arch":1.4,"sprout":0.7,"sporebed":0.5,"dune":0.3,"warmstone":0.3,"spring":0.4}
+const TALL = {"hoop":3.0,"tree":3.2,"statue":1.5,"torch":1.3,"bell":1.6,"arch":1.4,"sprout":0.7,"sporebed":0.5,"dune":0.3,"warmstone":0.3,"spring":0.4,"drift":0.4,"rink":0.8,"chime":1.1,"iceblock":1.2}
 const LAYOUT = {
 	"spore": [["sporebed",Vector2(-5.9,0.6)],["clam",Vector2(0.4,2.4)],["clam",Vector2(4.9,1.4)],["clam",Vector2(-1.6,1.4)],["clam",Vector2(-8.8,0.4)],["fountain",Vector2(1.7,0.7)],["drumcap",Vector2(-4.7,-1.6)],["drumcap",Vector2(-2.4,-6.4)],["drumcap",Vector2(7.6,-3.9)],["drumcap",Vector2(-3.6,7.4)],["dune",Vector2(0.2,6.3)],["dune",Vector2(2.6,6.8)],["dune",Vector2(4.6,7.6)],["sporebed",Vector2(-10.2,-2.6)],["sporebed",Vector2(-1.4,-8.4)],["sporebed",Vector2(8.8,-1.0)],["sporebed",Vector2(-6.0,7.0)],["sporebed",Vector2(5.6,9.2)]],
 	"ember": [["statue",Vector2(-1.75,2.4)],["statue",Vector2(0.1,3.05)],["statue",Vector2(-0.9,-2.2)],["warmstone",Vector2(-1.75,0.75)],["statue",Vector2(6.2,-0.4)],["statue",Vector2(9.6,2.0)],["torch",Vector2(-3.7,3.4)],["torch",Vector2(-2.6,4.7)],["torch",Vector2(-1.2,5.6)],["torch",Vector2(6.0,1.7)],["torch",Vector2(-4.0,6.4)],["torch",Vector2(-0.4,7.6)],["spring",Vector2(-5.1,2.1)],["spring",Vector2(-9.4,-3.0)],["geode",Vector2(-7.4,-1.4)],["geode",Vector2(3.4,-6.6)],["geode",Vector2(5.9,3.0)],["geode",Vector2(-9.4,4.6)],["bell",Vector2(-4.7,4.9)],["dune",Vector2(0.9,5.0)],["dune",Vector2(-3.6,-0.3)],["hoop",Vector2(-7.0,4.2)],["hoop",Vector2(7.2,4.4)],["hoop",Vector2(1.4,8.8)],["hoop",Vector2(0.5,-5.6)]],
 	"moss": [["sprout",Vector2(1.0,1.65)],["sprout",Vector2(-1.35,1.9)],["sprout",Vector2(2.7,1.2)],["sprout",Vector2(0.75,-1.3)],["sprout",Vector2(-2.5,0.2)],["log",Vector2(-0.1,3.05)],["veggie",Vector2(3.5,4.4)],["veggie",Vector2(4.5,4.4)],["veggie",Vector2(5.4,4.1)],["arch",Vector2(1.9,4.0)],["leafpile",Vector2(4.4,-2.3)],["leafpile",Vector2(-3.4,-3.9)],["stump",Vector2(-4.7,4.4)],["bell",Vector2(-0.8,5.3)],["sprout",Vector2(4.6,1.0)],["sprout",Vector2(-5.2,-1.1)],["sprout",Vector2(2.4,-4.0)],["log",Vector2(5.4,-1.0)],["leafpile",Vector2(8.6,-3.2)],["stump",Vector2(-9.0,-1.6)],["arch",Vector2(-6.8,1.9)],["log",Vector2(1.0,8.6)]],
+	"frost": [["rink",Vector2(-3.55,1.75)],["rink",Vector2(5.55,-1.35)],["drift",Vector2(-4.9,2.0)],["drift",Vector2(-2.2,5.3)],["drift",Vector2(6.6,2.0)],["drift",Vector2(-7.2,-0.6)],["drift",Vector2(5.6,8.2)],["dune",Vector2(-4.6,6.4)],["dune",Vector2(7.9,-1.0)],["dune",Vector2(0.4,7.0)],["dune",Vector2(-8.8,-3.6)],["chime",Vector2(-3.4,-3.9)],["chime",Vector2(-2.7,-4.5)],["chime",Vector2(2.6,-4.6)],["chime",Vector2(3.5,-4.3)],["iceblock",Vector2(-5.9,3.0)],["iceblock",Vector2(2.2,5.6)],["iceblock",Vector2(5.2,-5.6)]],
 }
 # As árvores vivas da floresta do Musgo.
 const GROVE = [Vector2(2.9,-2.9),Vector2(-3.7,-0.8),Vector2(3.8,-0.1),Vector2(-2.9,2.8),Vector2(6.8,-1.6),Vector2(5.4,-5.4),Vector2(3.2,-6.4),Vector2(-0.6,-5.4),Vector2(-2.0,-6.6),Vector2(-5.2,-5.8),Vector2(-6.6,-2.6),Vector2(-7.4,4.6),Vector2(-3.0,6.8),Vector2(-1.4,8.0),Vector2(3.0,6.6),Vector2(5.6,7.0),Vector2(7.6,0.6),Vector2(0.9,6.4),Vector2(-9.6,1.4),Vector2(-5.6,7.6)]
@@ -333,7 +339,7 @@ func make_drumcap(o: Dictionary, root: Node3D) -> void:
 		cap.scale.y = lerpf(cap.scale.y,1.0-press+0.12*sin(clock*14.0)*x.shown,minf(delta*18.0,1.0))
 
 func make_dune(o: Dictionary, root: Node3D) -> void:
-	var sand = Color("#e9cd92") if world.id=="spore" else Color("#a8715a")
+	var sand = {"spore":Color("#e9cd92"),"frost":Color("#a3b9d9")}.get(world.id,Color("#a8715a"))
 	model.lumpy(root,Vector3(0,0.03,0),Vector3(0.85,0.28,0.75),sand,sand.darkened(0.12),Vector3.ZERO,0.04,4.0)
 	model.ellipsoid(root,Vector3(0.05,0.15,0.03),Vector3(0.34,0.06,0.28),sand.darkened(0.28))
 	var kind = list.size()
@@ -516,5 +522,98 @@ func make_hoop(o: Dictionary, root: Node3D) -> void:
 	o.light.position = Vector3(0,2.0,0.5)
 	root.add_child(o.light)
 
+# ---------------------------------------------------------------- Vale Congelado
+
+func make_drift(o: Dictionary, root: Node3D) -> void:
+	# Monte de neve fofa: afunda no mergulho e volta a se juntar.
+	var heap = model.pivot(root,Vector3.ZERO)
+	for d in [[Vector3(0,0.05,0),Vector3(1.15,0.62,1.00)],[Vector3(0.34,0.02,0.18),Vector3(0.62,0.38,0.56)],[Vector3(-0.32,0.02,-0.14),Vector3(0.66,0.42,0.60)]]:
+		model.ellipsoid(heap,d[0],d[1],Color("#a9bfdd"))
+	var spray = jet(root,Vector3(0,0.25,0),[Color("#ffffff"),Color("#eaf5ff"),Color("#bcd8f0")],2.8,0.06,50)
+	spray.spread = 58
+	o.live = func(x,delta):
+		var busy = world.mode=="perform" and world.subject==x and world.act<1.05 and world.act>0.35
+		spray.emitting = busy
+		heap.scale = heap.scale.lerp(Vector3(1.25,0.45,1.25) if busy or x.shown>0.5 else Vector3.ONE,minf(delta*(7.0 if busy else 1.2),1.0))
+
+func make_rink(_o: Dictionary, root: Node3D) -> void:
+	# Lanterna de gelo na margem: marca de onde se pega embalo.
+	model.lumpy(root,Vector3(0,0.04,0),Vector3(0.40,0.20,0.40),Color("#c9daee"),Color("#a9c0de"),Vector3.ZERO,0.02,6.0)
+	model.cone(root,Vector3(0,0.34,0),0.075,0.58,Color("#7d8fbe"),Vector3.ZERO).mesh.top_radius = 0.055
+	var lamp = model.cone(root,Vector3(0,0.74,0),0.13,0.26,Color("#bfeeff"),Vector3.ZERO)
+	lamp.mesh.radial_segments = 6
+	lamp.material_override.emission_enabled = true
+	lamp.material_override.emission = Color("#4fc4ff")
+	lamp.material_override.emission_energy_multiplier = 0.7
+	model.ellipsoid(root,Vector3(0,0.90,0),Vector3(0.26,0.10,0.26),Color("#e4eefa"))
+
+func make_chime(o: Dictionary, root: Node3D) -> void:
+	# Cada conjunto tem a sua nota.
+	var number = list.filter(func(x): return x.kind=="chime").size()
+	o.tone = [1.0,1.122,1.335,1.498][number%4]
+	var tint = [Color("#8fe0ff"),Color("#b9b4ff"),Color("#9ff0e0"),Color("#ffc4e6")][number%4]
+	var gems = []
+	for i in range(5):
+		var a = i*TAU/5.0
+		var tall = [0.95,0.62,0.78,0.50,0.70][i]
+		var gem = model.cone(root,Vector3(cos(a)*0.22,tall*0.45,sin(a)*0.22),0.115,tall,tint.lightened(0.08*(i%3)),Vector3(sin(a)*0.18,0,-cos(a)*0.18))
+		gem.mesh.radial_segments = 6
+		gem.material_override.roughness = 0.2
+		gem.material_override.emission_enabled = true
+		gem.material_override.emission = tint
+		gems.append(gem)
+	model.ellipsoid(root,Vector3(0,0.0,0),Vector3(0.90,0.16,0.90),Color("#a9bfdd"))
+	var notes = jet(root,Vector3(0,0.8,0),[Color("#ffffff"),tint,tint],0.8,0.030,16)
+	notes.gravity = Vector3(0,0.3,0)
+	notes.spread = 70
+	o.live = func(x,_d):
+		var ringing = 1.0 if world.mode=="perform" and world.subject==x else x.shown
+		notes.emitting = ringing>0.6
+		for i in range(gems.size()):
+			gems[i].material_override.emission_energy_multiplier = 0.18+0.35*world.night+ringing*(0.45+0.35*sin(clock*9.0+i*1.6))
+
+func make_iceblock(o: Dictionary, root: Node3D) -> void:
+	# Do bloco sai uma escultura, em três sopros: base, corpo e detalhe aceso.
+	root.rotation.y = atan2(-o.p.x,-o.p.y)
+	model.lumpy(root,Vector3(0,0.08,0),Vector3(0.95,0.30,0.85),Color("#b9d2ea"),Color("#8fb4dc"),Vector3.ZERO,0.03,5.0)
+	var glass = func(node: MeshInstance3D) -> MeshInstance3D:
+		node.material_override.roughness = 0.12
+		node.material_override.emission_enabled = true
+		node.material_override.emission = Color("#3f9ae6")
+		node.material_override.emission_energy_multiplier = 0.22
+		return node
+	var ice = Color("#a9dcf7")
+	var kind = list.filter(func(x): return x.kind=="iceblock").size()%3
+	var one = model.pivot(root,Vector3(0,0.2,0))
+	var two = model.pivot(root,Vector3(0,0.2,0))
+	var three = model.pivot(root,Vector3(0,0.2,0))
+	match kind:
+		0:
+			# Peixe saltando.
+			glass.call(model.cone(one,Vector3(0,0.16,0),0.26,0.36,ice,Vector3.ZERO)).mesh.top_radius = 0.10
+			glass.call(model.ellipsoid(two,Vector3(0,0.58,0),Vector3(0.30,0.62,0.34),ice.lightened(0.15),Vector3(0.35,0,0)))
+			glass.call(model.ellipsoid(two,Vector3(0,0.86,-0.02),Vector3(0.24,0.28,0.28),ice.lightened(0.25)))
+			for side in [-1,1]:
+				glass.call(model.ellipsoid(three,Vector3(side*0.20,0.60,0),Vector3(0.28,0.10,0.20),Color("#d6f2ff"),Vector3(0,0,side*0.6)))
+				glass.call(model.ellipsoid(three,Vector3(side*0.10,0.26,-0.20),Vector3(0.12,0.30,0.08),Color("#d6f2ff"),Vector3(-0.5,0,side*0.6)))
+		1:
+			# Espiral de cristais.
+			for i in range(7):
+				var a = i*0.9
+				var part_of = one if i<2 else (two if i<5 else three)
+				var gem = glass.call(model.cone(part_of,Vector3(cos(a)*0.20,0.14+i*0.13,sin(a)*0.20),0.13-0.012*i,0.34,ice.lightened(0.05*i),Vector3(sin(a)*0.5,0,-cos(a)*0.5)))
+				gem.mesh.radial_segments = 6
+		_:
+			# Floco de neve em pé.
+			glass.call(model.cone(one,Vector3(0,0.14,0),0.20,0.32,ice,Vector3.ZERO)).mesh.top_radius = 0.07
+			for i in range(3):
+				glass.call(model.ellipsoid(two,Vector3(0,0.66,0),Vector3(0.09,0.86,0.09),ice.lightened(0.2),Vector3(0,0,i*PI/3.0)))
+			for i in range(6):
+				var a = i*PI/3.0
+				glass.call(model.ellipsoid(three,Vector3(sin(a)*0.30,0.66+cos(a)*0.30,0),Vector3(0.24,0.07,0.07),Color("#e6f8ff"),Vector3(0,0,-a)))
+	part(o,one,1.0)
+	part(o,two,2.0)
+	part(o,three,3.0)
+
 # O que rende um tesouro para levar para casa.
-const LOOT = ["geode","dune","clam","leafpile","veggie"]
+const LOOT = ["geode","dune","clam","leafpile","veggie","drift"]
