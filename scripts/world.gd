@@ -2661,7 +2661,20 @@ func floor_at(p: Vector2) -> String:
 		return "sand"
 	return "stone" if id=="ember" else "grass"
 
-# Sorteia algumas direções; as que levam ao chão de que ela gosta pesam mais.
+# De 0 a 1: quanto do primeiro metro e meio está livre para a bola passar.
+func clear_way(from: Vector2, dir: Vector2) -> float:
+	for i in range(1,11):
+		var p = from+dir*0.15*i
+		if not inside(p,0.88):
+			return (i-1)/10.0
+		for o in blocks_near(p):
+			# Sair de perto de algo não é bater nele.
+			if p.distance_to(o.p)<o.r+0.42 and dir.dot(o.p-p)>0.0:
+				return (i-1)/10.0
+	return 1.0
+
+# Sorteia algumas direções; as que levam ao chão de que ela gosta e que estão livres
+# pesam mais.
 func aim_kick() -> Vector2:
 	var ball = Vector2(item.node.position.x,item.node.position.z)
 	var ways = []
@@ -2671,7 +2684,7 @@ func aim_kick() -> Vector2:
 		# Perto da beira do mundo, sempre para dentro.
 		if not inside(place,0.62):
 			dir = (-place).normalized().rotated(rng.randf_range(-1.1,1.1))
-		var pull = Discovery.lure(state,floor_at(ball+dir*0.9))
+		var pull = Discovery.lure(state,floor_at(ball+dir*0.9))*lerpf(0.08,1.0,clear_way(ball,dir))
 		ways.append([dir,pull])
 		total += pull
 	var roll = rng.randf()*total

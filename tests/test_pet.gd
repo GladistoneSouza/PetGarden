@@ -260,6 +260,8 @@ func test_world(id: String) -> void:
 			w.climate.step(0.1)
 		check(w.floor_at(beside)=="snow","falling snow covers the ice again")
 		w.weather = "day"
+		var near_block = block.p+Vector2(1.3,0)
+		check(w.clear_way(near_block,Vector2.LEFT)<0.4 and w.clear_way(block.p+Vector2(0.8,0),Vector2.RIGHT)>0.4,"she sees what is in the way of the ball, not what is behind it")
 		# Sabe as duas coisas: leva a bola, sopra e joga na pista que fez.
 		s.rolls = {"ice":{"n":5,"far":2.2},"snow":{"n":5,"far":0.9}}
 		s.makes = {"iceblock":{"floor":"ice","n":2}}

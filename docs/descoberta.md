@@ -118,7 +118,23 @@ A criatura agora também repara se o chão mudou depois de mexer em algo. Se ela
 - Só a Foxy tem algo que muda o chão.
 - Uma bola a cada 45 segundos é muito mais do que uma pessoa joga. No celular vai demorar mais.
 
-Corrigido no caminho: ela mirava a partir das patas, e não da bola. Os números da 0.14.0 e da 0.15.0, acima, são de antes desse conserto.
+### Olhar o caminho antes de chutar (0.17.0)
+
+Uma medida anterior mostrou que, perto da escultura, 24 de 29 chutes mirados no gelo desviavam em algum objeto. Agora toda criatura olha o primeiro metro e meio e raramente chuta contra algo. Isso não é aprendido: é visão, programada.
+
+20 vidas por condição, sementes 701 a 720. Critério escrito antes: pelo menos 20 cm a mais por chute, com intervalo acima de zero, sem perder mais de 5 pontos de chutes no gelo.
+
+| Condição | Distância por chute | Chutes no gelo |
+| --- | --- | --- |
+| 0.16.0, com plano | 0,89 m | 44,6% |
+| 0.17.0, com plano | 1,14 m | 47,9% |
+| 0.17.0, sem juntar as descobertas | 1,05 m | 20,8% |
+
+- Olhar o caminho: +0,25 m (intervalo de 95%: 0,14 a 0,36). **Passou.**
+- Preparar a pista: +0,085 m (-0,01 a 0,18). **Ainda sem diferença clara.** Ela faz o gelo e joga nele, mas a bola quase não vai mais longe por isso.
+- Só a Foxy foi medida, embora a mudança valha para as quatro.
+
+Corrigido no caminho, na 0.16.0: ela mirava a partir das patas, e não da bola. Os números da 0.14.0 e da 0.15.0, acima, são de antes desse conserto.
 
 ## O que não funcionou
 

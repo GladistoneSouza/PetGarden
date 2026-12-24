@@ -132,6 +132,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V21 | Não enjoar do que alivia o frio | recusada | comportamento elementos | testado em 120 vidas: não melhorou o jogo completo; veja `descoberta.md` |
 | V22 | Fazer o próprio gelo de propósito, para ter onde jogar a bola | testado | comportamento criatividade elementos | 0.16.0; junta duas descobertas dela; experimento e limites em `descoberta.md` |
 | V23 | Notar que o plano não rendeu e tentar outro: pista maior, ou levar a bola ao lago | próxima | comportamento criatividade | com o plano, a bola não foi mais longe; falta ela avaliar o próprio plano |
+| V24 | Olhar se o caminho está livre antes de chutar a bola | testado | comportamento | 0.17.0: a bola vai 25 cm mais longe; veja `descoberta.md` |
 
 ## Processo
 
