@@ -1,7 +1,7 @@
 extends RefCounted
 
 const SPECIES = ["spore", "ember", "moss"]
-const DEFAULT_NAMES = ["Mochi", "Faísca", "Musgo"]
+const DEFAULT_NAMES = ["Mochi", "Brasa", "Musgo"]
 var species: String = "spore"
 var pet_name: String = "Mochi"
 var fullness: int = 70
@@ -106,7 +106,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true)}
+	return {"version": 1, "renamed": true, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true)}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -114,6 +114,9 @@ func restore(data: Variant) -> bool:
 	var id: Variant = data.get("species", "spore")
 	species = id if id is String and SPECIES.has(id) else "spore"
 	var stored_name: Variant = data.get("name", "")
+	# Faísca agora é o nome guardado para a criatura de trovão.
+	if species=="ember" and stored_name is String and stored_name=="Faísca" and not data.has("renamed"):
+		stored_name = ""
 	rename(stored_name if stored_name is String else "")
 	fullness = safe_int(data.get("fullness"), 70, 100)
 	happiness = safe_int(data.get("happiness"), 75, 100)

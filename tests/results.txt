@@ -9,6 +9,8 @@ PASS: sleep recovers energy
 PASS: no suffering below floors
 PASS: malformed fields handled
 PASS: invalid values normalized
+PASS: the old fire dragon name moves to Brasa
+PASS: a name chosen by the player is kept
 PASS: a first experience marks much more than a repeated one
 PASS: mood reacts at once
 PASS: mood fades in half an hour, nature stays
@@ -21,7 +23,7 @@ PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
-INFO: spore world built in 625 ms
+INFO: spore world built in 468 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -76,7 +78,7 @@ PASS: spore asks for food when hungry
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
-INFO: ember world built in 564 ms
+INFO: ember world built in 502 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -115,7 +117,7 @@ PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
 INFO: ember idle 13% of the time, 27 different moments in 10 min
-INFO: sounds in 10 min ember { "flap": 857, "fire": 30, "sparkle": 19, "voz happy": 25, "puff": 17, "voz excited": 41, "step_stone": 98, "voz sneeze": 2, "bell": 6, "voz hum": 3, "crack": 1 }
+INFO: sounds in 10 min ember { "flap": 857, "fire": 30, "sparkle": 19, "voz happy": 25, "puff": 17, "voz excited": 41, "step_stone": 99, "voz sneeze": 2, "bell": 6, "voz hum": 3, "crack": 1 }
 PASS: ember makes many sounds
 PASS: ember keeps busy
 PASS: ember never walks through scenery (0, )
@@ -135,7 +137,7 @@ PASS: ember asks for food when hungry
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
-INFO: moss world built in 523 ms
+INFO: moss world built in 447 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -174,7 +176,7 @@ PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
 INFO: moss idle 14% of the time, 27 different moments in 10 min
-INFO: sounds in 10 min moss { "step_grass": 848, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 123, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
+INFO: sounds in 10 min moss { "step_grass": 849, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 122, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
 PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
@@ -208,4 +210,4 @@ PASS: diary closes
 PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
-CHECKS: 190; FAILURES: 0
+CHECKS: 192; FAILURES: 0

@@ -50,9 +50,14 @@ func test_state() -> void:
 		s.tick()
 	check(s.fullness>=30 and s.happiness>=40 and s.energy>=25,"no suffering below floors")
 	check(s.restore({"version":1,"species":"ember","name":" ","fullness":-20,"energy":"wrong","likes":{"a":99,"b":"x"},"grown":[1]}),"malformed fields handled")
-	check(s.pet_name=="Faísca" and s.fullness==0 and s.energy==80 and s.likes=={"a":50,"b":0} and s.grown.is_empty(),"invalid values normalized")
+	check(s.pet_name=="Brasa" and s.fullness==0 and s.energy==80 and s.likes=={"a":50,"b":0} and s.grown.is_empty(),"invalid values normalized")
 
 func test_nature() -> void:
+	var old = State.new()
+	check(old.restore({"version":1,"species":"ember","name":"Faísca"}) and old.pet_name=="Brasa","the old fire dragon name moves to Brasa")
+	old.rename("Faísca")
+	var again = State.new()
+	check(again.restore(old.snapshot()) and again.pet_name=="Faísca","a name chosen by the player is kept")
 	var a = State.new()
 	a.live_through("susto","brave",-0.02)
 	var first = State.BORN.spore.brave-a.nature.brave
@@ -365,7 +370,7 @@ func test_app() -> void:
 	app.cards.ember.button.pressed.emit()
 	while app.open_id=="":
 		await process_frame
-	check(app.worlds.size()==1 and app.open_id=="ember" and app.habitat.visible and app.name_edit.text=="Faísca","card opens its world")
+	check(app.worlds.size()==1 and app.open_id=="ember" and app.habitat.visible and app.name_edit.text=="Brasa","card opens its world")
 	app.name_edit.text = "Brasinha"
 	app.show_gallery()
 	check(app.collection.pets.ember.pet_name=="Brasinha" and app.cards.ember.name.text=="Brasinha","rename reaches the gallery")

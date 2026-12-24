@@ -1,4 +1,4 @@
-# Pet Garden — v0.8.0
+# Pet Garden — v0.8.1
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -17,10 +17,22 @@ Cada push roda os testes, gera dois APKs pelo Gradle (`celular`, arm64, e `pc-wa
 | Criatura | Habitat | O que sabe fazer |
 | --- | --- | --- |
 | Mochi | Lagoa dos Cogumelos | nada no lago e no rio, mergulha, caça peixinhos, espalha esporos, abre conchas, liga o chafariz, pula em cogumelos, cava tesouros |
-| Faísca | Montanha das Brasas | voa, pousa nas montanhas e ruge, atravessa arcos, sopra fogo em estátuas e tochas, esquenta a fonte termal, abre geodos, toca o sino, cava |
+| Brasa | Montanha das Brasas | voa, pousa nas montanhas e ruge, atravessa arcos, sopra fogo em estátuas e tochas, esquenta a fonte termal, abre geodos, toca o sino, cava |
 | Musgo | Floresta Ancestral | cuida da floresta viva, de flores, horta e trepadeira, pula nas folhas, dança no toco, toca o sino |
 
 Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
+
+### Elementos
+
+O elemento decide o que a criatura consegue fazer; a personalidade vem do que ela vive. Água e gelo são elementos diferentes, com corpo, habitat e capacidades próprios.
+
+| Elemento | Criatura | Estado |
+| --- | --- | --- |
+| Água | Mochi | pronta |
+| Fogo | Brasa | pronta |
+| Natureza | Musgo | pronta |
+| Gelo e neve | Floco, raposa-dragão branca do Vale Congelado | próxima |
+| Trovão | Faísca | nome reservado |
 
 ## Controles
 
