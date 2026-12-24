@@ -44,6 +44,9 @@ Conferido no código em 2026-12-23, versão 0.10.2. Só o dono do projeto promov
 | C19 | Trovão (Faísca) e pedra com espinhos | adiada | corpo elementos | volta depois da Foxy |
 | C20 | Vento, terra e luz (Brisa, Seixo, Lúmen) | adiada | elementos | nomes guardados; volta quando Foxy, Faísca e a de pedra estiverem no jogo |
 | C21 | Idade, maturidade, experiência, personalidade e genética separadas | parcial | nucleo biologia | experiência adianta no máximo um quarto da idade (0.10.1); falta a genética, em F02 |
+| C22 | Cogumelos do Mochi somem aos poucos | adiada | corpo mochi fases | hoje somem de uma vez na troca; volta junto com os espinhos, em C05 |
+| C23 | Foxy sacode a neve da pelagem | próxima | animacao foxy | com M04 |
+| C24 | Foxy se enrola na cauda para dormir | próxima | animacao foxy | com M04 |
 
 ## Família e gerações
 
@@ -78,7 +81,7 @@ Conferido no código em 2026-12-23, versão 0.10.2. Só o dono do projeto promov
 
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
-| M01 | Casa própria: vulcão, bambu trançado, praia com gruta | validado | mundo casa | |
+| M01 | Casa própria: vulcão, bambu trançado, praia com gruta | testado | mundo casa | falta o dono olhar as casas no celular |
 | M02 | Uma noite por mundo e modo contemplativo | integrado | mundo noite | |
 | M03 | Árvores que somem suavemente | integrado | mundo camera | |
 | M04 | Vale Congelado da Foxy, com aurora e geleira | próxima | mundo foxy | |
@@ -89,6 +92,9 @@ Conferido no código em 2026-12-23, versão 0.10.2. Só o dono do projeto promov
 | M09 | Árvore ancestral oca e plataformas altas | adiada | mundo musgo | volta com caminhos em mais de um andar |
 | M10 | Visitas entre mundos | adiada | mundo social | vira parte de P04 |
 | M11 | Elementos que interagem entre si | adiada | elementos mundo | depende de M10 |
+| M12 | Escorregar no lago congelado | próxima | mundo foxy | com M04; ela anda no gelo, não nada |
+| M13 | Cavar e mergulhar na neve fofa | próxima | mundo foxy | com M04 |
+| M14 | Vegetação resistente ao frio: pinheiros nevados e arbustos secos | próxima | mundo foxy | com M04 |
 
 ## Processo
 
