@@ -52,6 +52,9 @@ var route: Array = []
 var fallen_fruit = null
 var perches: Array = []
 var geysers: Array = []
+var veil: Shader
+var veils: Array = []
+const LEAFY = ["crown","trunk","pine","palm","bamboo"]
 var roar_left: float = 0.0
 var climb: float = -99.0
 var ready_now: bool = false
@@ -603,13 +606,43 @@ func build_props() -> void:
 			multi.set_instance_color(i,d.list[i][1])
 		var node = MultiMeshInstance3D.new()
 		node.multimesh = multi
-		node.material_override = clear_view(model.painted())
+		node.material_override = leafy(Color.WHITE) if d.mesh in LEAFY else clear_view(model.painted())
 		if d.shine!=Color.BLACK:
 			node.material_override.emission_enabled = true
 			node.material_override.emission = d.shine
 			node.material_override.emission_energy_multiplier = 0.45
 			node.material_override.roughness = 0.25
 		add_child(node)
+
+# Árvores e pinheiros se desfazem quando ficam entre a câmera e a criatura.
+func leafy(col: Color) -> ShaderMaterial:
+	if veil==null:
+		veil = Shader.new()
+		veil.code = """
+shader_type spatial;
+render_mode diffuse_burley;
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform vec3 eye = vec3(0.0,50.0,0.0);
+uniform vec3 pet = vec3(0.0);
+varying vec3 wp;
+void vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
+void fragment(){
+	vec3 line = pet-eye;
+	float t = dot(wp-eye,line)/dot(line,line);
+	float off = length(wp-(eye+line*clamp(t,0.0,1.0)));
+	float cut = (1.0-smoothstep(0.75,1.45,off))*(1.0-smoothstep(0.84,0.93,t));
+	cut = max(cut,1.0-smoothstep(1.5,3.5,length(wp-eye)));
+	float grain = fract(52.9829189*fract(dot(floor(FRAGCOORD.xy),vec2(0.06711056,0.00583715))));
+	if (cut*1.02>grain) discard;
+	ALBEDO = COLOR.rgb*albedo.rgb;
+	ROUGHNESS = 0.85;
+}
+"""
+	var mat = ShaderMaterial.new()
+	mat.shader = veil
+	mat.set_shader_parameter("albedo",col)
+	veils.append(mat)
+	return mat
 
 func clear_view(mat: StandardMaterial3D) -> StandardMaterial3D:
 	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
@@ -620,8 +653,11 @@ func clear_view(mat: StandardMaterial3D) -> StandardMaterial3D:
 func prop_node(parent: Node3D, mesh: String, col: Color) -> MeshInstance3D:
 	var item = MeshInstance3D.new()
 	item.mesh = load("res://models/"+mesh+".res")
-	item.material_override = clear_view(model.painted())
-	item.material_override.albedo_color = col
+	if mesh in LEAFY:
+		item.material_override = leafy(col)
+	else:
+		item.material_override = clear_view(model.painted())
+		item.material_override.albedo_color = col
 	parent.add_child(item)
 	return item
 
@@ -940,13 +976,13 @@ func decorate_moss() -> void:
 	# A árvore ancestral.
 	var old = Vector2(-1.7,-2.3)
 	var root = model.pivot(self,on_ground(old,-0.05))
-	model.lumpy(root,Vector3(0,0.85,0),Vector3(0.95,2.3,0.9),Color("#8a6650"),Color("#6d4c42"),Vector3.ZERO,0.10,3.0)
+	model.lumpy(root,Vector3(0,0.85,0),Vector3(0.95,2.3,0.9),Color("#8a6650"),Color("#6d4c42"),Vector3.ZERO,0.10,3.0).material_override = leafy(Color.WHITE)
 	for i in range(6):
 		var a = float(i)*TAU/6.0+0.3
 		model.lumpy(root,Vector3(cos(a)*0.55,0.08,sin(a)*0.55),Vector3(0.8,0.30,0.30),Color("#8a6650"),Color("#6d4c42"),Vector3(0,-a,-0.35),0.04,5.0)
 	for d in [[Vector3(0,2.55,0),1.9],[Vector3(0.85,2.15,0.35),1.35],[Vector3(-0.85,2.2,0.25),1.4],[Vector3(0.1,2.1,0.85),1.25],[Vector3(0,2.2,-0.8),1.4]]:
 		var c = Color("#5fa257").lightened(0.06*(d[0].y-2.1)*3.0)
-		model.lumpy(root,d[0],Vector3(1,0.72,1)*d[1],c,Color("#3f7d52"),Vector3.ZERO,0.15,3.2)
+		model.lumpy(root,d[0],Vector3(1,0.72,1)*d[1],c,Color("#3f7d52"),Vector3.ZERO,0.15,3.2).material_override = leafy(Color.WHITE)
 	obstacles.append({"p":old,"r":0.85,"h":3.2})
 	# Círculo de pedras na clareira.
 	for i in range(7):
@@ -2289,6 +2325,10 @@ func update_camera(delta: float) -> void:
 	tilt_up = lerpf(tilt_up,need_up,minf(delta*(4.0 if need_up>tilt_up else 1.2),1.0))
 	camera.position = focus+aim(yaw,pitch+tilt_up)*distance
 	camera.look_at(focus)
+	var chest = Vector3(place.x,height_now+0.55,place.y)
+	for mat in veils:
+		mat.set_shader_parameter("eye",camera.position)
+		mat.set_shader_parameter("pet",chest)
 	sun.directional_shadow_max_distance = distance+7.0
 
 func aim(a: float, b: float) -> Vector3:

@@ -23,7 +23,7 @@ PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
-INFO: spore world built in 468 ms
+INFO: spore world built in 610 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -78,7 +78,7 @@ PASS: spore asks for food when hungry
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
-INFO: ember world built in 502 ms
+INFO: ember world built in 461 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -137,7 +137,7 @@ PASS: ember asks for food when hungry
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
-INFO: moss world built in 447 ms
+INFO: moss world built in 410 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -176,7 +176,7 @@ PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
 INFO: moss idle 14% of the time, 27 different moments in 10 min
-INFO: sounds in 10 min moss { "step_grass": 849, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 122, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
+INFO: sounds in 10 min moss { "step_grass": 847, "grow": 42, "crack": 20, "sparkle": 45, "voz happy": 48, "voz curious": 39, "splash": 125, "voz excited": 4, "throw": 1, "munch": 1, "voz hum": 1, "boing": 3 }
 PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
