@@ -43,6 +43,15 @@ func _draw() -> void:
 				draw_circle(c+o,7,Color("#8fb0cf"))
 			for x in [-7,0,7]:
 				draw_line(c+Vector2(x,9),c+Vector2(x-2,14),Color("#5a94cf"),2.5,true)
+		"all","effects","mute":
+			draw_colored_polygon(PackedVector2Array([c+Vector2(-12,-4),c+Vector2(-6,-4),c+Vector2(1,-11),c+Vector2(1,11),c+Vector2(-6,4),c+Vector2(-12,4)]),ink)
+			if shape=="mute":
+				draw_line(c+Vector2(6,-5),c+Vector2(14,5),Color("#e0607f"),3,true)
+				draw_line(c+Vector2(14,-5),c+Vector2(6,5),Color("#e0607f"),3,true)
+			else:
+				draw_arc(c+Vector2(1,0),7,-0.9,0.9,10,ink,2.5,true)
+				if shape=="all":
+					draw_arc(c+Vector2(1,0),12,-0.9,0.9,12,ink,2.5,true)
 		"back":
 			draw_polyline(PackedVector2Array([c+Vector2(5,-9),c+Vector2(-5,0),c+Vector2(5,9)]),ink,3.5,true)
 		"heart":

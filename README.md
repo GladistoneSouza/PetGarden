@@ -1,4 +1,4 @@
-# Pet Garden — v0.5.1
+# Pet Garden — v0.6.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -44,6 +44,10 @@ Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
 ### Corpo e cenário
 
 Cada criatura tem largura (`body`) e alcance do focinho (`front`) em `TRAITS`. Tudo o que é sólido entra em `obstacles` com raio e altura; quem anda desvia, e o dragão voa por cima. Capim, flores e juncos não bloqueiam: o shader de `meadow()` os curva para os lados. Os testes simulam 30 minutos e falham se alguém atravessar algo ou não alcançar algum objeto.
+
+### Som
+
+Todo o áudio é sintetizado por `sculpt/sounds.py` (numpy e ffmpeg), sem material de terceiros. O mundo só pede sons pelo nome (`sound` e `voice`), e `scripts/sounds.gd` cuida de volume, variação, ambiente e música. Os balões de emoção escolhem a fala da criatura. O botão na galeria alterna som e música, só sons e mudo.
 
 ### Vida própria
 

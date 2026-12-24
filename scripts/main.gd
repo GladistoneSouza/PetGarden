@@ -4,14 +4,19 @@ extends Control
 
 const Collection = preload("res://scripts/collection.gd")
 const World = preload("res://scripts/world.gd")
+const Sounds = preload("res://scripts/sounds.gd")
 const Glyph = preload("res://scripts/glyph.gd")
 const INK = Color("#3b3654")
 const MUTED = Color("#766f8f")
 const CREAM = Color("#f6f1ea")
 const ORDER = ["spore","ember","moss"]
+const SOUND_NAMES = {"all":"Som e música","effects":"Só sons","mute":"Mudo"}
 const WEATHER_NAMES = {"day":"Dia","night":"Noite","rain":"Chuva"}
 
 var collection = Collection.new()
+var sounds = Sounds.new()
+var sound_glyph: Control
+var sound_label: Label
 var worlds: Dictionary = {}
 var views: Dictionary = {}
 var cards: Dictionary = {}
@@ -43,6 +48,7 @@ var smooth: float = 0.0
 
 func _ready() -> void:
 	collection.load_save()
+	add_child(sounds)
 	get_tree().quit_on_go_back = false
 	var look = Theme.new()
 	look.default_font_size = 18
@@ -75,6 +81,9 @@ func _ready() -> void:
 		world.showcase()
 		world.happened.connect(func(text): on_happened(id,text))
 		world.changed.connect(func(): persist(); refresh())
+		# Só o mundo aberto faz barulho.
+		world.sound.connect(func(what,pitch): if id==open_id: sounds.play(what,pitch))
+		world.voice.connect(func(feeling): if id==open_id: sounds.speak(id,feeling))
 		worlds[id] = world
 		cards[id].name.text = collection.pets[id].pet_name
 	var timer = Timer.new()
@@ -130,9 +139,34 @@ func build_gallery() -> void:
 	var column = VBoxContainer.new()
 	column.add_theme_constant_override("separation",12)
 	gallery_margin.add_child(column)
+	var head = HBoxContainer.new()
+	column.add_child(head)
 	var top = VBoxContainer.new()
+	top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_theme_constant_override("separation",0)
-	column.add_child(top)
+	head.add_child(top)
+	var speaker = Button.new()
+	speaker.custom_minimum_size = Vector2(104,56)
+	speaker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	skin(speaker,Color("#ebe4f2"),18)
+	head.add_child(speaker)
+	var pair = VBoxContainer.new()
+	pair.alignment = BoxContainer.ALIGNMENT_CENTER
+	pair.add_theme_constant_override("separation",-6)
+	pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speaker.add_child(pair)
+	full(pair)
+	sound_glyph = Glyph.new(sounds.level)
+	sound_glyph.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pair.add_child(sound_glyph)
+	sound_label = label(SOUND_NAMES[sounds.level],13,INK)
+	sound_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pair.add_child(sound_label)
+	speaker.pressed.connect(func():
+		var level = sounds.next_level()
+		sound_glyph.change(level)
+		sound_label.text = SOUND_NAMES[level]
+		sounds.play("tap"))
 	top.add_child(label("Pet Garden",30,INK))
 	top.add_child(label("Toque em um mundinho para entrar",16,MUTED))
 	var scroll = ScrollContainer.new()
@@ -342,6 +376,7 @@ func enter(id: String) -> void:
 	if worlds.size()<ORDER.size():
 		return
 	open_id = id
+	sounds.play("open")
 	var world = worlds[id]
 	world.immerse()
 	stage.texture = views[id].get_texture()
@@ -354,6 +389,7 @@ func enter(id: String) -> void:
 	refresh()
 
 func use_tool(key: String) -> void:
+	sounds.play("tap")
 	var world = worlds[open_id]
 	match key:
 		"sleep":
@@ -512,6 +548,10 @@ func show_hint(text: String) -> void:
 
 func _process(delta: float) -> void:
 	watch_speed(delta)
+	if open_id=="":
+		sounds.scene("",0.0,0.0)
+	else:
+		sounds.scene(open_id,worlds[open_id].night,worlds[open_id].rain)
 	# A dica some depois de lida, menos enquanto você escolhe onde jogar algo.
 	if armed=="":
 		hint_left = maxf(0.0,hint_left-delta)

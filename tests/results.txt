@@ -13,7 +13,7 @@ PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
-INFO: spore world built in 397 ms
+INFO: spore world built in 492 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -39,6 +39,8 @@ PASS: spore is not disturbed asleep
 PASS: spore sleeps at night
 PASS: spore wakes up
 INFO: spore idle 15% of the time, 26 different moments in 10 min
+INFO: sounds in 10 min spore { "voz curious": 23, "step_grass": 529, "splash": 80, "swim": 159, "puff": 11, "sparkle": 25, "voz happy": 19, "voz hum": 11, "plunge": 16, "boing": 24, "voz excited": 10, "bubbles": 6 }
+PASS: spore makes many sounds
 PASS: spore keeps busy
 PASS: spore never walks through scenery (0, )
 PASS: spore stays on its island for 30 minutes
@@ -51,7 +53,7 @@ PASS: spore asks for food when hungry
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
-INFO: ember world built in 397 ms
+INFO: ember world built in 627 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -80,6 +82,8 @@ PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
 INFO: ember idle 20% of the time, 27 different moments in 10 min
+INFO: sounds in 10 min ember { "fire": 37, "flap": 591, "voz excited": 19, "sparkle": 42, "voz happy": 47, "step_stone": 70, "bell": 6, "voz hum": 3, "voz sneeze": 3, "crack": 6, "shake": 4 }
+PASS: ember makes many sounds
 PASS: ember keeps busy
 PASS: ember never walks through scenery (0, )
 PASS: ember stays on its island for 30 minutes
@@ -90,7 +94,7 @@ PASS: ember asks for food when hungry
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
-INFO: moss world built in 461 ms
+INFO: moss world built in 681 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -119,6 +123,8 @@ PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
 INFO: moss idle 15% of the time, 26 different moments in 10 min
+INFO: sounds in 10 min moss { "voz curious": 38, "splash": 219, "step_grass": 780, "grow": 28, "sparkle": 37, "voz happy": 38, "voz yawn": 4, "voz excited": 6, "boing": 18, "bell": 6, "voz hum": 4 }
+PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
 PASS: moss stays on its island for 30 minutes
@@ -130,6 +136,9 @@ PASS: moss asks for food when hungry
 PASS: moss rolls over after lots of petting
 PASS: moss naps when tired
 PASS: moss wakes from a nap by itself
+PASS: every sound exists []
+PASS: mute silences everything
+PASS: sound comes back
 PASS: opens on the gallery
 PASS: card opens its world
 PASS: rename reaches the gallery
@@ -137,4 +146,4 @@ PASS: other pets keep their names
 PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
-CHECKS: 133; FAILURES: 0
+CHECKS: 139; FAILURES: 0

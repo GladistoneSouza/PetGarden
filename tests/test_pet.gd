@@ -146,6 +146,9 @@ func test_world(id: String) -> void:
 	var still = 0
 	var awake = 0
 	var did = {}
+	var noises = {}
+	w.sound.connect(func(what,_p): noises[what] = noises.get(what,0)+1)
+	w.voice.connect(func(feeling): noises["voz "+feeling] = noises.get("voz "+feeling,0)+1)
 	w.happened.connect(func(text): did[text] = true)
 	for i in range(12000):
 		w.step(0.05)
@@ -156,6 +159,8 @@ func test_world(id: String) -> void:
 			if w.mode=="idle" and w.model.trick_left<=0.0 and w.model.reaction<=0.0 and w.spin_left<=0.0:
 				still += 1
 	print("INFO: %s idle %d%% of the time, %d different moments in 10 min" % [id,100*still/maxi(awake,1),did.size()])
+	print("INFO: sounds in 10 min ",id," ",noises)
+	check(noises.size()>=8,id+" makes many sounds")
 	check(awake>6000 and still<awake*0.35 and did.size()>=20,id+" keeps busy")
 	check(pierced==0,id+" never walks through scenery (%d, %s)" % [pierced,worst])
 	check(safe,id+" stays on its island for 30 minutes")
@@ -220,6 +225,25 @@ func test_app() -> void:
 	while app.worlds.size()<3:
 		await process_frame
 	await process_frame
+	# Todo som pedido no código precisa existir.
+	var missing = []
+	for id in ["spore","ember","moss"]:
+		for feeling in ["happy","happy2","excited","curious","ask","yawn","hum","grumble","snore"]:
+			if app.sounds.stream(id+"_"+feeling)==null:
+				missing.append(id+"_"+feeling)
+	for what in ["step_grass1","step_grass3","step_stone2","splash3","swim","plunge","bubbles","flap","fire","shake","boing","dig","grow","puff","bell","crack","sparkle","party","munch","kick","throw","tap","open","ember_sneeze"]:
+		if app.sounds.stream(what)==null:
+			missing.append(what)
+	check(missing.is_empty(),"every sound exists "+str(missing))
+	var before_mute = app.sounds.level
+	while app.sounds.level!="mute":
+		app.sounds.next_level()
+	var count = app.sounds.played
+	app.sounds.play("tap")
+	check(app.sounds.played==count,"mute silences everything")
+	app.sounds.next_level()
+	app.sounds.play("tap")
+	check(app.sounds.played==count+1 and app.sounds.level=="all","sound comes back")
 	check(app.worlds.size()==3 and app.gallery.visible and not app.habitat.visible,"opens on the gallery")
 	app.cards.ember.button.pressed.emit()
 	await process_frame

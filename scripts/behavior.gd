@@ -18,7 +18,7 @@ const TEMPER = {
 # Manias: [truque, duração, frase, balão]
 const QUIRKS = {
 	"spore": [["stretch",2.2,"está se espreguiçando.",""],["roll",1.6,"deu uma cambalhota!","star"],["sniff",2.0,"está cheirando a grama.","curious"],["dance",2.6,"está dançando sozinho.","note"],["look",2.4,"está olhando em volta.",""]],
-	"ember": [["sneeze",1.8,"espirrou uma faísca!","bang"],["tail",2.6,"está correndo atrás do rabo!","star"],["shake",1.1,"se sacudiu todo.",""],["sit",3.0,"está de guarda na montanha.",""],["hop",1.4,"está cheio de energia!","star"],["stretch",2.0,"esticou as asas.",""]],
+	"ember": [["sneeze",1.8,"espirrou uma faísca!",""],["tail",2.6,"está correndo atrás do rabo!","star"],["shake",1.1,"se sacudiu todo.",""],["sit",3.0,"está de guarda na montanha.",""],["hop",1.4,"está cheio de energia!","star"],["stretch",2.0,"esticou as asas.",""]],
 	"moss": [["sniff",2.4,"está cheirando uma flor.","heart"],["sit",4.0,"está ouvindo a floresta.","note"],["stretch",2.6,"bocejou bem devagar.","sleepy"],["roll",1.8,"rolou na grama!","star"],["look",2.6,"escutou alguma coisa...","curious"]],
 }
 var recent: Array[String] = []

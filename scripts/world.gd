@@ -5,6 +5,8 @@ extends Node3D
 
 signal happened(text: String)
 signal changed
+signal sound(what: String, pitch: float)
+signal voice(feeling: String)
 
 const Model = preload("res://scripts/pet_model.gd")
 const Playthings = preload("res://scripts/playthings.gd")
@@ -104,6 +106,12 @@ var bubbles: CPUParticles3D
 var marker: MeshInstance3D
 var marker_life: float = 0.0
 var clock: float = 0.0
+var stride: int = 0
+var flap_wait: float = 0.0
+var was_fire: bool = false
+var was_diving: bool = false
+var was_soaring: bool = false
+var hop_beat: int = 0
 
 func setup(species: String, pet_state: RefCounted) -> void:
 	id = species
@@ -1128,6 +1136,7 @@ func feel(emote: String, seconds: float = 1.8) -> void:
 		return
 	notice.texture = load("res://emotes/"+emote+".svg")
 	notice_left = seconds
+	voice.emit({"heart":"happy","star":"excited","note":"hum","curious":"curious","bang":"curious","food":"ask","drop":"grumble","sleepy":"snore" if mode=="sleep" else "yawn"}[emote])
 
 func toward_you(steps: float) -> Vector2:
 	return place+Vector2(sin(yaw),cos(yaw))*steps
@@ -1182,12 +1191,23 @@ func perform(delta: float) -> void:
 	var top = subject.get("top",0.0) if place.distance_to(subject.p)<0.4 else 0.0
 	hop = top+absf(sin(act*5.2))*playthings.KINDS[subject.kind].get("hop",0.0) if act>0.1 else 0.0
 	model.digging = how=="dig" and act>0.25
+	# Um som a cada pulo, badalada ou escavada.
+	var beat = int((playthings.KINDS[subject.kind].get("time",1.7)-act)*(1.66 if how=="bounce" else 2.6))
+	if beat>hop_beat and act>0.25:
+		hop_beat = beat
+		if how=="bounce":
+			sound.emit("boing",1.0+0.06*beat)
+		elif how=="dig":
+			sound.emit("dig",1.0)
+		elif how=="ring" and beat%2==0:
+			sound.emit("bell",1.0+0.12*(beat%4))
 	if act>0:
 		return
 	hop = 0.0
 	model.digging = false
 	place = home_spot
 	var text = playthings.complete(subject)
+	sound.emit("party" if text.contains("festa") else "sparkle",1.0)
 	state.happiness = mini(100,state.happiness+2)
 	state.enjoy(subject.key,1)
 	last_subject = subject
@@ -1267,6 +1287,7 @@ func throw_item(what: String, p: Vector2) -> bool:
 		model.ellipsoid(node,Vector3.ZERO,Vector3(0.348,0.348,0.12),Color("#6fb8e8"))
 	item = {"kind":what,"node":node,"v":Vector3.ZERO,"kicks":0,"life":0.0}
 	go(p,"fetch")
+	sound.emit("throw",1.0)
 	say(state.pet_name+(" viu uma fruta!" if what=="food" else " viu a bola!"))
 	return true
 
@@ -1350,7 +1371,10 @@ func do_quirk(q: Array) -> void:
 		model.do_trick("shake",0.1)
 	else:
 		model.do_trick(q[0],q[1])
+	if q[0]=="shake":
+		sound.emit("shake",1.0)
 	if q[0]=="sneeze":
+		voice.emit("sneeze")
 		sneeze_left = q[1]*0.42
 	if q[0]=="sit" or q[0]=="stretch":
 		glance = q[1]
@@ -1391,6 +1415,10 @@ func arrive() -> void:
 			home_spot = place
 			act = playthings.KINDS[subject.kind].get("time",1.7)
 			say(state.pet_name+" "+playthings.KINDS[subject.kind].start)
+			hop_beat = 0
+			var opening = {"growth":"grow","spores":"puff","swim":"bubbles","claw":"crack","ring":"bell","dig":"dig","spin":"party"}
+			if opening.has(playthings.KINDS[subject.kind].accepts):
+				sound.emit(opening[playthings.KINDS[subject.kind].accepts],1.0)
 		"chase":
 			# Quase! A borboleta sempre escapa por pouco.
 			model.do_trick("hop",1.0)
@@ -1411,6 +1439,8 @@ func arrive() -> void:
 			elif item.kind=="food":
 				if state.interact("feed"):
 					model.react("feed")
+					sound.emit("munch",1.0)
+					voice.emit("happy")
 					say("Nhac! Que delícia!")
 				drop_item()
 				mode = "idle"
@@ -1418,6 +1448,7 @@ func arrive() -> void:
 				changed.emit()
 			else:
 				item.kicks += 1
+				sound.emit("kick",1.0)
 				model.react("play")
 				if item.kicks>=4:
 					state.interact("play")
@@ -1650,6 +1681,7 @@ func step(delta: float) -> void:
 			dream[i].visible = k>0.01
 			dream[i].scale = Vector3.ONE*maxf(k*1.9,0.01)
 	model.rotation.x = lerpf(model.rotation.x,0.45 if diving>1.6 else (-0.3 if diving>0.0 and diving<0.7 else 0.0),minf(delta*4.0,1.0))
+	listen(delta,h)
 	dust.emitting = model.gait>0.6 and not swimming and flying<0.2 and h>water_level()
 	dust.position = model.position+Vector3(0,0.05,0)
 	ring_wait -= delta
@@ -1691,6 +1723,32 @@ func step(delta: float) -> void:
 	marker_life = maxf(0.0,marker_life-delta)
 	marker.visible = marker_life>0
 	marker.scale = Vector3.ONE*(1.6-marker_life*0.7)
+
+# Sons do corpo: passos, braçadas, asas, fogo e mergulhos.
+func listen(delta: float, h: float) -> void:
+	var pace = int(model.phase/PI)
+	if pace!=stride:
+		stride = pace
+		if model.gait>0.5 and flying<0.2:
+			if swimming:
+				if pace%2==0:
+					sound.emit("swim",1.0)
+			elif h<water_level():
+				sound.emit("splash",1.0)
+			else:
+				sound.emit("step_stone" if id=="ember" else "step_grass",1.15 if id=="moss" else 1.0)
+	flap_wait -= delta
+	if flying>0.5 and flap_wait<=0.0:
+		flap_wait = 0.37
+		sound.emit("flap",1.0)
+	if breath.emitting and not was_fire:
+		sound.emit("fire",1.3 if sneeze_left>0.0 else 1.0)
+	was_fire = breath.emitting
+	if (diving>0.0)!=was_diving:
+		was_diving = diving>0.0
+		sound.emit("plunge" if was_diving else "splash",1.0)
+	if wet>0.97:
+		sound.emit("shake",1.0)
 
 func _process(delta: float) -> void:
 	step(minf(delta,0.1))
