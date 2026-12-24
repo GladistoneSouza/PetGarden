@@ -1,7 +1,8 @@
 extends SceneTree
 # Experimento: por que saber que as coisas esquentam ajuda pouco? Não precisa de tela.
 #   godot --headless --path . --script res://ferramentas/uso.gd -- <modo> <mundo> <semente>
-# Modos, todos sem memória de lugares, com o Brasa, numa noite de 20 minutos:
+#   completo    aprende coisas e lugares, como no jogo
+# Os outros modos não têm memória de lugares. Todos com o Brasa, numa noite de 20 minutos.
 #   esquece     nunca guarda nada
 #   aprende     descobre sozinho o que as coisas fazem
 #   nasce       já nasce sabendo, mas escolhe do jeito normal
@@ -19,6 +20,9 @@ class Mind extends "res://scripts/behavior.gd":
 	var able = false
 	var cold = 0
 	var acted = 0
+	var total = 0
+	var other = 0
+	var kinds = {}
 	func decide(world: Node3D) -> Dictionary:
 		var need = Discovery.unease(world.id,world.skin)
 		var idea = {}
@@ -28,6 +32,10 @@ class Mind extends "res://scripts/behavior.gd":
 			idea = {"what":"cozy"}
 		else:
 			idea = super.decide(world)
+		total += 1
+		if idea.what not in ["comfort","cozy"]:
+			other += 1
+			kinds[idea.what+(idea.object.kind if idea.has("object") else "")] = true
 		if need<0.0:
 			cold += 1
 			acted += int(idea.what=="comfort")
@@ -82,7 +90,8 @@ func run() -> void:
 	for i in range(20*60*10):
 		w.step(0.1)
 		s.energy = 90
-		s.places.clear()
+		if a[0]!="completo":
+			s.places.clear()
 		if a[0]=="esquece":
 			s.effects.clear()
 		elif a[0] in ["nasce","competente"]:
@@ -96,5 +105,5 @@ func run() -> void:
 			good += int(u<0.05)
 			bad += u
 			degrees += w.skin
-	print("USO "+JSON.stringify({"modo":a[0],"mundo":a[1],"semente":int(a[2]),"bem":100.0*good/n,"desconforto":bad/n,"graus":degrees/n,"descobriu":first,"decisoes_frio":mind.cold,"agiu":mind.acted,"usou":w.used}))
+	print("USO "+JSON.stringify({"modo":a[0],"mundo":a[1],"semente":int(a[2]),"bem":100.0*good/n,"desconforto":bad/n,"graus":degrees/n,"descobriu":first,"decisoes_frio":mind.cold,"agiu":mind.acted,"decisoes":mind.total,"outras":mind.other,"variedade":mind.kinds.size(),"usou":w.used}))
 	quit()

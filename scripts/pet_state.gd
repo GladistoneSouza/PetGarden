@@ -22,6 +22,8 @@ var tried: Array = []
 # O que descobriu que esquenta ou esfria: coisas e cantos do mundo (discovery.gd).
 var effects: Dictionary = {}
 var places: Dictionary = {}
+# Até onde a bola costuma ir em cada chão.
+var rolls: Dictionary = {}
 # Quatro camadas, da mais rápida para a mais lenta:
 #   emoção         segundos   balões e caretas (world.gd)
 #   humor          minutos    mood: some pela metade a cada 5 min
@@ -159,7 +161,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate()}
+	return {"version": 1, "renamed": true, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true)}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -187,6 +189,7 @@ func restore(data: Variant) -> bool:
 	mood = safe_traits(data.get("mood"),{"curious":0.0,"brave":0.0,"social":0.0,"playful":0.0},-MOOD_LIMIT,MOOD_LIMIT)
 	effects = Discovery.safe_effects(data.get("effects"))
 	places = Discovery.safe_places(data.get("places"))
+	rolls = Discovery.safe_rolls(data.get("rolls"))
 	games = Invention.safe_games(data.get("games"))
 	taste = {}
 	if data.get("taste") is Dictionary:

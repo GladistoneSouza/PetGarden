@@ -83,8 +83,15 @@ func test_discovery() -> void:
 	check(Discovery.relief(s,-1.0,[stone],Vector2.ZERO).get("object")==stone and Discovery.relief(s,1.0,[stone],Vector2.ZERO).is_empty(),"what warms is used against cold, never against heat")
 	Discovery.remember_place(s,Vector2(2,2),12.0)
 	check(Discovery.relief(s,-1.0,[],Vector2.ZERO).get("place")==Vector2(2,2),"a warm corner is remembered")
+	var told = []
+	for i in range(3):
+		told.append(Discovery.watch_roll(s,"snow",0.5))
+		told.append(Discovery.watch_roll(s,"ice",3.0))
+	check(told.count("ice")==1 and Discovery.lure(s,"ice")>Discovery.lure(s,"sand") and Discovery.lure(s,"sand")>Discovery.lure(s,"snow"),"she notices once where the ball rolls far, and aims there")
 	var back = State.new()
-	check(back.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and Discovery.knows(back,"warmstone") and back.places.size()==1,"discoveries survive saving")
+	check(back.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and Discovery.knows(back,"warmstone") and back.places.size()==1 and Discovery.best_floor(back)=="ice","discoveries survive saving")
+	var other = State.new()
+	check(other.restore({"version":1,"rolls":{"ice":4,"moon":{"n":3,"far":2},"snow":{"n":"x","far":1}}}) and other.rolls.is_empty(),"broken ball memories are ignored")
 	check(back.restore({"version":1,"effects":{"warmstone":3,"moon":{"n":2,"change":9}},"places":{"a,b":3,"99,1":2,"1,1":"x"}}) and back.effects.is_empty() and back.places.is_empty(),"broken discoveries are ignored")
 	for i in range(20):
 		Discovery.learn(s,"warmstone",0.0)

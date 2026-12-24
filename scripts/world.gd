@@ -123,6 +123,8 @@ var rings: Array = []
 var ring_wait: float = 0.0
 var notice_left: float = 0.0
 var item: Dictionary = {}
+# Quanto cada chão segura o que rola. É variável para o experimento poder trocar a lei.
+var drag: Dictionary = Discovery.DRAG
 var playthings: Node3D
 var subject: Dictionary = {}
 var last_subject: Dictionary = {}
@@ -2549,6 +2551,7 @@ func arrive() -> void:
 				wait = 2.0
 				changed.emit()
 			else:
+				note_roll()
 				item.kicks += 1
 				sound.emit("kick",1.0)
 				model.react("play")
@@ -2560,10 +2563,10 @@ func arrive() -> void:
 					wait = 2.0
 					changed.emit()
 				else:
-					var dir = Vector2.from_angle(rng.randf()*TAU)
-					if place.length()>2.4:
-						dir = (-place).normalized().rotated(rng.randf_range(-0.6,0.6))
+					var dir = aim_kick()
 					item.v = Vector3(dir.x*1.5,2.6,dir.y*1.5)
+					var ball = Vector2(item.node.position.x,item.node.position.z)
+					item.roll = {"from":ball,"floor":floor_at(ball+dir*0.9)}
 		_:
 			if not route.is_empty():
 				target = nav.free_spot(route.pop_front())
@@ -2604,6 +2607,47 @@ func arrive() -> void:
 				diving = 2.6
 	refresh()
 
+# Que chão é este, para o que rola em cima dele.
+func floor_at(p: Vector2) -> String:
+	if id=="frost":
+		return "ice" if on_ice(p) else "snow"
+	if height(p)<water_level()-0.05:
+		return "water"
+	if id=="spore" and (sandy(p)>0.5 or height(p)<0.13):
+		return "sand"
+	return "stone" if id=="ember" else "grass"
+
+# Sorteia algumas direções; as que levam ao chão de que ela gosta pesam mais.
+func aim_kick() -> Vector2:
+	var ways = []
+	var total = 0.0
+	for i in range(6):
+		var dir = Vector2.from_angle(rng.randf()*TAU)
+		# Perto da beira do mundo, sempre para dentro.
+		if not inside(place,0.62):
+			dir = (-place).normalized().rotated(rng.randf_range(-1.1,1.1))
+		var pull = Discovery.lure(state,floor_at(place+dir*(traits.front+0.9)))
+		ways.append([dir,pull])
+		total += pull
+	var roll = rng.randf()*total
+	for way in ways:
+		roll -= way[1]
+		if roll<=0.0:
+			return way[0]
+	return ways.back()[0]
+
+# Alcançou a bola: até onde ela foi desde o último chute?
+func note_roll() -> void:
+	if not item.has("roll"):
+		return
+	var far = item.roll.from.distance_to(Vector2(item.node.position.x,item.node.position.z))
+	var best = Discovery.watch_roll(state,item.roll.floor,far)
+	item.erase("roll")
+	if best!="":
+		state.live_through("fez uma descoberta","curious",0.02)
+		feel("star",2.4)
+		say(state.pet_name+" descobriu que a bola vai longe "+Discovery.FLOORS[best]+"!")
+
 func update_item(delta: float) -> void:
 	if item.is_empty():
 		return
@@ -2627,8 +2671,9 @@ func update_item(delta: float) -> void:
 	if pos.y<ground:
 		pos.y = ground
 		item.v.y = -item.v.y*0.45 if item.v.y<-0.8 else 0.0
-		item.v.x = lerpf(item.v.x,0.0,minf(delta*3.0,1.0))
-		item.v.z = lerpf(item.v.z,0.0,minf(delta*3.0,1.0))
+		var hold = minf(delta*float(drag[floor_at(p)]),1.0)
+		item.v.x = lerpf(item.v.x,0.0,hold)
+		item.v.z = lerpf(item.v.z,0.0,hold)
 	node.position = pos
 	if item.kind=="ball":
 		node.rotation += Vector3(item.v.z,0,-item.v.x)*delta*4.0
@@ -2640,14 +2685,15 @@ func update_item(delta: float) -> void:
 		if mode=="fetch":
 			mode = "idle"
 
-# Última garantia: o corpo nunca entra num obstáculo sólido.
-func keep_out(p: Vector2) -> Vector2:
+# Última garantia: o corpo nunca entra num obstáculo sólido. "early" desvia já na
+# descida, antes de chegar à altura do objeto.
+func keep_out(p: Vector2, early: float = 0.0) -> Vector2:
 	if indoors:
 		return p
 	for o in blocks_near(p):
 		var gap = p-o.p
 		var least = o.r+traits.body*0.94
-		if gap.length_squared()<least*least and gap.length()>0.001 and height_now<height(o.p)+o.get("h",0.7):
+		if gap.length_squared()<least*least and gap.length()>0.001 and height_now<height(o.p)+o.get("h",0.7)+early:
 			p = o.p+gap.normalized()*least
 	return p
 
@@ -2849,7 +2895,8 @@ func step(delta: float) -> void:
 		model.gait = 0.0
 	if id=="ember" and not indoors and mode not in ["bed","sleep","perform"]:
 		# Pousou encostado em algo: dá um passinho para o lado.
-		place = place.move_toward(keep_out(keep_out(place)),delta*2.0)
+		var early = 0.0 if soaring else 0.45
+		place = place.move_toward(keep_out(keep_out(place,early),early),delta*2.0)
 	var h = height(place)
 	var was_swimming = swimming
 	swimming = id=="spore" and h<water_level()-0.16

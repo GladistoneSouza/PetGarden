@@ -68,8 +68,27 @@ A competente não sorteia nada: as 40 vidas dela são idênticas e valem como um
 - A faixa de conforto e a força de cada fonte de calor foram escolhidas por mim. O que surge é o aprendizado, não a física.
 - É associação entre ação e consequência, não raciocínio sobre causas.
 
+## A bola e o chão (0.14.0)
+
+A ideia veio do dono: empurrar a bola no gelo deveria ser diferente de empurrar na neve. Agora cada chão segura a bola de um jeito, e a criatura repara até onde ela foi. Depois de três chutes em cada chão, passa a preferir aquele onde a bola vai mais longe. Vale para as quatro, mas só a Foxy foi medida.
+
+`ferramentas/bola.gd`: 12 vidas por grupo, 60 bolas por vida, jogadas na margem do lago. Conta só o primeiro chute de cada bola, nas últimas 30.
+
+| Grupo | Primeiro chute para o gelo |
+| --- | --- |
+| Aprende | 65% |
+| Esquece tudo | 41% |
+| Aprende, mas o gelo segura a bola como a neve | 50% |
+
+- Aprende contra esquece: +23,9 pontos (intervalo de 95%: 16,5 a 31,3). Aprende contra gelo que segura: +15,3 (7,7 a 22,9).
+- As 12 que podiam aprender descobriram que a bola vai longe no gelo.
+- O terceiro grupo ainda ficou 8,6 pontos acima de quem esquece (1,1 a 16,1). Mesmo sem escorregar, a bola foi 1,12 m no gelo e 0,84 m na neve; talvez ela perceba essa diferença. Não testado.
+- **Primeira versão do teste não servia**: até quem esquecia chutava para o gelo em 87% das vezes, porque uma regra antiga mandava a bola para o centro do mundo, onde fica o lago. A regra mudou: agora só vale perto da beira do mundo.
+- Gostar de ver a bola ir longe foi escolha minha. O que ela descobre é onde isso acontece.
+
 ## O que não funcionou
 
+- **Não enjoar do que alivia o frio** (testado e recusado). A memória curta impede a criatura de repetir o cuidado com o frio, então permiti repetir quando ela já sabe o que funciona. Em 30 vidas por condição, sementes 301 a 330: só com coisas, o conforto foi de 35,3% para 42,6%; no jogo completo, com lugares, de 50,6% para 47,9% (intervalo da diferença: -11,7 a +6,5). Eu tinha exigido 10 pontos no jogo completo. Ela ainda faria cerca de 14% menos coisas fora do calor. A causa que parecia óbvia no código não era o gargalo do jogo real.
 - **Primeira versão**: ganho quase nulo. Ela descobria e ia embora no meio do frio. Passou a ter vontade de ficar onde está bom, também no grupo que esquece.
 - **A Foxy desaprendia**: soprar gelo num lugar já gelado não muda nada, e isso contava como prova contra. Agora só tira conclusão se o lugar estava normal antes.
 - **O Musgo sentia frio a noite toda sem solução**. Incômodo sem saída não ensina nada, só irrita. A faixa dele foi alargada.

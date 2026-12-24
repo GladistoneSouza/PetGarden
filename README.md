@@ -1,4 +1,4 @@
-# Pet Garden — v0.13.1
+# Pet Garden — v0.14.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 

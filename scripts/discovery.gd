@@ -71,8 +71,50 @@ static func relief(state: RefCounted, need: float, things: Array, here: Vector2)
 			best = {"place":p}
 	return best
 
+# ---------------------------------------------------------------- a bola e o chão
+# Ela repara até onde a bola foi em cada tipo de chão e passa a chutar para onde é
+# mais divertido. Quanto cada chão segura a bola está em DRAG; ela não lê esta tabela.
+const DRAG = {"ice":0.3,"stone":1.6,"water":2.2,"grass":3.0,"sand":6.0,"snow":6.0}
+const FLOORS = {"ice":"no gelo","stone":"na pedra","water":"na água","grass":"na grama","sand":"na areia","snow":"na neve"}
+const TRIES = 3
+const GUESS = 1.2
+
+static func watch_roll(state: RefCounted, floor_kind: String, far: float) -> String:
+	var before = best_floor(state)
+	var e: Dictionary = state.rolls.get(floor_kind,{"n":0,"far":0.0})
+	e.n += 1
+	e.far += (far-e.far)/minf(e.n,8.0)
+	state.rolls[floor_kind] = e
+	var after = best_floor(state)
+	return after if after!=before else ""
+
+# O chão onde a bola vai bem mais longe do que em outro que ela também conhece.
+static func best_floor(state: RefCounted) -> String:
+	var known = state.rolls.keys().filter(func(k): return state.rolls[k].n>=TRIES)
+	if known.size()<2:
+		return ""
+	known.sort_custom(func(a,b): return state.rolls[a].far>state.rolls[b].far)
+	return known[0] if state.rolls[known[0]].far>state.rolls[known[-1]].far*1.5 else ""
+
+# Vontade de chutar para um chão. O que não conhece vale um palpite médio.
+static func lure(state: RefCounted, floor_kind: String) -> float:
+	var e = state.rolls.get(floor_kind,{})
+	return exp(minf(4.0,e.far if not e.is_empty() and e.n>=TRIES else GUESS))
+
+static func safe_rolls(value: Variant) -> Dictionary:
+	var clean = {}
+	if value is Dictionary:
+		for kind in value:
+			var e = value[kind]
+			if FLOORS.has(kind) and e is Dictionary and (e.get("n") is float or e.get("n") is int) and (e.get("far") is float or e.get("far") is int):
+				clean[kind] = {"n":clampi(int(e.n),0,1000000),"far":clampf(float(e.far),0.0,30.0)}
+	return clean
+
 static func sayings(state: RefCounted) -> Array:
 	var list = []
+	var floor_kind = best_floor(state)
+	if floor_kind!="":
+		list.append("a bola vai longe "+FLOORS[floor_kind])
 	for kind in state.effects:
 		if knows(state,kind) and THINGS.has(kind):
 			list.append(THINGS[kind]+(" esquenta" if state.effects[kind].change>0.0 else " esfria"))
