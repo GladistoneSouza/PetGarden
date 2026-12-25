@@ -48,6 +48,7 @@ Não terminou: a interface nova, a árvore da família, qualquer confirmação n
 | Pôs escama no corpo inteiro da Mochi | ela perdeu a fofura | escolha primeiro as regiões calmas |
 | Quase deixou o campo de nome renomear o bicho errado | a câmera trocava de morador sozinha | tela que muda de alvo não grava o que estava escrito |
 | Escreveu que todas as irmãs da lagoa preferem caçar | os dados mostravam duas em seis | releia o dado antes de publicar a frase |
+| Escreveu "sempre" sobre os pais do filhote, sem ler `restore()` | quem herdou achou o caso que quebra | antes de escrever "sempre", procure quem apaga ou pula |
 | Disse que o jeito próprio "nasce do vivido" sem separar vivência de sorte | só percebeu ao escrever este legado | veja E13 em [experimentos.md](experimentos.md) |
 
 ### O que ensinaria primeiro

@@ -21,6 +21,31 @@ Um resultado por linha, com o que ele **não** mostra. O texto completo, com int
 | E15 | Cinco minutos só olhando são bons? | há algo interessante em 35 a 43% do tempo; a maior espera caiu de cerca de 390 s para 155 a 186 s | 4 casais | falta a opinião do dono | `observa.gd` |
 | E16 | O casal passa fome sem o jogador? | não: saciedade média de 65 a 87; a mais baixa foi 34, na floresta | 8 casais | no jogo | `fome.gd` |
 
+### Versão e sementes
+
+O jogo mudou desde quase todos eles. Número diferente na versão de hoje não é regressão por si: compare a conclusão, ou rode no commit da época ([historia.md](historia.md)).
+
+| | Medido na | Sementes |
+| --- | --- | --- |
+| E01 | antes da 0.7.0 | fixa, não anotada |
+| E02 | 0.12.0 | fixas no arquivo |
+| E03 | 0.13.0 | 31 a 38 |
+| E04 | 0.13.1 | 31 a 38 |
+| E05 | 0.13.1 | 101 a 140 |
+| E06 | 0.13.1 | 301 a 330 |
+| E07 | 0.13.1 | não anotadas |
+| E08 | 0.14.0 | não anotadas |
+| E09 | 0.15.0 | não anotadas |
+| E10 | 0.16.0 | 501 a 514; 601 a 620 |
+| E11 | 0.17.0 | 701 a 720 |
+| E12 | 0.18.0 | 801 a 824 |
+| E13 | 0.27.0 | 1 a 6 por mundo |
+| E14 | 0.27.0 | 2 |
+| E15 | 0.26.0 | 7 |
+| E16 | 0.25.0 | 7 e 8 |
+
+E06: 30 vidas em cada uma de quatro condições, 120 no total. E16 foi repetido por `cda89ebe` na 0.27.0, com as mesmas sementes: a conclusão se manteve, com saciedade média de 62 a 86, mínima de 46 e 13 pedidos em vez de 8.
+
 ## E13: o jeito próprio vem do vivido ou da sorte?
 
 Refeito em 2026-12-25, ao escrever este legado, porque faltava um controle. `decide()` faz duas coisas ao formar um hábito: sorteia o quanto aquela vez agradou, e soma o que aconteceu de fato (carinho seu, caça que deu certo, companhia do outro). O README dizia que o hábito "nasce do vivido". Quanto disso era sorte?
@@ -59,4 +84,4 @@ Critérios escritos antes de rodar:
 - Desempenho ou calor no celular.
 - Que elas entendem, sentem ou raciocinam.
 - Que valha para as quatro: quase toda a parte de aprendizado foi medida em uma só espécie.
-- Resultado revisto por fora: só E04, E05 e E11 responderam a críticas de outros agentes, e nenhum foi repetido por outra pessoa.
+- Resultado revisto por fora: só E04, E05 e E11 responderam a críticas de outros agentes, e só E16 foi repetido por outro agente.
