@@ -861,11 +861,15 @@ func build_ground() -> void:
 	ground_mat = turf()
 	grid_mesh(RINGS+1,verts,colors,ground_mat)
 
+# A terra do barranco. Função, e não tabela solta, para um mundo novo responder a sua.
+func soil() -> Color:
+	return {"spore":Color("#a77f6d"),"ember":Color("#6b4350"),"moss":Color("#7d6350"),"frost":Color("#6f86b4")}[id]
+
 # Barranco e pedra por baixo da ilha flutuante.
 func build_skirt() -> void:
 	var verts = PackedVector3Array()
 	var colors = PackedColorArray()
-	var soil = {"spore":Color("#a77f6d"),"ember":Color("#6b4350"),"moss":Color("#7d6350"),"frost":Color("#6f86b4")}[id]
+	var earth = soil()
 	for row in range(9):
 		var k = float(row)/8.0
 		for s in range(SECTORS):
@@ -875,7 +879,7 @@ func build_skirt() -> void:
 			var shrink = 1.0+0.02*sin(k*PI)-0.85*pow(k,2.4)+lump*0.10*minf(k*4.0,1.0)
 			var y = lerpf(height(p),-3.6,k)+lump*0.35*minf(k*3.0,1.0)
 			verts.append(Vector3(p.x*shrink,y,p.y*shrink))
-			var c = soil.lerp(Color("#4a3a5e"),k)
+			var c = earth.lerp(Color("#4a3a5e"),k)
 			if row < 2:
 				c = ground_color(p,height(p)).darkened(0.12*row)
 			colors.append(c.darkened(0.12*(0.5+0.5*sin(a*17.0))*k))
@@ -2152,16 +2156,28 @@ const NIGHTS = {
 	"frost": {"low":Color("#2c4a86"),"high":Color("#0c1536"),"cloud":Color("#3f6aa8"),"ambient":Color("#6f9ae6"),"sun":Color("#a9dcff"),"star":Color("#e6f6ff"),"power":0.34},
 }
 
+# E o seu dia: horizonte, alto do céu e a copa das ilhas ao longe.
+const DAYS = {
+	"spore": {"low":Color("#cfe6ea"),"high":Color("#7fb4e6"),"isle":Color("#8fbf94")},
+	"ember": {"low":Color("#ffd9b8"),"high":Color("#e08a7a"),"isle":Color("#c08a72")},
+	"moss": {"low":Color("#dcebc4"),"high":Color("#86c3c4"),"isle":Color("#7fae86")},
+	"frost": {"low":Color("#d3e2f4"),"high":Color("#7fa6dc"),"isle":Color("#c3d6ec")},
+}
+
+# As cores do céu, de dia e de noite. Função, para um mundo novo responder as suas.
+func tones() -> Array:
+	return [DAYS[id],NIGHTS[id]]
+
 func update_sky(delta: float) -> void:
-	var dusk = NIGHTS[id]
+	var tints = tones()
+	var day = tints[0]
+	var dusk = tints[1]
 	night = move_toward(night,1.0 if is_dark() else 0.0,delta*0.8)
 	rain = move_toward(rain,1.0 if weather=="rain" else 0.0,delta*0.8)
 	rain_drops.emitting = weather=="rain"
 	rain_drops.position = Vector3(place.x,surface(place)+6.0,place.y)
-	var day = {"spore":Color("#cfe6ea"),"ember":Color("#ffd9b8"),"moss":Color("#dcebc4"),"frost":Color("#d3e2f4")}[id]
-	var tone = day.lerp(Color("#93a5b8"),rain*0.8).lerp(dusk.low,night)
-	var top_day = {"spore":Color("#7fb4e6"),"ember":Color("#e08a7a"),"moss":Color("#86c3c4"),"frost":Color("#7fa6dc")}[id]
-	var top_tone = top_day.lerp(Color("#6f8199"),rain*0.85).lerp(dusk.high,night)
+	var tone = day.low.lerp(Color("#93a5b8"),rain*0.8).lerp(dusk.low,night)
+	var top_tone = day.high.lerp(Color("#6f8199"),rain*0.85).lerp(dusk.high,night)
 	var white = Color("#ffffff").lerp(Color("#fff0dc"),1.0 if id=="ember" else 0.2).lerp(Color("#b4c0cd"),rain).lerp(dusk.cloud,night)
 	sky.set_shader_parameter("low",tone)
 	sky.set_shader_parameter("high",top_tone)
@@ -2171,7 +2187,7 @@ func update_sky(delta: float) -> void:
 		sky.set_shader_parameter("aurora",night*(1.0-rain*0.8))
 	sky.set_shader_parameter("cover",lerpf(0.50,0.30,rain))
 	environment.background_color = tone
-	var isle = {"spore":Color("#8fbf94"),"ember":Color("#c08a72"),"moss":Color("#7fae86"),"frost":Color("#c3d6ec")}[id].lerp(tone,0.52)
+	var isle = day.isle.lerp(tone,0.52)
 	var crag = Color("#8f86a8").lerp(tone,0.45)
 	for i in range(far_isles.size()):
 		var f = far_isles[i]
