@@ -36,15 +36,24 @@ var accent: Color
 var pale: Color
 var lids: Array[Node3D] = []
 var skins: Dictionary = {}
-# Pele de cada parte: textura, repetições por metro, força do relevo, aspereza,
-# quanto do relevo sobra na região calma (rosto ou barriga) e a aspereza dela.
+# Todas têm escama por baixo. Por cima, em manchas, o material do lugar onde vivem:
+# rocha na Brasa, pelo e musgo no Musgo, pelo na Foxy, pele lisa na Mochi.
 const SKIN = {
-	"ember":["escama",1.8,1.0,0.50,0.0,0.50], "ember_head":["escama",2.3,0.70,0.52,0.35,0.48],
-	"spore":["escama",2.1,0.55,0.40,0.0,0.32], "spore_head":["escama",2.4,0.40,0.36,0.0,0.30],
-	"moss":["pelo",1.7,0.75,0.85,0.8,0.85], "moss_head":["pelo",2.2,0.45,0.85,0.8,0.85],
-	"frost":["pelo",1.6,0.42,0.85,1.0,0.85], "frost_head":["pelo",2.0,0.30,0.85,0.8,0.85],
-	"horn":["chifre",2.4,0.9,0.55,1.0,0.55], "plain":["pelo",1.0,0.0,0.62,0.0,0.62],
+	"ember":{"often":1.8,"rough":0.50,"cover":"placa","cover_often":1.5,"cover_depth":1.0,"cover_rough":0.80,"cover_color":Color("#5a3a40"),"cover_paint":0.88,"glow":Color("#ff6a1c"),"spread":-0.12,"lean":Vector3(0,0.30,-0.42),"patch":4.5,"calm_rough":0.50},
+	"ember_head":{"often":2.3,"depth":0.75,"rough":0.52,"cover":"placa","cover_often":1.9,"cover_rough":0.80,"cover_color":Color("#5a3a40"),"cover_paint":0.85,"glow":Color("#ff6a1c"),"spread":-0.42,"lean":Vector3(0,0.10,-0.55),"patch":4.5,"calm_left":0.35,"calm_rough":0.48},
+	"spore":{"often":1.9,"depth":0.95,"rough":0.42,"cover_depth":0.0,"cover_rough":0.26,"cover_color":Color("#6f55c4"),"cover_paint":0.42,"spread":-0.20,"patch":8.0,"calm_rough":0.30},
+	"spore_head":{"often":2.4,"depth":0.55,"rough":0.38,"cover_depth":0.0,"cover_rough":0.26,"cover_color":Color("#6f55c4"),"cover_paint":0.40,"spread":-0.22,"lean":Vector3(0,0.12,-0.10),"patch":8.0,"calm_rough":0.28},
+	"moss":{"often":2.0,"rough":0.58,"cover":"pelo","cover_often":1.6,"cover_depth":0.85,"cover_rough":0.90,"base_color":Color("#2f7d4a"),"base_paint":0.45,"spread":0.00,"lean":Vector3(0,0.20,0),"patch":4.0,"calm_cover":1.0,"calm_rough":0.88},
+	"moss_head":{"often":2.6,"depth":0.80,"rough":0.58,"cover":"pelo","cover_often":2.2,"cover_depth":0.50,"cover_rough":0.88,"base_color":Color("#2f7d4a"),"base_paint":0.40,"spread":0.16,"patch":4.5,"calm_cover":1.0,"calm_rough":0.88},
+	"frost":{"often":2.4,"depth":0.55,"rough":0.62,"cover":"pelo","cover_often":1.6,"cover_depth":0.50,"cover_rough":0.88,"base_color":Color("#96ccff"),"base_paint":0.85,"spread":0.20,"lean":Vector3(0,0.15,0),"patch":4.0,"calm_cover":1.0,"calm_rough":0.88},
+	"frost_head":{"often":2.9,"depth":0.45,"rough":0.62,"cover":"pelo","cover_often":2.0,"cover_depth":0.32,"cover_rough":0.88,"base_color":Color("#b4dbff"),"base_paint":0.70,"spread":0.36,"patch":4.5,"calm_cover":1.0,"calm_rough":0.88},
+	"horn":{"base":"chifre","often":2.4,"depth":0.9,"rough":0.55},
+	"ember_horn":{"base":"chifre","often":1.7,"depth":0.55,"rough":0.20,"base_color":Color("#1c1420"),"base_paint":0.55},
+	"shell":{"base":"chifre","often":1.6,"depth":0.18,"rough":0.34},
+	"plain":{"depth":0.0,"rough":0.62},
 }
+# Pernas têm escamas maiores; a cauda, menores.
+const COARSE = {"leg":0.78,"arm":0.85,"tail":1.25}
 # Centro e raio da região calma, nas coordenadas da peça. As fases têm a mesma base.
 const CALM = {"head":[Vector3(0,-0.05,0.55),Vector3(0.66,0.46,0.56)],"body":[Vector3(0,0.50,0.52),Vector3(0.30,0.56,0.46)]}
 var gaze := Vector2.ZERO
@@ -213,84 +222,227 @@ func sculpted(parent: Node3D, part_name: String, flip: bool = false) -> MeshInst
 	item.mesh = load("res://models/"+part_name+".res")
 	item.material_override = skin(part_name)
 	parent.add_child(item)
+	if not part_name.ends_with("_rune"):
+		parts[part_name.get_slice("_",1)] = item
 	if flip:
 		item.scale.x = -1.0
 	return item
 
 func skin(part_name: String) -> ShaderMaterial:
 	var bit = part_name.get_slice("_",1)
-	var kind = part_name.get_slice("_",0).rstrip("0")
-	if bit=="head":
-		kind += "_head"
-	elif bit in ["horn","shell"]:
-		kind = "horn"
-	elif bit in ["mouth","chest"]:
-		kind = "plain"
-	var key = kind+("_body" if bit=="body" else "")
-	if not skins.has(key):
-		var how: Array = SKIN[kind]
-		var mat = ShaderMaterial.new()
-		if skin_shader==null:
-			make_skin_shader()
-		mat.shader = skin_shader
-		mat.set_shader_parameter("tone",load("res://texturas/"+how[0]+"_cor.png"))
-		mat.set_shader_parameter("relief",load("res://texturas/"+how[0]+"_rel.png"))
-		mat.set_shader_parameter("often",how[1])
-		mat.set_shader_parameter("depth",how[2])
-		mat.set_shader_parameter("rough",how[3])
-		mat.set_shader_parameter("calm_left",how[4])
-		mat.set_shader_parameter("calm_rough",how[5])
-		if CALM.has(bit):
-			mat.set_shader_parameter("calm_at",CALM[bit][0])
-			mat.set_shader_parameter("calm_size",CALM[bit][1])
-		skins[key] = mat
-	return skins[key]
+	var of = part_name.get_slice("_",0).rstrip("0")
+	var key = of+"_"+bit
+	if skins.has(key):
+		return skins[key]
+	var how: Dictionary = SKIN["plain"]
+	if SKIN.has(key):
+		how = SKIN[key]
+	elif SKIN.has(bit):
+		how = SKIN[bit]
+	elif SKIN.has(of) and not bit in ["mouth","chest","brow"]:
+		how = SKIN[of]
+	if skin_shader==null:
+		make_skin_shader()
+	var mat = ShaderMaterial.new()
+	mat.shader = skin_shader
+	mat.set_shader_parameter("base",load("res://texturas/"+how.get("base","escama")+".png"))
+	mat.set_shader_parameter("cover",load("res://texturas/"+how.get("cover","escama")+".png"))
+	for name in ["depth","rough","cover_often","cover_depth","cover_rough","base_color","base_paint","cover_color","cover_paint","glow","lean","patch","calm_left","calm_cover","calm_rough"]:
+		if how.has(name):
+			mat.set_shader_parameter(name,how[name])
+	mat.set_shader_parameter("often",how.get("often",2.0)*COARSE.get(bit,1.0))
+	# Orelha é só pelo: escama ali vira mancha.
+	mat.set_shader_parameter("spread",9.0 if bit=="ear" else how.get("spread",-9.0))
+	if CALM.has(bit):
+		mat.set_shader_parameter("calm_at",CALM[bit][0])
+		mat.set_shader_parameter("calm_size",CALM[bit][1])
+	mat.set_meta("spread",how.get("spread",-9.0))
+	mat.set_meta("grows",of=="ember" and how.has("cover"))
+	skins[key] = mat
+	return mat
 
 static var skin_shader: Shader
 
 # Cor pintada nos vértices com relevo fino por cima, projetado pelos três lados da
-# peça. Perto de calm_at o relevo se acalma: o rosto continua fofo.
+# peça. Duas camadas: a base e a cobertura, que aparece em manchas (ruído + inclinação).
+# Perto de calm_at tudo se acalma: o rosto continua fofo.
 func make_skin_shader() -> void:
 	skin_shader = Shader.new()
 	skin_shader.code = """
 shader_type spatial;
-uniform sampler2D tone : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
+// RGB: relevo. Alfa: tom. Um arquivo por camada, para gastar metade das leituras.
+uniform sampler2D base : filter_linear_mipmap, repeat_enable;
+uniform sampler2D cover : filter_linear_mipmap, repeat_enable;
 uniform float often = 2.0;
 uniform float depth = 1.0;
 uniform float rough = 0.6;
+uniform vec4 base_color : source_color = vec4(1.0);
+uniform float base_paint = 0.0;
+uniform float cover_often = 2.0;
+uniform float cover_depth = 1.0;
+uniform float cover_rough = 0.8;
+uniform vec4 cover_color : source_color = vec4(1.0);
+uniform float cover_paint = 0.0;
+uniform vec4 glow : source_color = vec4(0.0);
+uniform float heat = 0.0;
+uniform float spread = -9.0;
+uniform vec3 lean = vec3(0.0);
+uniform float patch = 4.0;
 uniform vec3 calm_at = vec3(0.0,-99.0,0.0);
 uniform vec3 calm_size = vec3(1.0);
-uniform float calm_left = 1.0;
+uniform float calm_left = 0.0;
+uniform float calm_cover = 0.0;
 uniform float calm_rough = 0.6;
 varying vec3 at;
 varying vec3 facing;
 varying float fine;
+varying float coat;
+// Só inteiros: sin() de número grande dá resultados diferentes em GPU de celular.
+float hash(vec3 p){
+	uvec3 q = uvec3(ivec3(floor(p+0.5))+4096);
+	uint h = q.x*1597334677u ^ q.y*3812015801u ^ q.z*2912667907u;
+	h = (h^(h>>15u))*2246822519u; h ^= h>>13u;
+	return float(h&65535u)/65535.0;
+}
+float noise(vec3 p){
+	vec3 i = floor(p); vec3 f = fract(p); f = f*f*(3.0-2.0*f);
+	return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+		mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
 void vertex(){
 	vec3 n = NORMAL;
 	fine = smoothstep(0.75,1.15,length((VERTEX-calm_at)/calm_size));
-	at = VERTEX*often*vec3(1.0,-1.0,1.0);
+	float patches = noise(VERTEX*patch+7.0)+0.25*noise(VERTEX*patch*2.6)-0.12;
+	coat = mix(calm_cover,smoothstep(0.36,0.64,patches+spread+dot(n,lean)),fine);
+	at = VERTEX*vec3(1.0,-1.0,1.0);
 	facing = pow(abs(n),vec3(4.0));
 	facing /= dot(facing,vec3(1.0));
-	TANGENT = vec3(0.0,0.0,-1.0)*abs(n.x)+vec3(1.0,0.0,0.0)*abs(n.y)+vec3(1.0,0.0,0.0)*abs(n.z);
-	TANGENT = normalize(TANGENT);
-	BINORMAL = vec3(0.0,1.0,0.0)*abs(n.x)+vec3(0.0,0.0,-1.0)*abs(n.y)+vec3(0.0,1.0,0.0)*abs(n.z);
-	BINORMAL = normalize(BINORMAL);
+	TANGENT = normalize(vec3(0.0,0.0,-1.0)*abs(n.x)+vec3(1.0,0.0,0.0)*abs(n.y)+vec3(1.0,0.0,0.0)*abs(n.z));
+	BINORMAL = normalize(vec3(0.0,1.0,0.0)*abs(n.x)+vec3(0.0,0.0,-1.0)*abs(n.y)+vec3(0.0,1.0,0.0)*abs(n.z));
 	if (!OUTPUT_IS_SRGB) COLOR.rgb = mix(pow((COLOR.rgb+vec3(0.055))/1.055,vec3(2.4)),COLOR.rgb/12.92,lessThan(COLOR.rgb,vec3(0.04045)));
 }
-vec4 three(sampler2D tex){
-	return texture(tex,at.xy)*facing.z+texture(tex,at.xz)*facing.y+texture(tex,at.zy*vec2(-1.0,1.0))*facing.x;
+vec4 three(sampler2D tex, vec3 p){
+	return texture(tex,p.xy)*facing.z+texture(tex,p.xz)*facing.y+texture(tex,p.zy*vec2(-1.0,1.0))*facing.x;
 }
 void fragment(){
+	vec4 a = three(base,at*often);
+	vec4 b = three(cover,at*cover_often);
+	// A borda da mancha segue o relevo: mecha ou lasca inteira, em vez de degradê.
+	float c = smoothstep(0.35,0.65,coat+(b.a-0.75)*0.7*coat*(1.0-coat)*4.0);
 	float left = mix(calm_left,1.0,fine)*min(depth,1.0);
-	ALBEDO = COLOR.rgb*mix(vec3(1.0),three(tone).rgb,min(left*1.3,1.0));
-	NORMAL_MAP = three(relief).rgb;
-	NORMAL_MAP_DEPTH = left;
-	ROUGHNESS = mix(calm_rough,rough,fine);
+	float over = cover_depth*mix(0.8,1.0,fine);
+	vec3 under_col = mix(COLOR.rgb,base_color.rgb,base_paint*fine)*mix(1.0,a.a,min(left*1.3,1.0));
+	vec3 cover_col = mix(COLOR.rgb,cover_color.rgb,cover_paint)*mix(1.0,b.a,min(over*1.3,1.0));
+	ALBEDO = mix(under_col,cover_col,c);
+	NORMAL_MAP = mix(a.rgb,b.rgb,c);
+	NORMAL_MAP_DEPTH = mix(left,over,c);
+	ROUGHNESS = mix(mix(calm_rough,rough,fine),cover_rough,c);
+	EMISSION = glow.rgb*glow.a*heat*c*smoothstep(0.62,0.30,b.a);
 	RIM = 0.30;
 	RIM_TINT = 0.55;
 }
 """
+
+# ---------------------------------------------------------------- brotos
+# O que nasce no corpo e cresce com a idade, em cada espécie. Vale para as duas fases:
+# a idade do corpo (ripe) vai de 0, recém-nascido, a 1, crescido.
+# peça, onde, direção a partir do centro da peça, tamanho, quando nasce, giro, cor
+const SPROUTS = {
+	"spore":[
+		["shroom_b","shell",Vector3(0.10,1.0,-0.42),0.60,0.06,0.0,Color.WHITE],
+		["shroom_a","shell",Vector3(-0.62,0.75,0.20),0.40,0.12,2.0,Color.WHITE],
+		["shroom_a","shell",Vector3(0.70,0.62,-0.10),0.36,0.22,4.0,Color.WHITE],
+		["shroom_a","shell",Vector3(0.38,0.95,-0.12),0.30,0.34,1.0,Color.WHITE],
+		["shroom_b","shell",Vector3(-0.45,0.72,-0.75),0.34,0.44,3.0,Color.WHITE],
+		["shroom_a","shell",Vector3(0.55,0.50,-0.85),0.28,0.54,5.0,Color.WHITE],
+		["shroom_a","shell",Vector3(-0.90,0.42,-0.30),0.24,0.62,0.5,Color.WHITE]],
+	"ember":[
+		["rockshard","body",Vector3(0.62,0.62,-0.25),0.24,0.15,0.4,Color.WHITE],
+		["rockshard","body",Vector3(-0.62,0.62,-0.25),0.25,0.18,2.6,Color.WHITE],
+		["rockshard","body",Vector3(0.72,0.45,-0.75),0.22,0.38,1.2,Color.WHITE],
+		["rockshard","body",Vector3(-0.72,0.45,-0.75),0.21,0.42,3.4,Color.WHITE],
+		["rockshard","tail",Vector3(0.30,0.80,-0.50),0.17,0.55,0.8,Color.WHITE],
+		["rockshard","tail",Vector3(-0.35,0.75,-0.30),0.18,0.60,2.2,Color.WHITE]],
+	"moss":[
+		["sprig","body",Vector3(0.55,0.95,0.05),0.40,0.12,0.0,Color.WHITE],
+		["sprig","body",Vector3(-0.55,0.95,0.05),0.36,0.24,1.3,Color("#ffe3ef")],
+		["sprig","body",Vector3(0.45,0.85,-0.70),0.44,0.36,2.4,Color.WHITE],
+		["sprig","body",Vector3(-0.50,0.80,-0.75),0.38,0.48,3.7,Color("#fff0c8")],
+		["sprig","tail",Vector3(0.10,0.60,-0.60),0.30,0.58,4.9,Color.WHITE]],
+	"frost":[
+		["crystal","head",Vector3(0.42,0.75,-0.55),0.20,0.12,0.4,Color("#a9dcff")],
+		["crystal","head",Vector3(-0.42,0.75,-0.55),0.20,0.16,2.0,Color("#b9c6ff")],
+		["crystal","body",Vector3(0.95,0.45,-0.75),0.26,0.26,0.5,Color("#a9dcff")],
+		["crystal","body",Vector3(-0.95,0.45,-0.75),0.24,0.30,2.1,Color("#b9c6ff")],
+		["crystal","tail",Vector3(0.75,-0.15,-0.90),0.34,0.40,3.3,Color("#a9f0ff")],
+		["crystal","tail",Vector3(-0.75,0.10,-0.95),0.32,0.46,1.1,Color("#a9dcff")],
+		["crystal","tail",Vector3(0.60,0.45,-0.95),0.28,0.56,2.7,Color("#c4d0ff")]],
+}
+var sprouts: Array = []
+var parts: Dictionary = {}
+# Onde a direção encontra a pele: [ponto, para fora]. Guardado, pois a malha não muda.
+static var skin_spots: Dictionary = {}
+
+func ripe() -> float:
+	return 0.22*growth if phase_now==0 else lerpf(0.22,1.0,growth)
+
+func skin_spot(mesh: Mesh, dir: Vector3) -> Array:
+	var key = [mesh.resource_path,dir]
+	if not skin_spots.has(key):
+		var arrays = mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var centre = mesh.get_aabb().get_center()
+		var aim = dir.normalized()
+		var best = -9.0
+		var found = 0
+		for i in range(0,verts.size(),2):
+			var q = verts[i]-centre
+			var score = q.normalized().dot(aim)+q.length()*0.02
+			if score>best:
+				best = score
+				found = i
+		skin_spots[key] = [verts[found],arrays[Mesh.ARRAY_NORMAL][found]]
+	return skin_spots[key]
+
+func add_sprouts() -> void:
+	for d in SPROUTS.get(kind,[]):
+		if not parts.has(d[1]):
+			continue
+		var spot = skin_spot(parts[d[1]].mesh,d[2])
+		var node = pivot(parts[d[1]],spot[0])
+		# Cogumelo e ramo procuram o céu; rocha e cristal saem da pele e deitam para trás.
+		var up = (spot[1]+(Vector3.UP*0.9 if kind in ["spore","moss"] else Vector3(0,0.2,-0.45))).normalized()
+		var side = up.cross(Vector3(0,0,1)).normalized()
+		node.basis = Basis(side,up,side.cross(up))
+		var item = MeshInstance3D.new()
+		item.mesh = load("res://models/"+d[0]+".res")
+		item.rotation.y = d[5]
+		item.material_override = sprout_material(d[0],d[6])
+		node.add_child(item)
+		sprouts.append({"node":node,"size":d[3],"birth":d[4]})
+
+func sprout_material(what: String, tint: Color) -> StandardMaterial3D:
+	var mat = painted()
+	mat.albedo_color = tint
+	mat.roughness = {"shroom_a":0.42,"shroom_b":0.42,"rockshard":0.55,"crystal":0.12}.get(what,0.8)
+	if what=="crystal":
+		mat.emission_enabled = true
+		mat.emission = Color("#2f7ff5")
+		mat.emission_energy_multiplier = 0.45
+	return mat
+
+func grow_sprouts() -> void:
+	var now = ripe()
+	for s in sprouts:
+		var k = smoothstep(s.birth,s.birth+0.38,now)
+		s.node.visible = k>0.02
+		s.node.scale = Vector3.ONE*s.size*maxf(k,0.02)
+	for key in skins:
+		var mat = skins[key]
+		if mat.get_meta("grows"):
+			# A rocha toma conta do corpo aos poucos, e as fendas acendem com ela.
+			mat.set_shader_parameter("spread",mat.get_meta("spread")-0.50*(1.0-now))
+			mat.set_shader_parameter("heat",now)
 
 # Relevo fino sem precisar de UV: a textura é projetada pelos três lados da peça.
 func grain(mat: StandardMaterial3D, how: Array) -> void:
@@ -299,9 +451,10 @@ func grain(mat: StandardMaterial3D, how: Array) -> void:
 	mat.uv1_triplanar_sharpness = 4.0
 	mat.uv1_scale = Vector3.ONE*how[1]
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	mat.albedo_texture = load("res://texturas/"+how[0]+"_cor.png")
 	mat.normal_enabled = true
-	mat.normal_texture = load("res://texturas/"+how[0]+"_rel.png")
+	if how[0]=="pedra":
+		mat.albedo_texture = load("res://texturas/pedra_cor.png")
+	mat.normal_texture = load("res://texturas/"+how[0]+("_rel" if how[0]=="pedra" else "")+".png")
 	mat.normal_scale = how[2]
 
 static var fire_shader: Shader
@@ -497,6 +650,7 @@ func add_horns(base: Vector3) -> void:
 const FIRST_HORNS = {"spore":0.48,"ember":0.78,"moss":0.64,"frost":0.48}
 
 func grow_parts() -> void:
+	grow_sprouts()
 	tall = 0.0
 	limb_scale = Vector3.ONE
 	wing_scale = 1.0
@@ -715,21 +869,17 @@ func build_spore_baby() -> void:
 	accent = Color("#ee2f95")
 	glow_material = dot_material
 	sculpted(creature,"spore0_body")
-	wavy_cap(creature,Vector3(0.1,0.98,-0.50),0.66,0.50,Vector3(-0.12,0.3,-0.12),0.6,15)
-	wavy_cap(creature,Vector3(-0.51,0.76,0.0),0.35,0.28,Vector3(0.18,0,0.55),2.1,11)
-	wavy_cap(creature,Vector3(0.51,0.70,0.12),0.30,0.24,Vector3(0.26,0,-0.60),4.0,11)
+	shell = pivot(creature,Vector3(0,0.48,-0.30))
+	sculpted(pivot(shell,Vector3(0,-0.48,0.30)),"spore0_shell")
 	for side in [-1,1]:
 		var arm = pivot(creature,Vector3(side*0.5,0.3,0.34))
 		legs.append(arm)
 		sculpted(arm,"spore0_arm",side<0)
-		wavy_cap(arm,Vector3(side*0.36,0.07,0.02),0.19,0.15,Vector3(0.12,0,-side*0.2),1.0+side,8)
-		wavy_cap(arm,Vector3(side*0.60,0.0,-0.12),0.12,0.10,Vector3(0,0,-side*0.25),3.0+side,6)
 		var back = pivot(creature,Vector3(side*0.42,0.26,-0.72))
 		legs.append(back)
 		sculpted(back,"spore0_leg",side<0)
 	tail = pivot(creature,Vector3(0,0.36,-0.86))
 	sculpted(tail,"spore0_tail")
-	wavy_cap(tail,Vector3(0,0.15,-0.40),0.14,0.12,Vector3(-0.4,0,0),5.0,6)
 	head = pivot(creature,Vector3(0,0.72,0.66))
 	add_face(Color("#e58cff"),Color("#5b3aa8"),Color("#5d3b83"),0.33,0.38)
 	add_glow_light(Vector3(0.1,1.75,0.1))
@@ -836,8 +986,9 @@ func build(id: String, phase_of: int = 1, grown_up: float = 1.0) -> void:
 	if is_instance_valid(creature):
 		remove_child(creature)
 		creature.queue_free()
-	for list in [eyes,legs,wings,lids,ears,petals,blanket,runes,horns,brows,ears,flakes]:
+	for list in [eyes,legs,wings,lids,ears,petals,blanket,runes,horns,brows,ears,flakes,sprouts]:
 		list.clear()
+	parts.clear()
 	tail_fire = null
 	tuck = 1.0 if sleeping else 0.0
 	kind = id
@@ -849,6 +1000,7 @@ func build(id: String, phase_of: int = 1, grown_up: float = 1.0) -> void:
 		dot_material.emission_enabled = true
 	creature = pivot(self,Vector3.ZERO)
 	call("build_"+id+("_baby" if phase_now==0 else ""))
+	add_sprouts()
 	show_runes()
 	remember_pose()
 

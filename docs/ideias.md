@@ -44,9 +44,11 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | C19 | Trovão (Faísca) e pedra com espinhos | adiada | corpo elementos | volta depois da Foxy |
 | C20 | Vento, terra e luz (Brisa, Seixo, Lúmen) | adiada | elementos | nomes guardados; volta quando Foxy, Faísca e a de pedra estiverem no jogo |
 | C21 | Idade, maturidade, experiência, personalidade e genética separadas | parcial | nucleo biologia | experiência adianta no máximo um quarto da idade (0.10.1); falta a genética, em F02 |
-| C22 | Cogumelos do Mochi somem aos poucos | adiada | corpo mochi fases | hoje somem de uma vez na troca; volta junto com os espinhos, em C05 |
+| C22 | Cogumelos do Mochi crescem com a idade: quase nenhum no filhote, cogumelões no crescido | testado | corpo mochi fases | pedido do dono em 2026-12-25; 0.20.0; o filhote agora tem casco próprio no lugar dos chapéus grandes |
 | C23 | Foxy sacode a neve da pelagem | testado | animacao foxy | junta neve quando neva ou cava, e sacode |
 | C24 | Foxy se enrola na cauda para dormir | testado | animacao foxy | a cauda vem de trás até o focinho, nas duas fases |
+| C25 | Cada espécie tem algo que brota com a idade: cogumelos, rochas, ramos floridos, cristais | testado | corpo fases biologia | 0.20.0, `SPROUTS` em `pet_model.gd`; dá para ver a idade sem barra |
+| C26 | Mochi mais tartaruga: casco com anéis, runas grandes, vida na água e na terra | parcial | corpo mochi comportamento | casco e runas na 0.20.0; ela já nada, mergulha e anda na praia; falta comportamento próprio em cada lado, como tomar sol |
 
 ## Família e gerações
 
@@ -112,8 +114,9 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M25 | Tirar a cara de massinha das criaturas: escama, pelo e chifre com relevo fino | testado | corpo grafico | 0.19.0; direção aprovada pelo dono em imagens; rosto e barriga ficam calmos; Mochi com escama leve só no corpo; falta ver visual e peso no celular |
 | M26 | Detalhar os objetos do cenário, a começar pelas estátuas de dragão da Brasa | parcial | mundo grafico | 0.19.0: estátua nova; faltam rochas com fraturas, cascas e raízes, cogumelos, gelo com profundidade |
 | M27 | Ruínas de uma civilização antiga na montanha da Brasa, contadas pelas estátuas | próxima | mundo historia | veio de conversa do dono em 2026-12-24 |
-| M28 | Materiais mais próprios: obsidiana e placas na Brasa; musgo, madeira e folha no Musgo; tufos e geada na Foxy; manchas e barbatanas translúcidas na Mochi | próxima | corpo grafico | lista por criatura em `arte.md` |
+| M28 | Escama por baixo em todas, e por cima o material do habitat: rocha com fendas na Brasa, pelo e folhas no Musgo, pelo e cristais na Foxy, pele de anfíbio na Mochi | testado | corpo grafico | pedido do dono em 2026-12-25; 0.20.0, `SKIN` em `pet_model.gd`; faltam geada, membranas translúcidas e musgo separado do pelo |
 | M29 | Corpo que reage ao mundo: pelo ao vento, água escorrendo, reflexos involuntários | próxima | corpo animacao elementos | pegadas na neve e sacudir já existem; vento depende de M21 |
+| M30 | Cenários mais interativos, também para pais e filhotes usarem juntos | próxima | mundo familia | pedido do dono em 2026-12-25; por mundo: ruínas e pedras quentes, abrigos e frutos, rampas e cavernas de gelo, praias e cavernas na água |
 
 ## Comportamento e vida artificial
 
@@ -157,3 +160,4 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | X07 | Continuar o projeto por outro agente (Traycer) | integrado | processo infra | `AGENTS.md` e `ferramentas/` |
 | X08 | Guia de arte para qualquer agente seguir a mesma direção | integrado | processo grafico | `docs/arte.md`, v0.1 |
 | X09 | Ordem: materiais, desempenho no celular, crescimento, dois por espécie, vínculos, ovos, genes, família | integrado | processo familia | entregas pequenas; não pular a medição no celular |
+| X10 | Evolução sem regressão: mudar o visual não tira nada do que já fazem | testado | processo | regra do dono em 2026-12-25; `patrimonio.md` e `test_heritage` |

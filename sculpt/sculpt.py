@@ -228,8 +228,6 @@ def filhote_mochi():
     b.blob((0, .46, -.22), (.62, .37, .72), lilac, .1).blob((0, .60, -.30), (.50, .34, .55), lilac, .12)
     b.blob((0, .40, .28), (.40, .28, .34), lilac, .16).limb([(0, .48, .30), (0, .62, .56)], [.27, .25], lilac, .14)
     for s in (-1, 1): b.blob((s*.46, .34, .30), (.20, .16, .22), lilac, .12).blob((s*.40, .30, -.68), (.20, .15, .22), lilac, .12)
-    b.limb([(.08, .80, -.48), (.10, 1.02, -.50)], [.17, .12], pale, .10)
-    b.limb([(-.40, .66, 0), (-.50, .80, 0)], [.11, .07], pale, .08).limb([(.38, .62, .08), (.50, .74, .12)], [.10, .06], pale, .08)
     b.scales(.135, .030, lambda P: smooth(.36, .52, P[:, 1])*smooth(.52, .25, P[:, 2]))
     b.paint(lambda P, N: smooth(.15, -.85, P[:, 2])*.9, cool)
     b.paint(lambda P, N: smooth(.34, .20, P[:, 1])*smooth(.35, -.2, N[:, 1]), pale)
@@ -260,6 +258,18 @@ def filhote_mochi():
     part('spore0_leg', l, (-.22, -.30, -.60), (.56, .22, .24), .022)
     t = Sculpt(); t.limb([(0, .02, .12), (0, .02, -.10), (0, .05, -.30), (0, .12, -.46)], [.19, .15, .10, .045], cool, .06)
     part('spore0_tail', t, (-.26, -.24, -.60), (.26, .28, .36), .022)
+    # Casco novo: baixo, redondo, placas rasas e ainda sem cogumelos crescidos.
+    c = Sculpt(); C = V(0, .60, -.30); R = V(.60, .47, .66)
+    def dome(P):
+        q = (P-C)/R; a = np.linalg.norm(q, axis=1); d = a*(a-1)/np.maximum(np.linalg.norm(q/R, axis=1), 1e-6)
+        return np.maximum(d, .56-P[:, 1])
+    raw(c, dome, '#e8609c')
+    pts = [C+V(0, R[1], 0)]+[C+R*V(np.sin(a)*.66, .75, np.cos(a)*.66) for a in np.arange(6)*np.pi/3]
+    plates(c, pts, .10, .022, lambda P: smooth(.62, .70, P[:, 1]))
+    for i in range(14):
+        a = i/14*2*np.pi; c.blob(C+V(np.sin(a)*R[0]*1.02, -.02, np.cos(a)*R[2]*1.02), (.125, .070, .125), '#ffeccb', .03, rot(y=a))
+    for p, r in zip(pts, (.13, .10, .085, .10, .085, .10, .085)): c.paint(lambda P, N, p=p, r=r: smooth(r, r*.75, np.linalg.norm(P-p, axis=1)), '#ffeccb')
+    part('spore0_shell', c, (-.86, .48, -1.14), (.86, 1.16, .54), .024)
 
 # ------------------------------------------------------------------ filhote: Brasa
 def filhote_brasa():
@@ -399,7 +409,13 @@ def mochi():
         return np.maximum(d, .48-P[:, 1])
     raw(c, dome, '#e0307f')
     pts = [C+V(0, R[1], 0)]+[C+R*V(np.sin(a)*.62, .78, np.cos(a)*.62) for a in np.arange(6)*np.pi/3]+[C+R*V(np.sin(a)*.95, .30, np.cos(a)*.95) for a in (np.arange(12)+.5)*np.pi/6]
-    plates(c, pts, .085, .030, lambda P: smooth(.56, .62, P[:, 1]))
+    plates(c, pts, .085, .036, lambda P: smooth(.56, .62, P[:, 1]))
+    # Anéis de crescimento, como em casco de tartaruga: acompanham a borda de cada placa.
+    tree = cKDTree(np.array(pts))
+    def aneis(P):
+        d = tree.query(P, k=2)[0]; e = d[:, 1]-d[:, 0]; k = e/.075
+        return -.008*np.exp(-((k-np.round(k))/.20)**2)*smooth(.10, .14, e)*smooth(.60, .66, P[:, 1])
+    c.groove(aneis)
     for i in range(18):
         a = i/18*2*np.pi; c.blob(C+V(np.sin(a)*R[0]*1.02, -.03, np.cos(a)*R[2]*1.02), (.135, .080, .135), '#ffeccb', .025, rot(y=a))
     c.paint(lambda P, N: smooth(.76, .58, P[:, 1])*smooth(.55, .60, P[:, 1])*.35, '#8d1f78')
@@ -409,7 +425,11 @@ def mochi():
     part('spore_shell', c, (-.98, .36, -1.22), (.98, 1.30, .62), .024)
     ring = around(0, -.30, .72); per = 2*np.pi*.72; z = []; n = 12
     for i in range(n+1): z.append((.72*.62+(per-2*.72*.62)*i/n, .665 if i % 2 else .775))
-    R_ = [ribbon(c, ring, z, .017)]+[ribbon(c, ring, diamond(.72*.62+(per-2*.72*.62)*i/n, .655 if i % 2 == 0 else .79, .036, .046), .011) for i in range(1, n)]
+    # Marca grande no alto: hexágono e seis raios.
+    hexa = [(np.sin(a)*.235, -.30+np.cos(a)*.250) for a in np.arange(7)*np.pi/3+np.pi/6]
+    raios = [[(np.sin(a)*.29, -.30+np.cos(a)*.305), (np.sin(a)*.345, -.30+np.cos(a)*.365)] for a in np.arange(6)*np.pi/3+np.pi/6]
+    R_ = [ribbon(c, top, hexa, .016)]+[ribbon(c, top, r, .020) for r in raios]
+    R_ += [ribbon(c, ring, z, .024)]+[ribbon(c, ring, diamond(.72*.62+(per-2*.72*.62)*i/n, .655 if i % 2 == 0 else .79, .040, .052), .014) for i in range(1, n)]
     sheet('spore_shell_rune', R_)
     h = Sculpt()
     h.blob((0, .12, .06), (.55, .47, .50), lilac, .1).blob((0, -.10, .36), (.31, .20, .24), pale, .16).blob((0, .02, .50), (.13, .09, .10), lilac, .10)
@@ -477,7 +497,7 @@ def brasa():
     b.paint(lambda P, N: smooth(.25, .19, np.abs(P[:, 0])+.12*smooth(.7, 1.0, P[:, 1]))*smooth(.05, .24, P[:, 2]), pale)
     part('ember_body', b, (-.62, .04, -.90), (.62, 1.24, .60), .0225)
     sheet('ember_chest', [ribbon(b, front, [(x, y+.30*abs(x)) for x in np.linspace(-.19, .19, 21)], .0085, '#d98f45', .004) for y in np.arange(.30, .80, .085)])
-    sheet('ember_body_rune', [ribbon(b, side(k), p, .0125, taper=False) for k in (1, -1) for p in ([(.10, .69), (.18, .69), (.18, .60), (.12, .60), (.12, .645)], [(.18, .60), (.135, .53), (.20, .50), (.165, .44)])])
+    sheet('ember_body_rune', [ribbon(b, side(k), p, .0175, taper=False) for k in (1, -1) for p in ([(.10, .69), (.18, .69), (.18, .60), (.12, .60), (.12, .645)], [(.18, .60), (.135, .53), (.20, .50), (.165, .44)])])
     h = Sculpt()
     h.blob((0, .08, .02), (.55, .45, .47), body, .1).blob((0, -.13, .36), (.32, .165, .27), body, .13).blob((0, -.03, .52), (.17, .10, .13), body, .08)
     for s in (-1, 1):
@@ -487,7 +507,7 @@ def brasa():
             g = Sculpt().limb([(.26, .36, -.06), (.45, .50, -.08), (.61, .68, -.08), (.63, .88, -.05), (.53, 1.04, -.02)], [.135, .125, .100, .062, .012], horn, .03)
             G = np.random.RandomState(4).uniform((.0, .2, -.3), (.9, 1.1, .2), (260, 3)); plates(g, G, .022, .016, lambda P: np.ones(len(P)))
             part('ember_horn', g, (.08, .18, -.26), (.80, 1.10, .14), .021)
-            sheet('ember_horn_rune', [ribbon(g, front, q, .0125) for q in ([(.40, .48), (.48, .555), (.53, .52), (.57, .64), (.63, .67), (.61, .80), (.585, .90)], diamond(.485, .475, .030, .034))])
+            sheet('ember_horn_rune', [ribbon(g, front, q, .0165) for q in ([(.40, .48), (.48, .555), (.53, .52), (.57, .64), (.63, .67), (.61, .80), (.585, .90)], diamond(.485, .475, .030, .034))])
         for (x, y, z, w) in ((.86, .24, -.22, .12), (.92, .02, -.24, .12), (.78, -.18, -.18, .10)):
             h.leaf((s*.42, .02, .0), (s*x, y, z), w, .036, (0, .1, 1), body, .04, .15); t_ = V(s*x, y, z); h.paint(lambda P, N, t_=t_: smooth(.24, .08, np.linalg.norm(P-t_, axis=1)), hot)
         for (x, y, z, X, Y, Z) in ((.40, .24, .10, .60, .30, -.02), (.44, -.12, .16, .62, -.28, .02), (.30, -.24, .16, .42, -.44, .06)): h.leaf((s*x, y, z), (s*X, Y, Z), .075, .045, (s, .2, .6), deep, .02)
@@ -933,9 +953,52 @@ def vale():
     k.blob((0, .0, 0), (.24, .09, .24), snow, .04)
     part('winterbush', k, (-.55, -.10, -.55), (.55, .92, .55), .022)
 
+# ------------------------------------------------------------------ brotos
+# O que nasce no corpo e cresce com a idade: base na origem, para cima, altura perto de 1.
+def cogumelo(name, r, h, sh, bend, seed):
+    s = Sculpt(); cream, cap, deep = '#fff0dc', '#e8358c', '#b81f70'
+    s.limb([(0, -.10, 0), (bend, sh*.5, 0), (bend*.5, sh+h*.2, 0)], [.17, .105, .10], cream, .05)
+    s.blob((bend*.8, sh*.72, 0), (.155, .030, .155), cream, .03)                       # anel do pé
+    C = V(bend*.5, sh, 0); R = V(r, h, r)
+    def chapeu(P):
+        q = (P-C)/R; a = np.linalg.norm(q, axis=1); d = a*(a-1)/np.maximum(np.linalg.norm(q/R, axis=1), 1e-6)
+        rad = np.hypot(P[:, 0]-C[0], P[:, 2])/r
+        return smax(d, (sh+.10*h-.30*h*rad**2)-P[:, 1], .035)
+    raw(s, chapeu, cap, .02)
+    def lamelas(P):
+        a = np.arctan2(P[:, 0]-C[0], P[:, 2]); rad = np.hypot(P[:, 0]-C[0], P[:, 2])/r
+        under = smooth(.10, .02, P[:, 1]-(sh+.10*h-.30*h*rad**2))
+        return -.022*(.5+.5*np.cos(a*22))**3*under*smooth(.28, .40, rad)*smooth(.98, .88, rad)
+    s.groove(lamelas)
+    s.paint(lambda P, N: smooth(-.15, -.45, N[:, 1])*smooth(.13, .17, np.hypot(P[:, 0]-C[0], P[:, 2])), '#ffc9dc')
+    s.paint(lambda P, N: smooth(sh+h*.35, sh-h*.1, P[:, 1])*smooth(-.1, .3, N[:, 1])*smooth(r*.5, r, np.hypot(P[:, 0]-C[0], P[:, 2]))*.6, deep)
+    rs = np.random.RandomState(seed)
+    for i in range(11):
+        t = np.sqrt((i+.25)/11)*.86; a = i*2.39996+seed; u = V(np.sin(a)*t, np.sqrt(1-t*t), np.cos(a)*t); q = rs.uniform(.045, .085)*r/.45
+        s.blob(C+R*u, (q, q*.40, q), '#fff3e2', .006, rot(x=np.cos(a)*t*1.1, z=-np.sin(a)*t*1.1))
+    e = r+.06; part(name, s, (-e+min(0, bend), -.10, -e), (e+max(0, bend), sh+h+.10, e), .033)
+
+def brotos():
+    cogumelo('shroom_a', .44, .42, .52, .04, 1)
+    cogumelo('shroom_b', .60, .34, .60, -.06, 4)
+    # Rocha vulcânica: lascas escuras com a raiz em brasa.
+    s = Sculpt(); rs = np.random.RandomState(5)
+    for x, z, h, w, lx, lz in ((0, 0, .95, .20, .05, -.30), (.20, .06, .62, .16, .45, -.15), (-.20, .05, .55, .16, -.48, -.12), (.03, .20, .42, .15, .08, .34)):
+        raw(s, prism((x, -.08, z), (lx, 1, lz), h, w, 5), '#4a3540', .012)
+    s.paint(lambda P, N: smooth(.30, .0, P[:, 1])*.85, '#ff7a22').paint(lambda P, N: smooth(.5, .9, N[:, 1])*.35, '#8a6a70')
+    part('rockshard', s, (-.52, -.12, -.62), (.52, 1.02, .52), .034)
+    # Ramo de folhas com uma florzinha.
+    s = Sculpt(); s.limb([(0, -.08, 0), (.03, .30, 0), (-.02, .62, .02)], [.035, .028, .020], '#5d7a34', .01)
+    for i in range(8):
+        a = i*2.4; y = .06+i*.066; d = V(np.sin(a), .55, np.cos(a)); s.leaf((0, y, 0), V(0, y, 0)+d*(.40-.022*i), .11, .022, (0, 1, 0), '#4f9a45' if i % 2 else '#79b84e', .012, .15)
+    for i in range(5):
+        a = i*2*np.pi/5; s.leaf((-.02, .64, .02), (-.02+np.sin(a)*.19, .72, .02+np.cos(a)*.19), .080, .022, (0, 1, 0), '#fff2dc', .008)
+    s.blob((-.02, .69, .02), (.055, .045, .055), '#f2b632', .006)
+    part('sprig', s, (-.46, -.12, -.46), (.46, .86, .46), .0235)
+
 if __name__ == '__main__':
     out = sys.argv[1]
-    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale):
+    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale, brotos):
         if len(sys.argv) < 3 or fn.__name__ in sys.argv[2:]: fn()
     index = {}
     for name, (v, n, c, f, meta) in OUT.items():

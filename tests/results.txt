@@ -36,10 +36,31 @@ PASS: spore_head has fine relief that stays calm from afar
 PASS: moss_body has fine relief that stays calm from afar
 PASS: frost0_head has fine relief that stays calm from afar
 PASS: ember_horn has fine relief that stays calm from afar
-PASS: spore_mouth has fine relief that stays calm from afar
-PASS: each region has its own skin, shared between equal parts
-PASS: the face of Mochi stays smooth
+PASS: spore_shell has fine relief that stays calm from afar
+PASS: each region has its own skin, the same in both phases
+PASS: every species has scales underneath
 PASS: the statue is light enough to repeat
+PASS: spore sprouts little by little and never shrinks ([7, 6, 5, 5, 2, 0] hidden)
+PASS: spore ends with everything full size
+PASS: ember sprouts little by little and never shrinks ([6, 6, 4, 4, 2, 0] hidden)
+PASS: ember ends with everything full size
+PASS: moss sprouts little by little and never shrinks ([5, 5, 4, 4, 1, 0] hidden)
+PASS: moss ends with everything full size
+PASS: frost sprouts little by little and never shrinks ([7, 7, 5, 5, 1, 0] hidden)
+PASS: frost ends with everything full size
+PASS: spore keeps all its can 
+PASS: spore keeps all its objects 
+PASS: spore keeps all its habits 
+PASS: ember keeps all its can 
+PASS: ember keeps all its objects 
+PASS: ember keeps all its habits 
+PASS: moss keeps all its can 
+PASS: moss keeps all its objects 
+PASS: moss keeps all its habits 
+PASS: frost keeps all its can 
+PASS: frost keeps all its objects 
+PASS: frost keeps all its habits 
+PASS: every move for inventing games is still there
 PASS: inventions stay within the repertoire
 PASS: mastered games give rise to variations
 PASS: praise shapes what gets invented
@@ -63,11 +84,11 @@ PASS: her opinions and the good spot survive saving
 PASS: broken or missing opinions are ignored
 PASS: broken discoveries are ignored
 PASS: if the world changes, the lesson is unlearned
-CHECKS: 60; FAILURES: 0
+CHECKS: 81; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 1660 ms
+INFO: spore world built in 1778 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -131,7 +152,7 @@ CHECKS: 54; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 3826 ms
+INFO: ember world built in 1630 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -201,7 +222,7 @@ CHECKS: 60; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 3084 ms
+INFO: moss world built in 1463 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -273,7 +294,7 @@ CHECKS: 62; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 2253 ms
+INFO: frost world built in 1470 ms
 PASS: frost walks where it is called
 PASS: frost fetches and eats food
 PASS: frost chases the ball
@@ -393,4 +414,4 @@ WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for det
    at: cleanup (core/object/object.cpp:2609)
 ERROR: 6 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
-TOTAL: 341; tudo passou
+TOTAL: 362; tudo passou

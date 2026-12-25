@@ -1,4 +1,4 @@
-# Guia de arte v0.1
+# Guia de arte v0.2
 
 Para quem for mexer no visual não reinventar as criaturas a cada versão. Direção aprovada pelo dono em 2026-12-24, em imagens; no celular ainda não foi vista.
 
@@ -15,18 +15,20 @@ Criaturas vivas de um mundo de fantasia. Nem massinha, nem fotorrealismo. O rele
 
 ## Materiais por região
 
-A tabela viva é `SKIN` e `CALM`, em `scripts/pet_model.gd`. As texturas saem de `sculpt/peles.py`.
+As tabelas vivas são `SKIN`, `CALM` e `SPROUTS`, em `scripts/pet_model.gd`. As texturas saem de `sculpt/peles.py`.
 
-| Criatura | Corpo | Rosto | Barriga | Chifres e casco | Próximo passo |
-|---|---|---|---|---|---|
-| Brasa | escama grande | escama leve, focinho quase liso | placas lisas | riscado escuro | chifre de obsidiana, runas que reagem mais ao estado |
-| Musgo | pelo | pelo curto | pelo curto | casca | separar musgo nas costas, madeira e folha |
-| Foxy | pelo fino | pelo curtinho | pelo fino | gelo riscado | tufos no peito e nas bochechas, gelo translúcido, geada |
-| Mochi | escama leve e molhada | pele lisa e acetinada | lisa | coral e casco riscados | manchas naturais, barbatanas translúcidas |
+Todas têm **escama por baixo**: são da mesma família. Por cima, em manchas, vem o material do lugar onde vivem.
+
+| Criatura | Base | Por cima | Rosto e barriga | Chifres e casco | Brota com a idade | Próximo passo |
+|---|---|---|---|---|---|---|
+| Brasa | escama, maior nas pernas | rocha vulcânica com fendas acesas, que toma o corpo com a idade | focinho quase liso, barriga de placas | obsidiana | lascas de rocha | runas que reagem mais ao estado |
+| Musgo | escama verde | pelo | pelo curto | galhada de casca | ramos com flores | musgo separado do pelo |
+| Foxy | escama fina azulada | pelo | pelo curtinho, sempre branca | gelo riscado | cristais | geada, gelo mais translúcido |
+| Mochi | escama bem marcada | pele lisa e molhada, com manchas de anfíbio | pele lisa | casco de tartaruga com anéis e runas grandes | cogumelos, de brotinho a cogumelão | barbatanas translúcidas |
 
 ## Fases
 
-Filhote: cabeça grande, formas redondas, sem runas. Adolescente: runas, chifres, asas, pernas e cauda crescem aos poucos. As duas fases usam os mesmos materiais. Adulto e ancião ainda não existem.
+Filhote: cabeça grande, formas redondas, sem runas. Adolescente: runas, chifres, asas, pernas e cauda crescem aos poucos. As duas fases usam os mesmos materiais. O que brota (`SPROUTS`) nunca encolhe nem some na troca de corpo. Adulto e ancião ainda não existem.
 
 ## Mundos
 

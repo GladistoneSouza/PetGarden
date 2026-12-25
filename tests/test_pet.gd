@@ -43,6 +43,8 @@ func run() -> void:
 			test_collection()
 			test_horns()
 			test_skins()
+			test_sprouts()
+			test_heritage()
 			test_invention()
 			test_discovery()
 		elif part=="app":
@@ -61,20 +63,56 @@ func horn_reach(mesh: Mesh, base: Vector3, cub: bool) -> float:
 			far = maxf(far,v.distance_to(base))
 	return far
 
+# O que cada uma já sabe fazer. Só cresce: mexer no visual não autoriza tirar nada
+# daqui (docs/patrimonio.md). Capacidade nova entra na lista; nenhuma sai sem o dono pedir.
+const HERITAGE = {
+	"spore":{"can":["swim","spores","bounce","dig"],"objects":["sporebed","clam","fountain","drumcap","dune"],"habits":["stretch","roll","sniff","dance","look"]},
+	"ember":{"can":["fire","claw","ring","dig","loop"],"objects":["statue","warmstone","torch","spring","geode","bell","dune","hoop"],"habits":["sneeze","tail","shake","sit","hop","stretch"]},
+	"moss":{"can":["growth","bounce","ring","spin"],"objects":["sprout","log","veggie","arch","leafpile","stump","bell"],"habits":["sniff","sit","stretch","roll","look"]},
+	"frost":{"can":["pounce","dig","slide","ring","freeze"],"objects":["rink","drift","dune","chime","iceblock"],"habits":["tail","look","sit","stretch","roll","hop"]},
+}
+const MOVES_KNOWN = ["hop","roll","dance","tail","shake","stretch","look","sit"]
+
+func test_heritage() -> void:
+	var toys = load("res://scripts/playthings.gd")
+	var habits = load("res://scripts/behavior.gd")
+	for id in HERITAGE:
+		var has = {"can":toys.CAN[id],"objects":toys.LAYOUT[id].map(func(d): return d[0]),"habits":habits.QUIRKS[id].map(func(q): return q[0])}
+		for what in has:
+			var lost = HERITAGE[id][what].filter(func(x): return not x in has[what])
+			check(lost.is_empty(),"%s keeps all its %s %s" % [id,what,lost if lost else ""])
+	check(MOVES_KNOWN.all(func(m): return Invention.MOVES.has(m)),"every move for inventing games is still there")
+
 func test_skins() -> void:
 	var m = load("res://scripts/pet_model.gd").new()
-	var kinds = {}
-	for name in ["ember_head","ember0_body","spore_head","moss_body","frost0_head","ember_horn","spore_mouth"]:
+	for name in ["ember_head","ember0_body","spore_head","moss_body","frost0_head","ember_horn","spore_shell"]:
 		var mat = m.skin(name)
-		kinds[mat] = true
-		var tone = mat.get_shader_parameter("tone")
-		var relief = mat.get_shader_parameter("relief")
-		check(tone and relief and tone.get_image().has_mipmaps() and relief.get_image().has_mipmaps(),name+" has fine relief that stays calm from afar")
-	check(kinds.size()==7 and m.skin("ember_leg")==m.skin("ember0_tail"),"each region has its own skin, shared between equal parts")
-	check(m.skin("spore_head").get_shader_parameter("calm_left")==0.0,"the face of Mochi stays smooth")
-	var stone = load("res://models/statue.res")
-	check(stone.surface_get_array_index_len(0)/3<26000,"the statue is light enough to repeat")
+		check(["base","cover"].all(func(p): return mat.get_shader_parameter(p).get_image().has_mipmaps()),name+" has fine relief that stays calm from afar")
+	check(m.skin("ember_leg")==m.skin("ember0_leg") and m.skin("ember_leg")!=m.skin("ember_body"),"each region has its own skin, the same in both phases")
+	check(["ember","moss","frost","spore"].all(func(id): return m.SKIN[id].get("base","escama")=="escama"),"every species has scales underneath")
+	check(load("res://models/statue.res").surface_get_array_index_len(0)/3<26000,"the statue is light enough to repeat")
 	m.free()
+
+# Cogumelos, rochas, ramos e cristais: quase nada no recém-nascido, todos no crescido,
+# sem encolher nem sumir, nem na troca de corpo.
+func test_sprouts() -> void:
+	var m = load("res://scripts/pet_model.gd").new()
+	root.add_child(m)
+	m.set_process(false)
+	for id in ["spore","ember","moss","frost"]:
+		var last = []
+		var steady = true
+		var counts = []
+		for age in [[0,0.0],[0,0.5],[0,1.0],[1,0.0],[1,0.4],[1,1.0]]:
+			m.build(id,age[0],age[1])
+			var sizes = m.sprouts.map(func(s): return s.node.scale.y if s.node.visible else 0.0)
+			for i in range(last.size()):
+				steady = steady and sizes[i]>=last[i]-0.0001
+			last = sizes
+			counts.append(sizes.count(0.0))
+		check(counts[0]==m.SPROUTS[id].size() and counts[-1]==0 and steady,id+" sprouts little by little and never shrinks (%s hidden)" % [counts])
+		check(m.sprouts.all(func(s): return is_equal_approx(s.node.scale.y,s.size)),id+" ends with everything full size")
+	m.queue_free()
 
 func test_horns() -> void:
 	var cub_base = {"ember":Vector3(0.27,0.40,-0.10),"moss":Vector3(0.13,0.45,-0.06)}
