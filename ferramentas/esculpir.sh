@@ -5,4 +5,4 @@ set -e
 cd "$(dirname "$0")/.."
 tmp="$(mktemp -d)"
 python3 sculpt/sculpt.py "$tmp" "$@"
-"${GODOT:-godot}" --headless --path . --script res://sculpt/bake.gd -- "$tmp"
+"${GODOT_BIN:-godot}" --headless --path . --script res://sculpt/bake.gd -- "$tmp"

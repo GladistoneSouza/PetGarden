@@ -39,3 +39,4 @@ Um agente por vez na `main`: faça `git pull` antes de começar.
 - O corpo troca por fase; o indivíduo é o `pet_state.gd`. Não crie outro estado ao crescer.
 - Variável nova de criatura em `world.gd` entra em `OWN`; senão os três moradores dividem a mesma.
 - Saves precisam continuar abrindo: todo campo novo tem valor padrão em `restore`.
+- `GODOT` no GitHub é a versão ("4.8"), não o programa. Os scripts usam `GODOT_BIN` para o caminho.
