@@ -292,6 +292,10 @@ func test_world(id: String) -> void:
 		check(until(w,90,func(): return w.item.is_empty()),id+" finishes the game on her own ice")
 		s.rolls.clear()
 		s.makes.clear()
+	# Fogo, sopro e bola saem da boca, em qualquer idade e com a cabeça virada.
+	w.model.head.rotation.y = 0.5
+	var lips = w.model.muzzle.global_position-w.global_position
+	check(w.mouth().distance_to(lips)<0.001 and lips.y-w.height_now>0.35 and Vector2(lips.x,lips.z).distance_to(w.place)>0.4,id+" has its mouth on its face (%.2f high)" % (lips.y-w.height_now))
 	# O calor é de verdade: soprar fogo ou gelo muda o lugar, e a criatura descobre.
 	if id in ["ember","frost"]:
 		var kind = "torch" if id=="ember" else "iceblock"
@@ -521,7 +525,20 @@ func test_home(w: Node, s: RefCounted) -> void:
 			w.go(b.p+(w.place-b.p).normalized()*0.85)
 			w.plan = {"cut":b}
 			trips += int(until(w,60,func(): return w.carrying) and until(w,60,func(): return not w.carrying))
-		check(trips==8 and not w.home.unfinished(),"Musgo builds its own bamboo home (%d trips)" % trips)
+		var floating = 0.0
+		for i in range(4):
+			for cane in w.home.pieces[i]:
+				for tip in cane.get_meta("tips"):
+					var at = w.home.transform*tip
+					floating = maxf(floating,absf(at.y-w.height(Vector2(at.x,at.z))))
+		check(floating<0.08,"the bamboo canes stand on the ground (%.2f)" % floating)
+		w.home.carry(true)
+		check(w.home.stick.get_parent()==w.model.muzzle,"the bamboo is held in the mouth")
+		w.home.place_stick()
+		w.home.carry(true)
+		w.home.carry(false)
+		check(until(w,3,func(): return w.home.laying.is_empty()),"a new pole does not disturb the one being placed")
+		check(trips==8 and until(w,3,func(): return not w.home.unfinished()),"Musgo builds its own bamboo home (%d trips)" % trips)
 		s.grown.erase("casa")
 
 func test_forest(w: Node) -> void:

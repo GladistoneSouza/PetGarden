@@ -27,6 +27,8 @@ var shown: float = 0.0
 var light: OmniLight3D
 var stalks: Array = []
 var stick: Node3D
+# A vara a caminho da casa: de onde saiu, para onde vai e quanto já andou (0 a 1).
+var laying: Dictionary = {}
 var motes: CPUParticles3D
 
 func setup(owner_world: Node3D) -> void:
@@ -238,7 +240,9 @@ func cane(points: PackedVector3Array, radius: float, col: Color) -> MeshInstance
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_COLOR] = cols
 	arrays[Mesh.ARRAY_INDEX] = index
-	return world.model.add_surface(self,arrays,Vector3.ZERO,Vector3.ZERO,wall_material(Color.WHITE,1.0,0.85))
+	var pole = world.model.add_surface(self,arrays,Vector3.ZERO,Vector3.ZERO,wall_material(Color.WHITE,1.0,0.85))
+	pole.set_meta("tips",[points[0],points[-1]])
+	return pole
 
 # Uma cor por material, reaproveitado entre folhas iguais.
 func petal(col: Color) -> ShaderMaterial:
@@ -250,6 +254,16 @@ func dome(a: float, lift: float) -> Vector3:
 	# Ponto na cúpula: a em volta, lift de 0 (chão) a 1 (topo).
 	var r = 1.22*sqrt(maxf(0.0,1.0-pow(lift,2.4)))
 	return Vector3(sin(a)*r,lift*1.78,cos(a)*r)
+
+# O chão desce em volta da casa: a base acompanha o terreno e o topo fica onde está.
+func rooted(points: PackedVector3Array) -> PackedVector3Array:
+	for i in range(points.size()):
+		points[i].y += ground_by(points[i])*clampf(1.0-points[i].y/1.78,0.0,1.0)
+	return points
+
+func ground_by(p: Vector3) -> float:
+	var at = transform*p
+	return world.height(Vector2(at.x,at.z))-position.y-0.05
 
 func build_moss() -> void:
 	# Cada Musgo trança a sua: a semente vem do save.
@@ -275,7 +289,7 @@ func build_moss() -> void:
 				var a = from+k*twist
 				var p = dome(a,pow(lift,0.8)) if k<0.5 else dome(a+PI-2.0*from*0.0 if absf(from)>1.35 else -from+k*twist*0.4+half*PI*0.55,pow(lift,0.8))
 				points.append(p)
-			pieces[stage].append(cane(smooth(points),0.050,greens[(stage+int(half>0))%4]))
+			pieces[stage].append(cane(rooted(smooth(points)),0.050,greens[(stage+int(half>0))%4]))
 		group.free()
 	# 5 e 6: cintas trançadas em volta, abertas na porta.
 	for stage in range(2):
@@ -288,7 +302,7 @@ func build_moss() -> void:
 				var a = lerpf(gap,TAU-gap,i/40.0)
 				var p = dome(a,lift+0.03*sin(a*3.0+ring))
 				points.append(p*Vector3(1.03+0.035*sin(a*8.0+ring*PI+stage*PI),1.0,1.03+0.035*sin(a*8.0+ring*PI+stage*PI)))
-			pieces[4+stage].append(cane(points,0.032,greens[(ring+stage*2)%4].darkened(0.08)))
+			pieces[4+stage].append(cane(rooted(points),0.032,greens[(ring+stage*2)%4].darkened(0.08)))
 	# 7: telhado de folhas. 8: flores pendentes e jardim na entrada.
 	pieces.append([])
 	for i in range(64):
@@ -310,7 +324,8 @@ func build_moss() -> void:
 			pieces[7].append(bell)
 	for i in range(10):
 		var a = 0.85+i*(TAU-1.7)/9.0
-		pieces[7].append(world.model.ellipsoid(self,Vector3(sin(a)*1.48,0.10,cos(a)*1.48),Vector3(0.17,0.12,0.17),bloom if i%2 else Color("#fff6d8")))
+		var bed_at = Vector3(sin(a)*1.48,0.0,cos(a)*1.48)
+		pieces[7].append(world.model.ellipsoid(self,bed_at+Vector3(0,ground_by(bed_at)+0.13,0),Vector3(0.17,0.12,0.17),bloom if i%2 else Color("#fff6d8")))
 	shown = float(stage())
 	show_pieces()
 
@@ -361,20 +376,66 @@ func nearest_bamboo(from: Vector2) -> Dictionary:
 
 func carry(on: bool) -> void:
 	if on and stick==null:
-		stick = MeshInstance3D.new()
-		var tube = CylinderMesh.new()
-		tube.top_radius = 0.045
-		tube.bottom_radius = 0.05
-		tube.height = 1.25
-		tube.radial_segments = 8
-		stick.mesh = tube
-		stick.material_override = world.model.material(Color("#a9c65a"))
-		world.model.add_child(stick)
-		stick.position = Vector3(0,0.60,0.80)
-		stick.rotation.z = PI/2-0.12
+		stick = bamboo()
+		# Atravessada na boca, segura pelo meio.
+		world.model.muzzle.add_child(stick)
+		stick.position = Vector3(0,-0.02,-0.03)
+		stick.rotation.z = PI/2-0.10
 	elif not on and stick:
 		stick.queue_free()
 		stick = null
+
+# Uma vara com nós e duas folhas na ponta.
+func bamboo() -> Node3D:
+	var pole = Node3D.new()
+	var green = world.model.material(Color("#a9c65a"))
+	var ring = world.model.material(Color("#d8e58f"))
+	for d in [[0.040,0.047,1.25,0.0,green],[0.054,0.054,0.035,-0.42,ring],[0.052,0.052,0.035,-0.06,ring],[0.050,0.050,0.035,0.30,ring]]:
+		var tube = CylinderMesh.new()
+		tube.top_radius = d[0]
+		tube.bottom_radius = d[1]
+		tube.height = d[2]
+		tube.radial_segments = 8
+		var item = MeshInstance3D.new()
+		item.mesh = tube
+		item.material_override = d[4]
+		item.position.y = d[3]
+		pole.add_child(item)
+	for side in [-1,1]:
+		world.model.ellipsoid(pole,Vector3(side*0.09,0.58,0.02),Vector3(0.24,0.03,0.08),Color("#7fb653"),Vector3(0.2,0,side*0.55))
+	return pole
+
+# Solta a vara da boca e a leva, girando até ficar de pé, para junto da casa.
+func place_stick() -> void:
+	# A anterior ainda no ar? Termina de colocar antes.
+	if not laying.is_empty():
+		lay(2.0)
+	if stick==null:
+		world.weave()
+		return
+	var from = Transform3D.IDENTITY
+	var node: Node3D = stick
+	while node!=world:
+		from = node.transform*from
+		node = node.get_parent()
+	stick.get_parent().remove_child(stick)
+	world.add_child(stick)
+	stick.transform = from
+	var side = Vector3(plan.dir.x,0,plan.dir.y).rotated(Vector3.UP,0.9 if stage()%2==0 else -0.9)*1.05
+	laying = {"node":stick,"from":from.orthonormalized(),"to":Transform3D(Basis.IDENTITY,position+side+Vector3(0,0.62,0)),"size":from.basis.get_scale(),"k":0.0}
+	stick = null
+
+func lay(delta: float) -> void:
+	laying.k = minf(1.0,laying.k+delta/1.3)
+	var k = smoothstep(0.0,1.0,laying.k)
+	var at: Transform3D = laying.from.interpolate_with(laying.to,k)
+	at.origin.y += 0.45*sin(k*PI)
+	at.basis = at.basis.scaled_local(laying.size)
+	laying.node.transform = at
+	if laying.k>=1.0:
+		laying.node.queue_free()
+		laying = {}
+		world.weave()
 
 # ---------------------------------------------------------------- tesouros
 
@@ -428,6 +489,8 @@ func step(delta: float) -> void:
 	if pieces and shown!=float(stage()):
 		shown = move_toward(shown,float(stage()),delta*0.6)
 		show_pieces()
+	if not laying.is_empty():
+		lay(delta)
 	for s in stalks:
 		s.grown = minf(1.0,s.grown+delta/90.0)
 		s.node.scale = Vector3(1.0,0.25+0.75*s.grown,1.0)*s.size

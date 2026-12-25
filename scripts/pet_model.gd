@@ -2,6 +2,8 @@ extends Node3D
 
 var creature: Node3D
 var head: Node3D
+# A ponta da boca. Acompanha a cabeça; fogo, sopro, bola e bambu saem daqui.
+var muzzle: Node3D
 var tail: Node3D
 var eyes: Array[Node3D] = []
 var legs: Array[Node3D] = []
@@ -431,7 +433,8 @@ func add_face(inner: Color, outer: Color, line: Color, wide: float, tall: float)
 	var skull = sculpted(head,stem+"_head")
 	if phase_now==1:
 		rune_on(head,kind+"_head_rune",false)
-	sculpted(head,stem+"_mouth")
+	var lips = sculpted(head,stem+"_mouth").mesh.get_aabb()
+	muzzle = pivot(head,Vector3(0,lips.position.y+lips.size.y*0.4,lips.end.z))
 	var at: Vector3 = skull.mesh.get_meta("eye")
 	var out: Vector3 = skull.mesh.get_meta("eye_normal")
 	for side in [-1,1]:

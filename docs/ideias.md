@@ -104,6 +104,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M21 | Elementos com propriedades: atrito, neve deformável, vento, água, aroma, abrigo, luz | parcial | mundo elementos nucleo | calor pronto (M22); faltam neve deformável, vento, água, aroma e luz |
 | M22 | Temperatura de verdade em cada ponto do mundo, a primeira propriedade de M21 | testado | mundo elementos nucleo | 0.13.0, `climate.gd`; Brasa aquece e Foxy esfria o mesmo número |
 | M23 | Quinto habitat, neutro e compartilhado pelas quatro | adiada | mundo social petworld | é o centro neutro de P04 em escala menor; volta quando M22, V04 e V06 estiverem prontos |
+| M24 | Fogo, sopro, bola e bambu saem da boca de verdade, e o bambu é levado até a casa | testado | animacao grafico | 0.18.1, pedido do dono ao ver no celular: o fogo saía do peito e o bambu flutuava e sumia; as varas da casa também passaram a tocar o chão |
 
 ## Comportamento e vida artificial
 

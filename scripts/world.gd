@@ -1988,8 +1988,6 @@ func visit_home() -> bool:
 
 # Trança mais um bambu na casinha.
 func weave() -> void:
-	carrying = false
-	home.carry(false)
 	home.weave()
 	sound.emit("grow",0.9)
 	if home.unfinished():
@@ -2412,7 +2410,7 @@ func feel_heat(delta: float) -> void:
 		mist_left = 3.4
 		if here<6.0 and not swimming:
 			mist.restart()
-	mist.position = model.position+(Vector3(sin(heading),0,cos(heading))*0.80+Vector3(0,0.78,0))*model.stature()*traits.scale
+	mist.position = mouth(0.06)
 	mist.direction = Vector3(sin(heading),0.35,cos(heading))
 
 func seek_comfort(need: float) -> void:
@@ -2521,6 +2519,15 @@ func do_quirk(q: Array) -> void:
 
 func alert() -> void:
 	feel("bang",1.5)
+
+# A ponta da boca neste instante, com um pouco de folga para a frente.
+func mouth(ahead: float = 0.0) -> Vector3:
+	var at = Transform3D.IDENTITY
+	var node: Node3D = model.muzzle
+	while node!=self:
+		at = node.transform*at
+		node = node.get_parent()
+	return at*Vector3(0,0,ahead)
 
 # Para onde a cabeça se vira: o que ele quer, o que passa perto, ou você.
 func pay_attention() -> void:
@@ -2639,7 +2646,8 @@ func arrive() -> void:
 					sound.emit("crack",1.2)
 					say(state.pet_name+" pegou um bambu!")
 				if plan.get("weave",false):
-					weave()
+					carrying = false
+					home.place_stick()
 				if plan.get("stash",false):
 					home.keep_treasure()
 					sound.emit("sparkle",1.0)
@@ -2772,8 +2780,7 @@ func update_item(delta: float) -> void:
 	var node: Node3D = item.node
 	if item.get("held",false):
 		# Na boca, à frente do focinho.
-		var nose = Vector2(sin(heading),cos(heading))*(traits.front*0.95)
-		node.position = Vector3(place.x+nose.x,height_now+0.42*model.stature(),place.y+nose.y)
+		node.position = mouth(0.13)
 		return
 	item.v.y -= 7.0*delta
 	var pos = node.position+item.v*delta
@@ -3090,8 +3097,11 @@ func step(delta: float) -> void:
 	model.rotation.z = sin(clock*34.0+1.0)*0.12*wet
 	var front = Vector3(sin(heading),0,cos(heading))
 	breath.emitting = mode=="perform" and playthings.KINDS[subject.kind].accepts in ["fire","freeze"] and act<1.3 and act>0.15 or (sneeze_left>0.0 and sneeze_left<0.35) or (roar_left>0.0 and roar_left<1.5)
-	breath.position = model.position+front*0.52+Vector3(0,0.62,0)
-	breath.direction = front+Vector3(0,1.3 if roar_left>0.0 else 0.42,0)
+	breath.position = mouth(0.05)
+	breath.direction = front+Vector3(0,1.3 if roar_left>0.0 else 0.1,0)
+	if mode=="perform" and not subject.is_empty():
+		# Sopra na direção do que está à frente, e não no vazio.
+		breath.direction = (on_ground(subject.p,0.35)-breath.position).normalized()
 	puff.emitting = (mode=="perform" and playthings.KINDS[subject.kind].accepts!="fire" and act<1.4) or wet>0.0
 	puff.position = model.position+Vector3(0,0.5,0) if wet>0.0 else playthings.global_position+(on_ground(subject.p,0.15) if not subject.is_empty() else Vector3.ZERO)
 	for pad in pads:
