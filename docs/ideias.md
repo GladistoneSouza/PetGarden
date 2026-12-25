@@ -145,6 +145,10 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M45 | Bichinhos de passagem: coelhinho na neve, ouriço, salamandra e tartaruga que põe ovos, com filhotes que correm para a água | testado | mundo fauna | do dono, 2026-12-25; 0.27.0, `wildlife.gd`; quem mora ali corre atrás ou para e assiste |
 | M46 | Estátuas que respondem: rugido, coluna de luz, outra estátua acende, nasce um cristal, cai um raio, ou nada | testado | mundo brasa | do dono, 2026-12-25; 0.27.0; se os dois acendem estátuas diferentes em 40 segundos, o raio é certo |
 | M47 | Resto dos ecossistemas vivos: peixes que se reproduzem, caranguejos, conchas na margem, borboletas nas flores plantadas, frutos do jardim como comida, ossinhos na neve, rastros do coelho, lava que esfria e vira rocha, gêiseres | próxima | mundo fauna | da proposta de 2026-12-25; um ciclo de cada vez, depois de o dono ver a 0.27.0 |
+| M48 | Canteiro: o que eles plantam fica junto num lugar que se forma aos poucos, com cerquinha de galhos, estacas e plantas variadas, em vez de pés espalhados | próxima | mundo musgo | das imagens que o dono mandou em 2026-12-25 (só inspiração); cada mundo pode ter o seu: recife, galeria de esculturas, jardim de cristais |
+| M49 | Planta recém-regada brilha um pouco, e borboletas pousam nas flores prontas | próxima | mundo musgo grafico | das mesmas imagens; as borboletas já existem, falta terem motivo para ir a um lugar |
+| M50 | Tronco oco como toca: bichinhos moram ali, espiam para fora e aparecem em família | próxima | mundo fauna | das mesmas imagens; hoje o ouriço só passa, sem morar em lugar nenhum |
+| M51 | O jardim plantado também dá comida: a macieirinha dá maçã, que vai para a despensa | próxima | mundo musgo | do desenho do ciclo (frutos, dispersão); liga M44 com M38 |
 | X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25 |
 
 ## Comportamento e vida artificial
