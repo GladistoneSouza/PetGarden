@@ -757,6 +757,10 @@ func tap(pos: Vector2) -> void:
 		sounds.play("sparkle")
 		on_happened(open_id,World.Keepsakes.story(open_id,kept,world.family(),Time.get_unix_time_from_system()),6.0)
 		return
+	if armed=="" and world.home.pantry_hit(at):
+		sounds.play("tap")
+		on_happened(open_id,world.pantry.story(),4.0)
+		return
 	if armed=="" and world.home_hit(at):
 		world.visit_home()
 		hint.text = ""

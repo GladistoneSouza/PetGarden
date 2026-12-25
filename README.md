@@ -1,4 +1,4 @@
-# Pet Garden — v0.24.0
+# Pet Garden — v0.25.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -56,6 +56,10 @@ Quem imita uma brincadeira e gosta chama o inventor, e os dois fazem juntos, cad
 ### A casa conta quem mora nela
 
 De vez em quando alguém acha uma coisa (na neve, na areia, na horta) e leva na boca para casa. Cada espécie tem cinco tipos de achado, e cada objeto guarda quem trouxe, quando, de onde e, se foi presente, para quem. Com a casa aberta, toque num deles para ouvir a história. Quem já trouxe pinhas repara mais em pinhas, então casas que começam iguais ficam com caras diferentes; o que a família mais junta aparece também ao lado da porta. São doze lugares: depois de cheia, a novidade toma o lugar do repetido mais antigo, e presente nunca sai. As regras estão em `keepsakes.gd`.
+
+### Comida
+
+Eles se viram: Musgo colhe abóbora na horta, Mochi colhe cogumelo do jardinzinho e pesca, Brasa assa batata na pedra quente e Foxy acha frutas embaixo da neve. Quem colhe leva para quem está com mais fome (o filhote primeiro), come ou guarda na despensa, à vista dentro da casa, onde cabem seis. Colher tira só o fruto: a planta fica e dá outro quando é cuidada. A sua fruta continua valendo, e às vezes eles ainda vêm pedir. As regras estão em `pantry.gd`.
 
 ### Elementos
 

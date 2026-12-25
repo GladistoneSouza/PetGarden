@@ -10,6 +10,9 @@ const PLANS = {
 	"moss": {"p":Vector2(1.2,-7.7),"dir":Vector2(0,1),"r":1.40,"tall":1.9,"shelf":1.02,"name":"a casinha de bambu"},
 	"frost": {"p":Vector2(-0.6,-7.4),"dir":Vector2(0,1),"r":2.40,"tall":3.4,"shelf":1.24,"name":"a caverna de gelo"},
 }
+# O montinho da despensa: ângulo e distância do centro. A entrada da gruta é água, então
+# na lagoa ele fica na areia, mais para dentro.
+const LARDER = {"spore":[-1.50,1.72],"ember":[-0.62,1.58],"moss":[-0.62,1.04],"frost":[-0.62,1.26]}
 const STAGES = 8
 const Keepsakes = preload("res://scripts/keepsakes.gd")
 # Onde ficam as coisas ao lado da porta: ângulo e distância do centro.
@@ -25,6 +28,7 @@ var opened: float = 0.0
 var told: float = 0.0
 var pieces: Array = []
 var stash: Array = []
+var larder: Array = []
 var doorstep: Array = []
 var emblem: Dictionary = {}
 var shown: float = 0.0
@@ -48,6 +52,7 @@ func setup(owner_world: Node3D) -> void:
 	add_child(light)
 	call("build_"+world.id)
 	show_stash()
+	show_pantry()
 
 func floor_height() -> float:
 	return 0.0 if world.id=="spore" else world.height(plan.p)
@@ -504,6 +509,28 @@ func show_emblem() -> void:
 			thing.rotation.y = a+side*0.4*i
 			thing.scale *= 1.25-0.35*i
 			doorstep.append(thing)
+
+# A despensa: um montinho de comida.
+func show_pantry() -> void:
+	var much: int = world.pantry.stock()
+	while larder.size()>much:
+		larder.pop_back().queue_free()
+	while larder.size()<much:
+		var i = larder.size()
+		var thing = world.pantry.build()
+		add_child(thing)
+		var spot = Vector3(sin(LARDER[world.id][0]),0,cos(LARDER[world.id][0]))*LARDER[world.id][1]
+		var a = i*TAU/5.0
+		thing.position = grounded(spot+(Vector3(sin(a),0,cos(a))*0.17 if i<5 else Vector3.ZERO))+Vector3(0,0.16 if i==5 else 0.0,0)
+		thing.rotation.y = i*2.1
+		larder.append(thing)
+
+func pantry_hit(screen: Vector2) -> bool:
+	if opened<0.5 or larder.is_empty():
+		return false
+	var at: Vector3 = larder[0].global_position+Vector3(0,0.10,0)
+	var mid = world.camera.unproject_position(at)
+	return screen.distance_to(mid)<mid.distance_to(world.camera.unproject_position(at+world.camera.global_transform.basis.x*0.32))
 
 # A lembrança que o toque pegou: só vale com a casa aberta.
 func keepsake_hit(screen: Vector2) -> Dictionary:

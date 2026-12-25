@@ -15,7 +15,16 @@ Regra do dono, em 2026-12-25: **refinar o visual não autoriza remover, trocar o
 | Musgo | fazer crescer, pular, tocar, dançar no toco, trançar a própria casa de bambu | ouvir a floresta, rolar na grama, cheirar flores |
 | Mochi | nadar, espalhar esporos, pular nos cogumelos, cavar na praia | cambalhota, dançar sozinha |
 
-Juntos, em todas as espécies: pega-pega, bola em dupla, companhia, guarda do sono, imitar o outro, brincar em dupla do que inventaram e dormir no cantinho deles e dar presentes (`test_company`).
+O que cada bioma tem de seu (mundo novo só entra com a linha completa):
+
+| | Comida | Anda como | Transforma o lugar | Junta | Só ali | Abrigo |
+|---|---|---|---|---|---|---|
+| Lagoa | cogumelo e peixe | nada e mergulha | planta cogumelos | conchas, pérolas | cogumelão, chafariz | gruta |
+| Vulcão | batata assada | voa | acende tochas, esquenta fontes | escamas, moedas | arcos, geodos | vulcão oco |
+| Floresta | abóbora | anda na mata | horta, flores, trepadeira, árvores | frutas, folhas | toco, monte de folhas | casa de bambu |
+| Vale | frutas geladas | escorrega no gelo | esculpe, congela o chão | runas, galhadas | cristais que cantam | caverna de gelo |
+
+Juntos, em todas as espécies: pega-pega, bola em dupla, companhia, guarda do sono, imitar o outro, brincar em dupla do que inventaram, dormir no cantinho deles, dar presentes e dividir a comida (`test_company`).
 
 Vale também para o par e o filhote: eles fazem tudo o que a espécie sabe, com o mesmo código (`test_family`).
 
@@ -28,4 +37,5 @@ Em todas: personalidade que vem do vivido, memória de lugares e pessoas, brinca
 - O que fazem uns com os outros: `company.gd`.
 - O indivíduo, com idade, memória e personalidade: `pet_state.gd`. Trocar o corpo não mexe nele.
 - A coleção da casa e a história de cada objeto: `keepsakes.gd`.
+- Comida e despensa: `pantry.gd`.
 - Mundo e objetos: `world.gd`, `playthings.gd`, `climate.gd`, `home.gd`.

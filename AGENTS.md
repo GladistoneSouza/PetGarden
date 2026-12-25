@@ -15,7 +15,7 @@ Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e p
 - Em 2026-12-24 o dono liberou iniciativa e criatividade neste projeto, com escrita direta na `main`. Continuam valendo os testes antes de publicar e o `validado` só dele.
 - Evolução sem regressão (dono, 2026-12-25): mexer no visual não tira, troca nem simplifica nada do que as criaturas já fazem. Veja `docs/patrimonio.md`.
 - As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
-- Próximos passos: observar a Foxy e o Vale Congelado, desempenho com a família no celular, a convivência, os hábitos e a coleção da casa (0.22.0 a 0.24.0) vistos por ele, PetWorld.
+- Próximos passos: observar a Foxy e o Vale Congelado, desempenho com a família no celular, a convivência, os hábitos e a coleção da casa e a comida própria (0.22.0 a 0.25.0) vistos por ele; nada de quinta espécie agora, PetWorld.
 
 ## Antes de publicar
 

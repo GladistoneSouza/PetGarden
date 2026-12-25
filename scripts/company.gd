@@ -94,7 +94,7 @@ func introduce() -> void:
 
 # Livre para um convite: sem nada na boca, sem ideia no meio, acordado e fora de casa.
 func at_leisure(i: int) -> bool:
-	return world.of(i,&"mode") in ["idle","walk"] and not world.of(i,&"indoors") and not world.of(i,&"homeward") and not world.of(i,&"carrying") and not world.of(i,&"treasure") and world.of(i,&"item").is_empty() and world.of(i,&"inventing").is_empty() and not world.of(i,&"plan").has("nook")
+	return world.of(i,&"mode") in ["idle","walk"] and not world.of(i,&"indoors") and not world.of(i,&"homeward") and not world.of(i,&"carrying") and not world.of(i,&"treasure") and not world.of(i,&"meal") and world.of(i,&"item").is_empty() and world.of(i,&"inventing").is_empty() and not world.of(i,&"plan").has("nook")
 
 func pick(test: Callable, reach: float = 12.0) -> int:
 	var best = -1
@@ -184,6 +184,9 @@ func arrived(plan: Dictionary) -> void:
 	look_at_pal(j,5.0)
 	var who = name_of(j)
 	var mode: String = world.of(j,&"mode")
+	if plan.why=="meal":
+		world.pantry.share(j)
+		return
 	if plan.why=="watch":
 		world.wait = 4.0
 		# Gosto também se pega olhando: quem admira alguém passa a achar graça no que ele faz.

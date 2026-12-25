@@ -42,6 +42,18 @@ func decide(world: Node3D) -> Dictionary:
 	var needy = world.playthings.needing_care(world.place)
 	if not needy.is_empty() and rng.randf()<0.75:
 		return {"what":"care","object":needy}
+	# Com fome, quase sempre se vira sozinho; mas a sua fruta ainda é a preferida, e às
+	# vezes ele vem pedir.
+	if state.fullness<world.pantry.PECKISH and fresh("beg") and rng.randf()<0.14:
+		return remember("beg",{"what":"beg"})
+	if not world.meal and not world.treasure and fresh("forage") and rng.randf()<(0.55 if state.fullness<world.pantry.PECKISH else 0.05):
+		var food = world.pantry.idea() if state.fullness<world.pantry.PECKISH else {}
+		if food.is_empty() and state.fullness>=world.pantry.PECKISH and world.pantry.stock()<world.pantry.ROOM:
+			# Sem fome, de vez em quando colhe para guardar.
+			var ripe = world.pantry.source()
+			food = {} if ripe.is_empty() else {"what":"forage","object":ripe}
+		if not food.is_empty():
+			return remember("forage",food)
 	if state.fullness<HUNGRY and fresh("beg") and rng.randf()<0.7:
 		return remember("beg",{"what":"beg"})
 	# Frio ou calor: quanto mais incomoda, mais ela faz alguma coisa a respeito.

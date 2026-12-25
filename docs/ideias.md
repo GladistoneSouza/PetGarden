@@ -135,6 +135,10 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M35 | A casa conta quem mora nela: achados com dono, dia, lugar e presente, e gosto que se forma | testado | mundo casa memoria personalidade | 0.24.0, `keepsakes.gd`; proposta que o dono encaminhou em 2026-12-25; antes a coleção era só um número, igual em todas as casas; em 24 casas simuladas, a diferença entre duas é 0,43, contra 0,27 no acaso, com 4,8 tipos em cada |
 | M36 | Sombra de contato embaixo do corpo | integrado | grafico | 0.24.0; no shader do chão e do gelo, sem objeto novo na cena; falta ver no celular |
 | M37 | Miniaturas do brinquedo favorito dentro de casa | adiada | mundo casa memoria | parte da proposta de 2026-12-25 que ficou de fora; volta se a coleção agradar no celular |
+| M38 | Cada mundo dá a própria comida: colher, comer, levar para quem tem fome e guardar em casa | testado | mundo familia comportamento | 0.25.0, `pantry.gd`; antes a abóbora crescia e ninguém comia; em meia hora simulada sem você, a saciedade média do casal foi de 42 para 69 no vulcão, no gelo e na floresta, e os pedidos de comida de 18 a 34 para 0 a 5 |
+| M39 | Regra: cada bioma tem comida, locomoção, transformação do lugar, achados, brinquedos e abrigo próprios | testado | mundo processo | quadro em `patrimonio.md`, cobrado por `test_heritage` |
+| M40 | Plantar sementes em lugar novo e achar flores raras | próxima | mundo musgo | da proposta de 2026-12-25; hoje as árvores nascem sozinhas e a horta tem lugar fixo |
+| X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25 |
 
 ## Comportamento e vida artificial
 

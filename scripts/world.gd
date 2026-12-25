@@ -26,6 +26,7 @@ const Shoal = preload("res://scripts/shoal.gd")
 const Forest = preload("res://scripts/forest.gd")
 const Home = preload("res://scripts/home.gd")
 const Keepsakes = preload("res://scripts/keepsakes.gd")
+const Pantry = preload("res://scripts/pantry.gd")
 const Nest = preload("res://scripts/nest.gd")
 const Company = preload("res://scripts/company.gd")
 const Looks = preload("res://scripts/looks.gd")
@@ -49,7 +50,7 @@ const WEATHERS = ["day","night","rain"]
 # As variáveis de OWN são sempre as de quem está na vez ("now"). No passo do mundo cada
 # um tem a sua vez, com o mesmo código; fora do passo, a vez é de quem você escolheu.
 # Assim tudo o que uma criatura sabe fazer vale para o par e para o filhote.
-const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose",&"pal",&"pal_left",&"outdoors",&"nap_left",&"ground_tilt",&"was_wet"]
+const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"meal",&"foraging",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose",&"pal",&"pal_left",&"outdoors",&"nap_left",&"ground_tilt",&"was_wet"]
 var bodies: Array = [{}]
 var now: int = 0
 var chosen: int = 0
@@ -61,6 +62,7 @@ var blank: Dictionary = {}
 var elder: RefCounted
 var nest: Node3D
 var company: RefCounted = Company.new()
+var pantry: RefCounted = Pantry.new()
 # De cada um: para quem está olhando, se dorme fora de casa, e quanto ainda dorme.
 var pal: int = -1
 var pal_left: float = 0.0
@@ -274,6 +276,9 @@ var indoors: bool = false
 var homeward: bool = false
 var carrying: bool = false
 var treasure: Dictionary = {}
+# Comida que leva na boca, e se foi até ali para colher (pantry.gd).
+var meal: Dictionary = {}
+var foraging: bool = false
 var route: Array = []
 var fallen_fruit = null
 var perches: Array = []
@@ -440,6 +445,7 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 		blank[v] = value.duplicate() if value is Array or value is Dictionary else value
 	state = pet_state
 	elder = pet_state
+	pantry.setup(self)
 	company.setup(self)
 	traits = TRAITS[id]
 	rng.seed = hash(id)
@@ -2364,6 +2370,7 @@ func visit(o: Dictionary) -> bool:
 		best = o.p+(LAKE-o.p).normalized()*(o.r+traits.body+0.25)
 	target = nav.free_spot(best)
 	mode = "visit"
+	foraging = false
 	plan = {}
 	model.trick_left = 0.0
 	subject = o
@@ -2451,8 +2458,12 @@ func perform(delta: float) -> void:
 	state.live_through("brincou","playful",0.002)
 	last_subject = subject
 	praise = 9.0
-	say(state.pet_name+" "+text)
-	if subject.kind in playthings.LOOT and not treasure and rng.randf()<Keepsakes.chance(home.kept()):
+	if foraging and not treasure and not meal and pantry.ready(subject):
+		pantry.harvest(subject)
+	else:
+		say(state.pet_name+" "+text)
+	foraging = false
+	if subject.kind in playthings.LOOT and not treasure and not meal and rng.randf()<Keepsakes.chance(home.kept()):
 		find_keepsake(subject.kind)
 	model.react("play")
 	feel("star" if subject.kind in ["dune","geode","clam","drift"] else ("note" if subject.kind in ["bell","stump","drumcap","chime"] else "heart"))
@@ -2595,6 +2606,9 @@ func think() -> void:
 	if snowy>=1.0:
 		shake_snow()
 		return
+	if meal:
+		pantry.serve()
+		return
 	if treasure:
 		# Só larga quando chega em casa: se você chamar no caminho, ele volta a levar.
 		go_home({"trick":"sit","seconds":2.6,"wait":3.6,"emote":"star","stash":true})
@@ -2670,6 +2684,11 @@ func think() -> void:
 			say(state.pet_name+" está bem ali e não quer sair.")
 		"comfort":
 			seek_comfort(idea.need)
+		"forage":
+			foraging = visit(idea.object)
+		"snack":
+			go_home({"trick":"","glance":2.0,"emote":"","snack":true})
+			say(state.pet_name+" foi ver o que tem na despensa.")
 		"invent", "game":
 			start_game(idea.game)
 		"watch", "company", "tag":
@@ -2994,6 +3013,10 @@ func arrive() -> void:
 					home.place_stick()
 				if plan.get("stash",false):
 					stash_keepsake()
+				if plan.get("store",false):
+					pantry.put_away()
+				if plan.get("snack",false):
+					pantry.snack()
 				if plan.has("say"):
 					say(state.pet_name+" "+plan.say)
 				if plan.has("nook"):

@@ -88,6 +88,14 @@ func test_heritage() -> void:
 		for what in has:
 			var lost = HERITAGE[id][what].filter(func(x): return not x in has[what])
 			check(lost.is_empty(),"%s keeps all its %s %s" % [id,what,lost if lost else ""])
+	# Cada bioma tem o seu: comida, transformação do lugar, achados, brinquedos e abrigo.
+	var World_ = load("res://scripts/world.gd")
+	for id in HERITAGE:
+		var mine = HERITAGE[id].objects
+		var others = HERITAGE.keys().filter(func(x): return x!=id)
+		var only = mine.filter(func(o): return others.all(func(x): return not o in HERITAGE[x].objects))
+		var lasting = mine.filter(func(o): return toys.KINDS[o].lasts<=0.0)
+		check(World_.Pantry.FOOD[id].from in only and only.size()>=3 and lasting.size()>=1 and World_.Keepsakes.KINDS[id].size()==5 and World_.Home.PLANS.has(id),"%s has a world of its own (only there: %s)" % [id,only])
 	check(MOVES_KNOWN.all(func(m): return Invention.MOVES.has(m)),"every move for inventing games is still there")
 
 func test_skins() -> void:
@@ -549,7 +557,10 @@ func test_world(id: String) -> void:
 	var asked = {}
 	w.happened.connect(func(text): asked["beg"] = asked.get("beg",false) or text.contains("fome"))
 	# Cuidar de planta murcha vem antes da fome: dá tempo para um socorro no caminho.
-	check(until(w,150,func(): return asked.get("beg",false)),id+" asks for food when hungry")
+	check(until(w,240,func():
+		s.fullness = 35
+		return asked.get("beg",false)),id+" still asks you for food when hungry")
+	test_pantry(w,s)
 	s.fullness = 80
 	w.mode = "idle"
 	w.place = w.nav.free_spot(Vector2(-4.4,1.6))
@@ -568,6 +579,41 @@ func test_world(id: String) -> void:
 	test_ground(w,id)
 	w.queue_free()
 	await process_frame
+
+# Ninguém depende só de você para comer: cada mundo dá a sua comida.
+func test_pantry(w: Node, s: RefCounted) -> void:
+	var P = w.pantry
+	w.drop_item()
+	P.clear()
+	w.treasure = {}
+	w.hold(null)
+	s.energy = 90
+	w.weather = "day"
+	for o in P.plants():
+		o.stage = w.playthings.KINDS[o.kind].steps
+		o.thirst = 0.0
+		o.wilted = false
+	P.store(-9)
+	s.fullness = 40
+	var love = s.bond
+	w.mode = "idle"
+	w.wait = 0.1
+	var o = P.source()
+	var before = o.stage
+	check(w.visit(o),w.id+" knows where its food comes from")
+	w.foraging = true
+	check(until(w,60,func(): return not w.meal.is_empty()) and w.model.muzzle.get_children().any(func(x): return x.has_meta("held")) and (not P.food().ripe or o.stage==before-1 and s.grown[o.key]==o.stage),w.id+" gathers its own food, and the plant stays")
+	check(until(w,30,func(): return w.meal.is_empty()) and s.fullness>=60 and s.bond==love and not w.model.muzzle.get_children().any(func(x): return x.has_meta("held")),w.id+" eats it (%d), without counting as your affection" % s.fullness)
+	# De barriga cheia, guarda; com fome, come da despensa.
+	s.fullness = 100
+	w.mode = "idle"
+	P.harvest(P.source())
+	w.wait = 0.1
+	check(until(w,90,func(): return P.stock()==1) and w.home.larder.size()==1 and w.home.larder[0].global_position.y>w.water_level() and w.indoors,w.id+" stores what is left over")
+	w.go_home({"snack":true})
+	s.fullness = 50
+	check(until(w,60,func(): return P.stock()==0) and s.fullness>=70 and w.home.larder.is_empty(),w.id+" eats from the pantry")
+	s.fullness = 80
 
 func test_home(w: Node, s: RefCounted) -> void:
 	w.mode = "idle"
@@ -1032,6 +1078,7 @@ func test_company() -> void:
 				w.homeward = false
 				w.carrying = false
 				w.treasure = {}
+				w.meal = {}
 				w.wait = 999.0
 				w.state.energy = 90
 				w.place = w.nav.free_spot(Vector2(-3.4+k*1.6,3.4)))
@@ -1152,6 +1199,28 @@ func test_company() -> void:
 	check(is_same(w.home.keepsake_hit(w.camera.unproject_position(w.home.stash[0].global_position+Vector3(0,0.12,0))),one.keepsakes[0]),"touching a keepsake finds its story")
 	w.home.opened = 0.0
 	check(w.home.keepsake_hit(w.camera.unproject_position(w.home.stash[0].global_position)).is_empty(),"a closed home keeps its secrets")
+	# Comida: leva para quem está com fome, e os dois comem.
+	ready.call()
+	one.sleeping = false
+	two.sleeping = false
+	one.fullness = 60
+	two.fullness = 40
+	var tied = Company.tie(one,two)
+	w.pantry.harvest(w.pantry.source())
+	w.wait = 0.1
+	check(until(w,40,func(): return w.meal.is_empty()) and two.fullness>=40+w.pantry.MEAL*2/3 and one.fullness>=60+w.pantry.MEAL*2/3 and two.diary.has("dividiu a comida") and Company.tie(one,two)>tied,"shares food with whoever is hungry (%d and %d)" % [one.fullness,two.fullness])
+	ready.call()
+	two.fullness = 40
+	one.fullness = 95
+	w.pantry.harvest(w.pantry.source())
+	w.on_behalf(1,func():
+		w.mode = "sleep"
+		w.napping = false
+		two.sleeping = true)
+	w.wait = 0.1
+	check(until(w,90,func(): return w.meal.is_empty()) and w.pantry.stock()==1,"nobody within reach: it goes to the pantry")
+	w.on_behalf(1,func(): w.mode = "idle")
+	two.sleeping = false
 	# Salvar, trocar de nome e abrir de novo.
 	c.visited.frost = 1000.0
 	two.rename("Outro nome")
@@ -1234,9 +1303,10 @@ func test_family(id: String) -> void:
 	w.choose(1)
 	w.mode = "idle"
 	w.wait = 999
-	two.fullness = 50
-	c.pets[id].fullness = 50
-	check(w.state==two and w.throw_item("food",w.nav.free_spot(w.place+Vector2(1.5,0.5))) and until(w,60,func(): return w.item.is_empty()) and two.fullness==62 and c.pets[id].fullness<62,id+" feeds the one you chose")
+	# Sem fome, nenhum dos dois vai buscar comida por conta própria no meio da medida.
+	two.fullness = 75
+	c.pets[id].fullness = 80
+	check(w.state==two and w.throw_item("food",w.nav.free_spot(w.place+Vector2(1.5,0.5))) and until(w,60,func(): return w.item.is_empty()) and two.fullness==87 and c.pets[id].fullness==80,id+" feeds the one you chose")
 	var bond = c.pets[id].bond
 	w.caress()
 	check(two.bond>=1 and c.pets[id].bond==bond,id+" gives each one its own bond")
