@@ -14,7 +14,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 
 | O quê | Estado |
 | --- | --- |
-| Última versão com código | 0.28.0, pré-versão `teste-39` |
+| Última versão com código | 0.28.0, `0e493ff`, pré-versão `teste-39` |
 | Testes | 664 passaram no computador e no GitHub; o APK instalou e abriu no Android emulado |
 | Visto pelo dono no celular | versões até a 0.18.0, e depois, já com família, o ovo do Musgo com a Oliva em 4%. Nada disso virou confirmação |
 | Ideias no caderno | 181: 47 próximas, 25 parciais, 22 adiadas, 8 em pesquisa, 1 recusada; o resto está no jogo |
