@@ -152,6 +152,10 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M52 | Luz de abrigo à noite: lanterninhas ou cogumelos acesos no caminho e no jardim, raios de sol entre as árvores de dia | próxima | grafico musgo | das imagens do dono, 2026-12-25; poucas luzes de verdade por causa do celular, o resto brilho próprio |
 | M53 | Caminho de pedras que aparece onde eles mais passam | próxima | mundo musgo | das imagens do dono, 2026-12-25; as trilhas pelo uso já existem, a pedra seria a etapa seguinte |
 | M54 | Medir a variedade: quanto do que acontece é rotina, variação, incomum e raro (referência 65, 19, 11 e 5%) | próxima | processo comportamento | da proposta de 2026-12-25; os números são ilustrativos, servem de comparação e não de meta |
+| M55 | Nascimento da tartaruga à vista: o ovo racha, a cabecinha aparece, a casca fica na areia; filhote com olho grande e carinha própria | próxima | mundo fauna mochi | das imagens do dono, 2026-12-25; hoje os cinco filhotes já saem andando do ninho |
+| M56 | Recife: corais juntos num lugar que cresce, com coral-cérebro que brilha, estrela-do-mar e anêmona que se mexe | próxima | mundo mochi | das imagens do dono, 2026-12-25; é o canteiro (M48) da lagoa |
+| M57 | Peixes com vida: listrados e coloridos, morando perto da anêmona, ovinhos no coral-copo, filhotes que crescem, com teto de quantidade | próxima | mundo fauna mochi | das imagens do dono, 2026-12-25; quem o Mochi come volta por nascimento, e não do nada |
+| M58 | Câmera que mergulha junto com o Mochi: raios de luz, bolhas e o recife visto por dentro | pesquisa | grafico mochi | quase todas as imagens da água são de dentro dela, e o jogo só mostra de cima; ver a profundidade da lagoa e o peso no celular |
 | X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25 |
 
 ## Comportamento e vida artificial
