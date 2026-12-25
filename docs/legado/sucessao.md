@@ -6,7 +6,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 
 1. `git pull` e `git log --oneline -5`. Se houver versão depois da 0.28.0, este texto já envelheceu: siga o `git log`.
 2. Leia, nesta ordem: `AGENTS.md`, `README.md`, [arquitetura.md](arquitetura.md), [decisoes.md](decisoes.md). O resto, só quando precisar.
-3. `tests/rodar.sh` (cerca de 2 minutos). Esperado: `TOTAL: @TOTAL@; tudo passou`.
+3. `tests/rodar.sh` (cerca de 2 minutos). Esperado: `TOTAL: 664; tudo passou`.
 4. `ferramentas/ver.sh telas.gd 540 1200` e olhe as imagens em `saida/`. Com placa de vídeo leva meio minuto; sem ela, passa de 5 minutos, e aí rode sozinho.
 5. Responda à prova no fim desta página.
 
@@ -15,7 +15,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | O quê | Estado |
 | --- | --- |
 | Última versão com código | 0.28.0, pré-versão `teste-39` |
-| Testes | @TOTAL@ passaram no computador e no GitHub; o APK instalou e abriu no Android emulado |
+| Testes | 664 passaram no computador e no GitHub; o APK instalou e abriu no Android emulado |
 | Visto pelo dono no celular | versões até a 0.18.0, e depois, já com família, o ovo do Musgo com a Oliva em 4%. Nada disso virou confirmação |
 | Ideias no caderno | 181: 47 próximas, 25 parciais, 22 adiadas, 8 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
@@ -31,7 +31,7 @@ Livrinho, ações fechadas e avisos com rosto (U01 a U06). Como funciona está n
 - **Origem de quem já existia.** `trace()`, em `collection.gd`, refaz os pais só quando o filhote é o terceiro, tem dois nomes em `parents` e os dois primeiros não têm nenhum. Fora disso, "origem desconhecida". Não invente linhagem.
 - **Datas antigas não existem.** Idade não serve para calcular, porque o par copia a do primeiro. A ficha diz "Sem registro do dia".
 - **O aviso saiu do lugar do desenho,** de propósito: embaixo, o painel aberto o cobriria. O dono ainda não viu.
-- **O retrato** é tirado com a cortina fechada, ao abrir o mundo. Num celular lento, isso soma à espera; ninguém mediu no aparelho.
+- **O retrato** é tirado com a cortina fechada, ao abrir o mundo. No computador não somou espera: 9,49 s com ele e 9,46 s sem, na primeira abertura sem cache, uma medida de cada. Os materiais só compilam antes. No celular ninguém mediu.
 - **O histórico ainda não procura sequências.** Achar "plantou, regou, floriu, a borboleta veio" é V27.
 
 ## Primeiro trabalho: 0.29.0, floresta

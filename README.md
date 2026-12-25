@@ -75,7 +75,7 @@ Sino, cristais, chafariz, rugido e brincadeiras barulhentas soltam um som no mun
 
 Cada mundo tem o seu, no botão do livro, com três páginas:
 
-- **Histórico:** o que cada um fez, com dia e hora, do mais novo para o mais antigo. Repetição seguida vira uma linha só ("tocou o sino 10 vezes"). Chegada, ovo, nascimento, crescimento, descoberta e laço nunca são apagados; das coisas pequenas ficam as 150 últimas. Cada registro guarda quem fez pelo identificador, então trocar o nome troca também no passado.
+- **Histórico:** o que cada um fez, com dia e hora, do mais novo para o mais antigo. A mesma coisa feita de novo pelo mesmo bichinho, no mesmo dia, vira uma linha só ("tocou o sino 10 vezes"). Chegada, ovo, nascimento, crescimento, descoberta e laço nunca são apagados; das coisas pequenas ficam as 150 últimas. Cada registro guarda quem fez pelo identificador, então trocar o nome troca também no passado.
 - **Família:** as gerações, o ovo no ninho e a ficha de cada um. Três origens: chegou de fora, filhote de, ou desconhecida. O que não ficou registrado aparece como não registrado; nada é inventado.
 - **Jeito de ser:** o diário de sempre: nome, vínculo, personalidade ao nascer e hoje, gostos, o que marcou, descobertas, invenções e a chance da última escolha.
 
