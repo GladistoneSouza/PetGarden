@@ -32,7 +32,7 @@ Em `decide()`, cada vontade começa com o peso da espécie (`TEMPER`) e é multi
 - hábito: `fondness()`, de um terço a três vezes;
 - memória curta: o que está entre as quatro últimas coisas vale 0,35.
 
-Depois há um sorteio. `mind.chances` guarda as chances da última escolha, e o diário as mostra. Por isso dá para responder "por que ele fez isso?".
+Depois há um sorteio. `mind.chances` guarda as chances da última escolha sorteada, e o diário mostra a dela. Isso diz **quanto era provável**, não os motivos: para saber por quê, é preciso refazer a conta acima. Soneca, cuidado, chuva, frio e colheita não passam pelo sorteio, e nelas o diário continua mostrando a escolha anterior.
 
 ## Regras que o código não explica sozinho
 

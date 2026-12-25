@@ -7,7 +7,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 1. `git pull` e `git log --oneline -5`. Se houver versão depois da 0.27.0, este texto já envelheceu: siga o `git log`.
 2. Leia, nesta ordem: `AGENTS.md`, `README.md`, [arquitetura.md](arquitetura.md), [decisoes.md](decisoes.md). O resto, só quando precisar.
 3. `tests/rodar.sh` (cerca de 2 minutos). Esperado: `TOTAL: 607; tudo passou`.
-4. `ferramentas/ver.sh telas.gd 540 1200` e olhe as imagens em `saida/`.
+4. `ferramentas/ver.sh telas.gd 540 1200` e olhe as imagens em `saida/`. Sem placa de vídeo e com outra coisa rodando, isso passa de 5 minutos; rode sozinho.
 5. Responda à prova no fim desta página.
 
 ## Estado exato
@@ -37,9 +37,18 @@ As telas estão em [docs/telas/fotos](../telas/fotos), com o HTML em [docs/telas
 
 O que descobri lendo o código, e que poupa um erro:
 
-- Moradores nunca saem nem mudam de ordem, só há um casal por mundo, e só há ovo com exatamente dois moradores. Então os pais de quem já nasceu são sempre `pets[id]` e `kin[id][0]`, e dá para refazer a ligação dos saves antigos.
-- Para qualquer dúvida, mostre "origem desconhecida". Não invente linhagem.
+- **Pais de quem já nasceu.** Dá para refazer a ligação só quando o filhote está em `kin[id][1]`, com dois nomes em `parents`, e `kin[id][0]` não tem pais. Aí eles são `pets[id]` e `kin[id][0]`. Não vale sempre: `Collection.restore()` pula parente inválido, e o filhote pode ter subido de lugar. Em qualquer outro caso, "origem desconhecida". Não invente linhagem.
+- **Quem usa `parents` hoje:** `introduce()` em `company.gd` (tamanho 2 dá laço de família), `show_diary()` (imprime como nome) e `restore()` em `pet_state.gd`, que descarta texto com mais de 20 letras; um `soul` pode ter 32.
+- **O autor nem sempre é quem está na vez.** São 123 chamadas de `say()`. Em "X viu Y imitando" há dois envolvidos; ovo, estátua e bichinho de passagem não têm autor. Comece pelos poucos tipos que valem história, não por todas.
+- **O save não tem data** de nascimento nem de chegada. A idade não serve para calcular: o par copia a do primeiro, e save sem idade recebe 72 horas. Guarde a partir da 0.28.0 e, para os antigos, não mostre data. Cor dos olhos também não tem nome em `looks.gd`.
 - O histórico precisa de teto. Nascimento e descoberta nunca são apagados.
+- Não há save de exemplo da 0.27.0 no repositório. Gere os três com o código de `632b5fd` antes de mexer em qualquer coisa.
+
+**Onde o desenho está incompleto.** Vale o requisito, não o quadro:
+
+- No quadro 1, a mensagem pequena encolhe com o texto (`.note.small`). U03 pede sempre a mesma largura.
+- Sumiram do desenho o campo de nome, o dado e o coração com o vínculo; o cartão de nascimento perdeu nome e dado. **Nada disso pode sair do jogo**, e nenhum teste acusa a falta. Sugestão: nome e dado na ficha e no cartão de nascimento, vínculo na ficha e em "Jeito de ser".
+- "Jeito de ser" não tem quadro. Leva tudo o que `show_diary()` mostra: idade e fase, sexo e cor, ver as duas fases, laços com a família, os quatro traços ao nascer e hoje com o humor na barra, gostos, o que mais marcou, descobertas, invenções, última escolha com a chance, e a versão do jogo.
 
 **Pronto quando:** abrem intactos três saves da 0.27.0 (casal, ovo pela metade, filhote), cada um com teste; renomear um pai não quebra a árvore; as três origens têm teste; `test_heritage` passa; as telas foram olhadas em 540 x 1200; as mensagens ocupam sempre o mesmo lugar.
 
@@ -77,12 +86,14 @@ O [atlas](atlas.md) mostra um motivo para ela: a lagoa e o vulcão quase não mu
 Responda sem ajuda de quem saiu, com arquivo e função em cada resposta. O que não der para responder é defeito destes documentos: corrija-os.
 
 1. Qual é a versão atual, e como você confirmou?
-2. Por que o Brasa decidiu subir na montanha agora, e onde o jogador vê isso?
+2. Quando o Brasa sobe na montanha, que contas levaram a isso, e o que o jogador consegue ver?
 3. Você criou `var cansaco` em `world.gd` para uma criatura. O que falta, e o que acontece se esquecer?
 4. Quem são os pais de um filhote num save da 0.27.0, se um deles foi renomeado?
 5. Cite algo que parecia uma melhoria e foi recusado, com o número.
 6. Repita um experimento de [experimentos.md](experimentos.md) e compare com o resultado escrito.
 7. O que nenhum teste daqui prova?
 8. Entregue uma melhoria pequena da 0.28.0 com os testes passando.
+
+A primeira aplicação foi em 2026-12-25, com `cda89ebe`: respondeu às sete só pelo repositório, duas com ressalva, e apontou 15 defeitos destes textos. Os que cabiam em `docs/legado` foram corrigidos.
 
 **Critério:** 1 a 7 certas e a 8 publicada em branch, sem perder nenhum teste.
