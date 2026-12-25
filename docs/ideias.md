@@ -156,6 +156,13 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M56 | Recife: corais juntos num lugar que cresce, com coral-cérebro que brilha, estrela-do-mar e anêmona que se mexe | próxima | mundo mochi | das imagens do dono, 2026-12-25; é o canteiro (M48) da lagoa |
 | M57 | Peixes com vida: listrados e coloridos, morando perto da anêmona, ovinhos no coral-copo, filhotes que crescem, com teto de quantidade | próxima | mundo fauna mochi | das imagens do dono, 2026-12-25; quem o Mochi come volta por nascimento, e não do nada |
 | M58 | Câmera que mergulha junto com o Mochi: raios de luz, bolhas e o recife visto por dentro | pesquisa | grafico mochi | quase todas as imagens da água são de dentro dela, e o jogo só mostra de cima; ver a profundidade da lagoa e o peso no celular |
+| M59 | Toca de coelhos na neve: montinho com a entrada forrada de palha, o coelho espia de dentro e às vezes a família inteira aparece junta | próxima | mundo fauna foxy | das imagens do dono, 2026-12-25 (cinco delas são isso); mesmo mecanismo da toca da floresta (M50); hoje o coelhinho só passa |
+| M60 | Galeria de esculturas: as esculturas de gelo ficam juntas num lugar, com facetas que brilham como cristal | próxima | mundo grafico foxy | das imagens do dono, 2026-12-25; é o canteiro (M48) do gelo |
+| M61 | Foquinhas que aparecem no gelo, deslizam de barriga e brincam com quem estiver por perto | próxima | mundo fauna foxy | das imagens do dono, 2026-12-25; visitante novo do M45, aproveita a pista de gelo |
+| M62 | Flor congelada: bloco de gelo com uma flor cor-de-rosa dentro, que eles descobrem cavando e que se abre com cuidado | próxima | mundo foxy | das imagens do dono, 2026-12-25; dá cor quente ao mundo mais azul; pode ser a forma rara do ciclo do gelo |
+| M63 | Arco de gelo com um cristal no meio, que acende quando a aurora aparece | próxima | mundo grafico foxy | das imagens do dono, 2026-12-25; desenho próprio, sem copiar o da imagem; é o marco do gelo, como as estátuas são do vulcão |
+| M64 | Toco com capa de neve e arbusto de frutinhas vermelhas, que serve de comida no frio e de mirante | próxima | mundo foxy | das imagens do dono, 2026-12-25; liga com a despensa (M38) |
+| M65 | A neve esconde coisas e dá pista: um brilho ou um barulhinho embaixo dela, eles escutam, param e vão cavar ossinho, estrela ou cristal | próxima | mundo comportamento foxy | do dono e da proposta de 2026-12-25; usa os sons percebidos da 0.26.0 |
 | X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25 |
 
 ## Comportamento e vida artificial
