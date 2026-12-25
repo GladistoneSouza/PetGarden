@@ -201,6 +201,19 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V23 | Notar que o plano não rendeu e tentar outro: pista maior, ou levar a bola ao lago | testado | comportamento criatividade | 0.18.0: compara três jeitos de jogar e largou quase sempre a pista própria; veja `descoberta.md`; a pista maior não foi feita |
 | V24 | Olhar se o caminho está livre antes de chutar a bola | testado | comportamento | 0.17.0: a bola vai 25 cm mais longe; veja `descoberta.md` |
 
+## Interface
+
+| Código | Ideia | Estado | Etiquetas | Nota |
+|---|---|---|---|---|
+| U01 | Ações minimizadas sempre que abre o mundo; um toque abre, e ficam abertas até outro toque | próxima | interface | do dono, 2026-12-25; passa na frente da floresta (0.28.0) |
+| U02 | Botões de fruta, bola, dormir e tempo redesenhados | próxima | interface grafico | do dono, 2026-12-25: "tá zoado" |
+| U03 | Mensagens sempre do mesmo tamanho e no mesmo lugar, com o rosto de quem fez; comum some sozinha, especial vai para o livrinho, nascimento abre um cartão | próxima | interface | do dono ("tortas") e da proposta de 2026-12-25 |
+| U04 | Livrinho: histórico salvo do que cada um fez, com dia e hora, começando simples | próxima | interface dados | do dono, 2026-12-25; as repetições pequenas têm limite, nascimentos e descobertas nunca são apagados |
+| U05 | Árvore da família e ficha: pais, geração, nascimento, cor, olhos e o que o distingue | próxima | interface familia dados | do dono, 2026-12-25; hoje o filhote guarda só o nome dos pais e perde a ligação se um for renomeado; guardar o identificador (`soul`) e refazer os que já nasceram, cujos pais são os dois primeiros do mundo |
+| U06 | O diário de hoje vira a página "Jeito de ser" do livrinho, sem perder nada | próxima | interface personalidade | 2026-12-25 |
+| U07 | Modo laboratório escondido: ação atual, próximo objetivo, eventos, quadros por segundo e objetos ativos | próxima | interface processo | da proposta de 2026-12-25; depois do livrinho; o contador de quadros ajuda a medir o celular |
+| U08 | Câmera livre no modo de observar | próxima | interface camera | da proposta de 2026-12-25; o modo sem interface já existe (0.26.0) |
+
 ## Processo
 
 | Código | Ideia | Estado | Etiquetas | Nota |
