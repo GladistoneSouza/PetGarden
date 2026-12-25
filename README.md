@@ -1,4 +1,4 @@
-# Pet Garden — v0.22.0
+# Pet Garden — v0.23.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -46,6 +46,12 @@ Os moradores se percebem. Um vai ver o que o outro está fazendo e às vezes ten
 Disso nasce um laço entre cada dois: ainda se conhecendo, amigos, grandes amigos, inseparáveis. Ele não depende do afeto por você, nunca diminui e aparece no diário.
 
 Com sono e confiança, dois deles procuram um cantinho para dormir juntos, de preferência ao lado de algo que a família fez crescer. Quando você passa mais de duas horas fora, algo pode ter acontecido: acharam o cantinho, voltaram a ele ou mexeram no jardim. A frase conta, e a cena mostra. Não há missão nem recompensa.
+
+### Hábitos
+
+A espécie diz o que o corpo consegue; a vida diz o que cada um gosta. Toda vez que escolhe algo (passear, caçar, inventar, ficar em casa, brincar com o outro), a experiência pode ser boa ou sem graça, e isso muda a vontade de repetir. A primeira impressão pesa muito, e as seguintes, cada vez menos. Seu carinho logo depois conta como uma experiência ótima, e olhar o outro também passa gosto. O hábito multiplica a vontade entre um terço e três vezes, então nada some do repertório. O diário conta: "Adora dar um passeio longo. Não liga muito para ficar em casa."
+
+Quem imita uma brincadeira e gosta chama o inventor, e os dois fazem juntos, cada um com a sua versão. Tudo isso roda no celular, sem IA generativa.
 
 ### Elementos
 

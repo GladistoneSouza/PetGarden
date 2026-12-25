@@ -172,6 +172,10 @@ func arrived(plan: Dictionary) -> void:
 	var mode: String = world.of(j,&"mode")
 	if plan.why=="watch":
 		world.wait = 4.0
+		# Gosto também se pega olhando: quem admira alguém passa a achar graça no que ele faz.
+		var his: String = world.of(j,&"mind").last_choice
+		if world.Behavior.TEMPER[world.id].has(his) or his in ["watch","company","tag"]:
+			world.state.impress(his,0.35)
 		var game = Invention.imitate(world.rng,world.state,state_of(j)) if world.rng.randf()<0.45 else {}
 		if mode=="perform":
 			# Ver o outro brincar dá vontade de brincar daquilo.
@@ -182,6 +186,8 @@ func arrived(plan: Dictionary) -> void:
 		elif world.game_kinds().has(game.get("at","")):
 			world.state.live_through("aprendeu olhando","curious",0.004)
 			world.start_game(game)
+			if not world.inventing.is_empty():
+				world.inventing["from"] = j
 			world.say(world.state.pet_name+" vai imitar "+who+": "+Invention.title(game)+".")
 		else:
 			world.feel("curious")
@@ -204,6 +210,8 @@ func arrived(plan: Dictionary) -> void:
 				world.wait = maxf(world.wait,5.0)
 				look_at_pal(me,5.0)
 				world.feel("heart",2.4))
+	world.state.impress("company",0.5)
+	state_of(j).impress("company",0.3)
 	closer(me,j,0.010,"fez companhia")
 
 # ---------------------------------------------------------------- pega-pega
@@ -274,6 +282,7 @@ func end_tag(fun: bool) -> void:
 			if fun:
 				look_at_pal(two[1-k],2.6)
 				world.state.happiness = mini(100,world.state.happiness+3)
+				world.state.impress("tag",0.6)
 				world.state.energy = maxi(20,world.state.energy-3)
 				world.model.do_trick("dance" if k==0 else "hop",2.0)
 				world.feel("star" if k==0 else "heart"))
@@ -281,6 +290,61 @@ func end_tag(fun: bool) -> void:
 		closer(two[0],two[1],0.016,"brincou de pega-pega")
 		world.say(name_of(two[0])+" e "+name_of(two[1])+" se divertiram no pega-pega!")
 		world.tell_changed()
+
+# ---------------------------------------------------------------- em dupla
+# Quem imitou gostou: os dois fazem a brincadeira juntos, cada um do seu jeito. Se um
+# aprendeu com um passo trocado, eles saem diferentes, e é essa a graça.
+
+func start_duet(j: int, game: Dictionary) -> void:
+	var me: int = world.now
+	if j>=world.bodies.size() or not at_leisure(j) or world.swimming or world.of(j,&"place").distance_to(world.place)>9.0:
+		return
+	var his = game
+	for g in state_of(j).games:
+		if Invention.title(g)==game.get("parent",""):
+			his = g
+	var spot: Vector2 = world.place
+	var from: Vector2 = (world.of(j,&"place")-spot).normalized()
+	world.inventing = {"game":game,"step":0,"spot":spot,"since":world.clock,"fresh":false,"duet":j}
+	world.wait = 0.5
+	world.on_behalf(j,func():
+		world.go(spot+from*(room_for(me)+0.45))
+		world.inventing = {"game":his,"step":0,"spot":world.target,"since":world.clock,"fresh":false,"duet":me}
+		world.feel("star"))
+	world.say(name_of(j)+" viu "+world.state.pet_name+" imitando e foi brincar junto!")
+
+# Espera o outro chegar e parar; então os dois começam no mesmo instante.
+func in_step() -> bool:
+	var j: int = world.inventing.duet
+	var his: Dictionary = world.of(j,&"inventing") if j<world.bodies.size() else {}
+	if his.get("duet",-1)!=world.now:
+		if world.inventing.step==0:
+			world.inventing = {}
+			world.wait = 0.5
+			return false
+		return true
+	if world.inventing.step>0 or his.step>0:
+		return true
+	face(j)
+	if world.of(j,&"mode")!="idle":
+		world.wait = 0.3
+		return false
+	var me: int = world.now
+	world.on_behalf(j,func():
+		face(me)
+		world.wait = 0.0)
+	return true
+
+func duet_done(j: int) -> void:
+	var me: int = world.now
+	if world.of(j,&"inventing").get("duet",-1)==me:
+		# O outro ainda está terminando.
+		return
+	look_at_pal(j,3.0)
+	for i in [me,j]:
+		state_of(i).impress("game",0.6)
+	closer(me,j,0.020,"brincou em dupla")
+	world.say(world.state.pet_name+" e "+name_of(j)+" brincaram juntos do que inventaram!")
 
 # ---------------------------------------------------------------- bola
 

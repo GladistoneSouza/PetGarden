@@ -42,6 +42,7 @@ func run() -> void:
 			test_nature()
 			test_collection()
 			test_relatives()
+			test_habits()
 			test_horns()
 			test_skins()
 			test_sprouts()
@@ -887,6 +888,36 @@ func test_relatives() -> void:
 	var plain = kid.newcomer(dice,"f",{"breed":"obsidiana"},[])
 	check(plain.energy==State.new().energy and plain.fullness==State.new().fullness and plain.maturity()==0.0,"being rare gives no advantage")
 
+# Gêmeos de nascença ficam diferentes pelo que vivem, sem que nada suma do repertório.
+func test_habits() -> void:
+	var s = State.new()
+	check(s.habits.is_empty() and s.fondness("tour")==1.0 and s.leanings()=={"loves":[],"shrugs":[]},"nobody is born with a habit")
+	s.impress("tour",1.0)
+	var first: float = s.habits.tour.like
+	s.impress("tour",1.0)
+	check(first>0.4 and s.habits.tour.like-first<first,"the first impression counts the most")
+	s.impress("nap",1.0)
+	check(not s.habits.has("nap"),"needs are not habits")
+	for i in range(200):
+		s.impress("tour",1.0)
+		s.impress("home",-1.0)
+	check(s.habits.tour.like==1.0 and s.habits.home.like==-1.0 and absf(s.fondness("tour")-3.0)<0.001 and s.fondness("home")>0.33,"a habit pulls hard, but never erases anything")
+	check(s.leanings()=={"loves":["tour"],"shrugs":["home"]},"the diary can tell what it loves and what it shrugs at")
+	var again = State.new()
+	check(again.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and absf(again.habits.tour.like-1.0)<0.001 and int(again.habits.tour.times)==s.habits.tour.times,"habits survive saving")
+	check(again.restore({"version":1,"habits":{"tour":{"like":"x"},"voar":{"like":1.0},"home":{"like":9.0},"play":3}}) and again.habits.keys()==["home"] and again.habits.home.like==1.0,"broken habits are repaired")
+	# Doze gêmeos, cento e vinte experiências cada um.
+	var dice = RandomNumberGenerator.new()
+	dice.seed = 4
+	var spread = []
+	for k in range(12):
+		var t = State.new()
+		for i in range(120):
+			t.impress(State.HABITS[i%6],dice.randf_range(-1.0,1.0))
+		spread.append(t.habits.play.like)
+	spread.sort()
+	check(spread[-1]-spread[0]>0.6 and absf(spread.reduce(func(a,b): return a+b)/12.0)<0.45,"twins grow apart (%.2f to %.2f)" % [spread[0],spread[-1]])
+
 # O laço entre eles: nasce do que vivem juntos, não depende de você e nunca se perde.
 func test_company() -> void:
 	var dice = RandomNumberGenerator.new()
@@ -965,6 +996,26 @@ func test_company() -> void:
 	check(w.company.start("watch") and until(w,30,func(): return one.diary.has("ficou de olho no outro")),"one goes to see what the other is doing")
 	ready.call()
 	check(w.company.start("company") and until(w,30,func(): return one.diary.has("fez companhia")) and two.diary.has("fez companhia"),"one keeps the other company")
+	# Quem imitou e gostou chama o outro para fazer igual, os dois ao mesmo tempo.
+	ready.call()
+	var copied = {"moves":["hop","shake"],"at":"drift","parent":World.Invention.title(two.games[0]),"joy":0.9,"skill":0.2,"times":1}
+	one.games = [copied]
+	var times = two.games[0].times
+	w.company.start_duet(1,copied)
+	check(w.inventing.get("duet",-1)==1 and w.of(1,&"inventing").get("duet",-1)==0 and w.of(1,&"inventing").game.moves==["hop","roll"],"each one plays it in its own way")
+	var in_time = [false]
+	check(until(w,60,func():
+		in_time[0] = in_time[0] or w.model.trick=="hop" and w.of(1,&"model").trick=="hop" and w.inventing.get("step",0)==1 and w.of(1,&"inventing").get("step",0)==1
+		return one.diary.has("brincou em dupla")) and in_time[0] and two.games[0].times==times+1 and copied.times==2 and w.of(1,&"inventing").is_empty(),"both start together and finish together")
+	# Carinho logo depois ensina o que vale a pena.
+	ready.call()
+	w.mind.last_choice = "tour"
+	w.mind.since = 1.0
+	one.habits.erase("tour")
+	w.caress()
+	var once: float = one.habits.tour.like
+	w.caress()
+	check(once>0.4 and one.habits.tour.like==once,"your affection teaches, once per choice")
 	# Dormir juntos num cantinho que acharam.
 	ready.call()
 	told.clear()

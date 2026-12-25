@@ -370,6 +370,16 @@ func build_habitat() -> void:
 const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
 const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo","watch":"ver o que o outro faz","company":"fazer companhia","tag":"brincar de pega-pega"}
 
+# O jeito que a vida deu a ele, em uma ou duas frases.
+func tastes(pet: RefCounted) -> String:
+	var lean = pet.leanings()
+	var text = ""
+	if not lean.loves.is_empty():
+		text = "Adora "+" e ".join(lean.loves.map(func(k): return WISHES[k]))+"."
+	if not lean.shrugs.is_empty():
+		text += (" " if text!="" else "")+"Não liga muito para "+WISHES[lean.shrugs[0]]+"."
+	return text
+
 # O diário: como nasceu, como é, como está, e o que causou cada mudança.
 func roll_name() -> void:
 	sounds.play("tap")
@@ -453,6 +463,11 @@ func show_diary() -> void:
 		bar.add_theme_stylebox_override("fill",box(Color("#b07fd0"),4,0))
 		page.add_child(bar)
 	page.add_child(label("A barra mostra como está agora, com o humor.",13,Color("#7d7690")))
+	var ways = tastes(pet)
+	if ways!="":
+		var line = label(ways,15,INK)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		page.add_child(line)
 	page.add_child(label("O que mais marcou",18,INK))
 	var reasons = pet.diary.keys()
 	reasons.sort_custom(func(a,b): return absf(pet.diary[a].change)>absf(pet.diary[b].change))

@@ -78,6 +78,8 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | F20 | Dormir juntos num cantinho que eles acham sozinhos, fora de casa | testado | familia comportamento mundo | 0.22.0; prefere o que a família fez crescer: cogumelos, flores, escultura; chuva acorda |
 | F21 | "Enquanto você estava fora...": um acontecimento sem missão nem recompensa | testado | familia memoria identidade | 0.22.0; depois de 2 horas fora; o que a frase conta está à vista e fica salvo; "você participa da vida deles, não controla" |
 | F22 | Os dois transformam o jardim juntos | testado | familia mundo | 0.22.0; cada um já cultivava com o mesmo jardim; agora também acontece na sua ausência |
+| F23 | Gêmeos de nascença criam hábitos diferentes pelo que vivem | testado | personalidade comportamento somiaa | 0.23.0, `habits` em `pet_state.gd`; antes só o brinquedo favorito era pessoal; em 45 minutos simulados, a distância entre irmãos passou de 0,12 para 0,32 no vulcão, com 0,14 consigo mesmo; na lagoa, 0,27 contra 0,14 |
+| F24 | Quem imitou e gostou brinca junto com quem inventou, cada um com o seu passo | testado | familia criatividade | 0.23.0, `start_duet` em `company.gd` |
 
 ## PetWorld
 
@@ -128,6 +130,8 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M30 | Cenários mais interativos, também para pais e filhotes usarem juntos | próxima | mundo familia | pedido do dono em 2026-12-25; por mundo: ruínas e pedras quentes, abrigos e frutos, rampas e cavernas de gelo, praias e cavernas na água |
 | M31 | Câmera que não atravessa pedra nem parede | testado | camera grafico | 0.22.0; sobe, chega perto ou dá um passo de lado; com o dedo na tela, só sobe e chega perto |
 | M32 | Ondas e respingos ao entrar, sair e mergulhar | integrado | grafico agua | 0.22.0 |
+| M33 | Vapor mais suave nas fontes, lava iluminando o que está perto, rochas com fissuras acesas, brasas soltas da cauda | próxima | grafico vulcao | proposta de 2026-12-25; o vapor simples já existe; espera saber se o celular aguenta a família sem travar |
+| M34 | Asas diferentes ao decolar, planar e pousar; cara própria ao rugir e ao brincar | próxima | animacao brasa | proposta de 2026-12-25; não pesa no celular |
 
 ## Comportamento e vida artificial
 

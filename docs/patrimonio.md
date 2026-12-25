@@ -15,7 +15,7 @@ Regra do dono, em 2026-12-25: **refinar o visual não autoriza remover, trocar o
 | Musgo | fazer crescer, pular, tocar, dançar no toco, trançar a própria casa de bambu | ouvir a floresta, rolar na grama, cheirar flores |
 | Mochi | nadar, espalhar esporos, pular nos cogumelos, cavar na praia | cambalhota, dançar sozinha |
 
-Juntos, em todas as espécies: pega-pega, bola em dupla, companhia, guarda do sono, imitar o outro e dormir no cantinho deles (`test_company`).
+Juntos, em todas as espécies: pega-pega, bola em dupla, companhia, guarda do sono, imitar o outro, brincar em dupla do que inventaram e dormir no cantinho deles (`test_company`).
 
 Vale também para o par e o filhote: eles fazem tudo o que a espécie sabe, com o mesmo código (`test_family`).
 

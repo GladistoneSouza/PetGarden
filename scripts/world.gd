@@ -2446,6 +2446,10 @@ func caress() -> bool:
 	petted = petted+1 if petted_left>0 else 1
 	petted_left = 5.0
 	state.live_through("ganhou carinho","social",0.02)
+	if mind.since<25.0:
+		# Uma vez por escolha: encher de carinho não vicia ninguém.
+		state.impress(mind.last_choice,1.0)
+		mind.since = 99.0
 	if game_praise>0.0:
 		# O carinho ensina que aquela invenção é boa.
 		Invention.praise(state,last_game)
@@ -2733,21 +2737,26 @@ func start_game(game: Dictionary) -> void:
 # Um movimento por vez. No começo se atrapalha; com a prática, sai limpo e mais rápido.
 func next_move() -> void:
 	var game: Dictionary = inventing.game
+	if inventing.has("duet") and not company.in_step():
+		return
 	if inventing.step<game.moves.size():
 		var move: String = game.moves[inventing.step]
 		inventing.step += 1
 		var fumble = rng.randf()<0.30*(1.0-game.skill)
-		do_quirk([move,Invention.MOVES[move][0]*lerpf(1.2,0.9,game.skill),"se atrapalhou, mas continuou!" if fumble else Invention.MOVES[move][4]+"!",""])
+		do_quirk([move,Invention.MOVES[move][0]*lerpf(1.2,0.9,game.skill),"se atrapalhou, mas continuou!" if fumble else "fez "+("um " if move in ["hop","tail","shake"] else "uma ")+Invention.MOVES[move][4]+"!",""])
 		if fumble:
 			slip = 1.1
 		return
+	var learned_from: int = inventing.get("from",-1)
+	var with: int = inventing.get("duet",-1)
 	inventing = {}
 	last_game = game
 	game_praise = 9.0
 	praise = 0.0
 	glance = 2.0
 	wait = 2.4
-	match Invention.finish(state,game):
+	var end = Invention.finish(state,game)
+	match end:
 		"nova":
 			feel("star",2.4)
 			state.live_through("inventou uma brincadeira","curious",0.01)
@@ -2760,6 +2769,10 @@ func next_move() -> void:
 			say(state.pet_name+" já faz de olhos fechados: "+Invention.title(game)+"!")
 		_:
 			feel("note")
+	if with>=0:
+		company.duet_done(with)
+	elif learned_from>=0 and end=="nova":
+		company.start_duet(learned_from,game)
 	tell_changed()
 
 # Muita neve no pelo: sacode tudo de uma vez.
@@ -3155,6 +3168,7 @@ func catch_it() -> void:
 		say(state.pet_name+" brincou de pega-pega e soltou o peixinho.")
 	state.happiness = mini(100,state.happiness+2)
 	state.live_through("alcançou um peixinho","brave",0.005)
+	state.impress("hunt",0.12)
 	hunted = {}
 	refresh()
 	tell_changed()
@@ -3199,6 +3213,7 @@ func move(delta: float) -> void:
 			hunted = {}
 			feel("curious")
 			state.live_through("perdeu um peixinho","brave",-0.0025)
+			state.impress("hunt",-0.3)
 			say("O peixinho escapou!")
 			return
 		target = hunted.p
@@ -3364,6 +3379,7 @@ func live(delta: float) -> void:
 	sneeze_left = maxf(0.0,sneeze_left-delta)
 	slip = maxf(0.0,slip-delta)
 	pal_left = maxf(0.0,pal_left-delta)
+	mind.since += delta
 	nap_left = maxf(0.0,nap_left-delta)
 	if mode!="perform":
 		dive_nose = 0.0

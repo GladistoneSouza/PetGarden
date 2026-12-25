@@ -18,6 +18,13 @@ var soul: String = "%08x%08x" % [randi(),randi()]
 # Laço com cada um dos outros, de 0 a 1 (company.gd), e o cantinho de dormir da família.
 var ties: Dictionary = {}
 var nook: String = ""
+# O que descobriu que gosta de fazer, de -1 (não liga) a 1 (adora), e quantas vezes fez.
+# A primeira impressão pesa muito; depois cada vez conta menos, mas nunca deixa de contar.
+var habits: Dictionary = {}
+const HABITS = ["play","explore","tour","hunt","chase","perch","quirk","invent","game","home","seek","build","watch","company","tag"]
+const FIRST_MARK = 0.65
+const LAST_MARK = 0.06
+const KNOWN = 4
 const SEXES = {"spore":"f","ember":"m","moss":"m","frost":"f"}
 var fullness: int = 70
 var happiness: int = 75
@@ -140,6 +147,26 @@ func live_through(why: String, trait_name: String, amount: float) -> void:
 	page.change += nature[trait_name]-now
 	page.last = int(Time.get_unix_time_from_system())
 
+# Como foi fazer aquilo desta vez, de -1 a 1.
+func impress(what: String, how: float) -> void:
+	if not what in HABITS:
+		return
+	var h: Dictionary = habits.get(what,{"like":0.0,"times":0})
+	var mark = maxf(LAST_MARK,FIRST_MARK/(1.0+0.6*h.times))
+	h.like = clampf(h.like+how*mark,-1.0,1.0)
+	h.times += 1
+	habits[what] = h
+
+# Quanto o gosto multiplica a vontade: de um terço a três vezes. Nada some de vez.
+func fondness(what: String) -> float:
+	return pow(3.0,habits[what].like) if habits.has(what) else 1.0
+
+# O que mais gosta e o que menos liga, só entre o que já fez bastante.
+func leanings() -> Dictionary:
+	var known = habits.keys().filter(func(k): return habits[k].times>=KNOWN)
+	known.sort_custom(func(a,b): return habits[a].like>habits[b].like)
+	return {"loves":known.filter(func(k): return habits[k].like>0.25).slice(0,2),"shrugs":known.filter(func(k): return habits[k].like<-0.25).slice(-1)}
+
 func calm_down(delta: float) -> void:
 	var keep = pow(0.5,delta/MOOD_HALF)
 	for key in mood:
@@ -197,7 +224,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "soul": soul, "ties": ties.duplicate(), "nook": nook, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
+	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "soul": soul, "ties": ties.duplicate(), "nook": nook, "habits": habits.duplicate(true), "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -216,6 +243,12 @@ func restore(data: Variant) -> bool:
 			var much = data["ties"][who]
 			if who is String and who.length()<=32 and ties.size()<8 and (much is float or much is int):
 				ties[who] = clampf(float(much),0.0,1.0)
+	habits = {}
+	if data.get("habits") is Dictionary:
+		for what in data["habits"]:
+			var h = data["habits"][what]
+			if what in HABITS and h is Dictionary and (h.get("like") is float or h.get("like") is int):
+				habits[what] = {"like":clampf(float(h["like"]),-1.0,1.0),"times":safe_int(h.get("times"),1,1000000000)}
 	nook = data["nook"] if data.get("nook") is String and data["nook"].length()<40 else ""
 	var stored_name: Variant = data.get("name", "")
 	# Faísca agora é o nome guardado para a criatura de trovão.

@@ -31,6 +31,8 @@ var recent: Array[String] = []
 # O último sorteio, para o diário mostrar quanto foi vontade e quanto foi acaso.
 var chances: Dictionary = {}
 var last_choice: String = ""
+# Há quanto tempo escolheu: o seu carinho logo depois ensina o que vale a pena.
+var since: float = 99.0
 
 func decide(world: Node3D) -> Dictionary:
 	var rng: RandomNumberGenerator = world.rng
@@ -84,11 +86,17 @@ func decide(world: Node3D) -> Dictionary:
 	# E o que dá vontade de fazer com os outros.
 	if world.bodies.size()>1:
 		world.company.wishes(pull)
+	# O gosto de cada um, formado pelo que viveu.
+	for key in pull:
+		pull[key] *= state.fondness(key)
 	for key in pull:
 		if not fresh(key):
 			pull[key] *= 0.35
 	var choice = draw(rng,pull)
 	remember(choice,{})
+	# Cada vez é uma vez: pode ter sido ótima ou sem graça.
+	state.impress(choice,rng.randf_range(-1.0,1.0))
+	since = 0.0
 	match choice:
 		"play":
 			var o = world.playthings.pick(rng,recent)
