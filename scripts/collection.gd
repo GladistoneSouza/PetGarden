@@ -2,6 +2,7 @@ extends RefCounted
 # Todas as criaturas da galeria, cada uma com o próprio progresso.
 
 const State = preload("res://scripts/pet_state.gd")
+const Storybook = preload("res://scripts/storybook.gd")
 const SAVE_PATH = "user://pet_garden.json"
 # O primeiro de cada mundo. Quem veio depois está em "kin", na ordem de chegada.
 var pets: Dictionary = {}
@@ -10,6 +11,8 @@ var kin: Dictionary = {}
 var eggs: Dictionary = {}
 # Quando você esteve em cada mundo pela última vez.
 var visited: Dictionary = {}
+# O livrinho de cada mundo (storybook.gd).
+var books: Dictionary = {}
 const ROOM = 3
 # Ninguém chega no primeiro minuto de vida de um mundo novo.
 const SETTLED = 1.0
@@ -22,6 +25,7 @@ func reset() -> void:
 	kin.clear()
 	eggs.clear()
 	visited.clear()
+	books.clear()
 	for id in State.SPECIES:
 		var pet = State.new()
 		pet.species = id
@@ -29,6 +33,8 @@ func reset() -> void:
 		pet.sex = State.SEXES[id]
 		kin[id] = []
 		eggs[id] = {}
+		books[id] = []
+		pet.origin.how = "fora"
 		pet.rename("")
 		pets[id] = pet
 
@@ -48,6 +54,7 @@ func welcome(id: String, rng: RandomNumberGenerator) -> RefCounted:
 	one.age = first.age
 	one.ripe = first.ripe
 	one.seen = first.seen
+	one.origin = {"how":"fora","of":[],"when":int(Time.get_unix_time_from_system())}
 	kin[id].append(one)
 	return one
 
@@ -83,10 +90,46 @@ func hatch(id: String, rng: RandomNumberGenerator) -> RefCounted:
 	var egg = eggs[id]
 	var one = pets[id].newcomer(rng,egg.sex,egg.look,names(id))
 	one.parents = names(id).slice(0,2)
+	one.origin = {"how":"cria","of":family(id).slice(0,2).map(func(s): return s.soul),"when":int(Time.get_unix_time_from_system())}
 	one.seen = Time.get_unix_time_from_system()
 	kin[id].append(one)
 	eggs[id] = {}
 	return one
+
+# ---------------------------------------------------------------- a árvore
+
+# Até a 0.27.0 o save não dizia de onde cada um veio. Os dois primeiros sempre vieram de
+# fora, e só o terceiro pode ter nascido aqui. Qualquer coisa fora disso fica sem origem:
+# é melhor dizer que não sabe do que inventar uma família.
+func trace(id: String) -> void:
+	var all = family(id)
+	for i in range(all.size()):
+		var one = all[i]
+		if one.origin.how!="":
+			continue
+		if i<2 and one.parents.is_empty():
+			one.origin = {"how":"fora","of":[],"when":0}
+		elif i==2 and one.parents.size()==2 and all[0].parents.is_empty() and all[1].parents.is_empty():
+			one.origin = {"how":"cria","of":[all[0].soul,all[1].soul],"when":0}
+
+func origin_of(_id: String, one: RefCounted) -> String:
+	return one.origin.how
+
+# Só os pais que ainda moram aqui; de quem se foi resta o nome, em parents.
+func parents_of(id: String, one: RefCounted) -> Array:
+	var found = []
+	for soul in one.origin.of:
+		found.append_array(family(id).filter(func(s): return s!=one and s.soul==soul))
+	return found
+
+# 1 para quem veio de fora, e um a mais do que os pais para quem nasceu aqui. 0 é não sei.
+func generation(id: String, one: RefCounted) -> int:
+	if one.origin.how!="cria":
+		return 1 if one.origin.how=="fora" else 0
+	return 1+parents_of(id,one).reduce(func(top,s): return maxi(top,generation(id,s)),1)
+
+func note(id: String, event: Dictionary) -> void:
+	Storybook.add(books[id],event)
 
 func tick() -> void:
 	for id in pets:
@@ -100,7 +143,7 @@ func snapshot() -> Dictionary:
 	for id in pets:
 		data[id] = pets[id].snapshot()
 		more[id] = kin[id].map(func(s): return s.snapshot())
-	return {"version": 2, "pets": data, "kin": more, "eggs": eggs.duplicate(true), "visited": visited.duplicate()}
+	return {"version": 2, "pets": data, "kin": more, "eggs": eggs.duplicate(true), "visited": visited.duplicate(), "books": books.duplicate(true)}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary:
@@ -114,6 +157,7 @@ func restore(data: Variant) -> bool:
 		if old.species != "spore" and old.pet_name == "Mochi":
 			old.rename("")
 		pets[old.species] = old
+		trace(old.species)
 		return true
 	if data.get("version") != 2 or not data.get("pets") is Dictionary:
 		return false
@@ -123,6 +167,9 @@ func restore(data: Variant) -> bool:
 		if entry is Dictionary:
 			entry["species"] = id
 			pets[id].restore(entry)
+			# Quem é o primeiro do mundo veio de fora, mesmo num save estragado.
+			pets[id].origin.how = "fora"
+			pets[id].origin.of = []
 		var more = data["kin"].get(id) if data.get("kin") is Dictionary else null
 		if more is Array:
 			for one in more:
@@ -136,6 +183,8 @@ func restore(data: Variant) -> bool:
 		var last = data["visited"].get(id) if data.get("visited") is Dictionary else null
 		if last is float or last is int:
 			visited[id] = maxf(0.0,float(last))
+		books[id] = Storybook.safe(data["books"].get(id) if data.get("books") is Dictionary else null)
+		trace(id)
 	return true
 
 func safe_egg(id: String, value: Variant) -> Dictionary:

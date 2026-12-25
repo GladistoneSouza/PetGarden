@@ -218,9 +218,9 @@ func tend() -> void:
 	shake = maxf(shake,0.8)
 	if warm(0.5):
 		world.sound.emit("sparkle",1.25)
-		world.say("O ovo se mexeu! Já passou de %d%% do caminho." % floori(ready_part()*100.0) if ready_part()<0.99 else "O ovo está quase abrindo!")
+		world.say("O ovo se mexeu! Já passou de %d%% do caminho." % floori(ready_part()*100.0) if ready_part()<0.99 else "O ovo está quase abrindo!",null)
 	else:
-		world.say("O ovo está quentinho. Daqui a pouco ele quer mais.")
+		world.say("O ovo está quentinho. Daqui a pouco ele quer mais.",null)
 
 func step(delta: float) -> void:
 	clock += delta
@@ -238,7 +238,7 @@ func step(delta: float) -> void:
 		if part>=1.0 and clock>4.0 and world.item.is_empty():
 			hatching = 0.0
 			world.look_here = position+Vector3(0,0.35,0)
-			world.say("O ovo está abrindo!")
+			world.say("O ovo está abrindo!",null)
 			world.sound.emit("crack",1.3)
 	else:
 		var before = hatching

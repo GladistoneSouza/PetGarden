@@ -44,6 +44,9 @@ func run() -> void:
 			test_relatives()
 			test_habits()
 			test_keepsakes()
+			test_book()
+			test_origins()
+			test_old_saves()
 			test_horns()
 			test_skins()
 			test_sprouts()
@@ -1091,6 +1094,95 @@ func test_habits() -> void:
 	check(spread[-1]-spread[0]>0.6 and absf(spread.reduce(func(a,b): return a+b)/12.0)<0.45,"twins grow apart (%.2f to %.2f)" % [spread[0],spread[-1]])
 
 # A coleção da casa: cada coisa com a sua história, e cada casa com a sua cara.
+# O livrinho: junta repetição seguida, tem teto, e o que é marco nunca se perde.
+func test_book() -> void:
+	var Book = preload("res://scripts/storybook.gd")
+	var a = State.new()
+	a.rename("Musgo")
+	var b = State.new()
+	b.rename("Oliva")
+	var family = [a,b]
+	var list = []
+	var t = 1798200000
+	for i in range(10):
+		Book.add(list,Book.event("brincar","fez o sino cantar!","bell",a,null,t+i*60))
+	check(list.size()==1 and list[0].times==10 and Book.line(list[0],family)=="Musgo fez o sino cantar 10 vezes","repeating the same thing makes one record")
+	Book.add(list,Book.event("brincar","fez o sino cantar!","bell",b,null,t+700))
+	Book.add(list,Book.event("casa","guardou uma pinha em casa para {com}!","pinecone",a,b,t+800))
+	Book.add(list,Book.event("brincar","fez o sino cantar!","bell",a,null,t+900))
+	check(list.size()==4 and list[0].times==10,"something in between starts a new record")
+	b.rename("Lua")
+	a.rename("{com}")
+	check(Book.line(list[2],family)=="{com} guardou uma pinha em casa para Lua" and Book.line(list[1],family)=="Lua fez o sino cantar","the book always uses the name of today")
+	check(Book.line(list[2],[a])=="{com} guardou uma pinha em casa para Oliva","who is gone keeps the name it had")
+	a.rename("Musgo")
+	Book.add(list,Book.event("nasceu","nasceu","",b,null,t+1000))
+	Book.add(list,Book.event("descoberta","descobriu que a pedra quente esquenta!","warmstone",a,null,t+1100))
+	for i in range(Book.SMALL*3):
+		Book.add(list,Book.event("brincar","brincou %d." % i,"x%d" % i,a,null,t+2000+i))
+	check(list.filter(func(e): return e.kind in Book.FOREVER).size()==2 and list.size()==Book.SMALL+2 and Book.line(list[-1],family)=="Musgo brincou %d" % (Book.SMALL*3-1),"births and discoveries are never erased; small things have a limit")
+	var back = Book.safe(JSON.parse_string(JSON.stringify(list)))
+	check(back==list,"the book survives saving")
+	check(Book.safe("x").is_empty() and Book.safe([1,{},{"kind":"nada","text":"a","when":1},{"kind":"brincar","text":7,"when":1}]).is_empty() and Book.safe([{"kind":"brincar","text":"dormiu","when":5,"times":"x","who":3}])[0].times==1,"broken pages are left out")
+	check(Book.event("brincar","cuidou da plantinha. Olha ela de pé!","sprout",a,null,t).text=="cuidou da plantinha","the book keeps only the fact")
+	var now = 1798200000.0
+	check(Book.day(int(now),now)=="Hoje" and Book.day(int(now)-86400,now)=="Ontem" and Book.day(int(now)-5*86400,now)=="Antes disso","days are told the way people do")
+
+# Três origens, e nenhuma linhagem inventada.
+func test_origins() -> void:
+	var dice = RandomNumberGenerator.new()
+	dice.seed = 4
+	var c = Collection.new()
+	c.pets.moss.age = 100.0
+	var her = c.welcome("moss",dice)
+	c.lay("moss",dice)
+	var kid = c.hatch("moss",dice)
+	check(c.pets.moss.origin.how=="fora" and her.origin.how=="fora" and her.origin.when>0 and kid.origin.how=="cria" and kid.origin.of==[c.pets.moss.soul,her.soul] and kid.origin.when>0,"arrived from outside, and born here")
+	her.rename("Outra")
+	check(c.parents_of("moss",kid).map(func(s): return s.pet_name)==["Musgo","Outra"] and c.generation("moss",kid)==2 and c.generation("moss",her)==1,"renaming a parent does not break the tree")
+	var d = Collection.new()
+	check(d.restore(JSON.parse_string(JSON.stringify(c.snapshot()))) and d.parents_of("moss",d.kin.moss[1])==[d.pets.moss,d.kin.moss[0]] and d.kin.moss[1].origin.when==kid.origin.when,"the tree survives saving")
+	# O par se perdeu do save: o filhote não pode virar filho de si mesmo.
+	var lost = JSON.parse_string(JSON.stringify(c.snapshot()))
+	lost.kin.moss[0] = 7
+	d = Collection.new()
+	d.restore(lost)
+	check(d.kin.moss.size()==1 and d.parents_of("moss",d.kin.moss[0])==[d.pets.moss] and d.origin_of("moss",d.kin.moss[0])=="cria" and d.generation("moss",d.kin.moss[0])==2,"a missing parent is not replaced")
+	for one in lost.kin.moss:
+		if one is Dictionary:
+			one.erase("origin")
+	d = Collection.new()
+	d.restore(lost)
+	check(d.origin_of("moss",d.kin.moss[0])=="" and d.generation("moss",d.kin.moss[0])==0,"in doubt, the origin is unknown")
+	lost = JSON.parse_string(JSON.stringify(c.snapshot()))
+	lost.kin.moss[1].origin = {"how":"cria","of":["nada","x"],"when":"z"}
+	d = Collection.new()
+	check(d.restore(lost) and d.parents_of("moss",d.kin.moss[1]).is_empty() and d.kin.moss[1].origin.when==0,"a broken origin does not invent parents")
+
+# Saves de verdade, gerados pela 0.27.0: casal, ovo pela metade e filhote (com um pai renomeado).
+func test_old_saves() -> void:
+	for what in ["casal","ovo","filhote"]:
+		var file = "res://tests/saves/0.27.0-"+what+".json"
+		var raw = JSON.parse_string(FileAccess.get_file_as_string(file))
+		var c = Collection.new()
+		check(c.load_save(ProjectSettings.globalize_path(file)),"0.27.0 "+what+" opens")
+		var after = JSON.parse_string(JSON.stringify(c.snapshot()))
+		var changed = []
+		for id in raw.pets:
+			for pair in [[raw.pets[id],after.pets[id]]]+range(raw.kin[id].size()).map(func(i): return [raw.kin[id][i],after.kin[id][i]]):
+				# Ao abrir, a 0.27.0 já largava o que não esquenta nem esfria.
+				pair[0].effects = JSON.parse_string(JSON.stringify(Discovery.safe_effects(pair[0].effects)))
+				for key in pair[0]:
+					if JSON.stringify(pair[0][key])!=JSON.stringify(pair[1][key]):
+						changed.append(id+"."+key)
+		check(changed.is_empty() and JSON.stringify(raw.eggs)==JSON.stringify(after.eggs) and raw.visited==after.visited,"0.27.0 "+what+" keeps everything it had "+str(changed))
+		check(c.books.moss.is_empty() and c.origin_of("moss",c.pets.moss)=="fora" and c.origin_of("moss",c.kin.moss[0])=="fora" and c.kin.moss[0].origin.when==0,"0.27.0 "+what+" gets no invented past")
+		if what=="ovo":
+			check(absf(Collection.ready_part(c.eggs.moss)-12.75/24.0)<0.001 and c.kin.moss.size()==1,"the egg is still halfway")
+		if what=="filhote":
+			var kid = c.kin.moss[1]
+			check(kid.parents==["Musgo","Jacarandá"] and c.origin_of("moss",kid)=="cria" and c.parents_of("moss",kid).map(func(s): return s.pet_name)==["Musguinho","Jacarandá"] and c.generation("moss",kid)==2 and kid.origin.when==0,"the cub finds its parents, even renamed")
+
 func test_keepsakes() -> void:
 	var K = State.Keepsakes
 	var dice = RandomNumberGenerator.new()

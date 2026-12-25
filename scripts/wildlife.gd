@@ -121,7 +121,7 @@ func walk(w: Dictionary, delta: float) -> void:
 				w.rest = 0.0
 			if w.has("laying") and w.p.distance_to(w.laying)<0.1:
 				lay_eggs(w.laying)
-				world.say("A tartaruga está enterrando os ovinhos na areia.")
+				world.say("A tartaruga está enterrando os ovinhos na areia.",null)
 			if w.way.is_empty():
 				w.left = w.rest+0.7
 	if w.left>0.0:
@@ -163,7 +163,7 @@ func noticed(w: Dictionary) -> void:
 	var words: String = VISITS[world.id].one
 	if not w.told:
 		w.told = true
-		world.say("Apareceu "+words+"!")
+		world.say("Apareceu "+words+"!",null)
 	for i in range(world.bodies.size()):
 		if i in w.seen or not world.company.at_leisure(i) or world.of(i,&"place").distance_to(w.p)>8.0:
 			continue
@@ -171,7 +171,6 @@ func noticed(w: Dictionary) -> void:
 		if world.rng.randf()<0.2:
 			continue
 		world.on_behalf(i,func():
-			var me: String = world.state.pet_name
 			world.state.live_through("viu um bichinho de passagem","curious",0.004)
 			if world.id!="spore" and world.rng.randf()<0.25+0.6*world.state.now_feels("playful"):
 				world.go(w.p,"chase")
@@ -179,12 +178,12 @@ func noticed(w: Dictionary) -> void:
 				world.chase_left = 6.0
 				w.fear = true
 				world.feel("bang")
-				world.say(me+" viu "+words+" e correu atrás!")
+				world.tell("bicho","viu "+words+" e correu atrás!",words)
 			else:
 				# Assiste de longe, sem atrapalhar.
 				var away: Vector2 = (world.place-w.p).normalized()*2.0
 				world.go_and(w.p+away if world.place.distance_to(w.p)>2.6 else world.place,{"trick":"sit","seconds":6.0,"wait":7.0,"emote":"heart","watch":w.node})
-				world.say(me+" parou para olhar "+(VISITS[world.id].the if w.size>=1.0 else "os filhotes")+"."))
+				world.tell("bicho","parou para olhar "+(VISITS[world.id].the if w.size>=1.0 else "os filhotes")+".",words))
 
 # ---------------------------------------------------------------- tartarugas
 
@@ -250,7 +249,8 @@ func hatch() -> void:
 		# A ninhada é um acontecimento só: anuncia e é notada uma vez.
 		w.told = true
 		w.seen = seen
-	world.say("Os filhotes de tartaruga nasceram!")
+	world.say("Os filhotes de tartaruga nasceram!",null)
+	world.note("bicho","Os filhotes de tartaruga nasceram","tartaruga",null,null)
 	eggs.queue_free()
 	eggs = null
 	world.elder.grown["ninhada"] = 0
@@ -267,6 +267,7 @@ func kindled(o: Dictionary) -> String:
 	var me: String = world.state.soul
 	var pair: bool = not last_fire.is_empty() and last_fire.by!=me and last_fire.key!=o.key and world.clock-last_fire.when<TOGETHER
 	var friend: String = last_fire.get("name","")
+	var other: String = last_fire.get("by","")
 	last_fire = {} if pair else {"by":me,"key":o.key,"when":world.clock,"name":world.state.pet_name}
 	if pair:
 		strike()
@@ -274,6 +275,7 @@ func kindled(o: Dictionary) -> String:
 			if world.company.name_of(i)==friend and i!=world.now:
 				world.company.closer(world.now,i,0.03,"acordou as estátuas em dupla")
 		world.say(world.state.pet_name+" e "+friend+" acordaram as estátuas juntos: caiu um raio!")
+		world.note("junto","e {com} acordaram as estátuas juntos","statue",world.resident(other))
 		return "raio"
 	var what: String = Keepsakes.draw(world.rng,SIGNS.keys(),func(k): return SIGNS[k])
 	omen(what,o)
@@ -284,11 +286,11 @@ func omen(what: String, o: Dictionary) -> void:
 		"rugido":
 			world.senses.make("roar",o.p)
 			world.sound.emit("fire",0.55)
-			world.say("Um rugido antigo saiu da estátua...")
+			world.say("Um rugido antigo saiu da estátua...",null)
 		"luz":
 			beam(o.p,Color("#ffb35a"),0.16,2.6,0.75)
 			world.sound.emit("sparkle",0.7)
-			world.say("Uma coluna de luz subiu da estátua!")
+			world.say("Uma coluna de luz subiu da estátua!",null)
 		"resposta":
 			var others = world.playthings.list.filter(func(q): return q.kind=="statue" and q.stage==0)
 			if not others.is_empty():
@@ -297,14 +299,14 @@ func omen(what: String, o: Dictionary) -> void:
 				q.left = world.playthings.KINDS.statue.lasts
 				beam(q.p,Color("#ffb35a"),0.10,1.2,0.6)
 				world.sound.emit("fire",0.8)
-				world.say("Do outro lado, outra estátua acendeu sozinha!")
+				world.say("Do outro lado, outra estátua acendeu sozinha!",null)
 		"cristal":
 			if gift(o.p):
 				world.sound.emit("crack",0.9)
-				world.say("O chão tremeu, e nasceu um cristal perto da estátua!")
+				world.say("O chão tremeu, e nasceu um cristal perto da estátua!",null)
 		"raio":
 			strike()
-			world.say("Um raio caiu do nada!")
+			world.say("Um raio caiu do nada!",null)
 
 # O chão responde: algo novo já crescido, que entra no ciclo como os outros.
 func gift(near: Vector2) -> bool:

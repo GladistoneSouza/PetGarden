@@ -14,7 +14,11 @@ var pet_name: String = "Mochi"
 var looks: Dictionary = {}
 var sex: String = "f"
 var cradle: Dictionary = {}
+# parents: os nomes no dia do nascimento. origin: como veio parar aqui ("fora", "cria" ou
+# "", que é não sei), os identificadores dos pais, que não mudam com o nome, e quando (0 é
+# não sei).
 var parents: Array = []
+var origin: Dictionary = {"how":"","of":[],"when":0}
 # Quem é, para os outros moradores: não muda quando troca de nome.
 var soul: String = "%08x%08x" % [randi(),randi()]
 # Laço com cada um dos outros, de 0 a 1 (company.gd), e o cantinho de dormir da família.
@@ -230,7 +234,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "soul": soul, "ties": ties.duplicate(), "nook": nook, "habits": habits.duplicate(true), "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "keepsakes": keepsakes.duplicate(true), "garden": garden.duplicate(true), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
+	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "origin": origin.duplicate(true), "soul": soul, "ties": ties.duplicate(), "nook": nook, "habits": habits.duplicate(true), "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "keepsakes": keepsakes.duplicate(true), "garden": garden.duplicate(true), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -241,6 +245,7 @@ func restore(data: Variant) -> bool:
 	sex = data.get("sex") if data.get("sex") in ["f","m"] else SEXES[species]
 	cradle = safe_traits(data.get("cradle"),BORN[species],0.05,0.95) if data.get("cradle") is Dictionary and not data["cradle"].is_empty() else {}
 	parents = data["parents"].filter(func(n): return n is String and n.length()<=20).slice(0,2) if data.get("parents") is Array else []
+	origin = safe_origin(data.get("origin"))
 	if data.get("soul") is String and data["soul"].length() in range(4,33):
 		soul = data["soul"]
 	ties = {}
@@ -305,6 +310,13 @@ func restore(data: Variant) -> bool:
 
 func enjoy(key: String, amount: int) -> void:
 	likes[key] = mini(50, int(likes.get(key, 0)) + amount)
+
+static func safe_origin(value: Variant) -> Dictionary:
+	if not value is Dictionary or not value.get("how") in ["fora","cria"]:
+		return {"how":"","of":[],"when":0}
+	var of = value["of"].filter(func(s): return s is String and s.length() in range(4,33)) if value.get("of") is Array else []
+	var when = value.get("when")
+	return {"how":value["how"],"of":of if of.size()==2 and value["how"]=="cria" else [],"when":int(clampf(float(when),0.0,1e11)) if when is float or when is int else 0}
 
 func safe_counts(value: Variant, maximum: int) -> Dictionary:
 	var clean = {}
