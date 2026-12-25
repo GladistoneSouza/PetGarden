@@ -2,14 +2,18 @@ extends Control
 # Telas: a galeria de mundinhos e o habitat em tela cheia.
 # Cada mundo existe uma vez só; a galeria mostra uma miniatura ao vivo dele.
 
-const Invention = preload("res://scripts/invention.gd")
 const Collection = preload("res://scripts/collection.gd")
 const World = preload("res://scripts/world.gd")
 const Sounds = preload("res://scripts/sounds.gd")
 const Glyph = preload("res://scripts/glyph.gd")
+const Storybook = preload("res://scripts/storybook.gd")
+const Portraits = preload("res://scripts/portraits.gd")
+const Face = preload("res://scripts/face.gd")
+const Book = preload("res://scripts/book.gd")
 const INK = Color("#3b3654")
 const MUTED = Color("#766f8f")
 const CREAM = Color("#f6f1ea")
+const LILAC = Color("#d9c8f0")
 const ORDER = ["spore","ember","moss","frost"]
 const SOUND_NAMES = {"all":"Som e música","effects":"Só sons","mute":"Mudo"}
 const WEATHER_NAMES = {"day":"Dia","night":"Noite","rain":"Chuva"}
@@ -25,15 +29,27 @@ var open_id: String = ""
 var gallery: Control
 var habitat: Control
 var stage: TextureRect
+# Nome, dado e vínculo: uma linha só, que mora escondida e aparece no "Jeito de ser".
 var name_edit: LineEdit
 var bond_label: Label
+var name_row: HBoxContainer
+var drawer: Control
+var portraits: Node
+var strong: FontVariation
+# O aviso tem sempre o mesmo tamanho e o mesmo lugar, com o rosto de quem fez.
 var toast: Label
 var toast_box: PanelContainer
+var toast_face: Control
+const TOAST = Vector2(452,68)
 var toast_left: float = 0.0
 # Notícia grande (chegada, ovo, nascimento) não é atropelada pela conversa de sempre.
 var toast_keep: float = 0.0
 var hint: Label
 var meters: Dictionary = {}
+var minis: Dictionary = {}
+# As ações: um botão pequeno, ou o painel inteiro.
+var dock: PanelContainer
+var dock_button: Button
 var tools: Dictionary = {}
 var armed: String = ""
 var touches: Dictionary = {}
@@ -44,6 +60,8 @@ var gallery_margin: MarginContainer
 var habitat_margin: MarginContainer
 var hint_left: float = 0.0
 var opening: String = ""
+# Há quanto tempo o mundo mudou sem gravar: vários carinhos seguidos viram um save só.
+var unsaved: float = 0.0
 var tap_left: float = 0.0
 var tap_at := Vector2.ZERO
 var quiet: Label
@@ -52,6 +70,7 @@ var quiet_left: float = 0.0
 var shutter: Button
 var flash: ColorRect
 var photo_dir: String = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("PetGarden")
+# O livrinho aberto (book.gd), ou null.
 var diary: Button = null
 var members: HBoxContainer
 var members_shown: Array = []
@@ -68,7 +87,10 @@ var smooth: float = 0.0
 
 func _ready() -> void:
 	luck.randomize()
-	collection.load_save()
+	if not collection.load_save():
+		# Jogo novo: os primeiros de cada mundo chegaram hoje. Save antigo não diz o dia.
+		for id in ORDER:
+			collection.pets[id].origin.when = int(Time.get_unix_time_from_system())
 	add_child(sounds)
 	get_tree().quit_on_go_back = false
 	var look = Theme.new()
@@ -78,6 +100,11 @@ func _ready() -> void:
 	for tone in ["font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
 		look.set_color(tone,"Button",INK)
 	theme = look
+	strong = FontVariation.new()
+	strong.base_font = get_theme_default_font()
+	strong.variation_embolden = 0.7
+	portraits = Portraits.new()
+	add_child(portraits)
 	for id in ORDER:
 		var view = SubViewport.new()
 		view.own_world_3d = true
@@ -250,9 +277,7 @@ func show_gallery() -> void:
 	if open_id!="":
 		watch(false)
 	open_id = ""
-	if diary:
-		diary.queue_free()
-		diary = null
+	close_diary()
 	habitat.hide()
 	gallery.show()
 	fit()
@@ -314,56 +339,52 @@ func build_habitat() -> void:
 	back.pressed.connect(show_gallery)
 	top.add_child(back)
 	back.add_child(full(Glyph.new("back")))
-	name_edit = LineEdit.new()
-	name_edit.max_length = 20
-	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_edit.add_theme_font_size_override("font_size",21)
-	name_edit.add_theme_stylebox_override("normal",box(Color(1,1,1,0.88),26))
-	name_edit.add_theme_stylebox_override("focus",box(Color.WHITE,26))
-	name_edit.text_submitted.connect(func(_v): name_edit.release_focus())
-	name_edit.focus_exited.connect(commit_name)
-	top.add_child(name_edit)
-	# Sorteio de nome, para quem não quiser escolher.
-	var dice = Button.new()
-	dice.flat = true
-	dice.focus_mode = Control.FOCUS_NONE
-	dice.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	dice.offset_left = -48
-	dice.pressed.connect(roll_name)
-	name_edit.add_child(dice)
-	dice.add_child(full(Glyph.new("dice")))
-	var badge = PanelContainer.new()
-	badge.add_theme_stylebox_override("panel",box(Color(1,1,1,0.88),26,8))
-	top.add_child(badge)
-	badge.mouse_filter = Control.MOUSE_FILTER_STOP
-	badge.gui_input.connect(func(event):
-		if event is InputEventMouseButton and event.pressed:
-			show_diary())
-	var badge_row = HBoxContainer.new()
-	badge_row.add_theme_constant_override("separation",0)
-	badge.add_child(badge_row)
-	badge_row.add_child(Glyph.new("heart"))
-	bond_label = label("0",18,INK)
-	badge_row.add_child(bond_label)
+	var pill = PanelContainer.new()
+	pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pill.custom_minimum_size.y = 52
+	pill.clip_contents = true
+	pill.add_theme_stylebox_override("panel",box(Color(1,1,1,0.88),26,4))
+	top.add_child(pill)
+	members = HBoxContainer.new()
+	members.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	members.add_theme_constant_override("separation",4)
+	pill.add_child(members)
+	var pages = Button.new()
+	pages.custom_minimum_size = Vector2(52,52)
+	skin(pages,Color(1,1,1,0.88),26)
+	pages.pressed.connect(show_diary)
+	top.add_child(pages)
+	pages.add_child(full(Glyph.new("book")))
 	var eye = Button.new()
 	eye.custom_minimum_size = Vector2(52,52)
 	skin(eye,Color(1,1,1,0.88),26)
 	eye.pressed.connect(func(): sounds.play("tap"); watch(true))
 	top.add_child(eye)
 	eye.add_child(full(Glyph.new("eye")))
-	members = HBoxContainer.new()
-	members.alignment = BoxContainer.ALIGNMENT_CENTER
-	members.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	members.add_theme_constant_override("separation",8)
-	column.add_child(members)
+	build_name_row()
 	toast_box = PanelContainer.new()
-	toast_box.add_theme_stylebox_override("panel",box(Color(1,1,1,0.88),18,8))
-	toast_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	toast_box.custom_minimum_size = TOAST
+	var paper = box(Color(1,1,1,0.92),24,6)
+	paper.content_margin_left = 14
+	paper.content_margin_right = 14
+	toast_box.add_theme_stylebox_override("panel",paper)
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast_box.modulate.a = 0.0
 	column.add_child(toast_box)
+	var line = HBoxContainer.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_theme_constant_override("separation",12)
+	toast_box.add_child(line)
+	toast_face = Face.new(portraits,44)
+	line.add_child(toast_face)
 	toast = label("",16,INK)
-	toast_box.add_child(toast)
+	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	toast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toast.size_flags_vertical = Control.SIZE_FILL
+	toast.add_theme_constant_override("line_spacing",0)
+	toast.clip_text = true
+	line.add_child(toast)
 	var gap = Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -373,26 +394,123 @@ func build_habitat() -> void:
 	hint.add_theme_color_override("font_outline_color",Color(0.2,0.18,0.32,0.85))
 	hint.add_theme_constant_override("outline_size",6)
 	column.add_child(hint)
-	var dock = PanelContainer.new()
-	dock.add_theme_stylebox_override("panel",box(Color(1,1,1,0.92),26,12))
+	build_dock(column)
+
+# O campo do nome, o dado e o vínculo.
+func build_name_row() -> void:
+	drawer = Control.new()
+	habitat.add_child(drawer)
+	drawer.hide()
+	name_row = HBoxContainer.new()
+	name_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_row.add_theme_constant_override("separation",8)
+	drawer.add_child(name_row)
+	name_edit = LineEdit.new()
+	name_edit.max_length = 20
+	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_edit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_edit.custom_minimum_size.y = 52
+	name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_edit.add_theme_font_size_override("font_size",20)
+	# A folga da direita é do dado.
+	for state in ["normal","focus"]:
+		var paper = box(CREAM if state=="normal" else Color.WHITE,24)
+		paper.content_margin_right = 46
+		name_edit.add_theme_stylebox_override(state,paper)
+	name_edit.text_submitted.connect(func(_v): name_edit.release_focus())
+	name_edit.focus_exited.connect(commit_name)
+	name_row.add_child(name_edit)
+	# Sorteio de nome, para quem não quiser escolher.
+	var dice = Button.new()
+	dice.flat = true
+	dice.focus_mode = Control.FOCUS_NONE
+	dice.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	dice.offset_left = -48
+	dice.pressed.connect(roll_name)
+	name_edit.add_child(dice)
+	dice.add_child(full(Glyph.new("dice")))
+	var badge = HBoxContainer.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_theme_constant_override("separation",0)
+	name_row.add_child(badge)
+	badge.add_child(Glyph.new("heart"))
+	bond_label = label("0",18,INK)
+	badge.add_child(bond_label)
+
+func lend_name(to: Control) -> void:
+	name_row.reparent(to,false)
+
+func stow_name() -> void:
+	if name_row.get_parent()!=drawer:
+		commit_name()
+		name_edit.release_focus()
+		name_row.reparent(drawer,false)
+
+func build_dock(column: Control) -> void:
+	dock_button = Button.new()
+	dock_button.focus_mode = Control.FOCUS_NONE
+	dock_button.custom_minimum_size = Vector2(236,60)
+	dock_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	skin(dock_button,Color(1,1,1,0.92),30)
+	dock_button.pressed.connect(func(): sounds.play("tap"); set_dock(true))
+	column.add_child(dock_button)
+	var small = HBoxContainer.new()
+	small.alignment = BoxContainer.ALIGNMENT_CENTER
+	small.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	small.add_theme_constant_override("separation",6)
+	dock_button.add_child(full(small))
+	var word = label("Ações",18,INK)
+	word.add_theme_font_override("font",strong)
+	word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	small.add_child(word)
+	small.add_child(Control.new())
+	for one in METERS:
+		var bar = meter_bar(one[2],8,0.0,100.0)
+		bar.custom_minimum_size.x = 28
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		small.add_child(bar)
+		minis[one[0]] = bar
+	small.add_child(Glyph.new("up",0.8))
+	dock = PanelContainer.new()
+	dock.add_theme_stylebox_override("panel",box(Color(1,1,1,0.94),26,12))
 	column.add_child(dock)
 	var stack = VBoxContainer.new()
 	stack.add_theme_constant_override("separation",10)
 	dock.add_child(stack)
+	var shut = Button.new()
+	shut.flat = true
+	shut.focus_mode = Control.FOCUS_NONE
+	shut.custom_minimum_size.y = 40
+	shut.pressed.connect(func(): sounds.play("tap"); set_dock(false))
+	stack.add_child(shut)
+	var close_row = HBoxContainer.new()
+	close_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	close_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shut.add_child(full(close_row))
+	var close_word = label("Fechar ações",17,MUTED)
+	close_word.add_theme_font_override("font",strong)
+	close_row.add_child(close_word)
+	close_row.add_child(Glyph.new("down",0.8))
 	var stats = HBoxContainer.new()
 	stats.add_theme_constant_override("separation",14)
 	stack.add_child(stats)
-	add_meter(stats,"fullness","Saciedade",Color("#e2925f"))
-	add_meter(stats,"happiness","Alegria",Color("#b07fd0"))
-	add_meter(stats,"energy","Energia",Color("#63ab8a"))
+	for one in METERS:
+		add_meter(stats,one[0],one[1],one[2])
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation",8)
 	stack.add_child(row)
-	add_tool(row,"food","Fruta","food",Color("#fbe3e0"))
-	add_tool(row,"ball","Bola","ball",Color("#fde4ec"))
-	add_tool(row,"sleep","Dormir","sleep",Color("#e3e0f6"))
-	add_tool(row,"weather","Dia","day",Color("#e2eef7"))
+	add_tool(row,"food","Fruta","food",Color("#fadadd"))
+	add_tool(row,"ball","Bola","ball",Color("#fde9c4"))
+	add_tool(row,"sleep","Dormir","sleep",Color("#ddd8f4"))
+	add_tool(row,"weather","Dia","day",Color("#d3e8f8"))
+	set_dock(false)
 
+func set_dock(on: bool) -> void:
+	disarm()
+	dock.visible = on
+	dock_button.visible = not on
+
+const METERS = [["fullness","Saciedade",Color("#e2925f")],["happiness","Alegria",Color("#b07fd0")],["energy","Energia",Color("#63ab8a")]]
 const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
 const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo","watch":"ver o que o outro faz","company":"fazer companhia","tag":"brincar de pega-pega","call":"chamar os outros","grow":"plantar e cuidar do que cresce"}
 
@@ -409,123 +527,39 @@ func tastes(pet: RefCounted) -> String:
 		text += (" " if text!="" else "")+"Coleciona "+World.Keepsakes.plural(pet.species,fond)+"."
 	return text
 
-# O diário: como nasceu, como é, como está, e o que causou cada mudança.
 func roll_name() -> void:
 	sounds.play("tap")
 	name_edit.text = worlds[open_id].state.random_name(collection.names(open_id))
 	commit_name()
 
-func show_diary() -> void:
+# O livrinho: "history", "family" ou "ways" (o antigo diário).
+func show_diary(first: String = "history") -> void:
 	sounds.play("tap")
-	var pet = worlds[open_id].state
-	var mind = worlds[open_id].mind
-	if diary:
-		diary.queue_free()
-	diary = Button.new()
-	diary.flat = true
-	diary.focus_mode = Control.FOCUS_NONE
-	diary.pressed.connect(func(): diary.queue_free(); diary = null)
+	close_diary()
+	disarm()
+	diary = Book.new(self,first)
+	diary.pressed.connect(close_diary)
 	full_child(diary)
-	var veil = ColorRect.new()
-	veil.color = Color(0.2,0.18,0.32,0.45)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	diary.add_child(full(veil))
-	var middle = CenterContainer.new()
-	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	diary.add_child(full(middle))
-	var sheet = PanelContainer.new()
-	sheet.custom_minimum_size.x = 420
-	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sheet.add_theme_stylebox_override("panel",box(CREAM,26,20))
-	middle.add_child(sheet)
-	var page = VBoxContainer.new()
-	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_theme_constant_override("separation",8)
-	sheet.add_child(page)
-	page.add_child(label("Diário de "+pet.pet_name,22,INK))
-	var days = pet.age/24.0
-	var stage_text = "%s, %s" % [pet.PHASES[pet.life_phase()],"menos de um dia" if days<1.0 else "%d dia%s" % [int(days),"" if int(days)==1 else "s"]]
-	if pet.life_phase()==0:
-		stage_text += ". %d%% do caminho para adolescente" % roundi(pet.growth()*100)
-	page.add_child(label(stage_text,15,MUTED))
-	var kind_of = "Fêmea" if pet.sex=="f" else "Macho"
-	var look = World.Looks.title(open_id,pet.looks)
-	if look!="":
-		kind_of += ", "+look
-	if World.Looks.rarity(open_id,pet.looks)>0:
-		kind_of += " ("+World.Looks.RARITY[World.Looks.rarity(open_id,pet.looks)]+")"
-	if pet.parents.size()==2:
-		kind_of += ". Cria de "+" e ".join(pet.parents)
-	page.add_child(label(kind_of,15,MUTED))
-	var phases = HBoxContainer.new()
-	page.add_child(phases)
-	for i in range(pet.PHASES.size()):
-		var b = Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 44
-		skin(b,Color("#e9e0f5"),14)
-		var caption = label("Ver "+pet.PHASES[i].to_lower(),15,INK)
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		b.add_child(full(caption))
-		b.pressed.connect(func():
-			worlds[open_id].preview(i)
-			diary.queue_free()
-			diary = null)
-		phases.add_child(b)
-	var others = worlds[open_id].family().filter(func(s): return s!=pet)
-	if not others.is_empty():
-		var bonds = label("Com a família: "+"; ".join(others.map(func(s): return s.pet_name+", "+World.Company.title(pet,s)))+".",15,INK)
-		bonds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		page.add_child(bonds)
-	for key in TRAIT_NAMES:
-		page.add_child(label("%s: nasceu %d, hoje %d" % [TRAIT_NAMES[key],roundi(pet.born(key)*100),roundi(pet.nature[key]*100)],15,INK))
-		var bar = ProgressBar.new()
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bar.show_percentage = false
-		bar.max_value = 1.0
-		bar.step = 0.001
-		bar.value = pet.now_feels(key)
-		bar.custom_minimum_size.y = 9
-		bar.add_theme_stylebox_override("background",box(Color("#e4deea"),4,0))
-		bar.add_theme_stylebox_override("fill",box(Color("#b07fd0"),4,0))
-		page.add_child(bar)
-	page.add_child(label("A barra mostra como está agora, com o humor.",13,Color("#7d7690")))
-	var ways = tastes(pet)
-	if ways!="":
-		var line = label(ways,15,INK)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		page.add_child(line)
-	page.add_child(label("O que mais marcou",18,INK))
-	var reasons = pet.diary.keys()
-	reasons.sort_custom(func(a,b): return absf(pet.diary[a].change)>absf(pet.diary[b].change))
-	if reasons.is_empty():
-		page.add_child(label("Ainda não viveu nada marcante.",15,INK))
-	for why in reasons.slice(0,4):
-		var entry = pet.diary[why]
-		page.add_child(label("%s, %d vez%s: %s em %s" % [why.left(1).to_upper()+why.substr(1),entry.times,"" if entry.times==1 else "es",("%+.1f" % (entry.change*100)).replace(".",","),TRAIT_NAMES[entry.trait].to_lower()],14,INK))
-	var found = worlds[open_id].Discovery.sayings(pet)
-	if not found.is_empty():
-		var line = label("Descobriu que "+", ".join(found.slice(0,-1))+(" e " if found.size()>1 else "")+found.back()+".",14,INK)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		page.add_child(line)
-	if not pet.games.is_empty():
-		page.add_child(label("O que inventou",18,INK))
-		var games = pet.games.duplicate()
-		games.sort_custom(func(a,b): return a.joy>b.joy)
-		for g in games.slice(0,3):
-			var level = "domina" if g.skill>=Invention.MASTERED else ("praticando" if g.times>1 else "acabou de inventar")
-			var line = label("%s, %s" % [Invention.title(g),level],14,INK)
-			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			page.add_child(line)
-	if mind.chances.has(mind.last_choice):
-		var text = label("Última escolha: %s. A chance era de %d%%." % [WISHES[mind.last_choice],roundi(mind.chances[mind.last_choice]*100)],14,INK)
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		page.add_child(text)
-	page.add_child(label("Versão "+str(ProjectSettings.get_setting("application/config/version"))+". Toque para fechar.",13,Color("#7d7690")))
-	for item in page.get_children():
-		item.mouse_filter = Control.MOUSE_FILTER_IGNORE if item!=phases else Control.MOUSE_FILTER_PASS
+	if birth:
+		birth.move_to_front()
+
+func close_diary() -> void:
+	if diary:
+		stow_name()
+		diary.queue_free()
+		diary = null
+
+func meter_bar(col: Color, tall: int, value: float, top: float) -> ProgressBar:
+	var bar = ProgressBar.new()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.show_percentage = false
+	bar.max_value = top
+	bar.step = 0.001
+	bar.value = value
+	bar.custom_minimum_size.y = tall
+	bar.add_theme_stylebox_override("background",box(Color("#e4deea"),tall/2,0))
+	bar.add_theme_stylebox_override("fill",box(col,tall/2,0))
+	return bar
 
 func add_meter(parent: Control, key: String, title: String, col: Color) -> void:
 	var stack = VBoxContainer.new()
@@ -533,37 +567,46 @@ func add_meter(parent: Control, key: String, title: String, col: Color) -> void:
 	stack.add_theme_constant_override("separation",3)
 	parent.add_child(stack)
 	stack.add_child(label(title,14,MUTED))
-	var bar = ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size.y = 10
-	bar.add_theme_stylebox_override("background",box(Color("#ebe6ef"),5,0))
-	bar.add_theme_stylebox_override("fill",box(col,5,0))
+	var bar = meter_bar(col,10,0.0,100.0)
 	stack.add_child(bar)
 	meters[key] = bar
 
 func add_tool(parent: Control, key: String, title: String, shape: String, col: Color) -> void:
 	var b = Button.new()
-	b.custom_minimum_size = Vector2(0,72)
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0,104)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	skin(b,col,18)
 	var stack = VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation",0)
+	stack.add_theme_constant_override("separation",4)
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(stack)
 	full(stack)
-	var glyph = Glyph.new(shape)
-	glyph.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	stack.add_child(glyph)
+	var disc = Panel.new()
+	disc.custom_minimum_size = Vector2(76,76)
+	disc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(disc)
+	var glyph = Glyph.new(shape,1.35)
+	disc.add_child(full(glyph))
 	var text = label(title,15,INK)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.add_theme_font_override("font",strong)
 	stack.add_child(text)
 	parent.add_child(b)
-	tools[key] = {"button":b,"glyph":glyph,"label":text,"color":col}
+	tools[key] = {"button":b,"glyph":glyph,"label":text,"color":col,"disc":disc}
+	tint(key)
+	b.button_down.connect(func(): tint(key,0.10))
+	b.button_up.connect(func(): tint(key,0.14 if armed==key else 0.0))
 	b.pressed.connect(func(): use_tool(key))
 	if key=="food" or key=="ball":
 		# Também dá para arrastar do botão direto para o cenário.
 		b.button_up.connect(func(): drag_drop(key))
+
+# O disco do botão: mais escuro enquanto está escolhido ou apertado.
+func tint(key: String, dark: float = 0.0) -> void:
+	tools[key].disc.add_theme_stylebox_override("panel",box(tools[key].color.darkened(dark),38,0))
 
 func build_curtain() -> void:
 	curtain = full_child(ColorRect.new())
@@ -601,6 +644,8 @@ func enter(id: String) -> void:
 		return
 	sounds.play("open")
 	var news = World.TRAITS[id].title
+	var who: Variant = "home"
+	var fresh = collection.pets[id].origin.when>0 and collection.books[id].is_empty()
 	if not worlds.has(id):
 		opening = id
 		curtain_picture.texture = card_photo(id)
@@ -625,9 +670,10 @@ func enter(id: String) -> void:
 			world.nest.show_open(collection.kin[id][1].looks)
 		world.egg_due.connect(func(): lay_egg(id))
 		world.hatched.connect(func(): hatch_egg(id))
+		world.noted.connect(func(event): write(id,event))
 		world.milestone.connect(func(text): on_happened(id,text,5.0))
 		world.happened.connect(func(text): on_happened(id,text))
-		world.changed.connect(func(): persist(); refresh())
+		world.changed.connect(func(): unsaved = maxf(unsaved,0.01); refresh())
 		# Só o mundo aberto faz barulho.
 		world.sound.connect(func(what,pitch): if id==open_id and world.audible(what): sounds.play(what,pitch))
 		# Filhote tem a voz mais fina.
@@ -635,21 +681,31 @@ func enter(id: String) -> void:
 		# O cenário usa sempre a mesma semente; as escolhas, não: cada dia é um dia.
 		world.rng.randomize()
 		worlds[id] = world
+		# Os retratos ficam prontos com a cortina fechada, para não engasgar depois.
+		for one in collection.family(id):
+			portraits.of(one)
+		while portraits.busy:
+			await get_tree().process_frame
 		opening = ""
+		if fresh:
+			write(id,Storybook.event("chegou","chegou","",collection.pets[id],null,collection.pets[id].origin.when,World.TRAITS[id].title))
 		if arrived:
+			write(id,Storybook.event("chegou","chegou para morar com {com}","",arrived,collection.pets[id]))
 			persist()
+			who = arrived
 			news = arrived.pet_name+" chegou para morar com "+collection.pets[id].pet_name+"!"
 	open_id = id
 	var world = worlds[id]
 	var tale = catch_up(id) if not news.contains("chegou") else ""
 	world.immerse()
+	set_dock(false)
 	stage.texture = views[id].get_texture()
 	name_edit.text = world.state.pet_name
 	gallery.hide()
 	habitat.show()
 	curtain.hide()
 	show_hint("Toque no chão, nos objetos ou no bichinho")
-	on_happened(id,news if tale=="" else tale,8.0 if tale!="" else 4.0 if news.contains("chegou") else 0.0)
+	on_happened(id,news if tale=="" else tale,8.0 if tale!="" else 4.0 if news.contains("chegou") else 0.0,who if tale=="" else 0)
 	fit()
 	refresh()
 
@@ -668,7 +724,7 @@ func use_tool(key: String) -> void:
 			else:
 				disarm()
 				armed = key
-				skin(tools[key].button,tools[key].color.darkened(0.14),18)
+				tint(key,0.14)
 				show_hint("Toque onde quer jogar "+("a fruta" if key=="food" else "a bola"))
 	refresh()
 
@@ -684,7 +740,7 @@ func drag_drop(key: String) -> void:
 
 func disarm() -> void:
 	if armed != "":
-		skin(tools[armed].button,tools[armed].color,18)
+		tint(armed)
 	armed = ""
 	if hint:
 		hint.text = ""
@@ -749,6 +805,7 @@ func catch_up(id: String) -> String:
 	var now = Time.get_unix_time_from_system()
 	var gone: float = collection.away(id,now)
 	var bloom: String = worlds[id].cycles.away(gone) if gone>=1.0 else ""
+	worlds[id].teller = null
 	var tale: String = worlds[id].company.while_away(gone)
 	if tale=="":
 		tale = bloom
@@ -806,16 +863,16 @@ func tap(pos: Vector2) -> void:
 	var kept = world.home.keepsake_hit(at) if armed=="" else {}
 	if not kept.is_empty():
 		sounds.play("sparkle")
-		on_happened(open_id,World.Keepsakes.story(open_id,kept,world.family(),Time.get_unix_time_from_system()),6.0)
+		on_happened(open_id,World.Keepsakes.story(open_id,kept,world.family(),Time.get_unix_time_from_system()),6.0,world.resident(kept.by) if world.resident(kept.by) else "home")
 		return
 	if armed=="" and world.home.pantry_hit(at):
 		sounds.play("tap")
-		on_happened(open_id,world.pantry.story(),4.0)
+		on_happened(open_id,world.pantry.story(),4.0,"food")
 		return
 	var plant = world.cycles.hit(at) if armed=="" else {}
 	if not plant.is_empty():
 		sounds.play("tap")
-		on_happened(open_id,world.cycles.story(plant),6.0)
+		on_happened(open_id,world.cycles.story(plant),6.0,world.resident(plant.by) if world.resident(plant.by) else "leaf")
 		return
 	if armed=="" and world.home_hit(at):
 		world.visit_home()
@@ -839,16 +896,29 @@ func tap(pos: Vector2) -> void:
 
 # ---------------------------------------------------------------- geral
 
-func on_happened(id: String, text: String, keep: float = 0.0) -> void:
+# Guarda no livrinho daquele mundo, e mostra se ele estiver aberto.
+func write(id: String, event: Dictionary) -> void:
+	collection.note(id,event)
+	if diary and id==open_id:
+		diary.news()
+
+# who: de quem é o rosto. Sem dizer, é de quem falou no mundo; também pode ser um desenho
+# (glyph.gd), quando não é de ninguém.
+func on_happened(id: String, text: String, keep: float = 0.0, who: Variant = 0) -> void:
 	if id==open_id and (keep>0.0 or toast_keep<=0.0):
 		toast_keep = keep
-		toast.text = text
+		announce(text,worlds[id].teller if who is int else who)
 		toast_left = maxf(3.4,keep)
-		# Frase longa quebra em duas linhas em vez de sair da tela.
-		var long = text.length()>46
-		toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if long else TextServer.AUTOWRAP_OFF
-		toast.custom_minimum_size.x = 430.0 if long else 0.0
-		toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+# A letra cede para a frase longa; a caixa, nunca.
+func announce(text: String, who: Variant) -> void:
+	toast.text = text
+	toast_face.put(who if who is RefCounted else null,who if who is String else "leaf")
+	var room = Vector2(TOAST.x-28-12-44,TOAST.y-12)
+	var letters = 16
+	while letters>11 and toast.get_theme_default_font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,room.x,letters).y>room.y:
+		letters -= 1
+	toast.add_theme_font_size_override("font_size",letters)
 
 func commit_name() -> void:
 	# Observando, a câmera troca de morador e o campo ainda tem o nome do anterior.
@@ -858,12 +928,15 @@ func commit_name() -> void:
 	name_edit.text = worlds[open_id].state.pet_name
 	persist()
 	refresh()
+	if diary:
+		diary.new_names()
 
 func persist() -> void:
+	unsaved = 0.0
 	if open_id!="":
 		collection.visited[open_id] = Time.get_unix_time_from_system()
 	if not collection.save():
-		toast.text = "Não foi possível salvar."
+		announce("Não foi possível salvar.","close")
 		toast_left = 4.0
 
 func refresh() -> void:
@@ -881,6 +954,7 @@ func refresh() -> void:
 	var data = world.state.snapshot()
 	for key in meters:
 		meters[key].value = data[key]
+		minis[key].value = data[key]
 	bond_label.text = str(data.bond)
 	var asleep = world.mode=="sleep" or world.mode=="bed"
 	tools.sleep.label.text = "Acordar" if asleep else "Dormir"
@@ -907,38 +981,65 @@ func pick(i: int) -> void:
 
 func show_members() -> void:
 	var world = worlds[open_id]
-	var names = world.family().map(func(s): return s.pet_name)
+	var all = world.family()
 	var egg = world.nest!=null and world.nest.waiting()
-	var state = [open_id,names,world.chosen,floori(world.nest.ready_part()*100.0) if egg else -1]
+	var state = [open_id,all.map(func(s): return [s.pet_name,s.life_phase()]),world.chosen,floori(world.nest.ready_part()*100.0) if egg else -1]
 	if state==members_shown:
 		return
 	members_shown = state
 	for old in members.get_children():
 		members.remove_child(old)
 		old.queue_free()
-	if names.size()<2 and not egg:
-		return
-	for i in range(names.size()):
-		add_member(names[i],i==world.chosen,func(): sounds.play("tap"); pick(i))
+	for i in range(all.size()):
+		add_member(all[i],i==world.chosen,func(): sounds.play("tap"); pick(i))
 	if egg:
-		add_member("Ovo %d%%" % state[3],false,func(): world.nest.tend(); refresh())
+		var b = member_button(Color(1,1,1,0),func(): world.nest.tend(); refresh())
+		b.custom_minimum_size.x = 76
+		var row = b.get_child(0)
+		row.add_child(Glyph.new("egg",0.95))
+		var part = label("%d%%" % state[3],16,INK)
+		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(part)
 
-func add_member(text: String, on: bool, does: Callable) -> void:
+func member_button(col: Color, does: Callable) -> Button:
 	var b = Button.new()
-	b.text = text
-	b.clip_text = true
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(110,46)
-	b.add_theme_font_size_override("font_size",16)
-	skin(b,Color("#d9c8f0") if on else Color(1,1,1,0.80),20)
+	b.custom_minimum_size = Vector2(46,44)
+	skin(b,col,22)
 	b.pressed.connect(does)
 	members.add_child(b)
+	var row = HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation",2)
+	b.add_child(full(row))
+	return b
+
+# Os outros são só o rosto; quem está na vez tem também o nome, e abre o jeito de ser.
+func add_member(one: RefCounted, on: bool, does: Callable) -> void:
+	var b = member_button(LILAC if on else Color(1,1,1,0),(func(): show_diary("ways")) if on else does)
+	var row = b.get_child(0)
+	row.add_child(Face.new(portraits,40,one))
+	if not on:
+		return
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	row.add_theme_constant_override("separation",8)
+	row.offset_left = 2
+	row.offset_right = -10
+	var title = label(one.pet_name,17,INK)
+	title.add_theme_font_override("font",strong)
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(title)
 
 func lay_egg(id: String) -> void:
 	if not collection.can_lay(id):
 		return
 	worlds[id].set_egg(collection.lay(id,luck))
-	on_happened(id,"Um ovo apareceu no ninho!",4.0)
+	write(id,Storybook.event("ovo","Um ovo apareceu no ninho","",null))
+	on_happened(id,"Um ovo apareceu no ninho!",4.0,"egg")
 	sounds.play("sparkle")
 	show_hint("Faça carinho no ovo para ele nascer antes")
 	persist()
@@ -948,12 +1049,14 @@ func hatch_egg(id: String) -> void:
 	var baby = collection.hatch(id,luck)
 	var world = worlds[id]
 	var i = world.welcome_baby(baby)
+	write(id,Storybook.event("nasceu","nasceu","",baby))
 	persist()
 	if id==open_id:
 		if world.watching:
 			watch(false)
+		close_diary()
 		pick(i)
-		on_happened(id,"Bem-vindo ao mundo, pequenino!" if baby.sex=="m" else "Bem-vinda ao mundo, pequenina!",5.0)
+		on_happened(id,"Bem-vindo ao mundo, pequenino!" if baby.sex=="m" else "Bem-vinda ao mundo, pequenina!",5.0,baby)
 		show_birth(baby)
 	refresh()
 
@@ -965,14 +1068,26 @@ func close_birth() -> void:
 # "Nasceu um filhotinho!": quem é, e que nome vai ter.
 func show_birth(baby: RefCounted) -> void:
 	close_birth()
+	set_dock(false)
 	birth = full_child(Control.new())
 	birth.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var side = margins(28)
+	side.add_theme_constant_override("margin_bottom",habitat_margin.get_theme_constant("margin_bottom"))
 	birth.add_child(full(side))
+	# O rosto fica metade para fora do cartão.
+	var tower = VBoxContainer.new()
+	tower.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tower.alignment = BoxContainer.ALIGNMENT_END
+	tower.add_theme_constant_override("separation",-66)
+	side.add_child(tower)
+	var face = Face.new(portraits,132,baby)
+	face.z_index = 1
+	tower.add_child(face)
 	var sheet = PanelContainer.new()
-	sheet.size_flags_vertical = Control.SIZE_SHRINK_END
-	sheet.add_theme_stylebox_override("panel",box(CREAM,26,20))
-	side.add_child(sheet)
+	var paper = box(CREAM,26,20)
+	paper.content_margin_top = 74
+	sheet.add_theme_stylebox_override("panel",paper)
+	tower.add_child(sheet)
 	var page = VBoxContainer.new()
 	page.add_theme_constant_override("separation",12)
 	sheet.add_child(page)
@@ -984,6 +1099,7 @@ func show_birth(baby: RefCounted) -> void:
 	var words = ("É fêmea" if baby.sex=="f" else "É macho")+(", "+look if rare>0 else "")+"."
 	if rare>0:
 		words += " Cor "+["","incomum","rara"][rare]+"!"
+	words = "Filhote de "+listed(baby.parents)+", geração %d.\n" % collection.generation(baby.species,baby)+words
 	var line = label(words,17,MUTED)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1010,7 +1126,7 @@ func show_birth(baby: RefCounted) -> void:
 	var ok = Button.new()
 	ok.text = "Dar as boas-vindas"
 	ok.custom_minimum_size.y = 56
-	skin(ok,Color("#d9c8f0"),22)
+	skin(ok,LILAC,22)
 	ok.pressed.connect(func():
 		baby.rename(edit.text)
 		if open_id!="" and worlds[open_id].state==baby:
@@ -1020,6 +1136,14 @@ func show_birth(baby: RefCounted) -> void:
 		persist()
 		refresh())
 	page.add_child(ok)
+	var more = Button.new()
+	more.text = "Ver a ficha no livrinho"
+	more.flat = true
+	more.focus_mode = Control.FOCUS_NONE
+	more.custom_minimum_size.y = 48
+	more.pressed.connect(func(): ok.pressed.emit(); show_diary("family"))
+	page.add_child(more)
+	birth.set_meta("sheet",more)
 	birth.set_meta("edit",edit)
 	birth.set_meta("ok",ok)
 
@@ -1047,6 +1171,10 @@ func show_hint(text: String) -> void:
 
 func _process(delta: float) -> void:
 	watch_speed(delta)
+	if unsaved>0.0:
+		unsaved += delta
+		if unsaved>2.0:
+			persist()
 	if tap_left>0.0:
 		tap_left -= delta
 		if tap_left<=0.0 and open_id!="":
@@ -1054,6 +1182,9 @@ func _process(delta: float) -> void:
 				whisper("Dois toques para voltar.")
 			else:
 				tap(tap_at)
+	if birth and DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		# O cartão sobe com o teclado, para não esconder o nome que você escreve.
+		birth.position.y = -DisplayServer.virtual_keyboard_get_height()*get_viewport_rect().size.y/maxf(1.0,DisplayServer.window_get_size().y)
 	quiet_left = maxf(0.0,quiet_left-delta)
 	quiet.modulate.a = clampf(quiet_left,0.0,1.0)
 	shutter.visible = open_id!="" and worlds[open_id].watching and quiet_left>0.0
@@ -1101,6 +1232,8 @@ func _notification(what: int) -> void:
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
 		if birth:
 			birth.get_meta("ok").pressed.emit()
+		elif diary:
+			close_diary()
 		elif open_id != "" and worlds[open_id].watching:
 			watch(false)
 		elif open_id != "":

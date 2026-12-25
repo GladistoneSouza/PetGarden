@@ -66,8 +66,14 @@ func closer(i: int, j: int, amount: float, why: String = "") -> void:
 	if level(tie(a,b))>level(before):
 		world.on_behalf(i,func(): world.feel("heart",2.6))
 		world.on_behalf(j,func(): world.feel("heart",2.6))
-		world.milestone.emit(a.pet_name+" e "+b.pet_name+" agora são "+title(a,b)+"!")
+		milestone("laço",a,b,"agora são "+title(a,b)+"!")
 		world.tell_changed()
+
+# Um marco dos dois: fica mais tempo na tela, e para sempre no livrinho.
+func milestone(kind: String, a: RefCounted, b: RefCounted, what: String) -> void:
+	world.teller = a
+	world.milestone.emit(a.pet_name+" e "+b.pet_name+" "+what)
+	world.note(kind,"e {com} "+what,"",b,a)
 
 # De quem ele se lembra ao achar uma coisa bonita: quanto mais amigos, mais provável.
 func someone_to_please() -> int:
@@ -322,7 +328,8 @@ func end_tag(fun: bool) -> void:
 				world.feel("star" if k==0 else "heart"))
 	if fun:
 		closer(two[0],two[1],0.016,"brincou de pega-pega")
-		world.say(name_of(two[0])+" e "+name_of(two[1])+" se divertiram no pega-pega!")
+		world.say(name_of(two[0])+" e "+name_of(two[1])+" se divertiram no pega-pega!",state_of(two[0]))
+		world.note("junto","brincou de pega-pega com {com}","pega-pega",state_of(two[1]),state_of(two[0]))
 		world.tell_changed()
 
 # ---------------------------------------------------------------- em dupla
@@ -345,7 +352,7 @@ func start_duet(j: int, game: Dictionary) -> void:
 		world.go(spot+from*(room_for(me)+0.45))
 		world.inventing = {"game":his,"step":0,"spot":world.target,"since":world.clock,"fresh":false,"duet":me}
 		world.feel("star"))
-	world.say(name_of(j)+" viu "+world.state.pet_name+" imitando e foi brincar junto!")
+	world.say(name_of(j)+" viu "+world.state.pet_name+" imitando e foi brincar junto!",state_of(j))
 
 # Espera o outro chegar e parar; então os dois começam no mesmo instante.
 func in_step() -> bool:
@@ -379,6 +386,7 @@ func duet_done(j: int) -> void:
 		state_of(i).impress("game",0.6)
 	closer(me,j,0.020,"brincou em dupla")
 	world.say(world.state.pet_name+" e "+name_of(j)+" brincaram juntos do que inventaram!")
+	world.note("junto","e {com} brincaram juntos do que inventaram","duo",state_of(j))
 
 # ---------------------------------------------------------------- bola
 
@@ -520,7 +528,7 @@ func nap_together() -> bool:
 	go_nap(me)
 	world.on_behalf(mate,func(): go_nap(mate))
 	if fresh:
-		world.milestone.emit(world.state.pet_name+" e "+name_of(mate)+" descobriram um cantinho para dormir, "+nook_name()+".")
+		milestone("marco",world.state,state_of(mate),"descobriram um cantinho para dormir, "+nook_name()+".")
 		world.tell_changed()
 	else:
 		world.say(world.state.pet_name+" chamou "+name_of(mate)+" para dormir no cantinho deles.")
@@ -543,7 +551,8 @@ func lie_down(i: int) -> void:
 	for j in range(world.bodies.size()):
 		if j!=i and world.of(j,&"outdoors") and world.of(j,&"mode")=="sleep":
 			closer(i,j,0.020,"dormiu juntinho")
-			world.say(name_of(j)+" e "+name_of(i)+" dormiram juntinhos.")
+			world.say(name_of(j)+" e "+name_of(i)+" dormiram juntinhos.",state_of(j))
+			world.note("junto","e {com} dormiram juntinhos","soneca",state_of(i),state_of(j))
 			break
 	world.tell_changed()
 
@@ -595,6 +604,8 @@ func while_away(hours: float) -> String:
 		gather(o)
 		frame(world.place-o.p)
 		closer(0,1,0.01,"cuidou do jardim em dupla")
+		world.teller = state_of(0)
+		world.note("junto","e {com} "+DEEDS[o.kind],o.kind,state_of(1),state_of(0))
 		return start_of+DEEDS[o.kind]+"."
 	if not known and not find_nook():
 		return ""
@@ -606,6 +617,8 @@ func while_away(hours: float) -> String:
 			world.model.sleeping = true
 			world.model.tuck = 1.0)
 	frame(nook()[2]-(nook()[0]+nook()[1])*0.5)
+	world.teller = state_of(0)
+	world.note("junto" if known else "marco","e {com} "+("voltaram para o cantinho deles, " if known else "descobriram um cantinho para dormir, ")+nook_name(),"soneca",state_of(1),state_of(0))
 	return start_of+("voltaram para o cantinho deles, " if known else "descobriram um cantinho para dormir, ")+nook_name()+"."
 
 # Alguém achou uma lembrança enquanto você estava fora: está em casa, ao lado dela.
@@ -625,6 +638,8 @@ func brought_home() -> String:
 		world.feel("star",3.0)
 		if friend>=0:
 			gave(one.to)
+		world.teller = world.state
+		world.note("casa","achou "+world.Keepsakes.title(world.id,one.kind)+(" para {com}" if friend>=0 else "")+" e guardou em casa",one.kind,state_of(friend) if friend>=0 else null)
 		text[0] = "Enquanto você estava fora, "+world.state.pet_name+" achou "+world.Keepsakes.title(world.id,one.kind)+(" para "+one.to_name if friend>=0 else "")+" e guardou em casa.")
 	# Se você cuida de outro, ele está na porta, olhando para dentro.
 	if i!=world.chosen:

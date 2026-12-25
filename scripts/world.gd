@@ -13,6 +13,8 @@ signal egg_due
 signal milestone(text: String)
 # O ovo abriu.
 signal hatched
+# Um fato para o livrinho (storybook.gd): quem fez, o quê, com o quê e com quem.
+signal noted(event: Dictionary)
 
 const Invention = preload("res://scripts/invention.gd")
 const Climate = preload("res://scripts/climate.gd")
@@ -33,6 +35,7 @@ const Senses = preload("res://scripts/senses.gd")
 const Nest = preload("res://scripts/nest.gd")
 const Company = preload("res://scripts/company.gd")
 const Looks = preload("res://scripts/looks.gd")
+const Storybook = preload("res://scripts/storybook.gd")
 const RADIUS = 12.0
 const RINGS = 92
 const SECTORS = 208
@@ -448,6 +451,7 @@ func check_growth() -> void:
 		model.flare = 1.5
 		state.live_through("virou adolescente","brave",0.01)
 		say(state.pet_name+" cresceu! As runas começaram a aparecer.")
+		note("cresceu","virou adolescente")
 
 func prepare(species: String, pet_state: RefCounted) -> Array:
 	id = species
@@ -2197,8 +2201,27 @@ func update_sky(delta: float) -> void:
 
 # ---------------------------------------------------------------- comportamento
 
-func say(text: String) -> void:
+# De quem é a última fala, para a tela mostrar o rosto certo. null: de ninguém (ovo, estátua).
+var teller: RefCounted
+
+# Sem dizer quem, é de quem está na vez. Fala de outro assunto passa quem é, ou null.
+func say(text: String, who: Variant = 0) -> void:
+	teller = state if who is int else who
 	happened.emit(text)
+
+func note(kind: String, words: String, thing: String = "", with: RefCounted = null, who: Variant = 0, more: String = "") -> void:
+	noted.emit(Storybook.event(kind,words,thing,state if who is int else who,with,-1,more))
+
+# Fala na tela e guarda no livrinho. "{com}" é o nome de quem estava junto.
+func tell(kind: String, words: String, thing: String = "", with: RefCounted = null) -> void:
+	say(state.pet_name+" "+(words.replace("{com}",with.pet_name) if with else words))
+	note(kind,words,thing,with)
+
+func resident(soul: String) -> RefCounted:
+	for s in family():
+		if s.soul==soul:
+			return s
+	return null
 
 func refresh() -> void:
 	check_growth()
@@ -2288,12 +2311,12 @@ func stash_keepsake() -> void:
 	if out.has("kept"):
 		say(state.pet_name+" olhou bem para "+what+" e deixou para outro dia: a casa está cheia de presentes.")
 	elif one.to!="":
-		say(state.pet_name+" guardou "+what+" em casa para "+one.to_name+"!")
+		tell("casa","guardou "+what+" em casa para "+("{com}" if resident(one.to) else one.to_name)+"!",one.kind,resident(one.to))
 		company.gave(one.to)
 	elif not out.is_empty():
-		say(state.pet_name+" pôs "+what+" no lugar de "+Keepsakes.title(id,out.kind)+".")
+		tell("casa","pôs "+what+" no lugar de "+Keepsakes.title(id,out.kind)+".",one.kind)
 	else:
-		say(state.pet_name+" guardou "+what+" em casa.")
+		tell("casa","guardou "+what+" em casa.",one.kind)
 	tell_changed()
 
 func visit_home() -> bool:
@@ -2316,7 +2339,7 @@ func weave() -> void:
 		sound.emit("party",1.0)
 		voice.emit("excited")
 		state.live_through("terminou a própria casa","playful",0.02)
-		say(state.pet_name+" terminou a casinha dele!")
+		tell("marco","terminou a casinha dele!","casa")
 	tell_changed()
 
 func hunt(f: Dictionary) -> bool:
@@ -2480,6 +2503,8 @@ func perform(delta: float) -> void:
 		pantry.harvest(subject)
 	else:
 		say(state.pet_name+" "+text)
+		if not text.begins_with("foi visitar"):
+			note("brincar",text,subject.kind)
 	foraging = false
 	if subject.kind=="statue":
 		wildlife.kindled(subject)
@@ -2748,7 +2773,7 @@ func feel_heat(delta: float) -> void:
 			if clear and Discovery.learn(state,noticing.kind,change) and Discovery.THINGS.has(noticing.kind):
 				state.live_through("fez uma descoberta","curious",0.02)
 				feel("star",2.4)
-				say(state.pet_name+" descobriu que "+Discovery.THINGS[noticing.kind]+(" esquenta!" if change>0.0 else " esfria!"))
+				tell("descoberta","descobriu que "+Discovery.THINGS[noticing.kind]+(" esquenta!" if change>0.0 else " esfria!"),noticing.kind)
 			noticing = {}
 	if not watched.is_empty():
 		watched.left -= delta
@@ -2756,7 +2781,7 @@ func feel_heat(delta: float) -> void:
 			if place.distance_to(watched.p)<6.0 and Discovery.watch_floor(state,watched.kind,watched.floor,floor_at(watched.p)):
 				state.live_through("fez uma descoberta","curious",0.02)
 				feel("star",2.4)
-				say(state.pet_name+" descobriu que "+Discovery.THINGS.get(watched.kind,"isso")+" muda o chão!")
+				tell("descoberta","descobriu que "+Discovery.THINGS.get(watched.kind,"isso")+" muda o chão!",watched.kind)
 			watched = {}
 	place_left -= delta
 	if place_left<=0.0 and not swimming and flying<0.2:
@@ -2846,12 +2871,14 @@ func next_move() -> void:
 			feel("star",2.4)
 			state.live_through("inventou uma brincadeira","curious",0.01)
 			say(state.pet_name+" inventou: "+Invention.title(game)+"!")
+			note("inventou","inventou uma brincadeira",game.at,null,0,Invention.title(game))
 		"esquecida":
 			say(state.pet_name+" tentou uma coisa nova e não achou graça.")
 		"dominou":
 			feel("star",2.4)
 			state.live_through("dominou uma invenção","playful",0.01)
 			say(state.pet_name+" já faz de olhos fechados: "+Invention.title(game)+"!")
+			note("dominou","já faz de olhos fechados",game.at,null,0,Invention.title(game))
 		_:
 			feel("note")
 	if with>=0:
@@ -3166,7 +3193,7 @@ func judge_game() -> void:
 	if best!="" and best!=before:
 		state.live_through("fez uma descoberta","curious",0.02)
 		feel("star",2.4)
-		say(state.pet_name+" descobriu que "+Discovery.WAYS[best]+" rende mais!")
+		tell("descoberta","descobriu que "+Discovery.WAYS[best]+" rende mais!",best)
 
 # Alcançou a bola: até onde ela foi desde o último chute?
 func note_roll() -> void:
@@ -3183,7 +3210,7 @@ func note_roll() -> void:
 	if best!="":
 		state.live_through("fez uma descoberta","curious",0.02)
 		feel("star",2.4)
-		say(state.pet_name+" descobriu que a bola vai longe "+Discovery.FLOORS[best]+"!")
+		tell("descoberta","descobriu que a bola vai longe "+Discovery.FLOORS[best]+"!",best)
 
 func update_item(delta: float) -> void:
 	if item.is_empty():
@@ -3257,6 +3284,7 @@ func catch_it() -> void:
 		sound.emit("munch",1.0)
 		voice.emit("happy")
 		say("Nhac! "+state.pet_name+" pegou um peixinho!")
+		note("comida","pegou um peixinho","peixe")
 	else:
 		feel("heart")
 		say(state.pet_name+" brincou de pega-pega e soltou o peixinho.")

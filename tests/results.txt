@@ -57,6 +57,34 @@ PASS: the collection survives saving
 PASS: broken keepsakes are repaired
 INFO: how different two homes are, by taste 0.43, by chance 0.27; 4.8 kinds in each
 PASS: homes that start the same end up with a face of their own (0.43, by chance 0.27)
+PASS: repeating the same thing makes one record
+PASS: somebody else in between does not split the record, and each one has its own
+PASS: hours later it is another record
+PASS: yesterday stays in yesterday
+PASS: the book always uses the name of today
+PASS: who is gone keeps the name it had
+PASS: births and discoveries are never erased; small things have a limit
+PASS: the book survives saving
+PASS: broken pages are left out
+PASS: the book keeps only the fact
+PASS: days are told the way people do
+PASS: arrived from outside, and born here
+PASS: renaming a parent does not break the tree
+PASS: the tree survives saving
+PASS: a missing parent is not replaced
+PASS: in doubt, the origin is unknown
+PASS: a broken origin does not invent parents
+PASS: 0.27.0 casal opens
+PASS: 0.27.0 casal keeps everything it had []
+PASS: 0.27.0 casal gets no invented past
+PASS: 0.27.0 ovo opens
+PASS: 0.27.0 ovo keeps everything it had []
+PASS: 0.27.0 ovo gets no invented past
+PASS: the egg is still halfway
+PASS: 0.27.0 filhote opens
+PASS: 0.27.0 filhote keeps everything it had []
+PASS: 0.27.0 filhote gets no invented past
+PASS: the cub finds its parents, even renamed
 INFO: ember horns, cub 0.519, new teenager 0.520
 PASS: ember horns do not shrink when the cub becomes a teenager
 INFO: moss horns, cub 0.454, new teenager 0.483
@@ -119,14 +147,14 @@ PASS: her opinions and the good spot survive saving
 PASS: broken or missing opinions are ignored
 PASS: broken discoveries are ignored
 PASS: if the world changes, the lesson is unlearned
-CHECKS: 115; FAILURES: 0
+CHECKS: 143; FAILURES: 0
 == company
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 PASS: alone, it may bring something home while you are away: Enquanto você estava fora, Foxy achou uma pinha e guardou em casa.
 PASS: newcomers start as strangers
 PASS: your affection and their friendship are separate
-PASS: friendship grows in steps, each told once ["Foxy e Opala agora são amigos!", "Foxy e Opala agora são grandes amigos!"]
+PASS: friendship grows in steps, each told once ["Foxy e Floco agora são amigos!", "Foxy e Floco agora são grandes amigos!"]
 PASS: both run after the ball
 PASS: they play ball together to the end (7 kicks)
 PASS: one calls the other to play tag
@@ -143,8 +171,8 @@ PASS: they sleep side by side, away from the house
 PASS: snow does not wake Foxy
 PASS: they wake up on their own
 PASS: a short break has no story
-PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Opala voltaram para o cantinho deles, perto dos cristais que cantam.
-PASS: together they also change the garden: Enquanto você estava fora, Foxy e Opala esculpiram mais um pedaço do gelo.
+PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Floco voltaram para o cantinho deles, perto dos cristais que cantam.
+PASS: together they also change the garden: Enquanto você estava fora, Foxy e Floco esculpiram mais um pedaço do gelo.
 PASS: finds something and thinks of the other
 PASS: called on the way, it does not lose what it carries
 PASS: and leaves it at home
@@ -168,7 +196,7 @@ CHECKS: 41; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 3524 ms
+INFO: spore world built in 2995 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -258,7 +286,7 @@ CHECKS: 80; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 4114 ms
+INFO: ember world built in 2987 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -355,7 +383,7 @@ CHECKS: 87; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 3487 ms
+INFO: moss world built in 2652 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -450,7 +478,7 @@ CHECKS: 85; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 2163 ms
+INFO: frost world built in 2183 ms
 PASS: frost walks where it is called
 PASS: frost fetches and eats food
 PASS: frost chases the ball
@@ -559,6 +587,15 @@ PASS: mute silences everything
 PASS: sound comes back
 PASS: opens on the gallery
 PASS: card opens its world
+PASS: actions start folded
+PASS: one tap opens the actions
+PASS: using an action keeps them open
+PASS: the first day of a new world is written down
+PASS: the message box was measured as on a phone ((452.0, 68.0))
+PASS: every message has the same size and place, with the actions open or not [[P: (14.0, 76.0), S: (452.0, 68.0)]]
+PASS: the longest message fits in the box (140 letters) []
+PASS: actions fold again every time a world opens
+PASS: nobody arrives twice
 PASS: rename reaches the gallery
 PASS: other pets keep their names
 PASS: closed worlds are still
@@ -582,6 +619,10 @@ PASS: previewing a phase does not change the age
 PASS: dice draws another name
 PASS: diary opens
 PASS: diary closes
+PASS: the old diary is a page of the book, whole []
+PASS: name, dice and bond live in that page
+PASS: a name typed in the book is kept when the page turns
+PASS: back closes the book before leaving the world
 PASS: double tap hides the interface
 PASS: a single tap while watching only whispers the way back
 PASS: double tap brings the interface back
@@ -589,25 +630,41 @@ PASS: watching offers a camera
 ERROR: Parameter "t" is null.
    at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
    GDScript backtrace (most recent call first):
-       [0] photo (res://scripts/main.gd:777)
-       [1] test_app (res://tests/test_pet.gd:972)
+       [0] photo (res://scripts/main.gd:834)
+       [1] test_app (res://tests/test_pet.gd:989)
 PASS: a photo that cannot be saved says so
 PASS: the camera leaves with the watching mode
 PASS: weather button cycles
 PASS: tapping the pet caresses it
+PASS: a change waits a moment before it is saved
+PASS: and then it is saved
 PASS: tap finds the ground under the finger
 PASS: the partner arrives and shows up on the screen
+PASS: the arrival goes to the book, with the face of who arrived
 PASS: changing who you care for keeps both names
 PASS: the dice renames only the chosen one
 PASS: tapping someone chooses them
 PASS: the egg shows up on the screen
+PASS: an egg has no author
+PASS: the tree shows the couple and the egg
 PASS: a birth is celebrated
 PASS: the cub gets the name you choose
+PASS: the birth is written, with both parents
+PASS: what the partner does is written in its name and shown with its face
+PASS: tapping who you care for opens its page
+PASS: the history reads as sentences
+PASS: the filter shows only what is about one of them
+PASS: a long history opens on what is new
+PASS: older pages come when asked
+PASS: renaming a parent does not break the tree
+PASS: who nobody knows about has no invented family
 PASS: the gallery lists the family
-CHECKS: 45; FAILURES: 0
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+PASS: a family from 0.27.0 shows up whole, without invented dates
+PASS: the past of an old save is not made up
+CHECKS: 74; FAILURES: 0
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
 == family_spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
@@ -689,4 +746,4 @@ PASS: frost family: news always arrive with the chosen one in place
 PASS: frost cub lives its own story
 PASS: frost family sleeps side by side (1.02)
 CHECKS: 15; FAILURES: 0
-TOTAL: 607; tudo passou
+TOTAL: 664; tudo passou

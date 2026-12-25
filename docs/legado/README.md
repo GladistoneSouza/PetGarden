@@ -1,6 +1,6 @@
 # Legado do Pet Garden
 
-Para quem chega sem ter lido conversa nenhuma. Escrito em 2026-12-25 sobre a versão 0.27.0 (`632b5fd`), por quem cuidou da `main` da 0.10.2 até aqui.
+Para quem chega sem ter lido conversa nenhuma. Escrito em 2026-12-25 sobre a versão 0.27.0 (`632b5fd`), por quem cuidou da `main` da 0.10.2 até ali. Quem assumiu mantém em dia.
 
 **Vai continuar o jogo?** Comece por [sucessao.md](sucessao.md): estado exato, primeiro trabalho e a prova de que você entendeu.
 

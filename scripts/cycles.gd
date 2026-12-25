@@ -297,7 +297,7 @@ func arrived() -> void:
 			world.model.do_trick("sniff",1.4)
 			world.sound.emit("dig",1.2)
 			world.feel("heart")
-			world.say(me.pet_name+" "+text().plant)
+			world.tell("plantar",text().plant,named(e))
 			me.live_through("plantou alguma coisa","curious",0.004)
 			world.tell_changed()
 		"take":
@@ -325,7 +325,7 @@ func tend(e: Dictionary) -> void:
 	else:
 		world.model.do_trick("sniff",1.4)
 	world.feel("heart")
-	world.say(me.pet_name+" "+join(text().give+" "+the(e))+".")
+	world.tell("plantar",join(text().give+" "+the(e))+".",named(e))
 	me.live_through("cuidou do que cresce","social",0.003)
 	for i in range(world.bodies.size()):
 		if i!=world.now and world.company.state_of(i).soul==e.by:
@@ -356,7 +356,7 @@ func step(delta: float) -> void:
 				if last:
 					add(entry(at(e),-1,draw_form(e.form),e.gen+1))
 				world.elder.grown["jardim"] = mini(10,int(world.elder.grown.get("jardim",0))+1)
-				world.say(upper(the(e))+" "+text().end+".")
+				world.say(upper(the(e))+" "+text().end+".",null)
 				world.tell_changed()
 		if plot.stage!=e.stage:
 			dress(plot)
@@ -383,7 +383,7 @@ func grow(e: Dictionary) -> void:
 	e.cared = false
 	if e.stage==READY:
 		world.sound.emit("grow",1.0)
-		world.say(upper(text().ready)+" "+named(e)+"!")
+		world.say(upper(text().ready)+" "+named(e)+"!",null)
 	world.tell_changed()
 
 func scatter(e: Dictionary) -> void:

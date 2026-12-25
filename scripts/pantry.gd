@@ -116,7 +116,6 @@ func share(j: int) -> void:
 	if not world.meal:
 		return
 	clear()
-	var who: String = world.company.name_of(j)
 	var cub: bool = world.of(j,&"state").life_phase()==0
 	# Quem trouxe já está satisfeito? Fica tudo para o outro.
 	var full: bool = world.state.fullness>=85
@@ -127,7 +126,7 @@ func share(j: int) -> void:
 		world.company.look_at_pal(me,4.0)
 		world.feel("heart",2.4))
 	world.feel("heart",2.4)
-	world.say(world.state.pet_name+(" deu " if full else " dividiu ")+food().one+(" para " if full else " com ")+who+".")
+	world.tell("comida",("deu " if full else "dividiu ")+food().one+(" para " if full else " com ")+"{com}.","comida",world.of(j,&"state"))
 	world.company.closer(me,j,0.020,"dividiu a comida")
 
 func put_away() -> void:
