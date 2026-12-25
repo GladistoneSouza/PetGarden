@@ -140,10 +140,12 @@ func tick() -> void:
 func snapshot() -> Dictionary:
 	var data = {}
 	var more = {}
+	var pages = {}
 	for id in pets:
+		pages[id] = Storybook.lean(books[id])
 		data[id] = pets[id].snapshot()
 		more[id] = kin[id].map(func(s): return s.snapshot())
-	return {"version": 2, "pets": data, "kin": more, "eggs": eggs.duplicate(true), "visited": visited.duplicate(), "books": books.duplicate(true)}
+	return {"version": 2, "pets": data, "kin": more, "eggs": eggs.duplicate(true), "visited": visited.duplicate(), "books": pages}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary:

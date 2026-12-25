@@ -2878,7 +2878,7 @@ func next_move() -> void:
 			feel("star",2.4)
 			state.live_through("dominou uma invenção","playful",0.01)
 			say(state.pet_name+" já faz de olhos fechados: "+Invention.title(game)+"!")
-			note("inventou","já faz de olhos fechados",game.at,null,0,Invention.title(game))
+			note("dominou","já faz de olhos fechados",game.at,null,0,Invention.title(game))
 		_:
 			feel("note")
 	if with>=0:

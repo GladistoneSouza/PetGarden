@@ -31,6 +31,9 @@ var tags: Dictionary = {}
 # De quem é o histórico ("" é de todos) e de quem é a ficha aberta, pelo identificador.
 var filter: String = ""
 var shown: String = ""
+# Quantas linhas do histórico estão na página: o resto entra quando pedirem.
+const LINES = 50
+var upto: int = LINES
 
 func _init(screen: Control, first: String) -> void:
 	app = screen
@@ -106,6 +109,8 @@ func turn(to: String) -> void:
 	# O campo do nome é um só e mora na tela: volta para lá antes de a página sumir.
 	app.stow_name()
 	var stay = scroll.scroll_vertical if to==tab else 0
+	if to!=tab:
+		upto = LINES
 	tab = to
 	for key in heads:
 		var on = key==tab
@@ -172,6 +177,18 @@ func card(parent: Control, pad: int = 14) -> VBoxContainer:
 	p.add_child(inside)
 	return inside
 
+func wide_button(text: String, does: Callable) -> Button:
+	var b = Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = 48
+	b.add_theme_font_size_override("font_size",15)
+	app.skin(b,PALE,16)
+	b.pressed.connect(func(): app.sounds.play("tap"); does.call())
+	return b
+
 func chip(text: String, key: String, on: bool, does: Callable) -> void:
 	var b = Button.new()
 	b.text = text
@@ -196,9 +213,9 @@ func fill_chips() -> void:
 	var world = app.worlds[id]
 	chips.get_parent().visible = tab=="history" or (tab=="ways" and all.size()>1)
 	if tab=="history":
-		chip("Todos","",filter=="",func(): filter = ""; turn(tab))
+		chip("Todos","",filter=="",func(): filter = ""; upto = LINES; turn(tab))
 		for s in all:
-			chip(s.pet_name,s.soul,filter==s.soul,func(): filter = s.soul; turn(tab))
+			chip(s.pet_name,s.soul,filter==s.soul,func(): filter = s.soul; upto = LINES; turn(tab))
 	elif tab=="ways":
 		for i in range(all.size()):
 			chip(all[i].pet_name,all[i].soul,i==world.chosen,func(): app.pick(i); turn(tab))
@@ -212,13 +229,17 @@ func write_history() -> void:
 		page.add_child(words("Ainda não há nada escrito aqui. O livrinho guarda o que acontecer daqui para a frente; o que veio antes dele não ficou registrado.",16,MUTED))
 		return
 	var day = ""
-	for i in range(list.size()-1,-1,-1):
+	for i in range(list.size()-1,maxi(-1,list.size()-1-upto),-1):
 		var e: Dictionary = list[i]
 		var today = Storybook.day(e.when,now)
 		if today!=day:
 			day = today
 			page.add_child(words(day,16,MUTED,true))
 		write_event(e,now)
+	if list.size()>upto:
+		var more = wide_button("Mostrar mais antigos",func(): upto += LINES; turn(tab))
+		more.set_meta("more",true)
+		page.add_child(more)
 
 func write_event(e: Dictionary, now: float) -> void:
 	var proud = e.kind in Storybook.PROUD
@@ -437,16 +458,7 @@ func write_ways() -> void:
 	phases.add_theme_constant_override("separation",8)
 	inside.add_child(phases)
 	for i in range(pet.PHASES.size()):
-		var b = Button.new()
-		b.text = "Ver "+pet.PHASES[i].to_lower()
-		b.focus_mode = Control.FOCUS_NONE
-		b.mouse_filter = Control.MOUSE_FILTER_PASS
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 48
-		b.add_theme_font_size_override("font_size",15)
-		app.skin(b,PALE,16)
-		b.pressed.connect(func(): world.preview(i); pressed.emit())
-		phases.add_child(b)
+		phases.add_child(wide_button("Ver "+pet.PHASES[i].to_lower(),func(): world.preview(i); pressed.emit()))
 	var others = world.family().filter(func(s): return s!=pet)
 	if not others.is_empty():
 		inside.add_child(words("Com a família: "+"; ".join(others.map(func(s): return s.pet_name+", "+World.Company.title(pet,s)))+".",15))

@@ -20,6 +20,7 @@ Um resultado por linha, com o que ele **não** mostra. O texto completo, com int
 | E14 | O ciclo do jardim se sustenta sozinho? | por uma hora, sim: 8 a 10 plantios, 23 a 29 cuidados e 5 ciclos completos por mundo; na maior parte do tempo com o jardim no teto de cinco pés | 4 casais | aberto além de uma hora | `ciclo.gd` |
 | E15 | Cinco minutos só olhando são bons? | há algo interessante em 35 a 43% do tempo; a maior espera caiu de cerca de 390 s para 155 a 186 s | 4 casais | falta a opinião do dono | `observa.gd` |
 | E16 | O casal passa fome sem o jogador? | não: saciedade média de 65 a 87; a mais baixa foi 34, na floresta | 8 casais | no jogo | `fome.gd` |
+| E17 | Quanto o livrinho escreve por hora, e juntar repetições resolve? | juntar só com a linha vizinha, não: de 197 a 288 linhas por hora, porque três moradores se intercalam; juntando por quem fez, de 74 a 92 | 4 famílias de três | no jogo | `livrinho.gd` |
 
 ### Versão e sementes
 
@@ -43,6 +44,7 @@ O jogo mudou desde quase todos eles. Número diferente na versão de hoje não �
 | E14 | 0.27.0 | 2 |
 | E15 | 0.26.0 | 7 |
 | E16 | 0.25.0 | 7 e 8 |
+| E17 | 0.28.0 | 11 |
 
 E06: 30 vidas em cada uma de quatro condições, 120 no total. E16 foi repetido por `cda89ebe` na 0.27.0, com as mesmas sementes: a conclusão se manteve, com saciedade média de 62 a 86, mínima de 46 e 13 pedidos em vez de 8.
 

@@ -2,8 +2,9 @@
 
 Chegando agora? Comece por [docs/legado/sucessao.md](docs/legado/sucessao.md): estado exato, primeiro trabalho e a prova de que os documentos bastam.
 
-Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e planos),
-`docs/ideias.md` (toda ideia recebida, com estado), `docs/arte.md` (direção visual), `docs/patrimonio.md` (o que não pode se perder), `docs/criatividade.md`, `docs/descoberta.md` e `docs/rastros.md` (estudos e experimentos, com o que falhou).
+Leia nesta ordem: `docs/legado/sucessao.md`, `README.md` (como tudo funciona), `docs/legado/arquitetura.md` (onde mexer) e `docs/legado/decisoes.md` (por que é assim).
+
+O resto, quando o assunto pedir: `docs/ideias.md` (toda ideia recebida, com estado), `docs/patrimonio.md` (o que não pode se perder), `docs/vida.md` (biologia e planos), `docs/arte.md` (direção visual), `docs/criatividade.md`, `docs/descoberta.md` e `docs/rastros.md` (estudos, com o que falhou).
 
 ## Combinados com o dono
 
@@ -17,13 +18,13 @@ Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e p
 - Em 2026-12-24 o dono liberou iniciativa e criatividade neste projeto, com escrita direta na `main`. Continuam valendo os testes antes de publicar e o `validado` só dele.
 - Evolução sem regressão (dono, 2026-12-25): mexer no visual não tira, troca nem simplifica nada do que as criaturas já fazem. Veja `docs/patrimonio.md`.
 - As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
-- Próximos passos: observar a Foxy e o Vale Congelado, desempenho com a família no celular, a convivência, os hábitos e a coleção da casa e a comida própria, o chamado pelo som e o modo de observar com foto e os ciclos do mundo com visitas de bichinhos (0.22.0 a 0.27.0) vistos por ele; nada de quinta espécie agora, PetWorld.
+- Próximos passos: ele ver no celular a 0.28.0 (livrinho, ações fechadas, avisos) e o que veio da 0.22.0 à 0.27.0, com o desempenho de três moradores; depois a floresta (0.29.0) e os outros mundos, na ordem de `docs/legado/sucessao.md`. Nada de quinta espécie agora; PetWorld só mais tarde.
 
 ## Antes de publicar
 
 1. Testes: `tests/rodar.sh` (tudo, em paralelo) ou só uma parte, como mostra o cabeçalho de `run` em `tests/test_pet.gd`.
-   Todos precisam passar. Copie a saída para `tests/results.txt`.
-2. Mudou algo visível: gere imagens com `ferramentas/ver.sh` e olhe.
+   Todos precisam passar. Na versão, rode `tests/rodar.sh > tests/results.txt`: o script não grava sozinho.
+2. Mudou algo visível: gere imagens com `ferramentas/ver.sh` e olhe. As telas: `ferramentas/ver.sh telas.gd 540 1200`.
 3. Mudou um corpo: `ferramentas/esculpir.sh`, depois `godot --headless --path . --import`
    e refaça as fotos da galeria com `sculpt/cards.gd` (o cabeçalho dele diz como).
 4. Versão nova em `README.md`, `project.godot` e nos dois presets de `export_presets.cfg`.
@@ -40,5 +41,7 @@ Um agente por vez na `main`: faça `git pull` antes de começar.
 - `assinatura/teste.keystore` é pública e serve só para teste. A chave da loja nunca entra aqui.
 - O corpo troca por fase; o indivíduo é o `pet_state.gd`. Não crie outro estado ao crescer.
 - Variável nova de criatura em `world.gd` entra em `OWN`; senão os três moradores dividem a mesma.
-- Saves precisam continuar abrindo: todo campo novo tem valor padrão em `restore`.
+- Saves precisam continuar abrindo: todo campo novo tem valor padrão em `restore`, e os três de `tests/saves/` abrem intactos.
+- Aconteceu algo que vale história? `tell()` ou `note()`, em `world.gd`, com quem fez. `say()` sozinho não vai para o livrinho.
+- Medida de tela em teste sem janela sai larga demais; ponha `root.size` na proporção do celular antes.
 - `GODOT` no GitHub é a versão ("4.8"), não o programa. Os scripts usam `GODOT_BIN` para o caminho.

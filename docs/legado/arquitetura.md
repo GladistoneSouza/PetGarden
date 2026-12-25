@@ -32,15 +32,15 @@ Em `decide()`, cada vontade começa com o peso da espécie (`TEMPER`) e é multi
 - hábito: `fondness()`, de um terço a três vezes;
 - memória curta: o que está entre as quatro últimas coisas vale 0,35.
 
-Depois há um sorteio. `mind.chances` guarda as chances da última escolha sorteada, e o diário mostra a dela. Isso diz **quanto era provável**, não os motivos: para saber por quê, é preciso refazer a conta acima. Soneca, cuidado, chuva, frio e colheita não passam pelo sorteio, e nelas o diário continua mostrando a escolha anterior.
+Depois há um sorteio. `mind.chances` guarda as chances da última escolha sorteada, e a página "Jeito de ser" mostra a dela. Isso diz **quanto era provável**, não os motivos: para saber por quê, é preciso refazer a conta acima. Soneca, cuidado, chuva, frio e colheita não passam pelo sorteio, e nelas a página continua mostrando a escolha anterior.
 
 ## Regras que o código não explica sozinho
 
 - **A vez.** `world.gd` foi escrito para uma criatura e hoje atende três. As variáveis listadas em `OWN` são sempre as de quem está na vez (`now`). Para ler as de outro, `of(i, &"place")`; para agir por outro, `on_behalf(i, func)`. Variável nova de criatura fora de `OWN` faz os três dividirem a mesma, sem erro nenhum na tela.
 - **Quem é o escolhido.** `chosen` é de quem o jogador cuida. `aside` é verdadeiro quando roda a vez dos outros: clima, objetos e relógio só andam na vez do escolhido, uma vez por passo.
 - **De quem é o jardim.** Casa, plantas, tesouros e despensa são do mundo e ficam guardados no primeiro morador (`elder`).
-- **Fala é evento.** `say()` emite `happened(texto)`. Hoje o texto é o único registro do que aconteceu, e não vai para o save. O livrinho (U04) precisa de um evento com autor, tipo e objeto; procurar palavra dentro da frase não serve.
-- **Identidade.** `soul` é o identificador permanente do indivíduo. Nome muda. `parents` guarda só nomes, e por isso quebra se alguém for renomeado; veja [sucessao.md](sucessao.md).
+- **Fala é evento.** `say()` emite `happened(texto)`. O texto some; o que fica é o registro de `note()`, com `soul` de quem fez, tipo, objeto e hora (`storybook.gd`), guardado em `collection.books`. `tell()` faz os dois. `teller` diz de quem é a última fala, para a tela pôr o rosto; fala de ovo, estátua ou bichinho de passagem passa `null`. São mais de cem falas, e só as que valem história viram registro.
+- **Identidade.** `soul` é o identificador permanente do indivíduo. Nome muda. `origin` guarda de onde ele veio, com o `soul` dos pais e a hora; `parents` ficou com os nomes de quando nasceu, para o caso de um pai não estar mais lá. `trace()` refaz a origem de saves antigos só quando não há dúvida.
 - **Tempo.** `step(0.1)` simula sem desenhar. Todo experimento usa isso: horas de vida em segundos. Idade e ovo usam o relógio de verdade.
 - **Aleatório.** Use `world.rng`, nunca `randf()` solto, senão o experimento não se repete. Acrescentar um sorteio muda todos os seguintes: um teste que falha só por isso se compara em vários sorteios antes de culpar o código.
 - **Coisa sólida nova** entra em `obstacles` antes de montar o mapa de caminhos, ou cede a quem passa (como `cycles.push()`).
@@ -55,17 +55,18 @@ Depois há um sorteio. `mind.chances` guarda as chances da última escolha sorte
 | uma comida, um achado, um cultivo | `pantry.gd`, `keepsakes.gd`, `cycles.gd` | uma linha por mundo: os quatro ou nenhum |
 | um campo salvo | `snapshot()` e `restore()` em `pet_state.gd` ou `collection.gd` | valor padrão, limite e um teste com save antigo |
 | um corpo | `sculpt/`, `pet_model.gd` | refazer as fotos da galeria |
-| a tela | `main.gd` | desenho em [docs/telas](../telas) |
+| a tela | `main.gd`; o livrinho, `book.gd` | `ferramentas/ver.sh telas.gd 540 1200`; o desenho que guiou está em [docs/telas](../telas) |
+| uma história no livrinho | `tell()` ou `note()` no lugar em que acontece; tipo novo em `KINDS`, de `storybook.gd` | quem fez; `FOREVER`, se nunca pode sair |
 
 ## O save
 
 `user://pet_garden.json`, versão 2, montado em `collection.gd`:
 
 ```
-version, pets{espécie: indivíduo}, kin{espécie: [par, filhote]}, eggs{espécie: ovo}, visited{espécie: hora}
+version, pets{espécie: indivíduo}, kin{espécie: [par, filhote]}, eggs{espécie: ovo}, visited{espécie: hora}, books{espécie: [registro]}
 ```
 
-Cada indivíduo é o `snapshot()` de `pet_state.gd`: nome, `soul`, aparência, sexo, pais, idade, necessidades, vínculo, personalidade, humor, diário, hábitos, gostos, laços, brincadeiras inventadas, descobertas, lugares, coleção e jardim. Save antigo abre porque todo campo ausente ganha um padrão em `restore()` (testado).
+Cada indivíduo é o `snapshot()` de `pet_state.gd`: nome, `soul`, aparência, sexo, pais, origem, idade, necessidades, vínculo, personalidade, humor, diário, hábitos, gostos, laços, brincadeiras inventadas, descobertas, lugares, coleção e jardim. Save antigo abre porque todo campo ausente ganha um padrão em `restore()` (testado).
 
 ## Testes e versões
 

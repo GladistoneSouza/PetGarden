@@ -60,6 +60,8 @@ var gallery_margin: MarginContainer
 var habitat_margin: MarginContainer
 var hint_left: float = 0.0
 var opening: String = ""
+# Há quanto tempo o mundo mudou sem gravar: vários carinhos seguidos viram um save só.
+var unsaved: float = 0.0
 var tap_left: float = 0.0
 var tap_at := Vector2.ZERO
 var quiet: Label
@@ -85,7 +87,10 @@ var smooth: float = 0.0
 
 func _ready() -> void:
 	luck.randomize()
-	collection.load_save()
+	if not collection.load_save():
+		# Jogo novo: os primeiros de cada mundo chegaram hoje. Save antigo não diz o dia.
+		for id in ORDER:
+			collection.pets[id].origin.when = int(Time.get_unix_time_from_system())
 	add_child(sounds)
 	get_tree().quit_on_go_back = false
 	var look = Theme.new()
@@ -640,8 +645,7 @@ func enter(id: String) -> void:
 	sounds.play("open")
 	var news = World.TRAITS[id].title
 	var who: Variant = "home"
-	# Só quem acabou de começar tem dia de chegada: os de antes do livrinho não têm registro.
-	var fresh = not collection.visited.has(id) and collection.books[id].is_empty() and collection.pets[id].age<0.5 and collection.pets[id].diary.is_empty()
+	var fresh = collection.pets[id].origin.when>0 and collection.books[id].is_empty()
 	if not worlds.has(id):
 		opening = id
 		curtain_picture.texture = card_photo(id)
@@ -669,7 +673,7 @@ func enter(id: String) -> void:
 		world.noted.connect(func(event): write(id,event))
 		world.milestone.connect(func(text): on_happened(id,text,5.0))
 		world.happened.connect(func(text): on_happened(id,text))
-		world.changed.connect(func(): persist(); refresh())
+		world.changed.connect(func(): unsaved = maxf(unsaved,0.01); refresh())
 		# Só o mundo aberto faz barulho.
 		world.sound.connect(func(what,pitch): if id==open_id and world.audible(what): sounds.play(what,pitch))
 		# Filhote tem a voz mais fina.
@@ -684,8 +688,7 @@ func enter(id: String) -> void:
 			await get_tree().process_frame
 		opening = ""
 		if fresh:
-			collection.pets[id].origin.when = int(Time.get_unix_time_from_system())
-			write(id,Storybook.event("chegou","chegou","",collection.pets[id],null,-1,World.TRAITS[id].title))
+			write(id,Storybook.event("chegou","chegou","",collection.pets[id],null,collection.pets[id].origin.when,World.TRAITS[id].title))
 		if arrived:
 			write(id,Storybook.event("chegou","chegou para morar com {com}","",arrived,collection.pets[id]))
 			persist()
@@ -929,6 +932,7 @@ func commit_name() -> void:
 		diary.new_names()
 
 func persist() -> void:
+	unsaved = 0.0
 	if open_id!="":
 		collection.visited[open_id] = Time.get_unix_time_from_system()
 	if not collection.save():
@@ -1167,6 +1171,10 @@ func show_hint(text: String) -> void:
 
 func _process(delta: float) -> void:
 	watch_speed(delta)
+	if unsaved>0.0:
+		unsaved += delta
+		if unsaved>2.0:
+			persist()
 	if tap_left>0.0:
 		tap_left -= delta
 		if tap_left<=0.0 and open_id!="":
@@ -1174,6 +1182,9 @@ func _process(delta: float) -> void:
 				whisper("Dois toques para voltar.")
 			else:
 				tap(tap_at)
+	if birth and DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		# O cartão sobe com o teclado, para não esconder o nome que você escreve.
+		birth.position.y = -DisplayServer.virtual_keyboard_get_height()*get_viewport_rect().size.y/maxf(1.0,DisplayServer.window_get_size().y)
 	quiet_left = maxf(0.0,quiet_left-delta)
 	quiet.modulate.a = clampf(quiet_left,0.0,1.0)
 	shutter.visible = open_id!="" and worlds[open_id].watching and quiet_left>0.0

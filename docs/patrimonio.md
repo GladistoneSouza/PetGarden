@@ -28,7 +28,9 @@ Juntos, em todas as espécies: pega-pega, bola em dupla, companhia, guarda do so
 
 Vale também para o par e o filhote: eles fazem tudo o que a espécie sabe, com o mesmo código (`test_family`).
 
-Em todas: personalidade que vem do vivido, memória de lugares e pessoas, brincadeiras inventadas, descobertas de calor e de chão, rastros, vínculo, nome e saves antigos abrindo.
+Em todas: personalidade que vem do vivido, memória de lugares e pessoas, brincadeiras inventadas, descobertas de calor e de chão, rastros, vínculo, nome (com o dado que sorteia) e saves antigos abrindo.
+
+Na tela: tudo o que o diário mostrava continua na página "Jeito de ser" do livrinho, e o que está em `FOREVER` (`storybook.gd`) nunca é apagado (`test_ways`, `test_book`).
 
 ## Quem cuida de quê
 

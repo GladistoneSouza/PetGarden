@@ -6,12 +6,13 @@ extends RefCounted
 # "{com}" no texto é o nome de quem estava junto.
 
 # Coisa pequena tem teto: sai a mais antiga. O que está em FOREVER nunca sai.
-const SMALL = 90
+# 150 dão uns dois dias de quem joga bastante (74 a 92 linhas por hora em cada mundo).
+const SMALL = 150
 const FOREVER = ["chegou","ovo","nasceu","cresceu","descoberta","laço","marco"]
 const ONCE = ["descoberta","laço","marco"]
 # O tipo diz o desenho (glyph.gd) e se merece destaque na lista.
-const KINDS = {"chegou":"home","ovo":"egg","nasceu":"egg","cresceu":"star","descoberta":"star","laço":"heart","marco":"star","inventou":"idea","brincar":"ball","junto":"heart","casa":"home","comida":"food","plantar":"leaf","bicho":"paw"}
-const PROUD = ["chegou","ovo","nasceu","cresceu","descoberta","laço","marco","inventou"]
+const KINDS = {"chegou":"home","ovo":"egg","nasceu":"egg","cresceu":"star","descoberta":"star","laço":"heart","marco":"star","inventou":"idea","dominou":"star","brincar":"ball","junto":"heart","casa":"home","comida":"food","plantar":"leaf","bicho":"paw"}
+const PROUD = ["chegou","ovo","nasceu","cresceu","descoberta","laço","marco","dominou"]
 # Repetição só junta se for perto uma da outra.
 const NEAR = 6*3600
 # Só contra save estragado: nenhuma vida chega perto disto.
@@ -28,11 +29,17 @@ static func fact(words: String) -> String:
 	return words.rstrip(".!")
 
 static func add(list: Array, e: Dictionary) -> void:
-	var last: Dictionary = {} if list.is_empty() else list[-1]
-	if not e.kind in FOREVER and not last.is_empty() and absi(e.when-last.when)<NEAR and ["kind","text","more","thing","who","with"].all(func(k): return last[k]==e[k]):
-		last.times += 1
-		last.when = e.when
-		return
+	# A mesma coisa, de quem já a fez há pouco, no mesmo dia: soma e sobe na lista. Com três
+	# moradores as repetições se intercalam, e só juntar a linha vizinha não bastava.
+	if not e.kind in FOREVER:
+		for i in range(list.size()-1,-1,-1):
+			var o: Dictionary = list[i]
+			if absi(e.when-o.when)<NEAR and days(e.when)==days(o.when) and ["kind","text","more","thing","who","with"].all(func(k): return o[k]==e[k]):
+				list.remove_at(i)
+				o.times += e.times
+				o.when = e.when
+				list.append(o)
+				return
 	# Uma descoberta, um laço e um marco só acontecem uma vez para cada um.
 	if e.kind in ONCE and list.any(func(o): return ["kind","text","who","with"].all(func(k): return o[k]==e[k])):
 		return
@@ -69,8 +76,11 @@ static func line(e: Dictionary, family: Array) -> String:
 static func here(when: int) -> int:
 	return when+int(Time.get_time_zone_from_system().bias)*60
 
+static func days(when: int) -> int:
+	return floori(here(when)/86400.0)
+
 static func day(when: int, now: float) -> String:
-	var gone = floori(here(int(now))/86400.0)-floori(here(when)/86400.0)
+	var gone = days(int(now))-days(when)
 	return "Hoje" if gone<=0 else "Ontem" if gone==1 else "Antes disso"
 
 static func clock(when: int, now: float) -> String:
@@ -82,6 +92,17 @@ static func date(when: int) -> String:
 	return "%02d/%02d/%d, %02d:%02d" % [t.day,t.month,t.year,t.hour,t.minute]
 
 # ---------------------------------------------------------------- save
+
+# No save vai só o que tem conteúdo: com tudo, gravar custava o triplo.
+static func lean(list: Array) -> Array:
+	return list.map(func(e):
+		var one = {"kind":e.kind,"text":e.text,"when":e.when}
+		for key in ["more","thing","who","name","with","with_name"]:
+			if e[key]!="":
+				one[key] = e[key]
+		if e.times>1:
+			one["times"] = e.times
+		return one)
 
 static func safe(value: Variant) -> Array:
 	var clean = []

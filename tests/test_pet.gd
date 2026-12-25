@@ -1000,6 +1000,11 @@ func test_app() -> void:
 	var at = w.camera.unproject_position(w.model.global_position+Vector3(0,0.42,0))
 	app.tap(at*app.stage.size/Vector2(app.views.spore.size))
 	check(app.collection.pets.spore.bond==before+1,"tapping the pet caresses it")
+	check(app.unsaved>0.0,"a change waits a moment before it is saved")
+	app._process(2.5)
+	var saved = Collection.new()
+	saved.load_save()
+	check(app.unsaved==0.0 and saved.pets.spore.bond==before+1,"and then it is saved")
 	var spot = w.camera.unproject_position(w.on_ground(Vector2(-4.4,1.8)))
 	var found = w.ground_at(spot)
 	check(found!=null and found.distance_to(Vector2(-4.4,1.8))<0.15,"tap finds the ground under the finger")
@@ -1012,7 +1017,7 @@ func test_app() -> void:
 	var snow = app.worlds.frost
 	check(app.collection.kin.frost.size()==1 and snow.bodies.size()==2 and app.members.get_child_count()==2 and app.toast.text.contains("chegou"),"the partner arrives and shows up on the screen")
 	var she = app.collection.kin.frost[0]
-	check(app.toast_face.who==she and app.collection.books.frost.size()==1 and app.collection.books.frost[0].who==she.soul and app.collection.books.frost[0].with==app.collection.pets.frost.soul,"the arrival goes to the book, with the face of who arrived")
+	check(app.toast_face.who==she and app.collection.books.frost.map(func(e): return [e.kind,e.who,e.with])==[["chegou",app.collection.pets.frost.soul,""],["chegou",she.soul,app.collection.pets.frost.soul]],"the arrival goes to the book, with the face of who arrived")
 	app.name_edit.text = "Lua"
 	app.pick(1)
 	check(app.collection.pets.frost.pet_name=="Lua" and app.name_edit.text==app.collection.kin.frost[0].pet_name,"changing who you care for keeps both names")
@@ -1042,6 +1047,17 @@ func test_app() -> void:
 	app.diary.pressed.emit()
 	app.show_gallery()
 	check(app.cards.frost.name.text.begins_with("Lua, ") and app.cards.frost.name.text.ends_with(" e Pipoca"),"the gallery lists the family")
+	# Um save de verdade da 0.27.0, até a tela: entrar no mundo e ler a família.
+	app.collection.load_save("res://tests/saves/0.27.0-filhote.json")
+	app.enter("moss")
+	while app.open_id=="":
+		await process_frame
+	app.show_diary("family")
+	app.diary.shown = app.collection.kin.moss[1].soul
+	app.diary.turn("family")
+	var old = texts(app.diary)
+	check("Broto" in old and "Musguinho e Jacarandá" in old and "Sem registro do dia" in old and "Geração 2" in old,"a family from 0.27.0 shows up whole, without invented dates")
+	check(app.collection.books.moss.all(func(e): return not e.kind in ["chegou","nasceu","ovo"]),"the past of an old save is not made up")
 	app.queue_free()
 	await process_frame
 
@@ -1065,6 +1081,10 @@ func test_toast(app: Node) -> void:
 	phrases.sort_custom(func(a,b): return a.length()<b.length())
 	var places = {}
 	var cut = []
+	# Na proporção do celular: numa janela larga, qualquer frase cabe.
+	var before = root.size
+	root.size = Vector2i(540,1200)
+	await process_frame
 	for open in [false,true]:
 		app.set_dock(open)
 		for text in phrases:
@@ -1073,6 +1093,8 @@ func test_toast(app: Node) -> void:
 			places[app.toast_box.get_global_rect()] = true
 			if app.toast.get_visible_line_count()<app.toast.get_line_count():
 				cut.append(text)
+	check(absf(app.toast_box.size.x-app.TOAST.x)<1.0,"the message box was measured as on a phone (%s)" % app.toast_box.size)
+	root.size = before
 	check(places.size()==1,"every message has the same size and place, with the actions open or not "+str(places.keys()))
 	check(cut.is_empty(),"the longest message fits in the box (%d letters) %s" % [phrases[-1].length(),str(cut)])
 	app.toast_keep = 0.0
@@ -1117,6 +1139,17 @@ func test_pages(app: Node) -> void:
 	app.diary.tags[all[0].soul].pressed.emit()
 	lines = texts(app.diary)
 	check((all[1].pet_name+" chegou para morar com Lua") in lines and not "Pipoca nasceu" in lines,"the filter shows only what is about one of them")
+	# Livro cheio: a página abre com o mais novo, e o resto vem quando pedirem.
+	for i in range(80):
+		app.write("frost",app.Storybook.event("brincar","brincou %d" % i,"x%d" % i,all[0]))
+	app.diary.filter = ""
+	app.diary.turn("history")
+	lines = texts(app.diary)
+	check("Lua brincou 79" in lines and not "Pipoca nasceu" in lines and "Mostrar mais antigos" in lines,"a long history opens on what is new")
+	for b in app.diary.page.get_children().filter(func(n): return n.has_meta("more")):
+		b.pressed.emit()
+	lines = texts(app.diary)
+	check("Pipoca nasceu" in lines and not "Mostrar mais antigos" in lines,"older pages come when asked")
 	app.diary.turn("family")
 	app.diary.shown = all[2].soul
 	all[0].rename("Lua Nova")
@@ -1218,11 +1251,18 @@ func test_book() -> void:
 	Book.add(list,Book.event("brincar","fez o sino cantar!","bell",b,null,t+700))
 	Book.add(list,Book.event("casa","guardou uma pinha em casa para {com}!","pinecone",a,b,t+800))
 	Book.add(list,Book.event("brincar","fez o sino cantar!","bell",a,null,t+900))
-	check(list.size()==4 and list[0].times==10,"something in between starts a new record")
+	check(list.size()==3 and list[2].times==11 and list[2].when==t+900 and list[0].who==b.soul and list[0].times==1,"somebody else in between does not split the record, and each one has its own")
+	Book.add(list,Book.event("brincar","fez o sino cantar!","bell",a,null,t+900+Book.NEAR))
+	check(list.size()==4 and list[2].times==11 and list[3].times==1,"hours later it is another record")
+	var late = []
+	var midnight = t-posmod(Book.here(t),86400)
+	Book.add(late,Book.event("brincar","fez o sino cantar!","bell",a,null,midnight-60))
+	Book.add(late,Book.event("brincar","fez o sino cantar!","bell",a,null,midnight+60))
+	check(late.size()==2,"yesterday stays in yesterday")
 	b.rename("Lua")
 	a.rename("{com}")
-	check(Book.line(list[2],family)=="{com} guardou uma pinha em casa para Lua" and Book.line(list[1],family)=="Lua fez o sino cantar","the book always uses the name of today")
-	check(Book.line(list[2],[a])=="{com} guardou uma pinha em casa para Oliva","who is gone keeps the name it had")
+	check(Book.line(list[1],family)=="{com} guardou uma pinha em casa para Lua" and Book.line(list[0],family)=="Lua fez o sino cantar","the book always uses the name of today")
+	check(Book.line(list[1],[a])=="{com} guardou uma pinha em casa para Oliva","who is gone keeps the name it had")
 	a.rename("Musgo")
 	Book.add(list,Book.event("nasceu","nasceu","",b,null,t+1000))
 	Book.add(list,Book.event("descoberta","descobriu que a pedra quente esquenta!","warmstone",a,null,t+1100))
@@ -1231,7 +1271,7 @@ func test_book() -> void:
 		Book.add(list,Book.event("brincar","brincou %d." % i,"x%d" % i,a,null,t+2000+i))
 	check(list.filter(func(e): return e.kind in Book.FOREVER).size()==2 and list.size()==Book.SMALL+2 and Book.line(list[-1],family)=="Musgo brincou %d" % (Book.SMALL*3-1),"births and discoveries are never erased; small things have a limit")
 	var back = Book.safe(JSON.parse_string(JSON.stringify(list)))
-	check(back==list,"the book survives saving")
+	check(back==list and Book.safe(JSON.parse_string(JSON.stringify(Book.lean(list))))==list,"the book survives saving")
 	check(Book.safe("x").is_empty() and Book.safe([1,{},{"kind":"nada","text":"a","when":1},{"kind":"brincar","text":7,"when":1}]).is_empty() and Book.safe([{"kind":"brincar","text":"dormiu","when":5,"times":"x","who":3}])[0].times==1,"broken pages are left out")
 	check(Book.event("brincar","cuidou da plantinha. Olha ela de pé!","sprout",a,null,t).text=="cuidou da plantinha","the book keeps only the fact")
 	var now = 1798200000.0
