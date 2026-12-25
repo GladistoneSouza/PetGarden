@@ -8,6 +8,7 @@ extends RefCounted
 # Coisa pequena tem teto: sai a mais antiga. O que está em FOREVER nunca sai.
 const SMALL = 90
 const FOREVER = ["chegou","ovo","nasceu","cresceu","descoberta","laço","marco"]
+const ONCE = ["descoberta","laço","marco"]
 # O tipo diz o desenho (glyph.gd) e se merece destaque na lista.
 const KINDS = {"chegou":"home","ovo":"egg","nasceu":"egg","cresceu":"star","descoberta":"star","laço":"heart","marco":"star","inventou":"idea","brincar":"ball","junto":"heart","casa":"home","comida":"food","plantar":"leaf","bicho":"paw"}
 const PROUD = ["chegou","ovo","nasceu","cresceu","descoberta","laço","marco","inventou"]
@@ -31,6 +32,9 @@ static func add(list: Array, e: Dictionary) -> void:
 	if not e.kind in FOREVER and not last.is_empty() and absi(e.when-last.when)<NEAR and ["kind","text","more","thing","who","with"].all(func(k): return last[k]==e[k]):
 		last.times += 1
 		last.when = e.when
+		return
+	# Uma descoberta, um laço e um marco só acontecem uma vez para cada um.
+	if e.kind in ONCE and list.any(func(o): return ["kind","text","who","with"].all(func(k): return o[k]==e[k])):
 		return
 	list.append(e)
 	trim(list)

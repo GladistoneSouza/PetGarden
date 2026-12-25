@@ -883,7 +883,20 @@ func test_app() -> void:
 	while app.open_id=="":
 		await process_frame
 	check(app.worlds.size()==1 and app.open_id=="ember" and app.habitat.visible and app.name_edit.text=="Brasa","card opens its world")
+	check(app.dock_button.visible and not app.dock.visible,"actions start folded")
+	app.dock_button.pressed.emit()
+	check(app.dock.visible and not app.dock_button.visible,"one tap opens the actions")
+	app.use_tool("weather")
+	app.use_tool("weather")
+	app.use_tool("weather")
+	check(app.dock.visible and app.worlds.ember.weather=="day","using an action keeps them open")
+	check(app.collection.books.ember.size()==1 and app.collection.books.ember[0].kind=="chegou" and app.collection.pets.ember.origin.when>0,"the first day of a new world is written down")
+	await test_toast(app)
 	app.name_edit.text = "Brasinha"
+	app.show_gallery()
+	app.enter("ember")
+	check(app.dock_button.visible and not app.dock.visible,"actions fold again every time a world opens")
+	check(app.collection.books.ember.size()==1,"nobody arrives twice")
 	app.show_gallery()
 	check(app.collection.pets.ember.pet_name=="Brasinha" and app.cards.ember.name.text=="Brasinha","rename reaches the gallery")
 	check(app.collection.pets.spore.pet_name=="Mochi","other pets keep their names")
@@ -957,6 +970,7 @@ func test_app() -> void:
 	check(app.diary!=null,"diary opens")
 	app.diary.pressed.emit()
 	check(app.diary==null,"diary closes")
+	test_ways(app)
 	var far_spot = Vector2(20,app.stage.size.y*0.30)
 	app.press(far_spot)
 	app.press(far_spot)
@@ -997,6 +1011,8 @@ func test_app() -> void:
 		await process_frame
 	var snow = app.worlds.frost
 	check(app.collection.kin.frost.size()==1 and snow.bodies.size()==2 and app.members.get_child_count()==2 and app.toast.text.contains("chegou"),"the partner arrives and shows up on the screen")
+	var she = app.collection.kin.frost[0]
+	check(app.toast_face.who==she and app.collection.books.frost.size()==1 and app.collection.books.frost[0].who==she.soul and app.collection.books.frost[0].with==app.collection.pets.frost.soul,"the arrival goes to the book, with the face of who arrived")
 	app.name_edit.text = "Lua"
 	app.pick(1)
 	check(app.collection.pets.frost.pet_name=="Lua" and app.name_edit.text==app.collection.kin.frost[0].pet_name,"changing who you care for keeps both names")
@@ -1011,17 +1027,109 @@ func test_app() -> void:
 		check(snow.chosen==0 and app.name_edit.text=="Lua","tapping someone chooses them")
 	app.lay_egg("frost")
 	check(app.members.get_child_count()==3 and snow.nest.waiting(),"the egg shows up on the screen")
+	check(app.toast_face.who==null and app.toast_face.glyph.shape=="egg" and app.collection.books.frost[-1].kind=="ovo" and app.collection.books.frost[-1].who=="","an egg has no author")
+	app.show_diary("family")
+	var tree = texts(app.diary)
+	check("Geração 1" in tree and "Geração 2" in tree and "Ovo" in tree and "Lua" in tree and "Chegou de fora" in tree,"the tree shows the couple and the egg")
+	app.diary.pressed.emit()
 	app.hatch_egg("frost")
 	check(app.birth!=null and snow.chosen==2 and app.collection.kin.frost.size()==2,"a birth is celebrated")
 	app.birth.get_meta("edit").text = "Pipoca"
 	app.birth.get_meta("ok").pressed.emit()
 	check(app.birth==null and app.collection.kin.frost[1].pet_name=="Pipoca" and app.name_edit.text=="Pipoca","the cub gets the name you choose")
+	test_pages(app)
 	app.show_diary()
 	app.diary.pressed.emit()
 	app.show_gallery()
 	check(app.cards.frost.name.text.begins_with("Lua, ") and app.cards.frost.name.text.ends_with(" e Pipoca"),"the gallery lists the family")
 	app.queue_free()
 	await process_frame
+
+func texts(node: Node) -> Array:
+	var all = []
+	for one in node.find_children("*","",true,false):
+		if (one is Label or one is Button or one is LineEdit) and one.text!="":
+			all.append(one.text)
+	return all
+
+# O aviso: mesma caixa e mesmo lugar para qualquer frase, e a frase inteira cabe.
+func test_toast(app: Node) -> void:
+	var long_name = "Bartolomeu Cerejeira"
+	var phrases = ["Oi!","Brasa tocou o sino."]
+	var Keepsakes = World.Keepsakes
+	var far = Keepsakes.FOUND.keys().reduce(func(x,y): return x if Keepsakes.FOUND[x].length()>=Keepsakes.FOUND[y].length() else y)
+	for id in State.SPECIES:
+		for kind in Keepsakes.KINDS[id]:
+			phrases.append(Keepsakes.story(id,{"kind":kind,"hue":0,"when":1000,"by":"a","name":long_name,"from":far,"to":"b","to_name":long_name},[],Time.get_unix_time_from_system()))
+	phrases.append("Enquanto você estava fora, "+long_name+" e "+long_name+" voltaram para o cantinho deles, entre as raízes da árvore mais velha.")
+	phrases.sort_custom(func(a,b): return a.length()<b.length())
+	var places = {}
+	var cut = []
+	for open in [false,true]:
+		app.set_dock(open)
+		for text in phrases:
+			app.on_happened("ember",text,5.0)
+			await process_frame
+			places[app.toast_box.get_global_rect()] = true
+			if app.toast.get_visible_line_count()<app.toast.get_line_count():
+				cut.append(text)
+	check(places.size()==1,"every message has the same size and place, with the actions open or not "+str(places.keys()))
+	check(cut.is_empty(),"the longest message fits in the box (%d letters) %s" % [phrases[-1].length(),str(cut)])
+	app.toast_keep = 0.0
+
+# O diário de antes, item por item: virou página do livrinho e não perdeu nada.
+func test_ways(app: Node) -> void:
+	var world = app.worlds.spore
+	var pet = world.state
+	pet.live_through("descobriu a concha","curious",0.02)
+	pet.games.append({"moves":Invention.MOVES.keys().slice(0,2),"at":"","joy":0.8,"skill":0.1,"times":1})
+	pet.makes = {Discovery.THINGS.keys()[0]:{"n":Discovery.SURE,"heat":0.0,"change":1.0}}
+	world.mind.last_choice = "explore"
+	world.mind.chances = {"explore":0.4}
+	app.show_diary("ways")
+	var all = "\n".join(texts(app.diary))
+	var missing = ["Adolescente, ","Macho" if pet.sex=="m" else "Fêmea","Ver filhote","Ver adolescente","Curiosidade: nasceu","Coragem: nasceu","Carinho: nasceu","Brincadeira: nasceu","A barra mostra","O que mais marcou","Descobriu a concha, ","O que descobriu","Descobriu que ","O que inventou","Última escolha: visitar um lugar. A chance era de 40%","Versão "].filter(func(s): return not all.contains(s))
+	check(missing.is_empty(),"the old diary is a page of the book, whole "+str(missing))
+	check(app.name_edit.is_visible_in_tree() and app.bond_label.is_visible_in_tree() and app.bond_label.text==str(pet.bond),"name, dice and bond live in that page")
+	app.name_edit.text = "Mochinho"
+	app.diary.turn("family")
+	check(pet.pet_name=="Mochinho" and is_instance_valid(app.name_edit) and not app.name_edit.is_visible_in_tree() and "Mochinho" in texts(app.diary),"a name typed in the book is kept when the page turns")
+	app.diary.turn("ways")
+	app.name_edit.text = "Mochi"
+	app._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(app.diary==null and app.open_id=="spore" and pet.pet_name=="Mochi","back closes the book before leaving the world")
+
+# Livrinho com a família inteira: autoria, filtro, árvore e nome trocado.
+func test_pages(app: Node) -> void:
+	var world = app.worlds.frost
+	var all = app.collection.family("frost")
+	var book: Array = app.collection.books.frost
+	check(book[-1].kind=="nasceu" and book[-1].who==all[2].soul and app.collection.parents_of("frost",all[2])==[all[0],all[1]],"the birth is written, with both parents")
+	world.on_behalf(1,func(): world.tell("brincar","tocou o sino de gelo","bell"))
+	app.toast_keep = 0.0
+	world.on_behalf(1,func(): world.tell("brincar","tocou o sino de gelo","bell"))
+	check(book[-1].who==all[1].soul and book[-1].times==2 and app.toast_face.who==all[1],"what the partner does is written in its name and shown with its face")
+	app.members.get_child(world.chosen).pressed.emit()
+	check(app.diary!=null and app.diary.tab=="ways","tapping who you care for opens its page")
+	app.diary.turn("history")
+	var lines = texts(app.diary)
+	check((all[1].pet_name+" tocou o sino de gelo 2 vezes") in lines and "Pipoca nasceu" in lines and (all[1].pet_name+" chegou para morar com Lua") in lines and "Hoje" in lines,"the history reads as sentences")
+	app.diary.tags[all[0].soul].pressed.emit()
+	lines = texts(app.diary)
+	check((all[1].pet_name+" chegou para morar com Lua") in lines and not "Pipoca nasceu" in lines,"the filter shows only what is about one of them")
+	app.diary.turn("family")
+	app.diary.shown = all[2].soul
+	all[0].rename("Lua Nova")
+	app.diary.turn("family")
+	lines = texts(app.diary)
+	check(("Lua Nova e "+all[1].pet_name) in lines and "Geração 2" in lines and not "Ovo" in lines and not "Origem desconhecida" in lines,"renaming a parent does not break the tree")
+	all[2].origin = {"how":"","of":[],"when":0}
+	app.diary.turn("family")
+	lines = texts(app.diary)
+	check("Origem desconhecida" in lines and "Desconhecida" in lines and "Não se sabe" in lines and not "Geração 2" in lines,"who nobody knows about has no invented family")
+	all[2].origin = {"how":"cria","of":[all[0].soul,all[1].soul],"when":1000}
+	all[0].rename("Lua")
+	app.close_diary()
 
 # Indivíduo não é espécie: cada um tem cor, sexo, jeito e nome, e nada disso se perde.
 func test_relatives() -> void:
@@ -1118,6 +1226,7 @@ func test_book() -> void:
 	a.rename("Musgo")
 	Book.add(list,Book.event("nasceu","nasceu","",b,null,t+1000))
 	Book.add(list,Book.event("descoberta","descobriu que a pedra quente esquenta!","warmstone",a,null,t+1100))
+	Book.add(list,Book.event("descoberta","descobriu que a pedra quente esquenta!","warmstone",a,null,t+1200))
 	for i in range(Book.SMALL*3):
 		Book.add(list,Book.event("brincar","brincou %d." % i,"x%d" % i,a,null,t+2000+i))
 	check(list.filter(func(e): return e.kind in Book.FOREVER).size()==2 and list.size()==Book.SMALL+2 and Book.line(list[-1],family)=="Musgo brincou %d" % (Book.SMALL*3-1),"births and discoveries are never erased; small things have a limit")

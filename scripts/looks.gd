@@ -48,6 +48,16 @@ static func rarity(species: String, look: Dictionary) -> int:
 static func title(species: String, look: Dictionary) -> String:
 	return breed(species,look).get("title","")
 
+# A cor dos olhos em palavras. EYES são os da espécie, os mesmos de pet_model.gd.
+const EYES = {"spore":Color("#b06be8"),"ember":Color("#ffc21f"),"moss":Color("#b5dc3c"),"frost":Color("#7cc4ff")}
+
+static func eyes(species: String, look: Dictionary) -> String:
+	var turn: float = breed(species,look).get("eyes",[EYES[species]])[0].h*360.0
+	for name_of in [[36,"Âmbar"],[65,"Dourados"],[140,"Verdes"],[185,"Verde-água"],[250,"Azuis"],[315,"Violeta"]]:
+		if turn<name_of[0]:
+			return name_of[1]
+	return "Cor-de-rosa"
+
 # A receita da cor numa matriz só: serve ao shader da pele e às cores feitas em código.
 static func dye(species: String, look: Dictionary) -> Basis:
 	var b = breed(species,look)
