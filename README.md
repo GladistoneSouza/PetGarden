@@ -1,4 +1,4 @@
-# Pet Garden — v0.25.0
+# Pet Garden — v0.26.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -60,6 +60,14 @@ De vez em quando alguém acha uma coisa (na neve, na areia, na horta) e leva na 
 ### Comida
 
 Eles se viram: Musgo colhe abóbora na horta, Mochi colhe cogumelo do jardinzinho e pesca, Brasa assa batata na pedra quente e Foxy acha frutas embaixo da neve. Quem colhe leva para quem está com mais fome (o filhote primeiro), come ou guarda na despensa, à vista dentro da casa, onde cabem seis. Colher tira só o fruto: a planta fica e dá outro quando é cuidada. A sua fruta continua valendo, e às vezes eles ainda vêm pedir. As regras estão em `pantry.gd`.
+
+### Ouvir e chamar
+
+Sino, cristais, chafariz, rugido e brincadeiras barulhentas soltam um som no mundo. Quem está ao alcance ouve, um pouco depois se estiver longe, levanta a orelha e decide: ignora, presta atenção, responde ou vai ver. Não há roteiro entre os dois. Quem chama e é atendido aprende que aquilo traz companhia; som repetido perde a graça; quem dorme não acorda. Com saudade, um vai até algo barulhento chamar o outro. Objeto novo entra na conversa com uma linha em `senses.gd`.
+
+### Só observar
+
+O botão do olho, ou dois toques no cenário, esconde a interface. A câmera passeia sozinha, passa para quem está fazendo algo mais interessante e enquadra os dois quando estão juntos. Um toque mostra a máquina fotográfica; a foto sai sem botões, na pasta PetGarden das suas imagens. Dois toques voltam.
 
 ### Elementos
 

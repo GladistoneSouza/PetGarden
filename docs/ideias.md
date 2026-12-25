@@ -99,7 +99,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
 | M01 | Casa própria: vulcão, bambu trançado, praia com gruta | testado | mundo casa | falta o dono olhar as casas no celular |
-| M02 | Uma noite por mundo e modo contemplativo | integrado | mundo noite | |
+| M02 | Uma noite por mundo e modo contemplativo | testado | mundo noite camera | 0.26.0: botão próprio, câmera que segue quem está fazendo algo e foto sem interface; falta confirmar a foto na galeria do celular |
 | M03 | Árvores que somem suavemente | integrado | mundo camera | |
 | M04 | Vale Congelado da Foxy, com aurora e geleira | testado | mundo foxy | 0.11.0: vale, lago, geleira, pedras rúnicas e aurora; visual aprovado pelo dono em imagens em 2026-12-24, falta ver no celular |
 | M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | parcial | mundo foxy elementos | esculturas de gelo e pegadas (0.13.1) prontas; faltam neve que acumula no cenário, nevasca e lago que racha |
@@ -138,6 +138,9 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M38 | Cada mundo dá a própria comida: colher, comer, levar para quem tem fome e guardar em casa | testado | mundo familia comportamento | 0.25.0, `pantry.gd`; antes a abóbora crescia e ninguém comia; em meia hora simulada sem você, a saciedade média do casal foi de 42 para 69 no vulcão, no gelo e na floresta, e os pedidos de comida de 18 a 34 para 0 a 5 |
 | M39 | Regra: cada bioma tem comida, locomoção, transformação do lugar, achados, brinquedos e abrigo próprios | testado | mundo processo | quadro em `patrimonio.md`, cobrado por `test_heritage` |
 | M40 | Plantar sementes em lugar novo e achar flores raras | próxima | mundo musgo | da proposta de 2026-12-25; hoje as árvores nascem sozinhas e a horta tem lugar fixo |
+| M41 | Objetos como oportunidades: chamar com o sino, responder, ir ver, aprender a tocar | testado | mundo comportamento percepcao | 0.26.0; o som é um acontecimento e cada um decide; quem é atendido passa a gostar mais do que usou |
+| M42 | Pontes naturais de pedra ou tronco sobre os riachos; beber, subir em pedra, equilibrar no tronco, colher e dar flor | próxima | mundo musgo | da proposta de 2026-12-25; junto com M30 |
+| M43 | Cinco minutos só olhando precisam ser divertidos | parcial | processo comportamento | medido em 30 minutos simulados por mundo: a maior espera sem nada acontecer caiu de cerca de 390 para 170 segundos, com soneca mais curta; o resto é a soneca do casal; falta a opinião do dono |
 | X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25 |
 
 ## Comportamento e vida artificial
@@ -147,8 +150,8 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V01 | Duas criaturas iguais que ficam diferentes pelo que vivem | parcial | comportamento personalidade | medido em 2026-12-24 com quatro Foxys, quase 5 horas simuladas cada: os objetos preferidos divergem, os traços quase não; quem ganhou carinho a cada poucos minutos foi de 0,45 para 0,53 em sociável |
 | V02 | Sorteio diferente a cada abertura do mundo | integrado | comportamento nucleo | 0.12.0; o cenário continua com a semente fixa |
 | V03 | Preferência também por lugares e fenômenos: aurora, neve, companhia, solidão | parcial | comportamento memoria | 0.13.0: lembra cantos quentes e frios; falta gostar de aurora, companhia e solidão |
-| V04 | Percepção de verdade: vento, sons e luz provocam a reação | próxima | comportamento percepcao | hoje "escutou a neve estalar" é uma mania sorteada; depende de M21 |
-| V05 | Orelhas e cauda reagem ao vento e aos sons | próxima | animacao percepcao | com V04 |
+| V04 | Percepção de verdade: vento, sons e luz provocam a reação | parcial | comportamento percepcao | 0.26.0: sons, em `senses.gd`; faltam vento e luz, que dependem de M21 |
+| V05 | Orelhas e cauda reagem ao vento e aos sons | parcial | animacao percepcao | 0.26.0: orelhas de Musgo e Foxy sobem ao ouvir; falta vento e cauda |
 | V06 | O mundo continua vivendo quando você sai | próxima | nucleo simulacao | fora dele, só as necessidades e a idade andam; com o jogo fechado, só a idade; falta decidir e lembrar sem desenhar |
 | V07 | Ao voltar, contar o que ela fez enquanto você não estava | próxima | comportamento memoria | depende de V06 |
 | V08 | Visita a outro habitat: Brasa na neve, Foxy na lagoa | adiada | social mundo | junto com M10; volta quando V03 e M21 estiverem prontos |

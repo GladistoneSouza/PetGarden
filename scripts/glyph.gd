@@ -63,6 +63,21 @@ func _draw() -> void:
 			draw_rect(Rect2(c-Vector2(10,10),Vector2(20,20)),Color("#b9a3dc"))
 			for o in [Vector2(-5,-5),Vector2(5,5),Vector2.ZERO,Vector2(5,-5),Vector2(-5,5)]:
 				draw_circle(c+o,2.2,Color.WHITE)
+		"eye":
+			var lid = PackedVector2Array()
+			for i in range(13):
+				lid.append(c+Vector2(-13+i*26.0/12.0,-8.5*sin(i*PI/12.0)))
+			for i in range(13):
+				lid.append(c+Vector2(13-i*26.0/12.0,8.5*sin(i*PI/12.0)))
+			lid.append(lid[0])
+			draw_polyline(lid,ink,2.8,true)
+			draw_circle(c,4.6,Color("#8f6fd0"))
+			draw_circle(c+Vector2(1.5,-1.5),1.5,Color.WHITE)
+		"camera":
+			draw_rect(Rect2(c+Vector2(-13,-7),Vector2(26,17)),ink)
+			draw_rect(Rect2(c+Vector2(-5,-11),Vector2(10,5)),ink)
+			draw_circle(c+Vector2(0,1.5),6.2,Color.WHITE)
+			draw_circle(c+Vector2(0,1.5),3.8,Color("#8f6fd0"))
 		"back":
 			draw_polyline(PackedVector2Array([c+Vector2(5,-9),c+Vector2(-5,0),c+Vector2(5,9)]),ink,3.5,true)
 		"heart":

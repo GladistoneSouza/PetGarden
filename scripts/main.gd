@@ -48,6 +48,10 @@ var tap_left: float = 0.0
 var tap_at := Vector2.ZERO
 var quiet: Label
 var quiet_left: float = 0.0
+# A máquina fotográfica do modo de observar, que some junto com o aviso.
+var shutter: Button
+var flash: ColorRect
+var photo_dir: String = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("PetGarden")
 var diary: Button = null
 var members: HBoxContainer
 var members_shown: Array = []
@@ -277,6 +281,22 @@ func build_habitat() -> void:
 	quiet.offset_left = 0
 	quiet.offset_right = 0
 	quiet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shutter = Button.new()
+	skin(shutter,Color(1,1,1,0.88),30)
+	shutter.focus_mode = Control.FOCUS_NONE
+	shutter.pressed.connect(photo)
+	habitat.add_child(shutter)
+	shutter.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	shutter.offset_left = -30
+	shutter.offset_right = 30
+	shutter.offset_top = -168
+	shutter.offset_bottom = -108
+	shutter.visible = false
+	shutter.add_child(full(Glyph.new("camera")))
+	flash = ColorRect.new()
+	flash.color = Color(1,1,1,0)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	habitat.add_child(full(flash))
 	habitat_margin = margins(14)
 	habitat.add_child(habitat_margin)
 	full(habitat_margin)
@@ -326,6 +346,12 @@ func build_habitat() -> void:
 	badge_row.add_child(Glyph.new("heart"))
 	bond_label = label("0",18,INK)
 	badge_row.add_child(bond_label)
+	var eye = Button.new()
+	eye.custom_minimum_size = Vector2(52,52)
+	skin(eye,Color(1,1,1,0.88),26)
+	eye.pressed.connect(func(): sounds.play("tap"); watch(true))
+	top.add_child(eye)
+	eye.add_child(full(Glyph.new("eye")))
 	members = HBoxContainer.new()
 	members.alignment = BoxContainer.ALIGNMENT_CENTER
 	members.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -368,7 +394,7 @@ func build_habitat() -> void:
 	add_tool(row,"weather","Dia","day",Color("#e2eef7"))
 
 const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
-const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo","watch":"ver o que o outro faz","company":"fazer companhia","tag":"brincar de pega-pega"}
+const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo","watch":"ver o que o outro faz","company":"fazer companhia","tag":"brincar de pega-pega","call":"chamar os outros"}
 
 # O jeito que a vida deu a ele, em uma ou duas frases.
 func tastes(pet: RefCounted) -> String:
@@ -729,15 +755,36 @@ func catch_up(id: String) -> String:
 
 func watch(on: bool) -> void:
 	disarm()
+	if on:
+		commit_name()
 	worlds[open_id].watching = on
 	worlds[open_id].touched = 0.0
+	worlds[open_id].shot = 9.0
+	if not on:
+		# A câmera pode ter passado para outro enquanto você olhava.
+		name_edit.text = worlds[open_id].state.pet_name
+		refresh()
 	habitat_margin.visible = not on
 	DisplayServer.screen_set_keep_on(on)
 	whisper("Só observando. Dois toques para voltar." if on else "")
 
+# Só o mundo, sem botões nem avisos.
+func photo() -> void:
+	var picture = views[open_id].get_texture().get_image()
+	var file = photo_dir.path_join("PetGarden_"+Time.get_datetime_string_from_system().replace(":","-")+".jpg")
+	sounds.play("tap")
+	var done = false
+	if picture and not picture.is_empty() and photo_dir.begins_with("/"):
+		DirAccess.make_dir_recursive_absolute(photo_dir)
+		picture.convert(Image.FORMAT_RGB8)
+		done = picture.save_jpg(file,0.93)==OK
+	if done:
+		flash.color.a = 0.8
+	whisper("Foto salva em Imagens, na pasta PetGarden." if done else "Não consegui salvar a foto neste aparelho.")
+
 func whisper(text: String) -> void:
 	quiet.text = text
-	quiet_left = 3.0 if text!="" else 0.0
+	quiet_left = 4.5 if text!="" else 0.0
 
 func tap(pos: Vector2) -> void:
 	var world = worlds[open_id]
@@ -795,7 +842,8 @@ func on_happened(id: String, text: String, keep: float = 0.0) -> void:
 		toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func commit_name() -> void:
-	if open_id=="":
+	# Observando, a câmera troca de morador e o campo ainda tem o nome do anterior.
+	if open_id=="" or worlds[open_id].watching:
 		return
 	worlds[open_id].state.rename(name_edit.text)
 	name_edit.text = worlds[open_id].state.pet_name
@@ -999,6 +1047,9 @@ func _process(delta: float) -> void:
 				tap(tap_at)
 	quiet_left = maxf(0.0,quiet_left-delta)
 	quiet.modulate.a = clampf(quiet_left,0.0,1.0)
+	shutter.visible = open_id!="" and worlds[open_id].watching and quiet_left>0.0
+	shutter.modulate.a = quiet.modulate.a
+	flash.color.a = maxf(0.0,flash.color.a-delta*2.4)
 	if open_id=="":
 		sounds.scene("",0.0,0.0)
 	else:

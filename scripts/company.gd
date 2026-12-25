@@ -124,6 +124,10 @@ func wishes(pull: Dictionary) -> void:
 	var idle = pick(func(i): return at_leisure(i) or world.of(i,&"mode")=="sleep" and not world.of(i,&"indoors"))
 	if idle>=0:
 		pull["company"] = 1.2*social*(0.6+tie(s,state_of(idle)))*small*dry
+	# Com saudade de quem está longe: vai até algo barulhento chamar.
+	var gone = pick(func(i): return awake(i) and world.place.distance_to(world.of(i,&"place"))>4.5,40.0)
+	if gone>=0 and world.mind.fresh("call"):
+		pull["call"] = 1.5*social*(0.5+tie(s,state_of(gone)))*small
 	var mate = pick(at_leisure) if tag.is_empty() and s.energy>=25 else -1
 	if mate>=0 and state_of(mate).energy>=25:
 		pull["tag"] = 1.3*(0.4+1.2*s.now_feels("playful"))*(0.6+tie(s,state_of(mate)))
@@ -142,6 +146,16 @@ func start(what: String) -> bool:
 				return false
 			approach(j,"company",0.12)
 			world.say(world.state.pet_name+" foi ficar perto de "+name_of(j)+".")
+		"call":
+			var j = pick(awake,40.0)
+			var bells = world.senses.callers()
+			if j<0 or bells.is_empty():
+				return false
+			var o: Dictionary = world.pantry.nearest(bells)
+			if not world.visit(o):
+				return false
+			world.mind.remember("call",{})
+			world.say(world.state.pet_name+" foi chamar "+name_of(j)+".")
 		"tag":
 			var j = pick(at_leisure)
 			if j<0 or not tag.is_empty():
@@ -176,6 +190,9 @@ func look_at_pal(j: int, seconds: float) -> void:
 func arrived(plan: Dictionary) -> void:
 	var j: int = plan.pal
 	var me: int = world.now
+	if plan.why=="call":
+		world.senses.came(plan)
+		return
 	if j>=world.bodies.size() or world.of(j,&"indoors") or world.place.distance_to(world.of(j,&"place"))>room_for(j)+plan.gap+1.1:
 		if j<world.bodies.size() and plan.tries<3 and not world.of(j,&"indoors"):
 			approach(j,plan.why,plan.gap,plan.tries+1)

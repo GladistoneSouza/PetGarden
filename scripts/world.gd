@@ -27,6 +27,7 @@ const Forest = preload("res://scripts/forest.gd")
 const Home = preload("res://scripts/home.gd")
 const Keepsakes = preload("res://scripts/keepsakes.gd")
 const Pantry = preload("res://scripts/pantry.gd")
+const Senses = preload("res://scripts/senses.gd")
 const Nest = preload("res://scripts/nest.gd")
 const Company = preload("res://scripts/company.gd")
 const Looks = preload("res://scripts/looks.gd")
@@ -50,7 +51,7 @@ const WEATHERS = ["day","night","rain"]
 # As variáveis de OWN são sempre as de quem está na vez ("now"). No passo do mundo cada
 # um tem a sua vez, com o mesmo código; fora do passo, a vez é de quem você escolheu.
 # Assim tudo o que uma criatura sabe fazer vale para o par e para o filhote.
-const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"meal",&"foraging",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose",&"pal",&"pal_left",&"outdoors",&"nap_left",&"ground_tilt",&"was_wet"]
+const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"meal",&"foraging",&"heard_at",&"heard_left",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose",&"pal",&"pal_left",&"outdoors",&"nap_left",&"ground_tilt",&"was_wet"]
 var bodies: Array = [{}]
 var now: int = 0
 var chosen: int = 0
@@ -63,6 +64,7 @@ var elder: RefCounted
 var nest: Node3D
 var company: RefCounted = Company.new()
 var pantry: RefCounted = Pantry.new()
+var senses: RefCounted = Senses.new()
 # De cada um: para quem está olhando, se dorme fora de casa, e quanto ainda dorme.
 var pal: int = -1
 var pal_left: float = 0.0
@@ -279,6 +281,9 @@ var treasure: Dictionary = {}
 # Comida que leva na boca, e se foi até ali para colher (pantry.gd).
 var meal: Dictionary = {}
 var foraging: bool = false
+# De onde veio o último som que notou, e por quanto tempo ainda olha para lá.
+var heard_at := Vector2.ZERO
+var heard_left: float = 0.0
 var route: Array = []
 var fallen_fruit = null
 var perches: Array = []
@@ -446,6 +451,7 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	state = pet_state
 	elder = pet_state
 	pantry.setup(self)
+	senses.setup(self)
 	company.setup(self)
 	traits = TRAITS[id]
 	rng.seed = hash(id)
@@ -2463,6 +2469,7 @@ func perform(delta: float) -> void:
 	else:
 		say(state.pet_name+" "+text)
 	foraging = false
+	senses.make(subject.kind,place,subject)
 	if subject.kind in playthings.LOOT and not treasure and not meal and rng.randf()<Keepsakes.chance(home.kept()):
 		find_keepsake(subject.kind)
 	model.react("play")
@@ -2691,7 +2698,7 @@ func think() -> void:
 			say(state.pet_name+" foi ver o que tem na despensa.")
 		"invent", "game":
 			start_game(idea.game)
-		"watch", "company", "tag":
+		"watch", "company", "tag", "call":
 			if not company.start(idea.what):
 				wait = 0.5
 		"nap":
@@ -2882,6 +2889,8 @@ func pay_attention() -> void:
 		at = company.ball_of(pal).node.position
 	elif (pal_left>0.0 or mode=="tag") and pal>=0 and pal<bodies.size() and mode!="sleep":
 		at = of(pal,&"model").position+Vector3(0,0.7,0)
+	elif heard_left>0.0 and mode in ["idle","walk"]:
+		at = Vector3(heard_at.x,height(heard_at)+0.7,heard_at.y)
 	elif glance>0.0 and admire<=0.0:
 		at = camera.position
 	elif mode=="idle":
@@ -2997,6 +3006,7 @@ func arrive() -> void:
 					state.live_through("rugiu lá do alto","brave",0.003)
 					roar_left = 1.9
 					voice.emit("excited")
+					senses.make("roar",place)
 				if plan.has("cut"):
 					heading = atan2(plan.cut.p.x-place.x,plan.cut.p.y-place.y)
 					plan.cut.grown = 0.0
@@ -3401,6 +3411,7 @@ func step(delta: float) -> void:
 		turn(chosen)
 		aside = false
 	company.step(delta)
+	senses.step(delta)
 	shade_under()
 	if nest:
 		nest.step(delta)
@@ -3469,6 +3480,7 @@ func live(delta: float) -> void:
 	glance = maxf(0.0,glance-delta)
 	admire = maxf(0.0,admire-delta)
 	notice_left = maxf(0.0,notice_left-delta)
+	heard_left = maxf(0.0,heard_left-delta)
 	petted_left = maxf(0.0,petted_left-delta)
 	sneeze_left = maxf(0.0,sneeze_left-delta)
 	slip = maxf(0.0,slip-delta)
@@ -3758,13 +3770,17 @@ func update_camera(delta: float) -> void:
 	plane.scale.y = (tall+3.0)*(1.0+absf(camera.v_offset)*0.2)
 	if look_here!=null:
 		wanted = look_here
-	focus = focus.lerp(wanted,minf(delta*2.5,1.0))
+	# Sem os botões embaixo, o lugar deles volta a ser do mundo.
+	camera.v_offset = move_toward(camera.v_offset,-0.10 if watching else room_below,delta*0.5)
+	if watching and look_here==null:
+		wanted = film(delta,wanted)
+	focus = focus.lerp(wanted,minf(delta*(0.9+1.6*clampf(shot/3.0,0.0,1.0) if watching else 2.5),1.0))
 	touched += delta
 	if watching and touched>4.0:
 		# Só observando: a câmera passeia devagar em volta dele.
 		var calm = minf((touched-4.0)*0.3,1.0)
 		yaw += delta*0.055*calm
-		distance = lerpf(distance,8.2+2.4*sin(clock*0.07),delta*0.25*calm)
+		distance = lerpf(distance,near_shot if near_shot>0.0 else 8.2+2.4*sin(clock*0.07),delta*(0.5 if near_shot>0.0 else 0.25)*calm)
 		pitch = lerpf(pitch,0.40+0.14*sin(clock*0.05+1.0),delta*0.25*calm)
 	elif touched>3.0 and dodge_left<=0.0:
 		direct(delta)
@@ -3845,6 +3861,58 @@ func view_clear(a: float, b: float, solid: bool) -> float:
 		t += 0.25
 	return distance
 
+# ---------------------------------------------------------------- só observando
+
+# Há quanto tempo a câmera está no mesmo, e a distância quando algo merece ser visto
+# de perto (0 quando não há nada especial).
+var shot: float = 9.0
+var near_shot: float = 0.0
+# Quanto a cena sobe para caberem os botões.
+var room_below: float = 0.0
+const SHOT = 10.0
+const LONG_SHOT = 40.0
+
+# Quanto vale a pena olhar para ele agora.
+func interest(i: int) -> float:
+	var how: String = of(i,&"mode")
+	if how=="sleep":
+		return 0.2
+	var much: float = {"perform":3.0,"tag":4.5,"flee":4.5,"share":4.0,"fetch":3.0,"chase":3.0,"hunt":3.0,"visit":1.4,"walk":1.0}.get(how,0.8)
+	if of(i,&"indoors"):
+		much *= 0.7
+	for what in [[&"inventing",2.5],[&"meal",2.0],[&"treasure",2.0]]:
+		much += 0.0 if of(i,what[0]).is_empty() else what[1]
+	much += 1.5 if of(i,&"soaring") else 0.0
+	much += 2.0 if of(i,&"carrying") else 0.0
+	much += 1.0 if of(i,&"pal_left")>0.0 or of(i,&"plan").has("pal") else 0.0
+	much += 2.0 if of(i,&"roar_left")>0.0 else 0.0
+	return much+(0.8 if of(i,&"model").trick_left>0.0 else 0.0)
+
+# A câmera passa para quem está fazendo algo mais interessante, sem pular de um para o
+# outro o tempo todo, e enquadra os dois quando estão juntos.
+func film(delta: float, wanted: Vector3) -> Vector3:
+	shot += delta
+	if touched>4.0 and shot>SHOT and bodies.size()>1:
+		var mine = interest(chosen)
+		var best = chosen
+		for i in range(bodies.size()):
+			if i!=chosen and interest(i)>(interest(best) if best!=chosen else mine*1.3+0.5 if shot<LONG_SHOT else mine*0.75):
+				best = i
+		if best!=chosen:
+			var since_touch = touched
+			choose(best)
+			touched = since_touch
+			shot = 0.0
+			wanted = Vector3(place.x,height_now+0.4,place.y)
+	near_shot = 6.4 if interest(chosen)>=3.0 else 0.0
+	if pal>=0 and pal<bodies.size() and pal!=chosen and (pal_left>0.0 or mode in ["tag","flee","share"]):
+		var other: Vector3 = of(pal,&"model").position+Vector3(0,0.4,0)
+		var gap = other.distance_to(wanted)
+		if gap<4.5:
+			near_shot = maxf(6.4,4.6+gap*1.1)
+			return wanted.lerp(other,0.5)
+	return wanted
+
 # Sem o seu dedo na tela, a câmera procura o rosto dele, sem pressa.
 func direct(delta: float) -> void:
 	if mode=="sleep" or model.trick=="roll" and model.trick_left>0.0:
@@ -3860,13 +3928,15 @@ func showcase() -> void:
 	yaw = 0.35
 	pitch = 0.30
 	distance = 8.6
-	camera.v_offset = -0.28
+	room_below = -0.28
+	camera.v_offset = room_below
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	camera.fov = 25
 
 func immerse() -> void:
 	follow = 1.0
-	camera.v_offset = -0.5
+	room_below = -0.5
+	camera.v_offset = room_below
 	pitch = 0.46
 	distance = 8.6
 	camera.keep_aspect = Camera3D.KEEP_WIDTH

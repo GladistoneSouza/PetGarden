@@ -22,7 +22,7 @@ var nook: String = ""
 # O que descobriu que gosta de fazer, de -1 (não liga) a 1 (adora), e quantas vezes fez.
 # A primeira impressão pesa muito; depois cada vez conta menos, mas nunca deixa de contar.
 var habits: Dictionary = {}
-const HABITS = ["play","explore","tour","hunt","chase","perch","quirk","invent","game","home","seek","build","watch","company","tag"]
+const HABITS = ["play","explore","tour","hunt","chase","perch","quirk","invent","game","home","seek","build","watch","company","tag","call"]
 const FIRST_MARK = 0.65
 const LAST_MARK = 0.06
 const KNOWN = 4
@@ -206,7 +206,7 @@ func interact(action: String) -> bool:
 func tick() -> void:
 	grow_older(Time.get_unix_time_from_system())
 	if sleeping:
-		energy = mini(100, energy + 4)
+		energy = mini(100, energy + 8)
 	else:
 		fullness = maxi(30, fullness - 1) if fullness > 30 else fullness
 		energy = maxi(25, energy - 1) if energy > 25 else energy

@@ -24,7 +24,7 @@ O que cada bioma tem de seu (mundo novo só entra com a linha completa):
 | Floresta | abóbora | anda na mata | horta, flores, trepadeira, árvores | frutas, folhas | toco, monte de folhas | casa de bambu |
 | Vale | frutas geladas | escorrega no gelo | esculpe, congela o chão | runas, galhadas | cristais que cantam | caverna de gelo |
 
-Juntos, em todas as espécies: pega-pega, bola em dupla, companhia, guarda do sono, imitar o outro, brincar em dupla do que inventaram, dormir no cantinho deles, dar presentes e dividir a comida (`test_company`).
+Juntos, em todas as espécies: pega-pega, bola em dupla, companhia, guarda do sono, imitar o outro, brincar em dupla do que inventaram, dormir no cantinho deles, dar presentes, dividir a comida, chamar pelo som e atender (`test_company`).
 
 Vale também para o par e o filhote: eles fazem tudo o que a espécie sabe, com o mesmo código (`test_family`).
 
@@ -38,4 +38,5 @@ Em todas: personalidade que vem do vivido, memória de lugares e pessoas, brinca
 - O indivíduo, com idade, memória e personalidade: `pet_state.gd`. Trocar o corpo não mexe nele.
 - A coleção da casa e a história de cada objeto: `keepsakes.gd`.
 - Comida e despensa: `pantry.gd`.
+- O que se ouve e como cada um reage: `senses.gd`.
 - Mundo e objetos: `world.gd`, `playthings.gd`, `climate.gd`, `home.gd`.

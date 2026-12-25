@@ -863,6 +863,8 @@ func build_moss() -> void:
 
 # Raposa dracônica da nevasca: cauda, orelhas e asas articuladas à parte.
 var ears: Array[Node3D] = []
+# Acabou de escutar algo: 1 com as orelhas em pé, 0 à vontade.
+var alert: float = 0.0
 func build_frost() -> void:
 	accent = Color("#6f9fe6")
 	rune_glow()
@@ -1208,9 +1210,10 @@ func _process(delta: float) -> void:
 			wing.rotation = rest+Vector3(0,0,side*(flap-0.45*tuck))
 		else:
 			wing.rotation = rest+Vector3(0,0,side*(wave*0.05-0.35*tuck+sin(elapsed*11.0)*0.12*excitement))
+	alert = maxf(0.0,alert-delta*0.4)
 	for ear in ears:
 		var side = signf(ear.position.x)
-		ear.rotation.z = -side*(0.52+0.55*tuck+0.10*sin(elapsed*1.3+side)*(1.0-tuck)+0.25*smoothstep(0.93,1.0,sin(elapsed*0.9+side*0.4))+(0.22*sin(elapsed*23.0)*sin(twitch*PI) if twitch>0.0 and side>0 else 0.0))
+		ear.rotation.z = -side*(0.52-0.34*sin(alert*PI*0.5)+0.55*tuck+0.10*sin(elapsed*1.3+side)*(1.0-tuck)+0.25*smoothstep(0.93,1.0,sin(elapsed*0.9+side*0.4))+(0.22*sin(elapsed*23.0)*sin(twitch*PI) if twitch>0.0 and side>0 else 0.0))
 	for wing in wings:
 		if kind=="ember":
 			wing.scale = Vector3.ONE*wing_scale

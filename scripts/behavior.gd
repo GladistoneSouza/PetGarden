@@ -8,7 +8,8 @@ extends RefCounted
 const Invention = preload("res://scripts/invention.gd")
 const Discovery = preload("res://scripts/discovery.gd")
 const SLEEPY = 30
-const RESTED = 90
+# Soneca curta: dois ou três minutos. Com seis, quem parava para olhar só via os dois dormindo.
+const RESTED = 78
 const HUNGRY = 45
 
 # Quanto cada criatura puxa para cada lado. Os números são pesos do sorteio.
@@ -130,7 +131,7 @@ func decide(world: Node3D) -> Dictionary:
 			var known = Invention.recall(rng,state)
 			if world.game_kinds().has(known.get("at","")):
 				return {"what":"game","game":known}
-		"chase", "seek", "tour", "hunt", "perch", "home", "build", "nest", "watch", "company", "tag":
+		"chase", "seek", "tour", "hunt", "perch", "home", "build", "nest", "watch", "company", "tag", "call":
 			return {"what":choice}
 	return {"what":"wander"}
 

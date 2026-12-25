@@ -218,7 +218,7 @@ func test_state() -> void:
 	s.interact("sleep")
 	check(not s.interact("pet"),"sleep blocks petting")
 	s.tick()
-	check(s.energy==74,"sleep recovers energy")
+	check(s.energy==78,"sleep recovers energy")
 	s.interact("sleep")
 	for i in range(500):
 		s.tick()
@@ -853,6 +853,16 @@ func test_app() -> void:
 	app.press(far_spot)
 	app.press(far_spot)
 	check(not app.worlds.spore.watching and app.habitat_margin.visible,"double tap brings the interface back")
+	# Foto: numa pasta de teste, nunca na galeria de verdade.
+	app.watch(true)
+	app._process(0.05)
+	check(app.shutter.visible and app.photo_dir.ends_with("PetGarden"),"watching offers a camera")
+	app.photo_dir = ""
+	app.photo()
+	check(app.quiet.text.begins_with("Não consegui"),"a photo that cannot be saved says so")
+	app.watch(false)
+	app._process(0.05)
+	check(not app.shutter.visible,"the camera leaves with the watching mode")
 	app.use_tool("weather")
 	check(app.worlds.spore.weather=="night" and app.tools.weather.label.text=="Noite","weather button cycles")
 	var w = app.worlds.spore
@@ -1221,6 +1231,60 @@ func test_company() -> void:
 	check(until(w,90,func(): return w.meal.is_empty()) and w.pantry.stock()==1,"nobody within reach: it goes to the pantry")
 	w.on_behalf(1,func(): w.mode = "idle")
 	two.sleeping = false
+	# Som: quem está longe escuta depois, e cada um decide o que fazer.
+	ready.call()
+	var ears = w.senses
+	var gem = w.playthings.list.filter(func(o): return o.kind=="chime")[0]
+	ears.waves.clear()
+	ears.tired.clear()
+	ears.make("chime",gem.p,gem)
+	check(ears.waves.size()==1 and ears.waves[0].to==1 and ears.waves[0].left>0.25,"the sound travels to whoever is within reach")
+	ears.waves.clear()
+	w.on_behalf(1,func(): w.mode = "sleep")
+	ears.make("chime",gem.p,gem)
+	check(ears.waves.is_empty(),"nobody is woken up by it")
+	w.on_behalf(1,func(): w.mode = "perform")
+	ears.make("chime",gem.p,gem)
+	w.on_behalf(1,func(): ears.hear(ears.waves[0]))
+	check(ears.tally.busy==1 and w.of(1,&"mode")=="perform" and w.of(1,&"model").alert==1.0,"someone busy only pricks up the ears")
+	ready.call()
+	var wave = ears.waves[0]
+	ears.waves.clear()
+	w.on_behalf(1,func(): ears.react(wave,"answer"))
+	check(ears.waves.size()==1 and ears.waves[0].to==0 and ears.waves[0].what=="answer" and ears.wishes(ears.waves[0]).answer==0.0,"an answer comes back, and does not echo forever")
+	ears.waves.clear()
+	ready.call()
+	var liked = one.likes.get(gem.key,0)
+	w.on_behalf(1,func(): ears.react(wave,"come"))
+	check(until(w,40,func(): return two.diary.has("atendeu um chamado")) and one.likes.get(gem.key,0)==liked+3,"comes to the call, and the caller learns that it brings company")
+	var eager = []
+	w.on_behalf(1,func():
+		for worn in [0.0,3.0]:
+			ears.tired["1chime"] = worn
+			eager.append(ears.wishes(wave).come))
+	check(eager[1]<eager[0]*0.2,"the same sound over and over loses its charm")
+	# Câmera de quem só observa: vai atrás do que está acontecendo.
+	if not w.company.tag.is_empty():
+		w.company.end_tag(false)
+	ready.call()
+	w.watching = true
+	w.touched = 9.0
+	w.shot = w.SHOT+1.0
+	w.choose(0)
+	w.touched = 9.0
+	w.on_behalf(1,func():
+		w.subject = gem
+		w.mode = "perform")
+	w.film(0.1,Vector3.ZERO)
+	check(w.chosen==1 and w.state==two and w.touched==9.0,"while you watch, the camera goes to whoever is doing something")
+	w.film(0.1,Vector3.ZERO)
+	w.on_behalf(1,func(): w.mode = "idle")
+	w.on_behalf(0,func(): w.mode = "perform")
+	w.film(0.1,Vector3.ZERO)
+	check(w.chosen==1,"but it does not jump back and forth")
+	w.on_behalf(0,func(): w.mode = "idle")
+	w.watching = false
+	w.choose(0)
 	# Salvar, trocar de nome e abrir de novo.
 	c.visited.frost = 1000.0
 	two.rename("Outro nome")
