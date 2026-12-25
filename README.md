@@ -1,4 +1,4 @@
-# Pet Garden — v0.23.0
+# Pet Garden — v0.24.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -52,6 +52,10 @@ Com sono e confiança, dois deles procuram um cantinho para dormir juntos, de pr
 A espécie diz o que o corpo consegue; a vida diz o que cada um gosta. Toda vez que escolhe algo (passear, caçar, inventar, ficar em casa, brincar com o outro), a experiência pode ser boa ou sem graça, e isso muda a vontade de repetir. A primeira impressão pesa muito, e as seguintes, cada vez menos. Seu carinho logo depois conta como uma experiência ótima, e olhar o outro também passa gosto. O hábito multiplica a vontade entre um terço e três vezes, então nada some do repertório. O diário conta: "Adora dar um passeio longo. Não liga muito para ficar em casa."
 
 Quem imita uma brincadeira e gosta chama o inventor, e os dois fazem juntos, cada um com a sua versão. Tudo isso roda no celular, sem IA generativa.
+
+### A casa conta quem mora nela
+
+De vez em quando alguém acha uma coisa (na neve, na areia, na horta) e leva na boca para casa. Cada espécie tem cinco tipos de achado, e cada objeto guarda quem trouxe, quando, de onde e, se foi presente, para quem. Com a casa aberta, toque num deles para ouvir a história. Quem já trouxe pinhas repara mais em pinhas, então casas que começam iguais ficam com caras diferentes; o que a família mais junta aparece também ao lado da porta. São doze lugares: depois de cheia, a novidade toma o lugar do repetido mais antigo, e presente nunca sai. As regras estão em `keepsakes.gd`.
 
 ### Elementos
 

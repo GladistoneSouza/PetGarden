@@ -45,7 +45,7 @@ Combinado com o dono em 2026-12-25: em etapas pequenas, com calma na biologia.
 |---|---|---|
 | 1. Famílias | par, ovo, nascimento, filhote que cresce; cada um com nome, cor, jeito e progresso | pronto na 0.21.0, a confirmar no celular |
 | 2. Filhotes raros | sorteio no ovo; só aparência | pronto na 0.21.0, a confirmar no celular |
-| 3. Convivência | brincar juntos, dormir perto por vontade, fazer companhia, aprender olhando, laço entre eles, acontecimentos na sua ausência | pronto na 0.22.0, a confirmar no celular; hábitos pessoais e brincadeira em dupla na 0.23.0; falta disputar brinquedo |
+| 3. Convivência | brincar juntos, dormir perto por vontade, fazer companhia, aprender olhando, laço entre eles, acontecimentos na sua ausência | pronto na 0.22.0, a confirmar no celular; hábitos pessoais e brincadeira em dupla na 0.23.0; presentes e coleção na 0.24.0; falta disputar brinquedo |
 | 4. Biologia | genes dominantes e recessivos, herança, linhagens, adaptação, evolução entre gerações, fim da vida | guardado |
 
 Decisões da etapa 1:

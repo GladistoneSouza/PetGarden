@@ -104,7 +104,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M04 | Vale Congelado da Foxy, com aurora e geleira | testado | mundo foxy | 0.11.0: vale, lago, geleira, pedras rúnicas e aurora; visual aprovado pelo dono em imagens em 2026-12-24, falta ver no celular |
 | M05 | Neve acumulada, lago que congela, esculturas, nevasca, pegadas | parcial | mundo foxy elementos | esculturas de gelo e pegadas (0.13.1) prontas; faltam neve que acumula no cenário, nevasca e lago que racha |
 | M06 | Lago fundo com câmera que mergulha | adiada | mundo mochi camera | volta depois da Foxy |
-| M07 | Marcas que ficam no mundo | parcial | mundo memoria | jardim, casa e tesouros ficam; trilhas e pegadas aparecem e o tempo apaga (0.13.1) |
+| M07 | Marcas que ficam no mundo | testado | mundo memoria | jardim, casa e coleção ficam (M35); trilhas e pegadas aparecem e o tempo apaga (0.13.1) |
 | M08 | Raízes e plantas crescendo onde descansa | parcial | mundo musgo | flores na cama e cobertor de folhas; raízes não |
 | M09 | Árvore ancestral oca e plataformas altas | adiada | mundo musgo | volta com caminhos em mais de um andar |
 | M10 | Visitas entre mundos | adiada | mundo social | vira parte de P04 |
@@ -132,6 +132,9 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M32 | Ondas e respingos ao entrar, sair e mergulhar | integrado | grafico agua | 0.22.0 |
 | M33 | Vapor mais suave nas fontes, lava iluminando o que está perto, rochas com fissuras acesas, brasas soltas da cauda | próxima | grafico vulcao | proposta de 2026-12-25; o vapor simples já existe; espera saber se o celular aguenta a família sem travar |
 | M34 | Asas diferentes ao decolar, planar e pousar; cara própria ao rugir e ao brincar | próxima | animacao brasa | proposta de 2026-12-25; não pesa no celular |
+| M35 | A casa conta quem mora nela: achados com dono, dia, lugar e presente, e gosto que se forma | testado | mundo casa memoria personalidade | 0.24.0, `keepsakes.gd`; proposta que o dono encaminhou em 2026-12-25; antes a coleção era só um número, igual em todas as casas; em 24 casas simuladas, a diferença entre duas é 0,43, contra 0,27 no acaso, com 4,8 tipos em cada |
+| M36 | Sombra de contato embaixo do corpo | integrado | grafico | 0.24.0; no shader do chão e do gelo, sem objeto novo na cena; falta ver no celular |
+| M37 | Miniaturas do brinquedo favorito dentro de casa | adiada | mundo casa memoria | parte da proposta de 2026-12-25 que ficou de fora; volta se a coleção agradar no celular |
 
 ## Comportamento e vida artificial
 

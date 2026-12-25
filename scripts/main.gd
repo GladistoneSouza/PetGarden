@@ -378,6 +378,9 @@ func tastes(pet: RefCounted) -> String:
 		text = "Adora "+" e ".join(lean.loves.map(func(k): return WISHES[k]))+"."
 	if not lean.shrugs.is_empty():
 		text += (" " if text!="" else "")+"Não liga muito para "+WISHES[lean.shrugs[0]]+"."
+	var fond = World.Keepsakes.favorite(collection.pets[pet.species].keepsakes,pet.soul)
+	if fond!="":
+		text += (" " if text!="" else "")+"Coleciona "+World.Keepsakes.plural(pet.species,fond)+"."
 	return text
 
 # O diário: como nasceu, como é, como está, e o que causou cada mudança.
@@ -748,6 +751,11 @@ func tap(pos: Vector2) -> void:
 	if armed=="" and world.egg_hit(at):
 		world.nest.tend()
 		refresh()
+		return
+	var kept = world.home.keepsake_hit(at) if armed=="" else {}
+	if not kept.is_empty():
+		sounds.play("sparkle")
+		on_happened(open_id,World.Keepsakes.story(open_id,kept,world.family(),Time.get_unix_time_from_system()),6.0)
 		return
 	if armed=="" and world.home_hit(at):
 		world.visit_home()

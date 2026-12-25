@@ -25,6 +25,7 @@ const Behavior = preload("res://scripts/behavior.gd")
 const Shoal = preload("res://scripts/shoal.gd")
 const Forest = preload("res://scripts/forest.gd")
 const Home = preload("res://scripts/home.gd")
+const Keepsakes = preload("res://scripts/keepsakes.gd")
 const Nest = preload("res://scripts/nest.gd")
 const Company = preload("res://scripts/company.gd")
 const Looks = preload("res://scripts/looks.gd")
@@ -272,7 +273,7 @@ var home: Node3D
 var indoors: bool = false
 var homeward: bool = false
 var carrying: bool = false
-var treasure: bool = false
+var treasure: Dictionary = {}
 var route: Array = []
 var fallen_fruit = null
 var perches: Array = []
@@ -763,7 +764,7 @@ uniform vec4 tread : source_color = vec4(0.5,0.4,0.3,1.0);
 uniform float trodden = 0.0;
 uniform sampler2D glaze : filter_linear, repeat_disable;
 uniform float icy = 0.0;
-varying vec3 at;
+"""+UNDER+"""varying vec3 at;
 varying vec3 up;
 varying vec4 base;
 float hash(vec2 p){
@@ -812,7 +813,7 @@ void fragment(){
 	c *= 1.0+(band-0.5)*0.42*(1.0-flatness);
 	float ripple = pow(1.0-abs(sin(at.x*5.0+noise(at.xz*2.0+TIME*0.4)*5.0)*sin(at.z*5.0-noise(at.xz*2.3-TIME*0.3)*5.0)),5.0);
 	c += vec3(0.20,0.26,0.24)*ripple*(1.0-smoothstep(waterline-0.10,waterline-0.02,at.y));
-	ALBEDO = c;
+	ALBEDO = c*under(at.xz);
 	ROUGHNESS = 1.0;
 }
 """
@@ -861,7 +862,7 @@ func build_ice() -> void:
 shader_type spatial;
 render_mode cull_disabled;
 uniform float night = 0.0;
-varying vec3 wp;
+"""+UNDER+"""varying vec3 wp;
 vec2 seed2(vec2 p){
 	uvec2 q = uvec2(ivec2(floor(p+0.5))+32768);
 	uint h = q.x*1597334677u ^ q.y*3812015801u;
@@ -894,7 +895,7 @@ void fragment(){
 	c += sheen*(1.0-fall);
 	// Cascata congelada: cortinas verticais.
 	c = mix(c,mix(vec3(0.45,0.70,0.88),vec3(0.80,0.93,1.0),0.5+0.5*sin(wp.x*11.0+wp.z*13.0)),fall);
-	ALBEDO = c;
+	ALBEDO = c*under(wp.xz);
 	EMISSION = vec3(0.05,0.30,0.36)*night*(0.35+big*0.9);
 	ROUGHNESS = 0.22;
 	SPECULAR = 0.45;
@@ -2233,12 +2234,51 @@ func go_home(todo: Dictionary) -> void:
 	if indoors:
 		target = traits.bed
 
+# Achou uma lembrança. Às vezes ela tem a cara de alguém da casa, e vira presente.
+func find_keepsake(from: String) -> void:
+	var friend = company.someone_to_please()
+	treasure = Keepsakes.find(rng,id,home.kept(),state,from,company.state_of(friend) if friend>=0 else null)
+	hold(Keepsakes.build(self,treasure))
+	say(state.pet_name+" achou "+Keepsakes.title(id,treasure.kind)+(" e pensou em "+company.name_of(friend)+"!" if friend>=0 else " e vai levar para casa!"))
+
+# O que leva na boca. hold(null) solta.
+func hold(thing: Node3D) -> void:
+	for old in model.muzzle.get_children():
+		if old.has_meta("held"):
+			model.muzzle.remove_child(old)
+			old.queue_free()
+	if thing:
+		model.muzzle.add_child(thing)
+		thing.set_meta("held",true)
+		thing.position = Vector3(0,-0.10,0.02)
+
+func stash_keepsake() -> void:
+	if not treasure:
+		return
+	var one = treasure
+	treasure = {}
+	hold(null)
+	var out = home.keep_treasure(one)
+	var what = Keepsakes.title(id,one.kind)
+	sound.emit("sparkle",1.0)
+	state.live_through("guardou um tesouro","curious",0.004)
+	if out.has("kept"):
+		say(state.pet_name+" olhou bem para "+what+" e deixou para outro dia: a casa está cheia de presentes.")
+	elif one.to!="":
+		say(state.pet_name+" guardou "+what+" em casa para "+one.to_name+"!")
+		company.gave(one.to)
+	elif not out.is_empty():
+		say(state.pet_name+" pôs "+what+" no lugar de "+Keepsakes.title(id,out.kind)+".")
+	else:
+		say(state.pet_name+" guardou "+what+" em casa.")
+	tell_changed()
+
 func visit_home() -> bool:
 	if mode=="sleep":
 		say(state.pet_name+" está dormindo...")
 		return false
 	drop_item()
-	go_home({"trick":"sit","seconds":4.0,"wait":7.0,"glance":3.0,"emote":"heart","say":"está em casa, bem à vontade."})
+	go_home({"trick":"sit","seconds":4.0,"wait":7.0,"glance":3.0,"emote":"heart","say":"está em casa, bem à vontade." if home.treasures()==0 else "está em casa. Toque nos achados para saber a história."})
 	say(state.pet_name+" está indo para casa.")
 	return true
 
@@ -2411,9 +2451,9 @@ func perform(delta: float) -> void:
 	state.live_through("brincou","playful",0.002)
 	last_subject = subject
 	praise = 9.0
-	if subject.kind in playthings.LOOT and home.treasures()<10 and rng.randf()<0.2:
-		treasure = true
 	say(state.pet_name+" "+text)
+	if subject.kind in playthings.LOOT and not treasure and rng.randf()<Keepsakes.chance(home.kept()):
+		find_keepsake(subject.kind)
 	model.react("play")
 	feel("star" if subject.kind in ["dune","geode","clam","drift"] else ("note" if subject.kind in ["bell","stump","drumcap","chime"] else "heart"))
 	mode = "idle"
@@ -2556,9 +2596,8 @@ func think() -> void:
 		shake_snow()
 		return
 	if treasure:
-		treasure = false
-		go_home({"trick":"sit","seconds":2.6,"wait":3.6,"emote":"star","stash":true,"say":"guardou %s em casa." % {"ember":"um cristal","spore":"uma estrela-do-mar","moss":"uma fruta","frost":"um cristal de gelo"}[id]})
-		say(state.pet_name+" achou uma coisa e vai levar para casa!")
+		# Só larga quando chega em casa: se você chamar no caminho, ele volta a levar.
+		go_home({"trick":"sit","seconds":2.6,"wait":3.6,"emote":"star","stash":true})
 		return
 	var idea: Dictionary = mind.decide(self)
 	match idea.what:
@@ -2954,10 +2993,7 @@ func arrive() -> void:
 					carrying = false
 					home.place_stick()
 				if plan.get("stash",false):
-					home.keep_treasure()
-					sound.emit("sparkle",1.0)
-					state.live_through("guardou um tesouro","curious",0.004)
-					tell_changed()
+					stash_keepsake()
 				if plan.has("say"):
 					say(state.pet_name+" "+plan.say)
 				if plan.has("nook"):
@@ -3342,6 +3378,7 @@ func step(delta: float) -> void:
 		turn(chosen)
 		aside = false
 	company.step(delta)
+	shade_under()
 	if nest:
 		nest.step(delta)
 	if bodies.size()==2 and (nest==null or not nest.waiting() and not nest.opened):
@@ -3352,6 +3389,40 @@ func step(delta: float) -> void:
 	if untold:
 		untold = false
 		changed.emit()
+
+# Sombra de contato: escurece o chão logo embaixo de cada corpo, onde a luz do céu não
+# chega. A do sol cai para o lado e, sozinha, deixa a criatura parecendo solta no ar.
+const UNDER = """
+uniform vec4 bodies_at[3];
+uniform vec3 bodies_face[3];
+vec3 under(vec2 p){
+	float dark = 0.0;
+	for (int i=0;i<3;i++){
+		vec2 d = p-bodies_at[i].xy;
+		vec2 f = bodies_face[i].xy;
+		vec2 q = vec2(dot(d,f)/bodies_at[i].z,dot(d,vec2(f.y,-f.x))/bodies_at[i].w);
+		dark = max(dark,bodies_face[i].z*(1.0-smoothstep(0.30,1.0,length(q))));
+	}
+	return mix(vec3(1.0),vec3(0.42,0.44,0.56),dark);
+}
+"""
+
+func shade_under() -> void:
+	var where = PackedVector4Array()
+	var face = PackedVector3Array()
+	for i in range(3):
+		if i>=bodies.size():
+			where.append(Vector4(0,0,1,1))
+			face.append(Vector3.ZERO)
+			continue
+		var p: Vector2 = of(i,&"place")
+		var size: float = of(i,&"traits").scale*of(i,&"model").stature()
+		var way: float = of(i,&"heading")
+		where.append(Vector4(p.x,p.y,1.35*size,0.95*size))
+		face.append(Vector3(sin(way),cos(way),0.75*clampf(1.0-(of(i,&"model").position.y-surface(p))/0.9,0.0,1.0)))
+	for mat in [ground_mat,water_mat] if id=="frost" else [ground_mat]:
+		mat.set_shader_parameter("bodies_at",where)
+		mat.set_shader_parameter("bodies_face",face)
 
 # A vez de um morador. O que é do mundo só anda na vez do escolhido.
 func live(delta: float) -> void:

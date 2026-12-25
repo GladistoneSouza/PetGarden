@@ -69,6 +69,20 @@ func closer(i: int, j: int, amount: float, why: String = "") -> void:
 		world.milestone.emit(a.pet_name+" e "+b.pet_name+" agora são "+title(a,b)+"!")
 		world.tell_changed()
 
+# De quem ele se lembra ao achar uma coisa bonita: quanto mais amigos, mais provável.
+func someone_to_please() -> int:
+	var friend = pick(func(_i): return true,40.0)
+	return friend if friend>=0 and world.rng.randf()<0.6*tie(world.state,state_of(friend)) else -1
+
+func gave(soul: String) -> void:
+	for i in range(world.bodies.size()):
+		if state_of(i).soul==soul and i!=world.now:
+			closer(world.now,i,0.03)
+			world.state.live_through("deu um presente","social",0.006)
+			state_of(i).live_through("ganhou um presente","social",0.006)
+			if world.of(i,&"mode")!="sleep":
+				world.on_behalf(i,func(): world.feel("heart",2.6))
+
 # Quem chegou depois já tem um começo de laço; filhote nasce ligado aos pais.
 func introduce() -> void:
 	var all = world.family()
@@ -539,7 +553,11 @@ func step(delta: float) -> void:
 # quando a cena abre. Devolve a frase, ou nada.
 func while_away(hours: float) -> String:
 	var n: int = world.bodies.size()
-	if n<2 or hours<2.0 or range(n).any(func(i): return world.of(i,&"mode") in ["sleep","bed"]) or world.weather=="rain":
+	if hours<2.0 or range(n).any(func(i): return world.of(i,&"mode") in ["sleep","bed"]) or world.weather=="rain":
+		return ""
+	if world.home.treasures()<world.Keepsakes.ROOM and world.rng.randf()<(0.35 if n>1 else 0.5):
+		return brought_home()
+	if n<2:
 		return ""
 	for i in range(n):
 		for j in range(i):
@@ -569,6 +587,33 @@ func while_away(hours: float) -> String:
 			world.model.tuck = 1.0)
 	frame(nook()[2]-(nook()[0]+nook()[1])*0.5)
 	return start_of+("voltaram para o cantinho deles, " if known else "descobriram um cantinho para dormir, ")+nook_name()+"."
+
+# Alguém achou uma lembrança enquanto você estava fora: está em casa, ao lado dela.
+func brought_home() -> String:
+	var i: int = world.rng.randi()%world.bodies.size()
+	var text = [""]
+	world.on_behalf(i,func():
+		var from = world.playthings.list.filter(func(o): return o.kind in world.playthings.LOOT)
+		var friend = someone_to_please()
+		var one = world.Keepsakes.find(world.rng,world.id,world.home.kept(),world.state,from[world.rng.randi()%from.size()].kind if not from.is_empty() else "",state_of(friend) if friend>=0 else null)
+		world.home.keep_treasure(one)
+		put(world.traits.bed)
+		world.indoors = true
+		world.wait = 9.0
+		world.heading = atan2(world.home.plan.dir.x,world.home.plan.dir.y)
+		world.model.do_trick("sit",6.0)
+		world.feel("star",3.0)
+		if friend>=0:
+			gave(one.to)
+		text[0] = "Enquanto você estava fora, "+world.state.pet_name+" achou "+world.Keepsakes.title(world.id,one.kind)+(" para "+one.to_name if friend>=0 else "")+" e guardou em casa.")
+	# Se você cuida de outro, ele está na porta, olhando para dentro.
+	if i!=world.chosen:
+		world.on_behalf(world.chosen,func():
+			put(world.nav.free_spot(world.home.porch()+world.home.plan.dir*0.5))
+			world.wait = 6.0
+			world.heading = atan2(-world.home.plan.dir.x,-world.home.plan.dir.y))
+	frame(world.home.plan.dir)
+	return text[0]
 
 # A cena abre com a câmera de frente para eles, pelo lado mais livre.
 func frame(front: Vector2) -> void:

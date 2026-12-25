@@ -43,6 +43,7 @@ func run() -> void:
 			test_collection()
 			test_relatives()
 			test_habits()
+			test_keepsakes()
 			test_horns()
 			test_skins()
 			test_sprouts()
@@ -341,11 +342,15 @@ func test_world(id: String) -> void:
 		s.rolls = {"ice":{"n":5,"far":2.2},"snow":{"n":5,"far":0.9}}
 		s.makes = {"iceblock":{"floor":"ice","n":2}}
 		var made = false
-		for time in range(6):
+		# Jogar logo ou levar a bola a um lugar de que se lembra também valem; aqui
+		# interessa a vez em que ela escolhe preparar.
+		s.spot = {}
+		for time in range(12):
+			w.drop_item()
 			w.climate.glaze.fill(0.0)
 			s.energy = 90
 			w.throw_item("ball",block.p+Vector2(2.4,0.6))
-			made = until(w,90,func(): return w.item.is_empty() or w.item.get("held",false)) and not w.item.is_empty()
+			made = until(w,90,func(): return w.item.is_empty() or w.item.get("held",false)) and w.item.get("way","")=="preparar"
 			if made:
 				break
 		check(made and until(w,60,func(): return not w.item.is_empty() and not w.item.held and w.item.kicks>0) and w.floor_at(block.p+Vector2(0.9,0))=="ice",id+" prepares the ice before playing")
@@ -918,6 +923,67 @@ func test_habits() -> void:
 	spread.sort()
 	check(spread[-1]-spread[0]>0.6 and absf(spread.reduce(func(a,b): return a+b)/12.0)<0.45,"twins grow apart (%.2f to %.2f)" % [spread[0],spread[-1]])
 
+# A coleção da casa: cada coisa com a sua história, e cada casa com a sua cara.
+func test_keepsakes() -> void:
+	var K = State.Keepsakes
+	var dice = RandomNumberGenerator.new()
+	dice.seed = 11
+	var old = State.new()
+	check(old.restore({"version":1,"species":"frost","grown":{"tesouros":7}}) and old.keepsakes.size()==7 and old.keepsakes.all(func(k): return k.kind=="crystal" and k.by=="") and K.story("frost",old.keepsakes[0],[old],9e8).contains("ninguém lembra"),"treasures from before keep their place, without an invented story")
+	var s = State.new()
+	s.rename("Opala")
+	var pal = State.new()
+	pal.rename("Foxy")
+	var list = []
+	for i in range(3):
+		K.keep(list,K.find(dice,"frost",list,s,"drift"))
+	var gift = K.find(dice,"frost",list,s,"drift",pal)
+	K.keep(list,gift)
+	var then = float(gift.when)
+	check(K.story("frost",gift,[s,pal],then+3*86400.0).begins_with("Presente de Opala para Foxy: "+K.title("frost",gift.kind)+", há 3 dias. Achou debaixo da neve") and K.story("frost",list[0],[s,pal],then).begins_with("Opala trouxe") and K.ago(int(then),then+90000.0)=="ontem","a keepsake tells who, when and where")
+	pal.rename("Neve")
+	check(K.story("frost",gift,[s,pal],then).contains("para Neve") and K.story("frost",gift,[s],then).contains("para Foxy"),"the story follows a new name and remembers who left")
+	while list.size()<K.ROOM:
+		K.keep(list,K.find(dice,"frost",list,s,"drift"))
+	for i in range(60):
+		var out = K.keep(list,K.find(dice,"frost",list,s,"drift"))
+		if out.is_empty() or out.has("kept"):
+			break
+	check(list.size()==K.ROOM and list[3]==gift,"a full home makes room for news, but a gift stays in its place")
+	check(K.chance([])>K.chance(list)*8.0,"a full home changes slowly")
+	var full = []
+	for i in range(K.ROOM):
+		full.append(K.find(dice,"frost",full,s,"drift",pal))
+	check(K.keep(full,K.find(dice,"frost",full,s,"drift"))=={"kept":false},"a home full of gifts gives none away")
+	s.keepsakes = list
+	var again = State.new()
+	s.species = "frost"
+	check(again.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and again.keepsakes==list,"the collection survives saving")
+	check(again.restore({"version":1,"species":"frost","keepsakes":[{"kind":"piano"},7,{"kind":"rune","hue":99,"when":"x","by":3}]}) and again.keepsakes.size()==1 and again.keepsakes[0].hue==3 and again.keepsakes[0].by=="","broken keepsakes are repaired")
+	# Casas gêmeas: iguais no começo, cada uma com a sua cara depois.
+	var apart = {}
+	var kinds = 0.0
+	for mode_of in ["gosto","sorteio"]:
+		var homes = []
+		for h in range(24):
+			var one = State.new()
+			var here = []
+			for i in range(40):
+				K.keep(here,K.find(dice,"frost",here if mode_of=="gosto" else [],one,"drift"))
+			if mode_of=="gosto":
+				kinds += K.KINDS.frost.keys().filter(func(x): return here.any(func(k): return k.kind==x)).size()/24.0
+			homes.append(K.KINDS.frost.keys().map(func(x): return here.filter(func(k): return k.kind==x).size()/float(K.ROOM)))
+		var sum = 0.0
+		var pairs = 0
+		for a in range(homes.size()):
+			for b in range(a):
+				for i in range(5):
+					sum += absf(homes[a][i]-homes[b][i])*0.5
+				pairs += 1
+		apart[mode_of] = sum/pairs
+	print("INFO: how different two homes are, by taste %.2f, by chance %.2f; %.1f kinds in each" % [apart.gosto,apart.sorteio,kinds])
+	check(apart.gosto>apart.sorteio*1.5 and kinds>=3.0,"homes that start the same end up with a face of their own (%.2f, by chance %.2f)" % [apart.gosto,apart.sorteio])
+
 # O laço entre eles: nasce do que vivem juntos, não depende de você e nunca se perde.
 func test_company() -> void:
 	var dice = RandomNumberGenerator.new()
@@ -933,7 +999,16 @@ func test_company() -> void:
 	w.rng.seed = 3
 	await process_frame
 	var one = c.pets.frost
-	check(w.company.while_away(50.0)=="" and one.nook=="","alone, nothing happens while you are away")
+	# Sozinha também acha coisas enquanto você está fora, e o que é contado está na estante.
+	var alone = ""
+	for i in range(20):
+		w.mode = "idle"
+		alone = w.company.while_away(50.0)
+		if alone!="":
+			break
+	check(alone.begins_with("Enquanto você estava fora, Foxy achou "+World.Keepsakes.title("frost",one.keepsakes[-1].kind)) and one.keepsakes.size()==1 and w.indoors and one.nook=="","alone, it may bring something home while you are away: "+alone)
+	w.indoors = false
+	w.place = w.nav.free_spot(Vector2(-3.4,3.4))
 	var two = c.welcome("frost",dice)
 	w.join(two)
 	check(one.soul!=two.soul and Company.tie(one,two)==Company.FIRST and Company.tie(two,one)==Company.FIRST and Company.title(one,two)=="ainda se conhecendo","newcomers start as strangers")
@@ -956,7 +1031,7 @@ func test_company() -> void:
 				w.indoors = false
 				w.homeward = false
 				w.carrying = false
-				w.treasure = false
+				w.treasure = {}
 				w.wait = 999.0
 				w.state.energy = 90
 				w.place = w.nav.free_spot(Vector2(-3.4+k*1.6,3.4)))
@@ -1034,6 +1109,9 @@ func test_company() -> void:
 	# Você ficou fora.
 	ready.call()
 	check(w.company.while_away(0.5)=="","a short break has no story")
+	# Casa cheia: aqui interessam o cochilo e o jardim.
+	while one.keepsakes.size()<World.Keepsakes.ROOM:
+		w.home.keep_treasure(World.Keepsakes.find(dice,"frost",one.keepsakes,one,"drift"))
 	var tale: String = w.company.while_away(9.0)
 	check(tale.begins_with("Enquanto você estava fora, "+one.pet_name+" e "+two.pet_name) and (w.mode=="sleep" and w.outdoors and w.place.distance_to(w.company.nook()[0])<0.01 or tale.contains("fizeram") or tale.contains("esculpiram") or tale.contains("desenterraram")),"what is told is there to be seen: "+tale)
 	ready.call()
@@ -1048,6 +1126,32 @@ func test_company() -> void:
 		one.sleeping = false
 		two.sleeping = false
 	check(one.grown!=grown and not tale.contains("cantinho") and tale!="","together they also change the garden: "+tale)
+	# Presente: vai na boca até em casa, mesmo que você o chame no caminho.
+	ready.call()
+	one.sleeping = false
+	two.sleeping = false
+	one.keepsakes.clear()
+	w.home.show_stash()
+	var warm = Company.tie(one,two)
+	for i in range(80):
+		w.find_keepsake("drift")
+		if w.treasure.to==two.soul:
+			break
+	check(w.treasure.to==two.soul and w.model.muzzle.get_children().filter(func(x): return x.has_meta("held")).size()==1,"finds something and thinks of the other")
+	w.wait = 0.1
+	until(w,3,func(): return w.homeward)
+	w.call_to(w.nav.free_spot(Vector2(-3.4,3.4)))
+	check(not w.homeward and not w.treasure.is_empty(),"called on the way, it does not lose what it carries")
+	check(until(w,120,func(): return w.treasure.is_empty()) and w.indoors and one.keepsakes.size()==1 and w.home.stash.filter(func(x): return x.visible).size()==1 and w.model.muzzle.get_children().all(func(x): return not x.has_meta("held")),"and leaves it at home")
+	check(one.keepsakes[0].to==two.soul and one.diary.has("deu um presente") and two.diary.has("ganhou um presente") and Company.tie(one,two)>warm,"a gift brings them closer")
+	# Tocar no objeto conta a história.
+	w.wait = 999.0
+	until(w,2,func(): return false)
+	w.camera.position = w.home.stash[0].global_position+Vector3(0,2.2,2.2)
+	w.camera.look_at(w.home.stash[0].global_position)
+	check(is_same(w.home.keepsake_hit(w.camera.unproject_position(w.home.stash[0].global_position+Vector3(0,0.12,0))),one.keepsakes[0]),"touching a keepsake finds its story")
+	w.home.opened = 0.0
+	check(w.home.keepsake_hit(w.camera.unproject_position(w.home.stash[0].global_position)).is_empty(),"a closed home keeps its secrets")
 	# Salvar, trocar de nome e abrir de novo.
 	c.visited.frost = 1000.0
 	two.rename("Outro nome")

@@ -11,7 +11,9 @@ const PLANS = {
 	"frost": {"p":Vector2(-0.6,-7.4),"dir":Vector2(0,1),"r":2.40,"tall":3.4,"shelf":1.24,"name":"a caverna de gelo"},
 }
 const STAGES = 8
-const TREASURES = {"ember":"cristal","spore":"estrela-do-mar","moss":"fruta","frost":"cristal de gelo"}
+const Keepsakes = preload("res://scripts/keepsakes.gd")
+# Onde ficam as coisas ao lado da porta: ângulo e distância do centro.
+const DOOR = {"spore":[0.55,2.35],"ember":[0.42,3.05],"moss":[0.62,1.55],"frost":[0.50,2.50]}
 var world: Node3D
 var plan: Dictionary
 var shell: ShaderMaterial
@@ -23,6 +25,8 @@ var opened: float = 0.0
 var told: float = 0.0
 var pieces: Array = []
 var stash: Array = []
+var doorstep: Array = []
+var emblem: Dictionary = {}
 var shown: float = 0.0
 var light: OmniLight3D
 var stalks: Array = []
@@ -43,7 +47,7 @@ func setup(owner_world: Node3D) -> void:
 	light.position = Vector3(0,1.1,-0.2)
 	add_child(light)
 	call("build_"+world.id)
-	build_stash()
+	show_stash()
 
 func floor_height() -> float:
 	return 0.0 if world.id=="spore" else world.height(plan.p)
@@ -440,41 +444,82 @@ func lay(delta: float) -> void:
 
 # ---------------------------------------------------------------- tesouros
 
-func build_stash() -> void:
-	for i in range(10):
-		var a = 0.95+i*(TAU-1.9)/9.0
-		var p = Vector3(sin(a),0,cos(a))*plan.shelf
-		var ground = world.height(plan.p+Vector2(p.x,p.z).rotated(-rotation.y))-position.y
-		p.y = ground+0.02
-		var thing: Node3D
-		match world.id:
-			"ember":
-				thing = world.prop_node(self,"crystal",[Color("#ff9ab0"),Color("#9fd4ff"),Color("#ffd257"),Color("#b795ff")][i%4])
-				thing.scale = Vector3.ONE*0.30
-			"frost":
-				thing = world.prop_node(self,"crystal",[Color("#9fe6ff"),Color("#c4baff"),Color("#ffd0ea"),Color("#a9f5e2")][i%4])
-				thing.scale = Vector3.ONE*0.30
-			"spore":
-				thing = world.prop_node(self,"star",[Color.WHITE,Color("#ffd7e6"),Color("#fff0a8")][i%3])
-				thing.scale = Vector3.ONE*0.85
-			_:
-				thing = world.model.ellipsoid(self,Vector3.ZERO,Vector3(0.20,0.19,0.20),[Color("#e2657e"),Color("#f0a04a"),Color("#8f7fe0")][i%3])
-				p.y += 0.08
-		thing.position = p
-		thing.rotation.y = i*1.7
-		stash.append(thing)
-	show_stash()
+# Cada lembrança tem o seu lugar em volta da cama e não sai dele.
+func shelf_at(i: int) -> Vector3:
+	var a = 0.95+i*(TAU-1.9)/(Keepsakes.ROOM-1)
+	return grounded(Vector3(sin(a),0,cos(a))*plan.shelf)
+
+func grounded(p: Vector3) -> Vector3:
+	p.y = world.height(plan.p+Vector2(p.x,p.z).rotated(-rotation.y))-position.y+0.02
+	return p
+
+func kept() -> Array:
+	return world.elder.keepsakes
 
 func treasures() -> int:
-	return clampi(int(world.elder.grown.get("tesouros",0)),0,10)
+	return kept().size()
 
-func keep_treasure() -> void:
-	world.elder.grown["tesouros"] = treasures()+1
+# Devolve o que saiu para dar lugar, se a casa já estava cheia.
+func keep_treasure(one: Dictionary) -> Dictionary:
+	var out = Keepsakes.keep(kept(),one)
+	world.elder.grown["tesouros"] = mini(10,treasures())
 	show_stash()
+	return out
 
 func show_stash() -> void:
-	for i in range(stash.size()):
-		stash[i].visible = i<treasures()
+	while stash.size()<kept().size():
+		stash.append(null)
+	while stash.size()>kept().size():
+		stash.pop_back().queue_free()
+	for i in range(kept().size()):
+		var k = kept()[i]
+		if stash[i]==null or not is_same(stash[i].get_meta("what"),k):
+			if stash[i]:
+				stash[i].queue_free()
+			var thing = Keepsakes.build(world,k)
+			add_child(thing)
+			thing.set_meta("what",k)
+			thing.position = shelf_at(i)
+			thing.rotation.y = atan2(-thing.position.x,-thing.position.z)+0.7*sin(i*1.7)
+			stash[i] = thing
+	show_emblem()
+
+# O que a família mais junta aparece do lado de fora, dos dois lados da porta.
+func show_emblem() -> void:
+	var best = Keepsakes.emblem(kept())
+	if best==emblem:
+		return
+	emblem = best
+	for thing in doorstep:
+		thing.queue_free()
+	doorstep.clear()
+	if best.is_empty():
+		return
+	for side in [-1,1]:
+		for i in range(2):
+			var thing = Keepsakes.build(world,best)
+			add_child(thing)
+			var a = side*(DOOR[world.id][0]+i*0.17)
+			thing.position = grounded(Vector3(sin(a),0,cos(a))*(DOOR[world.id][1]-i*0.10))
+			thing.rotation.y = a+side*0.4*i
+			thing.scale *= 1.25-0.35*i
+			doorstep.append(thing)
+
+# A lembrança que o toque pegou: só vale com a casa aberta.
+func keepsake_hit(screen: Vector2) -> Dictionary:
+	if opened<0.5:
+		return {}
+	var best = {}
+	var near = INF
+	var side: Vector3 = world.camera.global_transform.basis.x
+	for thing in stash:
+		var at: Vector3 = thing.global_position+Vector3(0,0.12,0)
+		var mid = world.camera.unproject_position(at)
+		var d = screen.distance_to(mid)
+		if d<minf(near,mid.distance_to(world.camera.unproject_position(at+side*0.27))):
+			near = d
+			best = thing.get_meta("what")
+	return best
 
 func step(delta: float) -> void:
 	opened = move_toward(opened,1.0 if world.anyone("indoors") else 0.0,delta*1.7)
