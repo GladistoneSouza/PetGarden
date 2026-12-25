@@ -149,6 +149,9 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M49 | Planta recém-regada brilha um pouco, e borboletas pousam nas flores prontas | próxima | mundo musgo grafico | das mesmas imagens; as borboletas já existem, falta terem motivo para ir a um lugar |
 | M50 | Tronco oco como toca: bichinhos moram ali, espiam para fora e aparecem em família | próxima | mundo fauna | das mesmas imagens; hoje o ouriço só passa, sem morar em lugar nenhum |
 | M51 | O jardim plantado também dá comida: a macieirinha dá maçã, que vai para a despensa | próxima | mundo musgo | do desenho do ciclo (frutos, dispersão); liga M44 com M38 |
+| M52 | Luz de abrigo à noite: lanterninhas ou cogumelos acesos no caminho e no jardim, raios de sol entre as árvores de dia | próxima | grafico musgo | das imagens do dono, 2026-12-25; poucas luzes de verdade por causa do celular, o resto brilho próprio |
+| M53 | Caminho de pedras que aparece onde eles mais passam | próxima | mundo musgo | das imagens do dono, 2026-12-25; as trilhas pelo uso já existem, a pedra seria a etapa seguinte |
+| M54 | Medir a variedade: quanto do que acontece é rotina, variação, incomum e raro (referência 65, 19, 11 e 5%) | próxima | processo comportamento | da proposta de 2026-12-25; os números são ilustrativos, servem de comparação e não de meta |
 | X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25 |
 
 ## Comportamento e vida artificial
