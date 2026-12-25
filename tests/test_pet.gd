@@ -42,6 +42,7 @@ func run() -> void:
 			test_nature()
 			test_collection()
 			test_horns()
+			test_skins()
 			test_invention()
 			test_discovery()
 		elif part=="app":
@@ -59,6 +60,21 @@ func horn_reach(mesh: Mesh, base: Vector3, cub: bool) -> float:
 		if not cub or (v.y>0.60 and v.x>0.12):
 			far = maxf(far,v.distance_to(base))
 	return far
+
+func test_skins() -> void:
+	var m = load("res://scripts/pet_model.gd").new()
+	var kinds = {}
+	for name in ["ember_head","ember0_body","spore_head","moss_body","frost0_head","ember_horn","spore_mouth"]:
+		var mat = m.skin(name)
+		kinds[mat] = true
+		var tone = mat.get_shader_parameter("tone")
+		var relief = mat.get_shader_parameter("relief")
+		check(tone and relief and tone.get_image().has_mipmaps() and relief.get_image().has_mipmaps(),name+" has fine relief that stays calm from afar")
+	check(kinds.size()==7 and m.skin("ember_leg")==m.skin("ember0_tail"),"each region has its own skin, shared between equal parts")
+	check(m.skin("spore_head").get_shader_parameter("calm_left")==0.0,"the face of Mochi stays smooth")
+	var stone = load("res://models/statue.res")
+	check(stone.surface_get_array_index_len(0)/3<26000,"the statue is light enough to repeat")
+	m.free()
 
 func test_horns() -> void:
 	var cub_base = {"ember":Vector3(0.27,0.40,-0.10),"moss":Vector3(0.13,0.45,-0.06)}

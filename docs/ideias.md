@@ -54,7 +54,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 |---|---|---|---|---|
 | F01 | Sortear nome para quem não quer escolher | testado | familia nome | dado ao lado do nome |
 | F02 | Genes: tom, chifres, runas, olhos, proporções, temperamento | próxima | nucleo genetica | primeiro passo da família |
-| F03 | Casal e um filhote na mesma ilha | próxima | familia | medir o desempenho no celular com três |
+| F03 | Casal e um filhote na mesma ilha | próxima | familia | pedido de novo pelo dono em 2026-12-24: um casal junto de cada uma, com ovos; medir o desempenho no celular com três |
 | F04 | Reprodução lenta, por maturidade, vínculo e espaço | próxima | familia populacao | |
 | F05 | Diferença sutil entre machos e fêmeas | próxima | corpo genetica | |
 | F06 | Reconhecer cada um pela aparência | próxima | corpo genetica | depende de F02 |
@@ -63,6 +63,10 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | F09 | Legado: árvore, fotos, diário, objetos, construções | adiada | familia legado | junto com F08, nunca depois |
 | F10 | Vida infinita opcional | adiada | familia legado | junto com F08 |
 | F11 | Filhotes aprendem hábitos dos pais | adiada | familia memoria | volta depois de F03 |
+| F12 | Vínculo entre duas criaturas e formação de casal | próxima | familia comportamento | depois de F03 |
+| F13 | Ovo no ninho, incubação e nascimento | próxima | familia fases | o dono pediu em 2026-12-24, junto com o casal; ver C13 |
+| F14 | Irmãos diferentes: mutação rara e predisposições que a vida muda | próxima | genetica personalidade somiaa | junto com F02; liga com o Personality Ferment |
+| F15 | Brasa é um indivíduo, não a espécie: cada nascido tem nome, aparência e história próprios | próxima | nucleo familia | regra para F02 em diante |
 
 ## PetWorld
 
@@ -105,8 +109,11 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M22 | Temperatura de verdade em cada ponto do mundo, a primeira propriedade de M21 | testado | mundo elementos nucleo | 0.13.0, `climate.gd`; Brasa aquece e Foxy esfria o mesmo número |
 | M23 | Quinto habitat, neutro e compartilhado pelas quatro | adiada | mundo social petworld | é o centro neutro de P04 em escala menor; volta quando M22, V04 e V06 estiverem prontos |
 | M24 | Fogo, sopro, bola e bambu saem da boca de verdade, e o bambu é levado até a casa | testado | animacao grafico | 0.18.1, pedido do dono ao ver no celular: o fogo saía do peito e o bambu flutuava e sumia; as varas da casa também passaram a tocar o chão |
-| M25 | Tirar a cara de massinha das criaturas: escama, pelo e chifre com relevo fino | parcial | corpo grafico | pedido do dono em 2026-12-24; estudo em imagens no ramo `estudo-peles`, espera a escolha dele; falta medir o peso no celular |
-| M26 | Detalhar os objetos do cenário, a começar pelas estátuas de dragão da Brasa | parcial | mundo grafico | pedido do dono em 2026-12-24; estátua nova esculpida no mesmo estudo, faltam os outros objetos |
+| M25 | Tirar a cara de massinha das criaturas: escama, pelo e chifre com relevo fino | testado | corpo grafico | 0.19.0; direção aprovada pelo dono em imagens; rosto e barriga ficam calmos; Mochi com escama leve só no corpo; falta ver visual e peso no celular |
+| M26 | Detalhar os objetos do cenário, a começar pelas estátuas de dragão da Brasa | parcial | mundo grafico | 0.19.0: estátua nova; faltam rochas com fraturas, cascas e raízes, cogumelos, gelo com profundidade |
+| M27 | Ruínas de uma civilização antiga na montanha da Brasa, contadas pelas estátuas | próxima | mundo historia | veio de conversa do dono em 2026-12-24 |
+| M28 | Materiais mais próprios: obsidiana e placas na Brasa; musgo, madeira e folha no Musgo; tufos e geada na Foxy; manchas e barbatanas translúcidas na Mochi | próxima | corpo grafico | lista por criatura em `arte.md` |
+| M29 | Corpo que reage ao mundo: pelo ao vento, água escorrendo, reflexos involuntários | próxima | corpo animacao elementos | pegadas na neve e sacudir já existem; vento depende de M21 |
 
 ## Comportamento e vida artificial
 
@@ -148,3 +155,5 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | X05 | Testar e observar antes de novos mecanismos | próxima | processo | a 0.10 fica em observação no celular |
 | X06 | Separar produzido, integrado, testado e validado | integrado | processo | este arquivo |
 | X07 | Continuar o projeto por outro agente (Traycer) | integrado | processo infra | `AGENTS.md` e `ferramentas/` |
+| X08 | Guia de arte para qualquer agente seguir a mesma direção | integrado | processo grafico | `docs/arte.md`, v0.1 |
+| X09 | Ordem: materiais, desempenho no celular, crescimento, dois por espécie, vínculos, ovos, genes, família | integrado | processo familia | entregas pequenas; não pular a medição no celular |

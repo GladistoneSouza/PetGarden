@@ -216,6 +216,7 @@ func make_statue(o: Dictionary, root: Node3D) -> void:
 	var body = MeshInstance3D.new()
 	body.mesh = load("res://models/statue.res")
 	body.material_override = model.painted()
+	model.grain(body.material_override,["pedra",1.3,0.55,0.92])
 	root.add_child(body)
 	flames(o,root,Vector3(0,1.12,0),1.0)
 	o.light = OmniLight3D.new()

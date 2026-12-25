@@ -661,33 +661,74 @@ def foxy():
     sheet('frost_tail_rune', [ribbon(t, side(k), p, .015) for k in (1, -1) for p in st])
 
 # ------------------------------------------------------------------ estátua
+def raw(s, f, col, k=.03): s.shapes.append((f, rgb(col), k)); return s
+def disco(y, h, r0, r1, sides=0, bevel=.010):
+    """Disco ou prisma: raio r0 embaixo e r1 em cima."""
+    def f(P):
+        a = np.arctan2(P[:, 0], P[:, 2]); d = np.hypot(P[:, 0], P[:, 2])
+        if sides: w = np.pi/sides; d = d*np.cos((a+w) % (2*w)-w)/np.cos(w)
+        r = r0+(r1-r0)*np.clip((P[:, 1]-y+h)/(2*h), 0, 1); q = np.stack([d-r+bevel, np.abs(P[:, 1]-y)-h+bevel], 1)
+        return np.linalg.norm(np.maximum(q, 0), axis=1)+np.minimum(q.max(1), 0)-bevel
+    return f
 def guardiao():
-    """Dragão de pedra sentado, em baixa resolução: há várias delas no cenário."""
-    a, d = '#b9adb4', '#8f8290'
+    """Dragão talhado em pedra, sentado num pedestal, com a tigela na cabeça."""
+    a, d, e = '#b9adb4', '#8f8290', '#5b4f62'
     s = Sculpt()
-    s.blob((0, .10, 0), (.36, .13, .36), d, .03).blob((0, .20, 0), (.29, .06, .29), a, .02)
-    s.blob((0, .42, -.05), (.19, .24, .18), a, .06).blob((0, .56, .03), (.15, .17, .13), a, .08)
+    raw(s, disco(.045, .050, .40, .385, 8), d, .004); raw(s, disco(.145, .055, .335, .325, 8), a, .004); raw(s, disco(.215, .020, .36, .35, 8), d, .004)
+    s.blob((0, .43, -.05), (.17, .23, .165), a, .02).blob((0, .57, .03), (.145, .16, .125), a, .04)
     for k in (-1, 1):
-        s.blob((k*.15, .29, .06), (.10, .10, .15), a, .04).blob((k*.15, .24, .19), (.07, .04, .08), a, .03)
-        s.limb([(k*.11, .54, .09), (k*.12, .40, .17), (k*.10, .27, .18)], [.055, .045, .045], a, .03)
-        s.limb([(k*.08, .93, -.04), (k*.13, 1.04, -.09), (k*.14, 1.13, -.17)], [.045, .035, .010], d, .02)
-        s.leaf((k*.16, .84, -.02), (k*.31, .90, -.08), .06, .02, (0, .1, 1), d, .02)
-        for j, (x, y) in enumerate([(.44, .92), (.50, .70), (.40, .50)]):
-            s.leaf((k*.10, .56, -.13), (k*x, y, -.26), .13, .028, (0, 0, 1), d if j % 2 else a, .03)
-        s.blob((k*.075, .84, .185), (.032, .040, .02), '#4d4252', .006)
-        s.blob((k*.08, .895, .165), (.05, .018, .03), a, .02, rot(z=k*.3))
-    s.blob((0, .82, .02), (.185, .155, .165), a, .05).blob((0, .765, .15), (.10, .065, .10), a, .05)
-    s.limb([(0, .30, -.18), (.14, .24, -.30), (.28, .22, -.20), (.33, .24, -.04)], [.08, .065, .05, .02], a, .04)
-    s.limb([(0, .95, -.02), (0, 1.02, -.02)], [.07, .07], d, .02)
-    s.blob((0, 1.10, 0), (.27, .11, .27), d, .02)
-    s.groove(lambda P: -.09*smooth(.21, .15, np.hypot(P[:, 0], P[:, 2]))*smooth(1.08, 1.14, P[:, 1]))
-    s.scales(.16, .010, lambda P: np.ones(len(P)), 9)
-    s.paint(lambda P, N: smooth(.45, .9, N[:, 1])*smooth(.75, .1, P[:, 1])*.45, '#8fa06a')
-    part('statue', s, (-.60, -.05, -.46), (.60, 1.30, .46), .031)
+        s.blob((k*.155, .32, .04), (.085, .105, .145), a, .012)
+        for j in range(3): s.blob((k*(.115+.042*j), .255, .20-.012*j), (.021, .024, .055), a, .006)
+        s.limb([(k*.115, .56, .09), (k*.135, .42, .165), (k*.075, .27, .19)], [.052, .042, .034], a, .010)
+        for j in range(3): s.blob((k*(.045+.028*j), .250, .225), (.014, .020, .036), d, .004)
+        s.limb([(k*.085, .93, -.03), (k*.150, 1.00, -.09), (k*.200, 1.10, -.10), (k*.205, 1.19, -.05)], [.042, .034, .024, .006], d, .008)
+        s.leaf((k*.150, .85, -.01), (k*.330, .93, -.08), .060, .016, (0, .1, 1), d, .008)
+        s.leaf((k*.150, .79, .00), (k*.280, .77, -.08), .045, .014, (0, .1, 1), d, .008)
+        root = V(k*.10, .60, -.13); tips = [V(k*.50, 1.00, -.24), V(k*.58, .76, -.27), V(k*.50, .54, -.26), V(k*.33, .40, -.22)]
+        for j, q in enumerate(tips): s.limb([root, (root+q)/2+V(0, .045, -.02), q], [.030, .022, .008], d, .006)
+        for p, q in zip(tips[:-1], tips[1:]):
+            m = (p+q)/2*.80+root*.20
+            def pele(P, A=root, B=p, C=m, D=q):
+                out = None
+                for u, v, w in ((A, B, C), (A, C, D)):
+                    n = unit(np.cross(v-u, w-u)); g = np.abs((P-u)@n)-.011
+                    for x, y, o in ((u, v, w), (v, w, u), (w, u, v)):
+                        z = np.cross(n, y-x); z = unit(z)*(-1 if z@(o-x) > 0 else 1); g = np.maximum(g, (P-x)@z)
+                    out = g if out is None else np.minimum(out, g)
+                return out
+            raw(s, pele, a, .006)
+        s.blob((k*.078, .855, .150), (.040, .030, .030), e, .003)
+        s.leaf((k*.020, .872, .188), (k*.165, .925, .120), .030, .022, (0, .6, 1), d, .004)
+        s.blob((k*.032, .815, .268), (.010, .008, .010), e, .002)
+        s.leaf((k*.052, .772, .235), (k*.055, .715, .245), .014, .012, (0, 0, 1), '#d8cfd2', .003)
+    s.blob((0, .84, .02), (.170, .135, .150), a, .02).blob((0, .800, .16), (.095, .055, .115), a, .02).blob((0, .752, .12), (.080, .026, .115), a, .006)
+    for y, z, l in ((.70, -.145, .085), (.59, -.185, .095), (.48, -.205, .095), (.37, -.205, .080)): s.leaf((0, y, z), (0, y+.035, z-l), .050, .020, (1, 0, 0), d, .006)
+    s.limb([(0, .30, -.17), (.15, .265, -.27), (.285, .262, -.16), (.315, .262, .02), (.27, .262, .14)], [.075, .058, .044, .030, .016], a, .015)
+    s.leaf((.275, .262, .12), (.215, .275, .27), .060, .018, (0, 1, 0), d, .006)
+    raw(s, disco(.985, .030, .075, .095), d, .006); raw(s, disco(1.085, .075, .170, .285, 8), d, .004)
+    s.groove(lambda P: -.055*smooth(.235, .215, np.hypot(P[:, 0], P[:, 2]))*smooth(1.115, 1.140, P[:, 1]))
+    # Placas do ventre, friso da tigela e marcas rúnicas do pedestal: sulcos de talhadeira.
+    def ventre(P):
+        t = (P[:, 1]+.35*np.abs(P[:, 0]))/.046; m = smooth(.105, .090, np.abs(P[:, 0]))*(P[:, 2] > .06)*smooth(.33, .36, P[:, 1])*smooth(.71, .68, P[:, 1])
+        return -.011*np.exp(-((t-np.round(t))/.16)**2)*m
+    s.groove(ventre)
+    def friso(P):
+        r = np.hypot(P[:, 0], P[:, 2]); return -.010*np.exp(-((P[:, 1]-1.105)/.007)**2)*(r > .2)
+    s.groove(friso)
+    def runas(P):
+        w = np.pi/4; u = ((np.arctan2(P[:, 0], P[:, 2])+w/2) % w-w/2)*.335; y = P[:, 1]-.145; r = np.hypot(P[:, 0], P[:, 2])
+        g = np.minimum.reduce([np.abs(np.abs(u)+np.abs(y)-.032), np.maximum(np.abs(np.abs(u)-.075), np.abs(y)-.030), np.maximum(np.abs(u)+np.abs(y)-.010, 0)])
+        return -.014*smooth(.009, .004, g)*(r > .28)*(np.abs(y) < .042)
+    s.groove(runas)
+    # Lascas nas quinas do pedestal, pelo tempo.
+    rs = np.random.RandomState(6)
+    for q in range(9):
+        w = rs.uniform(0, 6.28); c = V(np.sin(w)*.385, rs.choice([.095, .235]), np.cos(w)*.385); s.groove(lambda P, c=c, r=rs.uniform(.03, .055): -.030*smooth(r, r*.4, np.linalg.norm(P-c, axis=1)))
+    s.paint(lambda P, N: smooth(.55, .95, N[:, 1])*smooth(.60, .05, P[:, 1])*.55, '#8fa06a')
+    part('statue', s, (-.64, -.02, -.40), (.64, 1.24, .42), .021)
 
 # ------------------------------------------------------------------ cenário
 # Peças em tons claros e neutros: a cor final vem de cada cópia no jogo.
-def raw(s, f, col, k=.03): s.shapes.append((f, rgb(col), k)); return s
 
 def cenario():
     for name, seed, r in (('rock_a', 3, (.50, .40, .46)), ('rock_b', 8, (.52, .30, .40)), ('rock_c', 21, (.36, .58, .34))):

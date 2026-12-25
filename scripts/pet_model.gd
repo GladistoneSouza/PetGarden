@@ -35,7 +35,18 @@ var body_color: Color
 var accent: Color
 var pale: Color
 var lids: Array[Node3D] = []
-var skin_material: StandardMaterial3D
+var skins: Dictionary = {}
+# Pele de cada parte: textura, repetições por metro, força do relevo, aspereza,
+# quanto do relevo sobra na região calma (rosto ou barriga) e a aspereza dela.
+const SKIN = {
+	"ember":["escama",1.8,1.0,0.50,0.0,0.50], "ember_head":["escama",2.3,0.70,0.52,0.35,0.48],
+	"spore":["escama",2.1,0.55,0.40,0.0,0.32], "spore_head":["escama",2.4,0.40,0.36,0.0,0.30],
+	"moss":["pelo",1.7,0.75,0.85,0.8,0.85], "moss_head":["pelo",2.2,0.45,0.85,0.8,0.85],
+	"frost":["pelo",1.6,0.42,0.85,1.0,0.85], "frost_head":["pelo",2.0,0.30,0.85,0.8,0.85],
+	"horn":["chifre",2.4,0.9,0.55,1.0,0.55], "plain":["pelo",1.0,0.0,0.62,0.0,0.62],
+}
+# Centro e raio da região calma, nas coordenadas da peça. As fases têm a mesma base.
+const CALM = {"head":[Vector3(0,-0.05,0.55),Vector3(0.66,0.46,0.56)],"body":[Vector3(0,0.50,0.52),Vector3(0.30,0.56,0.46)]}
 var gaze := Vector2.ZERO
 var gaze_goal := Vector2.ZERO
 var gaze_wait: float = 0.0
@@ -200,17 +211,98 @@ func wavy_cap(parent: Node3D, pos: Vector3, radius: float, height: float, rot: V
 func sculpted(parent: Node3D, part_name: String, flip: bool = false) -> MeshInstance3D:
 	var item = MeshInstance3D.new()
 	item.mesh = load("res://models/"+part_name+".res")
-	if skin_material == null:
-		skin_material = painted()
-		skin_material.roughness = 0.62
-		skin_material.rim_enabled = true
-		skin_material.rim = 0.45
-		skin_material.rim_tint = 0.55
-	item.material_override = skin_material
+	item.material_override = skin(part_name)
 	parent.add_child(item)
 	if flip:
 		item.scale.x = -1.0
 	return item
+
+func skin(part_name: String) -> ShaderMaterial:
+	var bit = part_name.get_slice("_",1)
+	var kind = part_name.get_slice("_",0).rstrip("0")
+	if bit=="head":
+		kind += "_head"
+	elif bit in ["horn","shell"]:
+		kind = "horn"
+	elif bit in ["mouth","chest"]:
+		kind = "plain"
+	var key = kind+("_body" if bit=="body" else "")
+	if not skins.has(key):
+		var how: Array = SKIN[kind]
+		var mat = ShaderMaterial.new()
+		if skin_shader==null:
+			make_skin_shader()
+		mat.shader = skin_shader
+		mat.set_shader_parameter("tone",load("res://texturas/"+how[0]+"_cor.png"))
+		mat.set_shader_parameter("relief",load("res://texturas/"+how[0]+"_rel.png"))
+		mat.set_shader_parameter("often",how[1])
+		mat.set_shader_parameter("depth",how[2])
+		mat.set_shader_parameter("rough",how[3])
+		mat.set_shader_parameter("calm_left",how[4])
+		mat.set_shader_parameter("calm_rough",how[5])
+		if CALM.has(bit):
+			mat.set_shader_parameter("calm_at",CALM[bit][0])
+			mat.set_shader_parameter("calm_size",CALM[bit][1])
+		skins[key] = mat
+	return skins[key]
+
+static var skin_shader: Shader
+
+# Cor pintada nos vértices com relevo fino por cima, projetado pelos três lados da
+# peça. Perto de calm_at o relevo se acalma: o rosto continua fofo.
+func make_skin_shader() -> void:
+	skin_shader = Shader.new()
+	skin_shader.code = """
+shader_type spatial;
+uniform sampler2D tone : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float often = 2.0;
+uniform float depth = 1.0;
+uniform float rough = 0.6;
+uniform vec3 calm_at = vec3(0.0,-99.0,0.0);
+uniform vec3 calm_size = vec3(1.0);
+uniform float calm_left = 1.0;
+uniform float calm_rough = 0.6;
+varying vec3 at;
+varying vec3 facing;
+varying float fine;
+void vertex(){
+	vec3 n = NORMAL;
+	fine = smoothstep(0.75,1.15,length((VERTEX-calm_at)/calm_size));
+	at = VERTEX*often*vec3(1.0,-1.0,1.0);
+	facing = pow(abs(n),vec3(4.0));
+	facing /= dot(facing,vec3(1.0));
+	TANGENT = vec3(0.0,0.0,-1.0)*abs(n.x)+vec3(1.0,0.0,0.0)*abs(n.y)+vec3(1.0,0.0,0.0)*abs(n.z);
+	TANGENT = normalize(TANGENT);
+	BINORMAL = vec3(0.0,1.0,0.0)*abs(n.x)+vec3(0.0,0.0,-1.0)*abs(n.y)+vec3(0.0,1.0,0.0)*abs(n.z);
+	BINORMAL = normalize(BINORMAL);
+	if (!OUTPUT_IS_SRGB) COLOR.rgb = mix(pow((COLOR.rgb+vec3(0.055))/1.055,vec3(2.4)),COLOR.rgb/12.92,lessThan(COLOR.rgb,vec3(0.04045)));
+}
+vec4 three(sampler2D tex){
+	return texture(tex,at.xy)*facing.z+texture(tex,at.xz)*facing.y+texture(tex,at.zy*vec2(-1.0,1.0))*facing.x;
+}
+void fragment(){
+	float left = mix(calm_left,1.0,fine)*min(depth,1.0);
+	ALBEDO = COLOR.rgb*mix(vec3(1.0),three(tone).rgb,min(left*1.3,1.0));
+	NORMAL_MAP = three(relief).rgb;
+	NORMAL_MAP_DEPTH = left;
+	ROUGHNESS = mix(calm_rough,rough,fine);
+	RIM = 0.30;
+	RIM_TINT = 0.55;
+}
+"""
+
+# Relevo fino sem precisar de UV: a textura é projetada pelos três lados da peça.
+func grain(mat: StandardMaterial3D, how: Array) -> void:
+	mat.roughness = how[3]
+	mat.uv1_triplanar = true
+	mat.uv1_triplanar_sharpness = 4.0
+	mat.uv1_scale = Vector3.ONE*how[1]
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mat.albedo_texture = load("res://texturas/"+how[0]+"_cor.png")
+	mat.normal_enabled = true
+	mat.normal_texture = load("res://texturas/"+how[0]+"_rel.png")
+	mat.normal_scale = how[2]
 
 static var fire_shader: Shader
 
