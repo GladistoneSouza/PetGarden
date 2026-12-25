@@ -4,7 +4,7 @@
 # Cada parte usa um save novo. Termina com erro se algo falhar ou não chegar ao fim.
 cd "$(dirname "$0")/.." || exit 1
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-parts=(base spore ember moss frost app); pids=()
+parts=(base spore ember moss frost app family_spore family_ember family_moss family_frost); pids=()
 for p in "${parts[@]}"; do
   mkdir "$tmp/$p"
   XDG_DATA_HOME="$tmp/$p" "${GODOT:-godot}" --headless --path . --script res://tests/test_pet.gd -- "$p" > "$tmp/$p.log" 2>&1 &

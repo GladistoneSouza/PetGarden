@@ -65,7 +65,9 @@ func catch_fish(f: Dictionary) -> void:
 	f.gone = 14.0
 	f.node.hide()
 
-func step(delta: float, hunter: Vector2, hunted: Dictionary) -> void:
+func step(delta: float) -> void:
+	var hunter: Vector2 = world.place
+	var asleep = range(world.bodies.size()).any(func(i): return world.of(i,&"mode")=="sleep")
 	clock += delta
 	if absf(lit-world.night)>0.01:
 		lit = world.night
@@ -87,8 +89,16 @@ func step(delta: float, hunter: Vector2, hunted: Dictionary) -> void:
 			else:
 				continue
 		f.grow = minf(1.0,f.grow+delta*0.05)
-		var away: Vector2 = f.p-hunter
-		var scared = world.swimming and away.length()<(2.6 if is_same(f,hunted) else 1.2)
+		# Foge de quem estiver mais perto dele dentro da água.
+		var away := Vector2(99,99)
+		var scared = false
+		for i in range(world.bodies.size()):
+			if world.of(i,&"swimming"):
+				var gap: Vector2 = f.p-world.of(i,&"place")
+				var wanted = world.of(i,&"mode")=="hunt" and is_same(f,world.of(i,&"hunted"))
+				if gap.length()<(2.6 if wanted else 1.2) and gap.length()<away.length():
+					away = gap
+					scared = true
 		var way: Vector2 = f.goal-f.p
 		if scared:
 			# Foge para o lado de fora, com um zigue-zague.
@@ -96,7 +106,7 @@ func step(delta: float, hunter: Vector2, hunted: Dictionary) -> void:
 		elif way.length()<0.4 or world.rng.randf()<delta*0.05:
 			f.goal = waters[world.rng.randi()%waters.size()]
 			# Enquanto ela dorme, metade do cardume vem para a entrada da gruta.
-			if world.mode=="sleep" and f.size>1.05 and not cove.is_empty():
+			if asleep and f.size>1.05 and not cove.is_empty():
 				f.goal = cove[world.rng.randi()%cove.size()]
 			if f.goal.distance_to(f.p)>5.0:
 				f.goal = f.p+(f.goal-f.p).normalized()*3.0

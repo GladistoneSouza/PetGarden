@@ -55,20 +55,24 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
 | F01 | Sortear nome para quem não quer escolher | testado | familia nome | dado ao lado do nome |
-| F02 | Genes: tom, chifres, runas, olhos, proporções, temperamento | próxima | nucleo genetica | primeiro passo da família |
-| F03 | Casal e um filhote na mesma ilha | próxima | familia | pedido de novo pelo dono em 2026-12-24: um casal junto de cada uma, com ovos; medir o desempenho no celular com três |
-| F04 | Reprodução lenta, por maturidade, vínculo e espaço | próxima | familia populacao | |
-| F05 | Diferença sutil entre machos e fêmeas | próxima | corpo genetica | |
-| F06 | Reconhecer cada um pela aparência | próxima | corpo genetica | depende de F02 |
-| F07 | Tela "Nasceu um filhotinho!" com nome | próxima | familia nome | |
+| F02 | Genes: tom, chifres, runas, olhos, proporções, temperamento | parcial | nucleo genetica | 0.21.0: cor, runas, olhos, chifres, tamanho e temperamento por indivíduo, por sorteio; herança de verdade fica para depois, por decisão do dono em 2026-12-25 |
+| F03 | Casal e um filhote na mesma ilha | testado | familia | 0.21.0: par e filhote nos quatro mundos; falta sentir o desempenho no celular |
+| F04 | Reprodução lenta, por maturidade, vínculo e espaço | parcial | familia populacao | 0.21.0: um ovo por mundo, só com dois adolescentes e com vaga; faltam vínculo e novas gerações |
+| F05 | Diferença sutil entre machos e fêmeas | integrado | corpo genetica | 0.21.0: chifres e tamanho |
+| F06 | Reconhecer cada um pela aparência | integrado | corpo genetica | 0.21.0: cada um com a sua cor e os seus olhos |
+| F07 | Tela "Nasceu um filhotinho!" com nome | testado | familia nome | 0.21.0: painel com nome sorteado, que dá para trocar |
 | F08 | Pais morrem e a família continua | adiada | familia legado | volta quando houver duas gerações |
 | F09 | Legado: árvore, fotos, diário, objetos, construções | adiada | familia legado | junto com F08, nunca depois |
 | F10 | Vida infinita opcional | adiada | familia legado | junto com F08 |
 | F11 | Filhotes aprendem hábitos dos pais | adiada | familia memoria | volta depois de F03 |
 | F12 | Vínculo entre duas criaturas e formação de casal | próxima | familia comportamento | depois de F03 |
-| F13 | Ovo no ninho, incubação e nascimento | próxima | familia fases | o dono pediu em 2026-12-24, junto com o casal; ver C13 |
-| F14 | Irmãos diferentes: mutação rara e predisposições que a vida muda | próxima | genetica personalidade somiaa | junto com F02; liga com o Personality Ferment |
-| F15 | Brasa é um indivíduo, não a espécie: cada nascido tem nome, aparência e história próprios | próxima | nucleo familia | regra para F02 em diante |
+| F13 | Ovo no ninho, incubação e nascimento | testado | familia fases | 0.21.0: 24 horas, ou até 12 com carinho; a casca dá pista de quem vem |
+| F14 | Irmãos diferentes: mutação rara e predisposições que a vida muda | parcial | genetica personalidade somiaa | 0.21.0: filhote incomum (24%) e raro (14%), só na aparência; o dono amou a ideia em 2026-12-25; faltam irmãos e predisposições |
+| F15 | Brasa é um indivíduo, não a espécie: cada nascido tem nome, aparência e história próprios | testado | nucleo familia | 0.21.0: `OWN` em `world.gd` e `looks.gd` |
+| F16 | Brincar, dormir junto, disputar brinquedo, cuidar e aprender olhando uns aos outros | adiada | familia comportamento | etapa 3; o dono pediu para vir depois de brincar com os dois |
+| F17 | Genes recessivos, herança e evolução das características com o tempo | adiada | genetica | etapa 4; "ir com calma nesses detalhes" (dono, 2026-12-25) |
+| F18 | Raro com chifre, cristal, cogumelo ou padrão de escama de outro formato | próxima | corpo genetica | hoje muda cor, luz, olhos e pintas; a forma é a mesma |
+| F19 | Ambientes de referência: vulcão com ruínas, vale com torres e ponte, lagoa com píer e cogumelões, cabana de palha | próxima | mundo casas | imagens que o dono mandou em 2026-12-25; junto com M27 e M30 |
 
 ## PetWorld
 

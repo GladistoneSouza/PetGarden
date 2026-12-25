@@ -28,7 +28,7 @@ Coisas que não se misturam:
 
 | Fase | Estado |
 |---|---|
-| Ovo | plano |
+| Ovo | pronto (0.21.0): 24 horas, ou até 12 com carinho |
 | Filhote | pronto (são os corpos até a 0.9; Foxy ganhou o dela) |
 | Adolescente | pronto; chifres, runas, asas, pernas e cauda crescem aos poucos |
 | Adulto | plano; o Brasa adulto precisa caber na porta do vulcão |
@@ -37,15 +37,27 @@ Coisas que não se misturam:
 O indivíduo é o `pet_state.gd`; o corpo é só o modelo carregado. Mudar de fase troca o
 modelo e mantém nome, memórias, hábitos e diário.
 
-## Família no PetGarden (próximo passo do núcleo)
+## Família no PetGarden
 
-1. Genes no estado: tom, formato dos chifres, desenho das runas, proporções, temperamento
-   de nascença. Cada gene vem de um dos pais, com mutação rara e pequena.
-2. Diferença sutil entre machos e fêmeas: galhada, crista, runas. Nunca outra espécie.
-3. Casal e um filhote por ilha. Reprodução lenta: maturidade, vínculo e espaço.
-4. Ao nascer: escolher o nome ou sortear (o sorteio já existe).
-5. Fim da vida sem apagar ninguém: árvore genealógica, diário, objetos e a casa ficam.
-   Opção de vida infinita para quem não quiser perder o companheiro.
+Combinado com o dono em 2026-12-25: em etapas pequenas, com calma na biologia.
+
+| Etapa | O que é | Estado |
+|---|---|---|
+| 1. Famílias | par, ovo, nascimento, filhote que cresce; cada um com nome, cor, jeito e progresso | pronto na 0.21.0, a confirmar no celular |
+| 2. Filhotes raros | sorteio no ovo; só aparência | pronto na 0.21.0, a confirmar no celular |
+| 3. Interação social | brincar juntos, dormir perto por vontade, disputar brinquedo, cuidar, aprender olhando, afinidades | depois |
+| 4. Biologia | genes dominantes e recessivos, herança, linhagens, adaptação, evolução entre gerações, fim da vida | guardado |
+
+Decisões da etapa 1:
+
+- **Espécie não é indivíduo.** Todo morador tem o próprio `pet_state.gd`, com aparência, sexo, jeito de nascença (`cradle`) e pais.
+- Quem já morava ali não muda em nada: cor, nome, memória e save continuam.
+- O ovo não sai de ninguém: o mundo o deixa no ninho quando há dois crescidos para cuidar dele.
+- Fêmea e macho diferem pouco: chifres e tamanho. Nunca outra espécie.
+- O filhote comum puxa a cor de um dos pais, com um tom entre os dois. Não é genética, é um sorteio.
+- Raro não dá vantagem. O valor é ser único.
+- Casa, plantas e tesouros são do mundo, guardados no primeiro morador.
+- Fim da vida, quando vier, não apaga ninguém: árvore, diário, objetos e casa ficam. Vida infinita será opção.
 
 Limite de desempenho: até três criaturas animadas por ilha no celular, a medir.
 

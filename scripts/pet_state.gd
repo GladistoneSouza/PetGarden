@@ -2,11 +2,18 @@ extends RefCounted
 
 const Invention = preload("res://scripts/invention.gd")
 const Discovery = preload("res://scripts/discovery.gd")
+const Looks = preload("res://scripts/looks.gd")
 
 const SPECIES = ["spore", "ember", "moss", "frost"]
 const DEFAULT_NAMES = ["Mochi", "Brasa", "Musgo", "Foxy"]
 var species: String = "spore"
 var pet_name: String = "Mochi"
+# O indivíduo dentro da espécie: aparência (looks.gd), sexo, jeito de nascença e pais.
+var looks: Dictionary = {}
+var sex: String = "f"
+var cradle: Dictionary = {}
+var parents: Array = []
+const SEXES = {"spore":"f","ember":"m","moss":"m","frost":"f"}
 var fullness: int = 70
 var happiness: int = 75
 var energy: int = 80
@@ -89,9 +96,28 @@ const NAMES = {
 	"moss": ["Musgo","Avelã","Broto","Samambaia","Jacarandá","Hera","Sálvia","Ipê","Trevo","Oliva","Cedro","Jade"],
 	"frost": ["Foxy","Neve","Aurora","Floco","Geada","Cristal","Nevasca","Luna","Boreal","Opala","Safira","Bruma"]}
 
-func random_name() -> String:
-	var others = NAMES[species].filter(func(n): return n!=pet_name)
+func random_name(taken: Array = []) -> String:
+	var others = NAMES[species].filter(func(n): return n!=pet_name and not taken.has(n))
+	if others.is_empty():
+		others = NAMES[species]
 	return others[randi()%others.size()]
+
+# Como nasceu cada traço. Quem veio antes da família nasceu com o jeito da espécie.
+func born(trait_name: String) -> float:
+	return cradle.get(trait_name,BORN[species][trait_name])
+
+# Alguém novo da mesma espécie, com jeito próprio desde o berço.
+func newcomer(rng: RandomNumberGenerator, his_sex: String, look: Dictionary, taken: Array) -> RefCounted:
+	var one = get_script().new()
+	one.species = species
+	one.sex = his_sex
+	one.looks = look
+	for key in BORN[species]:
+		one.cradle[key] = clampf(BORN[species][key]+rng.randf_range(-0.16,0.16),0.10,0.90)
+	one.nature = one.cradle.duplicate()
+	one.pet_name = ""
+	one.pet_name = one.random_name(taken)
+	return one
 
 func live_through(why: String, trait_name: String, amount: float) -> void:
 	mood[trait_name] = clampf(mood[trait_name]+amount*MOOD_GAIN,-MOOD_LIMIT,MOOD_LIMIT)
@@ -166,13 +192,17 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
+	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
 		return false
 	var id: Variant = data.get("species", "spore")
 	species = id if id is String and SPECIES.has(id) else "spore"
+	looks = Looks.safe(species,data.get("looks"))
+	sex = data.get("sex") if data.get("sex") in ["f","m"] else SEXES[species]
+	cradle = safe_traits(data.get("cradle"),BORN[species],0.05,0.95) if data.get("cradle") is Dictionary and not data["cradle"].is_empty() else {}
+	parents = data["parents"].filter(func(n): return n is String and n.length()<=20).slice(0,2) if data.get("parents") is Array else []
 	var stored_name: Variant = data.get("name", "")
 	# Faísca agora é o nome guardado para a criatura de trovão.
 	if species=="ember" and stored_name is String and stored_name=="Faísca" and not data.has("renamed"):

@@ -26,6 +26,19 @@ PASS: 0.2 save accepted
 PASS: 0.2 progress goes to its own species
 PASS: unknown saves rejected
 PASS: broken file rejected
+PASS: nobody arrives in a brand new world
+PASS: one partner arrives, once, with its own name and temper
+PASS: who already lived there does not change
+PASS: an egg only comes to two grown creatures
+PASS: a clock set back does not hurt the egg
+PASS: care speeds the egg up only to a limit
+PASS: partner and egg survive saving
+PASS: the cub is born new, knows its parents and fills the island
+PASS: the whole family survives saving
+PASS: broken relatives are repaired
+PASS: saves from before the family still open
+PASS: rare cubs appear now and then [1868, 704, 428]
+PASS: being rare gives no advantage
 INFO: ember horns, cub 0.519, new teenager 0.520
 PASS: ember horns do not shrink when the cub becomes a teenager
 INFO: moss horns, cub 0.454, new teenager 0.483
@@ -84,11 +97,11 @@ PASS: her opinions and the good spot survive saving
 PASS: broken or missing opinions are ignored
 PASS: broken discoveries are ignored
 PASS: if the world changes, the lesson is unlearned
-CHECKS: 81; FAILURES: 0
+CHECKS: 94; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 1778 ms
+INFO: spore world built in 2398 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -152,7 +165,7 @@ CHECKS: 54; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 1630 ms
+INFO: ember world built in 2728 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -222,7 +235,7 @@ CHECKS: 60; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 1463 ms
+INFO: moss world built in 2144 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -294,7 +307,7 @@ CHECKS: 62; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 1470 ms
+INFO: frost world built in 1684 ms
 PASS: frost walks where it is called
 PASS: frost fetches and eats food
 PASS: frost chases the ball
@@ -409,9 +422,93 @@ PASS: double tap brings the interface back
 PASS: weather button cycles
 PASS: tapping the pet caresses it
 PASS: tap finds the ground under the finger
-CHECKS: 34; FAILURES: 0
-WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
-ERROR: 6 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)
-TOTAL: 362; tudo passou
+PASS: the partner arrives and shows up on the screen
+PASS: changing who you care for keeps both names
+PASS: the dice renames only the chosen one
+PASS: tapping someone chooses them
+PASS: the egg shows up on the screen
+PASS: a birth is celebrated
+PASS: the cub gets the name you choose
+PASS: the gallery lists the family
+CHECKS: 42; FAILURES: 0
+== family_spore
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: spore has a partner with its own body and bed
+PASS: spore finds an egg in the nest
+PASS: spore can walk all around the nest (12 of 12, 0.00 high, 3.2 from the door)
+PASS: spore feeds the one you chose
+PASS: spore gives each one its own bond
+PASS: spore lets the egg rest between caresses
+PASS: spore sees the cub hatch
+INFO: spore family, overlap 0.1%, same toy 0.0%, longest trip 13.8, areas [31, 31, 34], toys [5, 4, 5]
+PASS: spore family stays on the island and keeps its turns 
+PASS: spore family: everyone plays and explores on their own
+PASS: spore family: bodies do not go through each other (0.1%)
+PASS: spore family: two rarely crowd the same toy (0.0%)
+PASS: spore family: nobody gets stuck (13.8 s)
+PASS: spore family: news always arrive with the chosen one in place
+PASS: spore cub lives its own story
+PASS: spore family sleeps side by side (1.18)
+CHECKS: 15; FAILURES: 0
+== family_ember
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: ember has a partner with its own body and bed
+PASS: ember finds an egg in the nest
+PASS: ember can walk all around the nest (12 of 12, 0.17 high, 2.3 from the door)
+PASS: ember feeds the one you chose
+PASS: ember gives each one its own bond
+PASS: ember lets the egg rest between caresses
+PASS: ember sees the cub hatch
+INFO: ember family, overlap 1.7%, same toy 0.0%, longest trip 6.9, areas [34, 37, 39], toys [7, 7, 6]
+PASS: ember family stays on the island and keeps its turns 
+PASS: ember family: everyone plays and explores on their own
+PASS: ember family: bodies do not go through each other (1.7%)
+PASS: ember family: two rarely crowd the same toy (0.0%)
+PASS: ember family: nobody gets stuck (6.9 s)
+PASS: ember family: news always arrive with the chosen one in place
+PASS: ember cub lives its own story
+PASS: ember family sleeps side by side (1.01)
+CHECKS: 15; FAILURES: 0
+== family_moss
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: moss has a partner with its own body and bed
+PASS: moss finds an egg in the nest
+PASS: moss can walk all around the nest (12 of 12, 0.40 high, 1.8 from the door)
+PASS: moss feeds the one you chose
+PASS: moss gives each one its own bond
+PASS: moss lets the egg rest between caresses
+PASS: moss sees the cub hatch
+INFO: moss family, overlap 0.0%, same toy 0.0%, longest trip 22.0, areas [33, 34, 33], toys [4, 5, 6]
+PASS: moss family stays on the island and keeps its turns 
+PASS: moss family: everyone plays and explores on their own
+PASS: moss family: bodies do not go through each other (0.0%)
+PASS: moss family: two rarely crowd the same toy (0.0%)
+PASS: moss family: nobody gets stuck (22.0 s)
+PASS: moss family: news always arrive with the chosen one in place
+PASS: moss cub lives its own story
+PASS: moss family sleeps side by side (0.69)
+CHECKS: 15; FAILURES: 0
+== family_frost
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: frost has a partner with its own body and bed
+PASS: frost finds an egg in the nest
+PASS: frost can walk all around the nest (12 of 12, 0.06 high, 1.8 from the door)
+PASS: frost feeds the one you chose
+PASS: frost gives each one its own bond
+PASS: frost lets the egg rest between caresses
+PASS: frost sees the cub hatch
+INFO: frost family, overlap 0.0%, same toy 0.0%, longest trip 23.1, areas [31, 32, 32], toys [4, 4, 5]
+PASS: frost family stays on the island and keeps its turns 
+PASS: frost family: everyone plays and explores on their own
+PASS: frost family: bodies do not go through each other (0.0%)
+PASS: frost family: two rarely crowd the same toy (0.0%)
+PASS: frost family: nobody gets stuck (23.1 s)
+PASS: frost family: news always arrive with the chosen one in place
+PASS: frost cub lives its own story
+PASS: frost family sleeps side by side (1.03)
+CHECKS: 15; FAILURES: 0
+TOTAL: 443; tudo passou

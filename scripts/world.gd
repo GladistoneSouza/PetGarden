@@ -7,6 +7,10 @@ signal happened(text: String)
 signal changed
 signal sound(what: String, pitch: float)
 signal voice(feeling: String)
+# Os dois já se acostumaram um com o outro: pode aparecer um ovo no ninho.
+signal egg_due
+# O ovo abriu.
+signal hatched
 
 const Invention = preload("res://scripts/invention.gd")
 const Climate = preload("res://scripts/climate.gd")
@@ -19,6 +23,8 @@ const Behavior = preload("res://scripts/behavior.gd")
 const Shoal = preload("res://scripts/shoal.gd")
 const Forest = preload("res://scripts/forest.gd")
 const Home = preload("res://scripts/home.gd")
+const Nest = preload("res://scripts/nest.gd")
+const Looks = preload("res://scripts/looks.gd")
 const RADIUS = 12.0
 const RINGS = 92
 const SECTORS = 208
@@ -30,7 +36,205 @@ const TRAITS = {
 	"moss": {"title": "Floresta Ancestral", "about": "Tranquilo e sonolento", "speed": 1.15, "rest": 1.5, "scale": 0.86, "body": 0.40, "front": 0.76, "water": 0.02, "bed": Vector2(1.2,-7.7)},
 	"frost": {"title": "Vale Congelado", "about": "Esperta e brincalhona", "speed": 1.3, "rest": 0.9, "scale": 0.84, "body": 0.40, "front": 0.80, "water": -0.60, "bed": Vector2(-0.6,-7.5)},
 }
+# Quanto cada um se afasta do meio da cama: para o lado e para a porta.
+const BEDS = {"spore":Vector2(0.72,0.95),"ember":Vector2(0.62,0.85),"moss":Vector2(0.48,0.56),"frost":Vector2(0.62,0.85)}
 const WEATHERS = ["day","night","rain"]
+
+# ---------------------------------------------------------------- família
+# Cada morador é um indivíduo inteiro: corpo, estado, caminho, vontades e brinquedo.
+# As variáveis de OWN são sempre as de quem está na vez ("now"). No passo do mundo cada
+# um tem a sua vez, com o mesmo código; fora do passo, a vez é de quem você escolheu.
+# Assim tudo o que uma criatura sabe fazer vale para o par e para o filhote.
+const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose"]
+var bodies: Array = [{}]
+var now: int = 0
+var chosen: int = 0
+# Verdadeiro enquanto é a vez de quem não está escolhido.
+var aside: bool = false
+var untold: bool = false
+var blank: Dictionary = {}
+# O primeiro morador guarda o que o jardim já cresceu: casa, plantas, tesouros.
+var elder: RefCounted
+var nest: Node3D
+# Quanto tempo os dois já passaram juntos nesta visita, e quanto basta para o ovo.
+var together: float = 0.0
+const BONDING = 90.0
+# Um ponto que a câmera olha no lugar da criatura, enquanto algo importante acontece.
+var look_here: Variant = null
+
+func turn(i: int) -> void:
+	if i==now:
+		return
+	var from: Dictionary = bodies[now]
+	for v in OWN:
+		from[v] = get(v)
+	now = i
+	var to: Dictionary = bodies[i]
+	for v in OWN:
+		set(v,to[v])
+
+# Uma variável de qualquer morador, sem trocar a vez.
+func of(i: int, what: StringName) -> Variant:
+	return get(what) if i==now else bodies[i][what]
+
+func on_behalf(i: int, what: Callable) -> void:
+	var back = now
+	turn(i)
+	what.call()
+	turn(back)
+
+func anyone(what: StringName) -> bool:
+	for i in range(bodies.size()):
+		if of(i,what):
+			return true
+	return false
+
+func player_of(o: Dictionary) -> int:
+	for i in range(bodies.size()):
+		if of(i,&"mode")=="perform" and is_same(of(i,&"subject"),o):
+			return i
+	return -1
+
+# Outro morador já está usando, ou a caminho.
+func taken(o: Dictionary) -> bool:
+	for i in range(bodies.size()):
+		if i!=now and of(i,&"mode") in ["perform","visit"] and is_same(of(i,&"subject"),o):
+			return true
+	return false
+
+func choose(i: int) -> void:
+	chosen = i
+	turn(i)
+	touched = 0.0
+
+func tell_changed() -> void:
+	if now!=chosen:
+		untold = true
+	else:
+		changed.emit()
+
+# Som de quem não está escolhido só chega de perto, e nunca o dos passos.
+func audible(what: String) -> bool:
+	return now==chosen or (place.distance_to(of(chosen,&"place"))<5.0 and not what.begins_with("step_") and what!="flap" and what!="swim")
+
+# Mais um morador: o par que chegou ou o filhote que nasceu.
+func join(who: RefCounted, at: Variant = null) -> int:
+	var back = now
+	var first_nav = of(0,&"nav")
+	for v in OWN:
+		bodies[now][v] = get(v)
+	bodies.append({})
+	now = bodies.size()-1
+	for v in OWN:
+		set(v,blank[v].duplicate() if blank[v] is Array or blank[v] is Dictionary else blank[v])
+	nav = Navigation.new()
+	nav.world = self
+	nav.grid = first_nav.grid
+	mind = Behavior.new()
+	state = who
+	traits = TRAITS[id].duplicate()
+	model = Model.new()
+	add_child(model)
+	model.sleeping = state.sleeping
+	grow_model()
+	build_body_effects()
+	settle_in(at)
+	turn(back)
+	arrange_beds()
+	return bodies.size()-1
+
+# Lugar na cama para todos: lado a lado, e o filhote na frente, entre os dois.
+func arrange_beds() -> void:
+	if bodies.size()<2:
+		return
+	var ahead: Vector2 = home.plan.dir
+	var side = Vector2(-ahead.y,ahead.x)
+	var room = BEDS[id]
+	for i in range(bodies.size()):
+		var mine: Dictionary = TRAITS[id].duplicate()
+		mine.bed += [side*-room.x,side*room.x,ahead*room.y][mini(i,2)]
+		var was = of(i,&"traits").bed
+		if i==now:
+			traits = mine
+		else:
+			bodies[i].traits = mine
+		if of(i,&"mode")=="sleep" and of(i,&"place")==was:
+			if i==now:
+				place = mine.bed
+			else:
+				bodies[i].place = mine.bed
+
+# Os corpos não se atravessam: quem chega perto demais escorrega para o lado.
+func make_room(delta: float) -> void:
+	if bodies.size()<2 or indoors or mode in ["sleep","perform"]:
+		return
+	for i in range(bodies.size()):
+		if i==now or of(i,&"indoors") or absf(of(i,&"height_now")-height_now)>0.9:
+			continue
+		var gap: Vector2 = place-of(i,&"place")
+		var least: float = traits.body*(model.stature()+of(i,&"model").stature())*0.95
+		if gap.length()>=least:
+			continue
+		if gap.length()<0.01:
+			gap = Vector2.from_angle(now*2.4+0.3)*0.01
+		var out = gap.normalized()
+		var next = place+(out+out.orthogonal()*0.45).normalized()*minf(least-gap.length(),delta*1.6)
+		if not nav.blocked(next) and inside(next,0.87):
+			place = next
+
+func make_nest() -> void:
+	if nest==null:
+		nest = Nest.new()
+		add_child(nest)
+		nest.setup(self)
+
+func set_egg(egg: Dictionary) -> void:
+	make_nest()
+	nest.show_egg(egg)
+
+# O filhote que acabou de abrir a casca. Os dois mais velhos correm para ver.
+func welcome_baby(who: RefCounted) -> int:
+	var out = nav.free_spot(nest.at+(place-nest.at).normalized()*(nest.R+traits.front))
+	var i = join(who,out)
+	on_behalf(i,func():
+		heading = atan2(out.x-nest.at.x,out.y-nest.at.y)
+		model.do_trick("hop",1.6)
+		wait = 6.0
+		feel("star",2.6))
+	distance = minf(distance,6.2)
+	pitch = 0.42
+	yaw = atan2(out.x-nest.at.x,out.y-nest.at.y)-0.5
+	for k in range(i):
+		on_behalf(k,func():
+			if mode!="sleep":
+				drop_item()
+				go_and(out+Vector2.from_angle((out-nest.at).angle()+(k*2-1)*0.9)*1.3,{"trick":"dance","seconds":2.4,"wait":5.0,"emote":"heart"})
+				state.live_through("viu um filhote nascer","social",0.02))
+	return i
+
+func egg_hit(screen: Vector2) -> bool:
+	if nest==null or not nest.waiting():
+		return false
+	var mid = camera.unproject_position(nest.position+Vector3(0,0.38,0))
+	return screen.distance_to(mid)<mid.distance_to(camera.unproject_position(nest.position+Vector3(0,0.38,0)+camera.global_transform.basis.x*0.5))
+
+# Quem mora aqui agora, do mais velho para o mais novo.
+func family() -> Array:
+	return range(bodies.size()).map(func(i): return of(i,&"state"))
+
+func who_hit(screen: Vector2) -> int:
+	var best = -1
+	var near = INF
+	for i in range(bodies.size()):
+		var center: Vector3 = of(i,&"model").global_position+Vector3(0,0.42,0)
+		var mid = camera.unproject_position(center)
+		var reach = mid.distance_to(camera.unproject_position(center+camera.global_transform.basis.x*0.62))
+		var d = screen.distance_to(mid)
+		# Na dúvida, fica com quem já estava escolhido.
+		if d<reach and d*(0.7 if i==chosen else 1.0)<near:
+			near = d*(0.7 if i==chosen else 1.0)
+			best = i
+	return best
 
 var id: String
 var state: RefCounted
@@ -184,6 +388,7 @@ var dive_nose: float = 0.0
 
 # O corpo da fase atual. Só muda de fase enquanto dorme: adormece filhote, acorda maior.
 func grow_model() -> void:
+	model.looks = state.looks
 	model.build(id,state.life_phase(),state.growth())
 	model.scale = Vector3.ONE*traits.scale*model.stature()
 	model.bloom(int(state.grown.get("florada",0)))
@@ -209,7 +414,11 @@ func check_growth() -> void:
 
 func prepare(species: String, pet_state: RefCounted) -> Array:
 	id = species
+	for v in OWN:
+		var value = get(v)
+		blank[v] = value.duplicate() if value is Array or value is Dictionary else value
 	state = pet_state
+	elder = pet_state
 	traits = TRAITS[id]
 	rng.seed = hash(id)
 	noise.seed = 7
@@ -260,18 +469,23 @@ func setup_slowly(species: String, pet_state: RefCounted, progress: Callable) ->
 		progress.call(float(i+1)/jobs.size())
 		await get_tree().process_frame
 
-func finish() -> void:
-	if id=="spore":
-		shoal = Shoal.new()
-		add_child(shoal)
-		shoal.setup(self,18)
+func settle_in(at: Variant = null) -> void:
 	if state.sleeping:
 		place = traits.bed
 		indoors = true
 		mode = "sleep"
 	else:
-		place = nav.free_spot({"spore":Vector2(-4.7,1.2),"ember":Vector2(-0.6,1.7),"moss":Vector2(0.2,1.7),"frost":Vector2(-1.6,4.4)}[id])
+		place = nav.free_spot(at if at!=null else {"spore":Vector2(-4.7,1.2),"ember":Vector2(-0.6,1.7),"moss":Vector2(0.2,1.7),"frost":Vector2(-1.6,4.4)}[id]+Vector2.from_angle(now*2.2+0.4)*1.5*float(now>0))
 	height_now = surface(place)
+	skin = climate.at(place)
+	model.position = Vector3(place.x,height_now,place.y)
+
+func finish() -> void:
+	if id=="spore":
+		shoal = Shoal.new()
+		add_child(shoal)
+		shoal.setup(self,18)
+	settle_in()
 	night = 1.0 if is_dark() else 0.0
 	ready_now = true
 	refresh()
@@ -1658,20 +1872,6 @@ func build_glowbugs() -> void:
 
 # Quem aparece quando ele dorme, e o que o corpo solta.
 func build_night_details() -> void:
-	drips = spray([Color("#eafcff"),Color("#a9e6f5"),Color("#8fd6ee")],26,0.55,0.035)
-	drips.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	drips.emission_box_extents = Vector3(0.42,0.12,0.42)
-	drips.direction = Vector3.DOWN
-	drips.spread = 12
-	drips.gravity = Vector3(0,-4.5,0)
-	drips.initial_velocity_min = 0.1
-	drips.initial_velocity_max = 0.5
-	if id=="ember":
-		snore = spray([Color("#fff0b0"),Color("#ffb040"),Color("#ff5a24")],10,1.5,0.030)
-		snore.spread = 16
-		snore.gravity = Vector3(0,0.35,0)
-		snore.initial_velocity_min = 0.35
-		snore.initial_velocity_max = 0.75
 	if id=="moss":
 		var perch = [Vector3(0.30,0.72,0.10),Vector3(-0.26,0.80,0.24),Vector3(0.02,0.98,0.34),Vector3(-0.20,0.56,-0.46),Vector3(0.24,0.60,-0.36),Vector3(0.52,0.26,0.46),Vector3(-0.50,0.22,0.30)]
 		for i in range(perch.size()):
@@ -1710,10 +1910,22 @@ func night_details(delta: float) -> void:
 		v.node.position = roam.lerp(model.to_global(v.seat) if is_inside_tree() else model.position,smoothstep(0.35,1.0,v.calm))
 		v.node.material_override.albedo_color = Color("#fff3a0").lerp(Color("#5f7a2a"),0.5+0.5*sin(clock*1.6+i*1.3))
 
-func build_effects() -> void:
-	build_glowbugs()
-	build_night_details()
-	build_horizon()
+# O que sai de cada corpo: sopro, pó, poeira dos passos, bolhas e balão.
+func build_body_effects() -> void:
+	drips = spray([Color("#eafcff"),Color("#a9e6f5"),Color("#8fd6ee")],26,0.55,0.035)
+	drips.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	drips.emission_box_extents = Vector3(0.42,0.12,0.42)
+	drips.direction = Vector3.DOWN
+	drips.spread = 12
+	drips.gravity = Vector3(0,-4.5,0)
+	drips.initial_velocity_min = 0.1
+	drips.initial_velocity_max = 0.5
+	if id=="ember":
+		snore = spray([Color("#fff0b0"),Color("#ffb040"),Color("#ff5a24")],10,1.5,0.030)
+		snore.spread = 16
+		snore.gravity = Vector3(0,0.35,0)
+		snore.initial_velocity_min = 0.35
+		snore.initial_velocity_max = 0.75
 	breath = spray([Color("#ffffff"),Color("#b9ecff"),Color("#5fb4f5")] if id=="frost" else [Color("#fff3b0"),Color("#ff9a35"),Color("#e2452e")],64,0.45,0.13)
 	breath.spread = 13
 	breath.gravity = Vector3(0,0.8,0)
@@ -1756,6 +1968,51 @@ func build_effects() -> void:
 	mist.gravity = Vector3(0,0.10,0)
 	mist.initial_velocity_min = 0.22
 	mist.initial_velocity_max = 0.42
+	var ground_tone = {"spore":Color("#d9e8b0"),"ember":Color("#f0c68a"),"moss":Color("#cfe0a4"),"frost":Color("#f4faff")}[id]
+	dust = spray([ground_tone,ground_tone,ground_tone],14,0.55,0.05)
+	dust.direction = Vector3.UP
+	dust.spread = 60
+	dust.gravity = Vector3(0,-0.5,0)
+	dust.initial_velocity_min = 0.25
+	dust.initial_velocity_max = 0.6
+	bubbles = CPUParticles3D.new()
+	var bead = SphereMesh.new()
+	bead.radius = 0.035
+	bead.height = 0.07
+	bead.radial_segments = 8
+	bead.rings = 4
+	bead.material = flat(Color("#eafffb"))
+	bubbles.mesh = bead
+	bubbles.amount = 14
+	bubbles.lifetime = 0.9
+	bubbles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	bubbles.emission_sphere_radius = 0.28
+	bubbles.direction = Vector3.UP
+	bubbles.gravity = Vector3(0,0.5,0)
+	bubbles.initial_velocity_min = 0.1
+	bubbles.initial_velocity_max = 0.35
+	bubbles.emitting = false
+	add_child(bubbles)
+	notice = Sprite3D.new()
+	notice.pixel_size = 0.0052
+	notice.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	notice.no_depth_test = true
+	notice.render_priority = 3
+	notice.offset = Vector2(0,56)
+	notice.hide()
+	add_child(notice)
+	var fire = Looks.breed(id,state.looks)
+	if fire.has("fire"):
+		# Quem nasceu com fogo de outra cor também cospe dessa cor.
+		var ramp: Gradient = breath.color_ramp
+		ramp.set_color(1,fire.fire.lightened(0.35))
+		ramp.set_color(2,fire.fire)
+
+func build_effects() -> void:
+	build_body_effects()
+	build_glowbugs()
+	build_night_details()
+	build_horizon()
 	rain_drops = CPUParticles3D.new()
 	var streak = BoxMesh.new()
 	streak.size = Vector3(0.012,0.24,0.012)
@@ -1791,13 +2048,6 @@ func build_effects() -> void:
 		rain_drops.scale_amount_min = 0.6
 		rain_drops.scale_amount_max = 1.3
 	add_child(rain_drops)
-	var ground_tone = {"spore":Color("#d9e8b0"),"ember":Color("#f0c68a"),"moss":Color("#cfe0a4"),"frost":Color("#f4faff")}[id]
-	dust = spray([ground_tone,ground_tone,ground_tone],14,0.55,0.05)
-	dust.direction = Vector3.UP
-	dust.spread = 60
-	dust.gravity = Vector3(0,-0.5,0)
-	dust.initial_velocity_min = 0.25
-	dust.initial_velocity_max = 0.6
 	for i in range(9):
 		var ripple = MeshInstance3D.new()
 		var hoop = TorusMesh.new()
@@ -1812,32 +2062,6 @@ func build_effects() -> void:
 		ripple.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(ripple)
 		rings.append({"node":ripple,"age":9.0})
-	bubbles = CPUParticles3D.new()
-	var bead = SphereMesh.new()
-	bead.radius = 0.035
-	bead.height = 0.07
-	bead.radial_segments = 8
-	bead.rings = 4
-	bead.material = flat(Color("#eafffb"))
-	bubbles.mesh = bead
-	bubbles.amount = 14
-	bubbles.lifetime = 0.9
-	bubbles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	bubbles.emission_sphere_radius = 0.28
-	bubbles.direction = Vector3.UP
-	bubbles.gravity = Vector3(0,0.5,0)
-	bubbles.initial_velocity_min = 0.1
-	bubbles.initial_velocity_max = 0.35
-	bubbles.emitting = false
-	add_child(bubbles)
-	notice = Sprite3D.new()
-	notice.pixel_size = 0.0052
-	notice.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	notice.no_depth_test = true
-	notice.render_priority = 3
-	notice.offset = Vector2(0,56)
-	notice.hide()
-	add_child(notice)
 	marker = MeshInstance3D.new()
 	var ring = TorusMesh.new()
 	ring.inner_radius = 0.15
@@ -1849,7 +2073,7 @@ func build_effects() -> void:
 	add_child(marker)
 
 func is_dark() -> bool:
-	return weather=="night" or state.sleeping
+	return weather=="night" or range(bodies.size()).all(func(i): return of(i,&"state").sleeping)
 
 func next_weather() -> String:
 	# A primeira chuva assusta uns e encanta outros; depois eles se acostumam.
@@ -1901,7 +2125,6 @@ func update_sky(delta: float) -> void:
 	sun.light_color = Color("#fff3e0").lerp(dusk.sun,night)
 	sun.light_energy = lerpf(lerpf(0.56,0.32,rain),0.18,night)
 	fill.light_energy = lerpf(0.16,0.1,night)
-	model.night = night
 	sky.set_shader_parameter("star_tone",dusk.star)
 	grass.set_shader_parameter("night",night)
 	if water_mat:
@@ -1998,7 +2221,7 @@ func weave() -> void:
 		voice.emit("excited")
 		state.live_through("terminou a própria casa","playful",0.02)
 		say(state.pet_name+" terminou a casinha dele!")
-	changed.emit()
+	tell_changed()
 
 func hunt(f: Dictionary) -> bool:
 	if mode=="sleep":
@@ -2163,7 +2386,7 @@ func perform(delta: float) -> void:
 	admire = 1.1
 	glance = 2.6
 	refresh()
-	changed.emit()
+	tell_changed()
 
 func call_to(p: Vector2) -> bool:
 	if mode=="sleep":
@@ -2210,7 +2433,7 @@ func caress() -> bool:
 		feel("heart")
 		say(state.pet_name+" adorou o carinho!")
 	refresh()
-	changed.emit()
+	tell_changed()
 	return true
 
 func throw_item(what: String, p: Vector2) -> bool:
@@ -2265,7 +2488,7 @@ func toggle_sleep() -> void:
 		go(home.porch(),"bed")
 		say(state.pet_name+" está indo para a caminha...")
 	refresh()
-	changed.emit()
+	tell_changed()
 
 func think() -> void:
 	if item.get("held",false):
@@ -2336,6 +2559,9 @@ func think() -> void:
 			tour()
 		"home":
 			visit_home()
+		"nest":
+			var from = nest.at+(place-nest.at).normalized()*(nest.R+traits.front*0.8)
+			go_and(from,{"trick":"sit","seconds":6.0,"wait":9.0,"emote":"heart","warm":true,"say":"está aquecendo o ovo."})
 		"build":
 			var b = home.nearest_bamboo(place)
 			if b.is_empty():
@@ -2491,7 +2717,7 @@ func next_move() -> void:
 			say(state.pet_name+" já faz de olhos fechados: "+Invention.title(game)+"!")
 		_:
 			feel("note")
-	changed.emit()
+	tell_changed()
 
 # Muita neve no pelo: sacode tudo de uma vez.
 func shake_snow() -> void:
@@ -2545,6 +2771,10 @@ func pay_attention() -> void:
 			if fly.position.distance_to(model.position)<2.2:
 				at = fly.position
 				break
+		# Quem passa perto também chama o olhar.
+		for i in range(bodies.size()):
+			if at==null and i!=now and place.distance_to(of(i,&"place"))<2.6:
+				at = of(i,&"model").position+Vector3(0,0.7,0)
 	if at==null:
 		model.look_goal = Vector2.ZERO
 		return
@@ -2585,7 +2815,7 @@ func arrive() -> void:
 			mode = "sleep"
 			homeward = false
 			say(state.pet_name+" dormiu. Bons sonhos!")
-			changed.emit()
+			tell_changed()
 		"fetch":
 			if item.is_empty():
 				mode = "idle"
@@ -2598,7 +2828,7 @@ func arrive() -> void:
 				drop_item()
 				mode = "idle"
 				wait = 2.0
-				changed.emit()
+				tell_changed()
 			else:
 				note_roll()
 				if item.kicks==0 and not item.has("planned") and get_ready():
@@ -2613,7 +2843,7 @@ func arrive() -> void:
 					drop_item()
 					mode = "idle"
 					wait = 2.0
-					changed.emit()
+					tell_changed()
 				else:
 					var dir = aim_kick()
 					item.v = Vector3(dir.x*1.5,2.6,dir.y*1.5)
@@ -2645,6 +2875,10 @@ func arrive() -> void:
 					home.carry(true)
 					sound.emit("crack",1.2)
 					say(state.pet_name+" pegou um bambu!")
+				if plan.get("warm",false) and nest and place.distance_to(nest.at)<2.4:
+					heading = atan2(nest.at.x-place.x,nest.at.y-place.y)
+					state.live_through("cuidou do ovo","social",0.004)
+					nest.warm(0.25)
 				if plan.get("weave",false):
 					carrying = false
 					home.place_stick()
@@ -2652,7 +2886,7 @@ func arrive() -> void:
 					home.keep_treasure()
 					sound.emit("sparkle",1.0)
 					state.live_through("guardou um tesouro","curious",0.004)
-					changed.emit()
+					tell_changed()
 				if plan.has("say"):
 					say(state.pet_name+" "+plan.say)
 				plan = {}
@@ -2849,7 +3083,7 @@ func catch_it() -> void:
 	state.live_through("alcançou um peixinho","brave",0.005)
 	hunted = {}
 	refresh()
-	changed.emit()
+	tell_changed()
 
 func move(delta: float) -> void:
 	var to = target-place
@@ -2968,17 +3202,44 @@ func move(delta: float) -> void:
 	model.gait = lerpf(model.gait,gait,minf(delta*7.0,1.0))
 
 func step(delta: float) -> void:
-	clock += delta
+	live(delta)
+	if bodies.size()>1:
+		aside = true
+		for i in range(bodies.size()):
+			if i!=chosen:
+				turn(i)
+				live(delta)
+		turn(chosen)
+		aside = false
+	if nest:
+		nest.step(delta)
+	if bodies.size()==2 and (nest==null or not nest.waiting() and not nest.opened):
+		together += delta
+		if together>BONDING:
+			together = 0.0
+			egg_due.emit()
+	if untold:
+		untold = false
+		changed.emit()
+
+# A vez de um morador. O que é do mundo só anda na vez do escolhido.
+func live(delta: float) -> void:
+	if not aside:
+		clock += delta
 	if indoors and place.distance_to(home.plan.p)>home.plan.r+1.5:
 		indoors = false
 	state.calm_down(delta)
-	update_sky(delta)
+	if not aside:
+		update_sky(delta)
+	model.night = night
 	update_item(delta)
-	playthings.step(delta)
+	if not aside:
+		playthings.step(delta)
 	praise = maxf(0.0,praise-delta)
 	game_praise = maxf(0.0,game_praise-delta)
-	climate.step(delta)
-	tracks.step(delta)
+	if not aside:
+		climate.step(delta)
+		tracks.step(delta)
 	feel_heat(delta)
 	glance = maxf(0.0,glance-delta)
 	admire = maxf(0.0,admire-delta)
@@ -3027,6 +3288,7 @@ func step(delta: float) -> void:
 		# Pousou encostado em algo: dá um passinho para o lado.
 		var early = 0.0 if soaring else 0.45
 		place = place.move_toward(keep_out(keep_out(place,early),early),delta*2.0)
+	make_room(delta)
 	var h = height(place)
 	var was_swimming = swimming
 	swimming = id=="spore" and h<water_level()-0.16
@@ -3104,7 +3366,7 @@ func step(delta: float) -> void:
 		breath.direction = (on_ground(subject.p,0.35)-breath.position).normalized()
 	puff.emitting = (mode=="perform" and playthings.KINDS[subject.kind].accepts!="fire" and act<1.4) or wet>0.0
 	puff.position = model.position+Vector3(0,0.5,0) if wet>0.0 else playthings.global_position+(on_ground(subject.p,0.15) if not subject.is_empty() else Vector3.ZERO)
-	for pad in pads:
+	for pad in pads if not aside else []:
 		var ripple = clampf(1.3-Vector2(pad.position.x,pad.position.z).distance_to(place),0.0,1.0)*model.swim
 		pad.rotation = Vector3(sin(clock*5.0+pad.position.x)*0.22*ripple,0,cos(clock*4.4)*0.22*ripple)
 		pad.position.y = 0.02+0.03*sin(clock*5.0)*ripple
@@ -3117,14 +3379,15 @@ func step(delta: float) -> void:
 	model.rotation.x = lerpf(model.rotation.x,0.45 if diving>1.6 else (-0.3 if diving>0.0 and diving<0.7 else dive_nose),minf(delta*(9.0 if dive_nose!=0.0 else 4.0),1.0))
 	listen(delta,h)
 	dust.emitting = model.gait>0.6 and not swimming and flying<0.2 and h>water_level()
-	glowbugs.emitting = night>0.6 and rain<0.4
-	glowbugs.position = Vector3(place.x,surface(place)+1.0,place.y)
+	if not aside:
+		glowbugs.emitting = night>0.6 and rain<0.4
+		glowbugs.position = Vector3(place.x,surface(place)+1.0,place.y)
 	dust.position = model.position+Vector3(0,0.05,0)
 	ring_wait -= delta
 	if ring_wait<=0.0 and (swimming or (h<water_level() and model.gait>0.4)) and id!="ember":
 		ring_wait = 0.45 if model.gait>0.4 else 0.95
 		ring_at(place)
-	for q in rings:
+	for q in rings if not aside else []:
 		q.age += delta
 		var life = q.age/1.6
 		q.node.visible = life<1.0
@@ -3133,12 +3396,14 @@ func step(delta: float) -> void:
 	bubbles.emitting = diving>0.0
 	bubbles.position = Vector3(place.x,maxf(water_level()-0.3,h),place.y)
 	model.sleeping = mode=="sleep"
+	night_details(delta)
+	if aside:
+		return
 	if shoal:
-		shoal.step(delta,place,hunted if mode=="hunt" else {})
+		shoal.step(delta)
 	if forest:
 		forest.step(delta)
 	home.step(delta)
-	night_details(delta)
 	for g in geysers:
 		g.wait -= delta
 		g.jet.emitting = g.wait<0.0
@@ -3154,11 +3419,17 @@ func step(delta: float) -> void:
 		fly.rotation.y = -a
 		for k in range(2):
 			fly.get_child(k).rotation.z = (k*2-1)*(0.35+0.75*absf(sin(clock*9.0+i)))
-		if fly==chased and chase_left>0.0:
+		if butterfly_wanted(fly):
 			fly.position.y += 0.35
 	marker_life = maxf(0.0,marker_life-delta)
 	marker.visible = marker_life>0
 	marker.scale = Vector3.ONE*(1.6-marker_life*0.7)
+
+func butterfly_wanted(fly: Node3D) -> bool:
+	for i in range(bodies.size()):
+		if of(i,&"chase_left")>0.0 and is_same(of(i,&"chased"),fly):
+			return true
+	return false
 
 func ring_at(p: Vector2) -> void:
 	var oldest = rings[0]
@@ -3211,6 +3482,8 @@ func update_camera(delta: float) -> void:
 	if camera.keep_aspect==Camera3D.KEEP_WIDTH:
 		tall *= frame.y/maxf(frame.x,1.0)
 	plane.scale.y = (tall+3.0)*(1.0+absf(camera.v_offset)*0.2)
+	if look_here!=null:
+		wanted = look_here
 	focus = focus.lerp(wanted,minf(delta*2.5,1.0))
 	touched += delta
 	if watching and touched>4.0:

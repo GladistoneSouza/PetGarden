@@ -15,6 +15,8 @@ Regra do dono, em 2026-12-25: **refinar o visual não autoriza remover, trocar o
 | Musgo | fazer crescer, pular, tocar, dançar no toco, trançar a própria casa de bambu | ouvir a floresta, rolar na grama, cheirar flores |
 | Mochi | nadar, espalhar esporos, pular nos cogumelos, cavar na praia | cambalhota, dançar sozinha |
 
+Vale também para o par e o filhote: eles fazem tudo o que a espécie sabe, com o mesmo código (`test_family`).
+
 Em todas: personalidade que vem do vivido, memória de lugares e pessoas, brincadeiras inventadas, descobertas de calor e de chão, rastros, vínculo, nome e saves antigos abrindo.
 
 ## Quem cuida de quê

@@ -65,7 +65,7 @@ func setup(owner_world: Node3D) -> void:
 		var root = model.pivot(self,world.on_ground(o.p))
 		o.root = root
 		call("make_"+o.kind,o,root)
-		o.stage = clampi(int(world.state.grown.get(o.key,0)),0,kind.steps) if kind.lasts<=0 else 0
+		o.stage = clampi(int(world.elder.grown.get(o.key,0)),0,kind.steps) if kind.lasts<=0 else 0
 		o.shown = float(o.stage)
 		if kind.has("fresh"):
 			# Começos diferentes, para não murcharem todas juntas.
@@ -88,7 +88,7 @@ func ready_for(o: Dictionary) -> bool:
 
 # Escolhe com o que brincar: tudo tem chance, mas os favoritos têm mais.
 func pick(rng: RandomNumberGenerator, tired_of: Array = []) -> Dictionary:
-	var pool = list.filter(func(o): return ready_for(o) and not tired_of.has(o.key))
+	var pool = list.filter(func(o): return ready_for(o) and not tired_of.has(o.key) and not world.taken(o))
 	# Mesmo pronto, um objeto querido ainda recebe visitas.
 	if pool.is_empty():
 		pool = list.filter(accepts)
@@ -117,7 +117,7 @@ func needing_care(p: Vector2) -> Dictionary:
 	var best = {}
 	var reach = INF
 	for o in list:
-		if o.wilted and accepts(o) and p.distance_to(o.p)<reach:
+		if o.wilted and accepts(o) and not world.taken(o) and p.distance_to(o.p)<reach:
 			reach = p.distance_to(o.p)
 			best = o
 	return best
@@ -145,7 +145,7 @@ func complete(o: Dictionary) -> String:
 	o.stage += 1
 	o.left = kind.lasts
 	if kind.lasts<=0:
-		world.state.grown[o.key] = o.stage
+		world.elder.grown[o.key] = o.stage
 	if o.kind=="statue" and all_lit():
 		return "acendeu todas as estátuas! Que festa!"
 	return kind.full if o.stage==kind.steps and kind.has("full") else kind.done
@@ -335,8 +335,9 @@ func make_drumcap(o: Dictionary, root: Node3D) -> void:
 	o.top = 0.38
 	o.live = func(x,delta):
 		var press = 0.0
-		if world.mode=="perform" and world.subject==x:
-			press = clampf(1.0-world.hop*4.0,0.0,1.0)*0.45
+		var who = world.player_of(x)
+		if who>=0:
+			press = clampf(1.0-world.of(who,"hop")*4.0,0.0,1.0)*0.45
 		cap.scale.y = lerpf(cap.scale.y,1.0-press+0.12*sin(clock*14.0)*x.shown,minf(delta*18.0,1.0))
 
 func make_dune(o: Dictionary, root: Node3D) -> void:
@@ -434,7 +435,7 @@ func make_bell(o: Dictionary, root: Node3D) -> void:
 	notes.spread = 70
 	o.live = func(x,_d):
 		var ringing = x.shown
-		if world.mode=="perform" and world.subject==x:
+		if world.player_of(x)>=0:
 			ringing = 1.0
 		swing.rotation.z = sin(clock*7.5)*0.55*ringing
 		notes.emitting = ringing>0.6
@@ -470,7 +471,7 @@ func make_leafpile(o: Dictionary, root: Node3D) -> void:
 	var burst = jet(root,Vector3(0,0.25,0),[tones[1],tones[0],tones[2]],2.6,0.06,44)
 	burst.spread = 55
 	o.live = func(x,delta):
-		var busy = world.mode=="perform" and world.subject==x
+		var busy = world.player_of(x)>=0
 		burst.emitting = busy
 		heap.scale = heap.scale.lerp(Vector3(1.35,0.45,1.35) if busy or x.shown>0.5 else Vector3.ONE,minf(delta*4.0,1.0))
 
@@ -481,7 +482,7 @@ func make_stump(o: Dictionary, root: Node3D) -> void:
 	var sparkle = jet(root,Vector3(0,0.4,0),[Color("#fffbd0"),Color("#ffe07a"),Color("#ffb0d0")],1.6,0.035,30)
 	sparkle.spread = 60
 	sparkle.gravity = Vector3(0,-1.0,0)
-	o.live = func(x,_d): sparkle.emitting = (world.mode=="perform" and world.subject==x) or x.shown>0.6
+	o.live = func(x,_d): sparkle.emitting = world.player_of(x)>=0 or x.shown>0.6
 
 func make_arch(o: Dictionary, root: Node3D) -> void:
 	var points = []
@@ -533,7 +534,7 @@ func make_drift(o: Dictionary, root: Node3D) -> void:
 	var spray = jet(root,Vector3(0,0.25,0),[Color("#ffffff"),Color("#eaf5ff"),Color("#bcd8f0")],2.8,0.06,50)
 	spray.spread = 58
 	o.live = func(x,delta):
-		var busy = world.mode=="perform" and world.subject==x and world.act<1.05 and world.act>0.35
+		var busy = world.player_of(x)>=0 and world.of(world.player_of(x),"act")<1.05 and world.of(world.player_of(x),"act")>0.35
 		spray.emitting = busy
 		heap.scale = heap.scale.lerp(Vector3(1.25,0.45,1.25) if busy or x.shown>0.5 else Vector3.ONE,minf(delta*(7.0 if busy else 1.2),1.0))
 
@@ -568,7 +569,7 @@ func make_chime(o: Dictionary, root: Node3D) -> void:
 	notes.gravity = Vector3(0,0.3,0)
 	notes.spread = 70
 	o.live = func(x,_d):
-		var ringing = 1.0 if world.mode=="perform" and world.subject==x else x.shown
+		var ringing = 1.0 if world.player_of(x)>=0 else x.shown
 		notes.emitting = ringing>0.6
 		for i in range(gems.size()):
 			gems[i].material_override.emission_energy_multiplier = 0.18+0.35*world.night+ringing*(0.45+0.35*sin(clock*9.0+i*1.6))

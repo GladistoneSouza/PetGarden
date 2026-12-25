@@ -338,13 +338,13 @@ func smooth(points: PackedVector3Array) -> PackedVector3Array:
 	return out
 
 func stage() -> int:
-	return clampi(int(world.state.grown.get("casa",0)),0,STAGES)
+	return clampi(int(world.elder.grown.get("casa",0)),0,STAGES)
 
 func unfinished() -> bool:
 	return world.id=="moss" and stage()<STAGES
 
 func weave() -> void:
-	world.state.grown["casa"] = stage()+1
+	world.elder.grown["casa"] = stage()+1
 
 func show_pieces() -> void:
 	for i in range(pieces.size()):
@@ -422,7 +422,7 @@ func place_stick() -> void:
 	world.add_child(stick)
 	stick.transform = from
 	var side = Vector3(plan.dir.x,0,plan.dir.y).rotated(Vector3.UP,0.9 if stage()%2==0 else -0.9)*1.05
-	laying = {"node":stick,"from":from.orthonormalized(),"to":Transform3D(Basis.IDENTITY,position+side+Vector3(0,0.62,0)),"size":from.basis.get_scale(),"k":0.0}
+	laying = {"node":stick,"from":from.orthonormalized(),"to":Transform3D(Basis.IDENTITY,position+side+Vector3(0,0.62,0)),"size":from.basis.get_scale(),"k":0.0,"who":world.now}
 	stick = null
 
 func lay(delta: float) -> void:
@@ -434,8 +434,9 @@ func lay(delta: float) -> void:
 	laying.node.transform = at
 	if laying.k>=1.0:
 		laying.node.queue_free()
+		var who: int = laying.who
 		laying = {}
-		world.weave()
+		world.on_behalf(who,world.weave)
 
 # ---------------------------------------------------------------- tesouros
 
@@ -465,10 +466,10 @@ func build_stash() -> void:
 	show_stash()
 
 func treasures() -> int:
-	return clampi(int(world.state.grown.get("tesouros",0)),0,10)
+	return clampi(int(world.elder.grown.get("tesouros",0)),0,10)
 
 func keep_treasure() -> void:
-	world.state.grown["tesouros"] = treasures()+1
+	world.elder.grown["tesouros"] = treasures()+1
 	show_stash()
 
 func show_stash() -> void:
@@ -476,7 +477,7 @@ func show_stash() -> void:
 		stash[i].visible = i<treasures()
 
 func step(delta: float) -> void:
-	opened = move_toward(opened,1.0 if world.indoors else 0.0,delta*1.7)
+	opened = move_toward(opened,1.0 if world.anyone("indoors") else 0.0,delta*1.7)
 	if opened!=told:
 		told = opened
 		for mat in walls:

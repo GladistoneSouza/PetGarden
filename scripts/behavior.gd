@@ -76,8 +76,11 @@ func decide(world: Node3D) -> Dictionary:
 		pull.game = 0.0
 	if world.indoors:
 		pull.home = 0.0
-	if pull.has("build") and not world.home.unfinished():
+	if pull.has("build") and (not world.home.unfinished() or world.anyone(&"carrying") or not world.home.laying.is_empty()):
 		pull.build = 0.0
+	# Com um ovo no ninho, os dois se revezam para esquentar.
+	if world.nest and world.nest.waiting() and not world.swimming:
+		pull["nest"] = 2.2*(0.4+1.2*state.now_feels("social"))
 	for key in pull:
 		if not fresh(key):
 			pull[key] *= 0.35
@@ -104,7 +107,7 @@ func decide(world: Node3D) -> Dictionary:
 			var known = Invention.recall(rng,state)
 			if world.game_kinds().has(known.get("at","")):
 				return {"what":"game","game":known}
-		"chase", "seek", "tour", "hunt", "perch", "home", "build":
+		"chase", "seek", "tour", "hunt", "perch", "home", "build", "nest":
 			return {"what":choice}
 	return {"what":"wander"}
 

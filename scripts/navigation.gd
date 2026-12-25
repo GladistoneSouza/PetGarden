@@ -58,6 +58,15 @@ func setup(owner_world: Node3D) -> void:
 			if not best.has(Vector2i(x,y)):
 				grid.set_point_solid(Vector2i(x,y))
 
+# Algo novo no chão depois do mundo pronto. A grade é a mesma para todos os moradores.
+func block(p: Vector2, r: float) -> void:
+	var reach: float = r+world.traits.body
+	for x in range(floori((p.x-reach)/CELL),ceili((p.x+reach)/CELL)+1):
+		for y in range(floori((p.y-reach)/CELL),ceili((p.y+reach)/CELL)+1):
+			var c = Vector2i(x,y)
+			if grid.is_in_boundsv(c) and p.distance_to(Vector2(c)*CELL)<reach:
+				grid.set_point_solid(c)
+
 func walkable(a: Vector2, b: Vector2) -> bool:
 	return clear_line(a,b) or not grid.get_id_path(free_cell(a),free_cell(b)).is_empty()
 

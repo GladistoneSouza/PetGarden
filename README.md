@@ -1,4 +1,4 @@
-# Pet Garden — v0.20.0
+# Pet Garden — v0.21.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -30,6 +30,14 @@ Todas falam a mesma língua dracônica e rúnica, cada uma com rosto e anatomia 
 As runas são malhas à parte (`*_rune`), com material próprio: brilham à noite, no carinho e ao usar o elemento. No diário (toque no coração) dá para espiar as duas fases. O dado ao lado do nome sorteia outro.
 
 Biologia das espécies, família e PetWorld: [docs/vida.md](docs/vida.md). Para outro agente continuar o trabalho: [AGENTS.md](AGENTS.md). Toda ideia recebida, com estado: [docs/ideias.md](docs/ideias.md).
+
+### Família
+
+Cada mundo tem lugar para três. O par chega quando você entra (se quem mora ali já tem mais de uma hora de vida), com a mesma idade, outra cor, outro nome e jeito próprio. Quando os dois são adolescentes e passam um minuto e meio juntos, um ovo aparece no ninho, perto da casa. Ele abre em 24 horas de verdade, ou em até 12 com carinho, seu e deles. O nascimento espera você estar olhando.
+
+Toque no bichinho ou no nome dele para escolher de quem você cuida: comida, bola, cama, nome, diário e carinho valem para o escolhido. Os outros seguem a própria vida.
+
+A cor do filhote é sorteada no ovo: 62% parecida com a dos pais, 24% incomum e 14% rara. A casca já mostra as escamas e a luz das runas de quem vem. Raro é só aparência, sem vantagem nenhuma.
 
 ### Elementos
 
@@ -65,7 +73,9 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 - `scripts/home.gd`: a casa de cada criatura (vulcão, gruta e cúpula de bambu), a parede que se abre, os tesouros e o bambuzal.
 - `scripts/pet_model.gd`: montagem, rosto e animações das criaturas.
 - `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura. `peles.py` gera as texturas de escama, pelo, pedra e chifre (`texturas/`). Direção visual em [docs/arte.md](docs/arte.md).
-- `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas e o save.
+- `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas, a família de cada mundo, o ovo e o save.
+- `scripts/looks.gd`: a aparência de cada indivíduo e o sorteio do raro. `scripts/nest.gd`: o ninho, o ovo e o nascimento.
+- Vários moradores num mundo: as variáveis de `OWN`, em `world.gd`, são sempre as de quem está na vez. `live()` roda uma vez para cada um; `of(i, "place")` lê a de outro; `on_behalf(i, ...)` age por ele. Variável nova de criatura entra em `OWN`.
 - `scripts/glyph.gd`: ícones desenhados em código.
 
 ### Corpo e cenário
@@ -134,4 +144,4 @@ Plantas e cogumelos crescidos murcham depois de alguns minutos com o mundo abert
 tests/rodar.sh
 ```
 
-Roda seis partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura. Resultado em `tests/results.txt`.
+Roda dez partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura e quase 12 de cada família. Resultado em `tests/results.txt`.

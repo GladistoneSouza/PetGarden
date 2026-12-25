@@ -1,5 +1,10 @@
 extends Node3D
 
+const Looks = preload("res://scripts/looks.gd")
+# A aparência deste indivíduo (looks.gd). Vazia: a cor de sempre da espécie.
+var looks: Dictionary = {}
+var tint := Basis.IDENTITY
+var rune_tone := Color.WHITE
 var creature: Node3D
 var head: Node3D
 # A ponta da boca. Acompanha a cabeça; fogo, sopro, bola e bambu saem daqui.
@@ -256,6 +261,11 @@ func skin(part_name: String) -> ShaderMaterial:
 	if CALM.has(bit):
 		mat.set_shader_parameter("calm_at",CALM[bit][0])
 		mat.set_shader_parameter("calm_size",CALM[bit][1])
+	mat.set_shader_parameter("dye",tint)
+	if how.has("glow") and Looks.breed(kind,looks).has("rune"):
+		mat.set_shader_parameter("glow",rune_tone)
+	if Looks.rarity(kind,looks)==Looks.RARE and of==kind and not bit in ["mouth","brow","horn"]:
+		mat.set_shader_parameter("stars",rune_tone)
 	mat.set_meta("spread",how.get("spread",-9.0))
 	mat.set_meta("grows",of=="ember" and how.has("cover"))
 	skins[key] = mat
@@ -293,6 +303,8 @@ uniform vec3 calm_size = vec3(1.0);
 uniform float calm_left = 0.0;
 uniform float calm_cover = 0.0;
 uniform float calm_rough = 0.6;
+uniform mat3 dye = mat3(1.0);
+uniform vec4 stars : source_color = vec4(0.0);
 varying vec3 at;
 varying vec3 facing;
 varying float fine;
@@ -333,11 +345,19 @@ void fragment(){
 	float over = cover_depth*mix(0.8,1.0,fine);
 	vec3 under_col = mix(COLOR.rgb,base_color.rgb,base_paint*fine)*mix(1.0,a.a,min(left*1.3,1.0));
 	vec3 cover_col = mix(COLOR.rgb,cover_color.rgb,cover_paint)*mix(1.0,b.a,min(over*1.3,1.0));
-	ALBEDO = mix(under_col,cover_col,c);
+	ALBEDO = max(dye*mix(under_col,cover_col,c),vec3(0.0));
 	NORMAL_MAP = mix(a.rgb,b.rgb,c);
 	NORMAL_MAP_DEPTH = mix(left,over,c);
 	ROUGHNESS = mix(mix(calm_rough,rough,fine),cover_rough,c);
 	EMISSION = glow.rgb*glow.a*heat*c*smoothstep(0.62,0.30,b.a);
+	if (stars.a > 0.0) {
+		// Pintas de luz, só em quem nasceu raro: poucas, e nunca no rosto.
+		vec3 q = at*7.0;
+		vec3 i = floor(q);
+		float lit = step(0.70,hash(i+31.0));
+		vec3 centre = vec3(0.5)+0.22*(vec3(hash(i+3.0),hash(i+11.0),hash(i+23.0))-0.5);
+		EMISSION += stars.rgb*lit*fine*smoothstep(0.22,0.08,length(fract(q)-centre))*1.1;
+	}
 	RIM = 0.30;
 	RIM_TINT = 0.55;
 }
@@ -417,7 +437,7 @@ func add_sprouts() -> void:
 		var item = MeshInstance3D.new()
 		item.mesh = load("res://models/"+d[0]+".res")
 		item.rotation.y = d[5]
-		item.material_override = sprout_material(d[0],d[6])
+		item.material_override = sprout_material(d[0],d[6]*Looks.breed(kind,looks).get("bits",Color.WHITE))
 		node.add_child(item)
 		sprouts.append({"node":node,"size":d[3],"birth":d[4]})
 
@@ -593,9 +613,9 @@ var flare: float = 0.0
 var mien: float = 0.0
 
 func rune_glow() -> void:
-	glow_material = material(RUNE[kind],0.5)
+	glow_material = material(rune_tone,0.5)
 	glow_material.emission_enabled = true
-	glow_material.emission = RUNE[kind]
+	glow_material.emission = rune_tone
 	glow_material.vertex_color_use_as_albedo = true
 	glow_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 
@@ -658,7 +678,7 @@ func grow_parts() -> void:
 		return
 	var g = smoothstep(0.0,1.0,growth)
 	for horn in horns:
-		horn.scale = Vector3.ONE*lerpf(FIRST_HORNS[kind],1.0,g)
+		horn.scale = Vector3.ONE*lerpf(FIRST_HORNS[kind],1.0,g)*float(looks.get("horn",1.0))
 	tail.scale = Vector3.ONE*lerpf(0.72 if kind=="frost" else 0.86,1.0,g)
 	match kind:
 		"ember":
@@ -672,10 +692,14 @@ func grow_parts() -> void:
 
 # Tamanho conforme a idade: cresce devagar dentro de cada fase.
 func stature() -> float:
-	return lerpf(0.68,0.82,growth) if phase_now==0 else lerpf(0.94,1.07,growth)
+	return (lerpf(0.68,0.82,growth) if phase_now==0 else lerpf(0.94,1.07,growth))*float(looks.get("size",1.0))
 
 # Olhos, pálpebras e boca, presos nos pontos que o escultor marcou na cabeça.
 func add_face(inner: Color, outer: Color, line: Color, wide: float, tall: float) -> void:
+	var own: Array = Looks.breed(kind,looks).get("eyes",[inner,outer])
+	inner = own[0]
+	outer = own[1]
+	line = Looks.dyed(tint,line).darkened(0.25) if not looks.is_empty() else line
 	var skull = sculpted(head,stem+"_head")
 	if phase_now==1:
 		rune_on(head,kind+"_head_rune",false)
@@ -762,6 +786,9 @@ func wing_mesh(parent: Node3D, side: int, reach_of: float = 1.0) -> void:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var steps = 6
 	var rays = 6
+	var near_tone = Looks.dyed(tint,Color("#d9542c"))
+	# A ponta da membrana puxa para a luz das runas de quem nasceu diferente.
+	var far_tone = rune_tone if Looks.breed(kind,looks).has("rune") else Looks.dyed(tint,Color("#ffb04e"))
 	var row = func(i: int, k: int) -> Vector3:
 		var a: Vector3 = tips[i]
 		var b: Vector3 = tips[i+1]
@@ -778,7 +805,7 @@ func wing_mesh(parent: Node3D, side: int, reach_of: float = 1.0) -> void:
 				for tri in [[a*r0,a*r1,b*r1],[a*r0,b*r1,b*r0]]:
 					for p in tri:
 						var q = p+Vector3(0,0,-0.10*sin(clampf(p.length(),0,1)*PI))
-						tool.set_color(Color("#d9542c").lerp(Color("#ffb04e"),smoothstep(0.25,1.1,p.length())))
+						tool.set_color(near_tone.lerp(far_tone,smoothstep(0.25,1.1,p.length())))
 						tool.add_vertex(Vector3(q.x*side,q.y,q.z))
 	tool.index()
 	tool.generate_normals()
@@ -793,7 +820,7 @@ func wing_mesh(parent: Node3D, side: int, reach_of: float = 1.0) -> void:
 		for k in range(1,5):
 			var f = float(k)/4.0
 			var p = Vector3(t.x*side,t.y,t.z)*f+Vector3(0,0,-0.10*sin(clampf(t.length()*f,0,1)*PI))
-			var bone = ellipsoid(parent,(before+p)*0.5,Vector3.ONE,Color("#7a1f2a"))
+			var bone = ellipsoid(parent,(before+p)*0.5,Vector3.ONE,Looks.dyed(tint,Color("#7a1f2a")))
 			var reach = p-before
 			var thick = lerpf(0.085,0.04,f)
 			bone.basis = Basis(Quaternion(Vector3.UP,reach.normalized())).scaled_local(Vector3(thick,reach.length()*1.35,thick))
@@ -982,6 +1009,13 @@ func add_glow_light(pos: Vector3) -> void:
 	glow_light.position = pos
 	creature.add_child(glow_light)
 
+# Veste a cor deste indivíduo.
+func wear(id: String) -> void:
+	kind = id
+	tint = Looks.dye(kind,looks)
+	rune_tone = Looks.breed(kind,looks).get("rune",RUNE[kind])
+	skins.clear()
+
 func build(id: String, phase_of: int = 1, grown_up: float = 1.0) -> void:
 	if is_instance_valid(creature):
 		remove_child(creature)
@@ -991,7 +1025,7 @@ func build(id: String, phase_of: int = 1, grown_up: float = 1.0) -> void:
 	parts.clear()
 	tail_fire = null
 	tuck = 1.0 if sleeping else 0.0
-	kind = id
+	wear(id)
 	phase_now = phase_of
 	growth = grown_up
 	stem = kind+("0" if phase_now==0 else "")
@@ -1165,7 +1199,7 @@ func _process(delta: float) -> void:
 	if tail_fire:
 		var fire_size = (0.55 if sleeping else lerpf(0.75,1.15,mood))+0.25*excitement
 		tail_fire.scale = Vector3(0.62,0.78,1.0)*fire_size
-		tail_fire.material_override.set_shader_parameter("tint",Color("#7a4dff").lerp(Color("#ff5a14"),clampf((mood-0.35)/0.3,0,1)))
+		tail_fire.material_override.set_shader_parameter("tint",Color("#7a4dff").lerp(Looks.breed(kind,looks).get("fire",Color("#ff5a14")),clampf((mood-0.35)/0.3,0,1)))
 	if dot_material:
 		var tone = mood_color(mood)
 		var target = lerpf(0.02,0.34,mood)+0.05*sin(elapsed*1.8)+(0.25 if kind=="ember" else 0.0)
@@ -1181,7 +1215,7 @@ func _process(delta: float) -> void:
 			glow_light.light_energy = dot_strength*lerpf(0.35,0.9,night)
 	if glow_material and phase_now==1:
 		# A runa tem a cor da espécie; o humor puxa o tom de leve e manda na força.
-		var tone: Color = RUNE[kind].lerp(mood_color(mood),0.40*clampf((0.6-mood)/0.4,0.0,1.0))
+		var tone: Color = rune_tone.lerp(mood_color(mood),0.40*clampf((0.6-mood)/0.4,0.0,1.0))
 		flare = maxf(0.0,flare-delta*0.7)
 		var target = lerpf(0.10,0.62,mood)+0.10*sin(elapsed*1.8)
 		target = maxf(target,night*(0.95+0.25*sin(elapsed*1.2)))

@@ -26,7 +26,7 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 			return true
 	return false
 
-const PARTS = ["base","spore","ember","moss","frost","app"]
+const PARTS = ["base","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost"]
 
 func run() -> void:
 	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, frost, app), só elas:
@@ -41,6 +41,7 @@ func run() -> void:
 			test_state()
 			test_nature()
 			test_collection()
+			test_relatives()
 			test_horns()
 			test_skins()
 			test_sprouts()
@@ -49,6 +50,8 @@ func run() -> void:
 			test_discovery()
 		elif part=="app":
 			await test_app()
+		elif part.begins_with("family_"):
+			await test_family(part.trim_prefix("family_"))
 		elif part in PARTS:
 			await test_world(part)
 	print("CHECKS: %d; FAILURES: %d" % [checks,failures])
@@ -667,7 +670,7 @@ func test_snow(w: Node, s: RefCounted) -> void:
 func test_fish(w: Node, s: RefCounted) -> void:
 	var wet = true
 	for i in range(1200):
-		w.shoal.step(0.05,w.place,{})
+		w.shoal.step(0.05)
 		for f in w.shoal.list:
 			wet = wet and w.shoal.deep(f.p)
 	check(wet,"fish stay in deep water")
@@ -805,5 +808,178 @@ func test_app() -> void:
 	var spot = w.camera.unproject_position(w.on_ground(Vector2(-4.4,1.8)))
 	var found = w.ground_at(spot)
 	check(found!=null and found.distance_to(Vector2(-4.4,1.8))<0.15,"tap finds the ground under the finger")
+	# Família na tela: chegada do par, troca de quem você cuida, ovo e nascimento.
+	app.show_gallery()
+	app.collection.pets.frost.age = 100.0
+	app.enter("frost")
+	while app.open_id=="":
+		await process_frame
+	var snow = app.worlds.frost
+	check(app.collection.kin.frost.size()==1 and snow.bodies.size()==2 and app.members.get_child_count()==2 and app.toast.text.contains("chegou"),"the partner arrives and shows up on the screen")
+	app.name_edit.text = "Lua"
+	app.pick(1)
+	check(app.collection.pets.frost.pet_name=="Lua" and app.name_edit.text==app.collection.kin.frost[0].pet_name,"changing who you care for keeps both names")
+	app.roll_name()
+	check(app.collection.pets.frost.pet_name=="Lua" and app.collection.kin.frost[0].pet_name==app.name_edit.text,"the dice renames only the chosen one")
+	snow.update_camera(10.0)
+	snow.turn(0)
+	var first_at = snow.camera.unproject_position(snow.model.global_position+Vector3(0,0.42,0))
+	snow.turn(1)
+	if snow.who_hit(first_at)==0:
+		app.tap(first_at*app.stage.size/Vector2(app.views.frost.size))
+		check(snow.chosen==0 and app.name_edit.text=="Lua","tapping someone chooses them")
+	app.lay_egg("frost")
+	check(app.members.get_child_count()==3 and snow.nest.waiting(),"the egg shows up on the screen")
+	app.hatch_egg("frost")
+	check(app.birth!=null and snow.chosen==2 and app.collection.kin.frost.size()==2,"a birth is celebrated")
+	app.birth.get_meta("edit").text = "Pipoca"
+	app.birth.get_meta("ok").pressed.emit()
+	check(app.birth==null and app.collection.kin.frost[1].pet_name=="Pipoca" and app.name_edit.text=="Pipoca","the cub gets the name you choose")
+	app.show_diary()
+	app.diary.pressed.emit()
+	app.show_gallery()
+	check(app.cards.frost.name.text.begins_with("Lua, ") and app.cards.frost.name.text.ends_with(" e Pipoca"),"the gallery lists the family")
 	app.queue_free()
+	await process_frame
+
+# Indivíduo não é espécie: cada um tem cor, sexo, jeito e nome, e nada disso se perde.
+func test_relatives() -> void:
+	var dice = RandomNumberGenerator.new()
+	dice.seed = 11
+	var c = Collection.new()
+	c.pets.ember.bond = 7
+	check(c.welcome("ember",dice)==null,"nobody arrives in a brand new world")
+	c.pets.ember.age = 100.0
+	var her = c.welcome("ember",dice)
+	check(her!=null and her.sex=="f" and c.pets.ember.sex=="m" and her.age==100.0 and her.pet_name!="Brasa" and her.nature!=c.pets.ember.nature and c.welcome("ember",dice)==null,"one partner arrives, once, with its own name and temper")
+	check(c.pets.ember.looks.is_empty() and c.pets.ember.bond==7,"who already lived there does not change")
+	c.pets.frost.age = 20.0
+	c.welcome("frost",dice)
+	check(c.can_lay("ember") and not c.can_lay("frost") and not c.can_lay("moss"),"an egg only comes to two grown creatures")
+	var egg = c.lay("ember",dice)
+	var start = egg.seen
+	c.grow_egg("ember",start-9000.0)
+	check(egg.age==0.0,"a clock set back does not hurt the egg")
+	c.grow_egg("ember",start-9000.0+6.0*3600.0)
+	egg.warm = 500.0
+	check(absf(Collection.ready_part(egg)-18.0/24.0)<0.001,"care speeds the egg up only to a limit")
+	var path = "user://test_family.json"
+	var d = Collection.new()
+	check(c.save(path) and d.load_save(path) and d.kin.ember.size()==1 and d.kin.ember[0].looks.breed=="par" and absf(d.kin.ember[0].looks.hue-her.looks.hue)<0.001 and absf(d.kin.ember[0].cradle.brave-her.cradle.brave)<0.001 and absf(d.eggs.ember.age-6.0)<0.001,"partner and egg survive saving")
+	var kid = d.hatch("ember",dice)
+	check(d.family("ember").size()==3 and d.eggs.ember.is_empty() and kid.age==0.0 and kid.parents==["Brasa",her.pet_name] and not kid.pet_name in kid.parents and not d.can_lay("ember"),"the cub is born new, knows its parents and fills the island")
+	check(d.save(path) and c.load_save(path) and c.names("ember")==d.names("ember") and c.kin.ember[1].parents==kid.parents,"the whole family survives saving")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var bad = Collection.new()
+	check(bad.restore({"version":2,"pets":{},"kin":{"moss":[3,{"version":1,"looks":{"breed":"nada","size":99,"hue":"x"},"sex":7},{"version":1},{"version":1}]},"eggs":{"ember":5,"moss":{"age":"x"}}}) and bad.kin.moss.size()==2 and bad.kin.moss[0].looks.breed=="" and bad.kin.moss[0].looks.size<=1.2 and bad.eggs.ember.is_empty(),"broken relatives are repaired")
+	check(bad.restore({"version":2,"pets":{}}) and bad.kin.ember.is_empty() and bad.eggs.ember.is_empty(),"saves from before the family still open")
+	# Raro de vez em quando: nem nunca, nem sempre. E a aparência não dá vantagem.
+	var Looks = State.Looks
+	var luck = [0,0,0]
+	for i in range(3000):
+		luck[Looks.rarity("spore",Looks.newborn(dice,"spore",{},her.looks))] += 1
+	check(luck[2]>330 and luck[2]<510 and luck[0]>luck[1] and luck[1]>luck[2],"rare cubs appear now and then "+str(luck))
+	var plain = kid.newcomer(dice,"f",{"breed":"obsidiana"},[])
+	check(plain.energy==State.new().energy and plain.fullness==State.new().fullness and plain.maturity()==0.0,"being rare gives no advantage")
+
+# Uma ilha com família: cada um vive a própria vida, com o mesmo repertório.
+func test_family(id: String) -> void:
+	var dice = RandomNumberGenerator.new()
+	dice.seed = 21
+	var c = Collection.new()
+	c.pets[id].age = 400.0
+	var w = World.new()
+	root.add_child(w)
+	w.set_process(false)
+	w.setup(id,c.pets[id])
+	await process_frame
+	var alone = w.traits.bed
+	var two = c.welcome(id,dice)
+	w.join(two)
+	check(w.bodies.size()==2 and w.now==0 and w.state==c.pets[id] and w.of(1,&"model")!=w.model and w.of(1,&"traits").bed!=w.traits.bed and World.TRAITS[id].bed==alone,id+" has a partner with its own body and bed")
+	var due = [0]
+	w.egg_due.connect(func():
+		due[0] += 1
+		if c.can_lay(id):
+			w.set_egg(c.lay(id,dice)))
+	check(until(w,120,func(): return w.nest!=null) and w.nest.waiting(),id+" finds an egg in the nest")
+	var around = 0
+	for i in range(12):
+		around += int(w.nav.walkable(w.home.porch(),w.nest.at+Vector2.from_angle(i*TAU/12.0)*(w.nest.R+w.traits.body+0.4)))
+	check(around==12 and not w.home.holds(w.nest.at) and w.nest.position.y>=w.water_level()-0.05,id+" can walk all around the nest (%d of 12, %.2f high, %.1f from the door)" % [around,w.nest.position.y,w.nest.at.distance_to(w.home.porch())])
+	# Comida, carinho e brincadeira valem para quem você escolheu.
+	w.choose(1)
+	w.mode = "idle"
+	w.wait = 999
+	two.fullness = 50
+	c.pets[id].fullness = 50
+	check(w.state==two and w.throw_item("food",w.nav.free_spot(w.place+Vector2(1.5,0.5))) and until(w,60,func(): return w.item.is_empty()) and two.fullness==62 and c.pets[id].fullness<62,id+" feeds the one you chose")
+	var bond = c.pets[id].bond
+	w.caress()
+	check(two.bond>=1 and c.pets[id].bond==bond,id+" gives each one its own bond")
+	w.nest.rest = 0.0
+	var warm = c.eggs[id].warm
+	w.nest.tend()
+	w.nest.tend()
+	check(is_equal_approx(c.eggs[id].warm,warm+0.5),id+" lets the egg rest between caresses")
+	var born = [0]
+	w.hatched.connect(func():
+		born[0] += 1
+		w.welcome_baby(c.hatch(id,dice)))
+	c.eggs[id].age = 30.0
+	check(until(w,90,func(): return born[0]==1) and w.bodies.size()==3 and w.look_here==null and w.nest.opened and w.of(2,&"model").phase_now==0,id+" sees the cub hatch")
+	w.choose(0)
+	# Quase doze minutos juntos.
+	var played = [{},{},{}]
+	var areas = [{},{},{}]
+	var inside = 0
+	var shared = 0
+	var safe = true
+	var where = ""
+	var longest = 0.0
+	var told = [0]
+	w.changed.connect(func(): told[0] += int(w.state!=c.pets[id]))
+	for i in range(14000):
+		w.step(0.05)
+		if w.now!=0 or w.aside:
+			safe = false
+		for k in range(3):
+			var p: Vector2 = w.of(k,&"place")
+			var mode: String = w.of(k,&"mode")
+			if mode=="perform":
+				played[k][w.of(k,&"subject").kind] = true
+			if i%20==0:
+				areas[k][Vector2i(floori(p.x/3.0),floori(p.y/3.0))] = true
+			if mode in ["walk","visit"]:
+				longest = maxf(longest,w.of(k,&"stuck"))
+			if not w.inside(p,0.92) or is_nan(w.of(k,&"height_now")) or w.of(k,&"height_now")<w.height(p)-0.35:
+				safe = false
+				where = "%d %s em %s" % [k,mode,p]
+			for j in range(k):
+				if w.of(j,&"indoors") or w.of(k,&"indoors") or absf(w.of(j,&"height_now")-w.of(k,&"height_now"))>0.7:
+					continue
+				if p.distance_to(w.of(j,&"place"))<w.traits.body*0.8:
+					inside += 1
+				if mode=="perform" and w.of(j,&"mode")=="perform" and is_same(w.of(j,&"subject"),w.of(k,&"subject")):
+					shared += 1
+	print("INFO: %s family, overlap %.1f%%, same toy %.1f%%, longest trip %.1f, areas %s, toys %s" % [id,inside/140.0,shared/140.0,longest,areas.map(func(a): return a.size()),played.map(func(a): return a.size())])
+	check(safe,id+" family stays on the island and keeps its turns "+where)
+	check(played.all(func(a): return a.size()>=2) and areas.all(func(a): return a.size()>=10),id+" family: everyone plays and explores on their own")
+	check(inside<14000*0.03,id+" family: bodies do not go through each other (%.1f%%)" % (inside/140.0))
+	check(shared<14000*0.02,id+" family: two rarely crowd the same toy (%.1f%%)" % (shared/140.0))
+	check(longest<45.0,id+" family: nobody gets stuck (%.1f s)" % longest)
+	check(told[0]==0,id+" family: news always arrive with the chosen one in place")
+	check(c.kin[id][1].diary.size()>=3 and c.kin[id][1].diary!=two.diary,id+" cub lives its own story")
+	# Todos dormem na mesma casa, sem um em cima do outro.
+	for k in range(3):
+		w.on_behalf(k,func():
+			if w.mode!="sleep":
+				w.toggle_sleep())
+	var all_in = until(w,150,func(): return range(3).all(func(k): return w.of(k,&"mode")=="sleep"))
+	var least = INF
+	for k in range(3):
+		for j in range(k):
+			least = minf(least,w.of(k,&"place").distance_to(w.of(j,&"place")))
+	check(all_in and least>w.traits.body*1.2,id+" family sleeps side by side (%.2f)" % least)
+	w.queue_free()
 	await process_frame

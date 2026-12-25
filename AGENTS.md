@@ -15,7 +15,7 @@ Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e p
 - Em 2026-12-24 o dono liberou iniciativa e criatividade neste projeto, com escrita direta na `main`. Continuam valendo os testes antes de publicar e o `validado` só dele.
 - Evolução sem regressão (dono, 2026-12-25): mexer no visual não tira, troca nem simplifica nada do que as criaturas já fazem. Veja `docs/patrimonio.md`.
 - As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
-- Próximos passos: observar a Foxy e o Vale Congelado, pegadas e nevasca, casais e genes, PetWorld.
+- Próximos passos: observar a Foxy e o Vale Congelado, desempenho com a família no celular, interação entre os três, PetWorld.
 
 ## Antes de publicar
 
@@ -37,4 +37,5 @@ Um agente por vez na `main`: faça `git pull` antes de começar.
 - Use sempre um `XDG_DATA_HOME` novo nos testes, senão o save anterior interfere.
 - `assinatura/teste.keystore` é pública e serve só para teste. A chave da loja nunca entra aqui.
 - O corpo troca por fase; o indivíduo é o `pet_state.gd`. Não crie outro estado ao crescer.
+- Variável nova de criatura em `world.gd` entra em `OWN`; senão os três moradores dividem a mesma.
 - Saves precisam continuar abrindo: todo campo novo tem valor padrão em `restore`.

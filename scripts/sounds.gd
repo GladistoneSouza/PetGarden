@@ -88,10 +88,10 @@ func play(sound: String, pitch: float = 1.0, kind: String = "") -> void:
 	played += 1
 
 # Voz da criatura: o sentimento escolhe a fala.
-func speak(id: String, feeling: String) -> void:
+func speak(id: String, feeling: String, pitch: float = 1.0) -> void:
 	if feeling=="happy" and randf()<0.5:
 		feeling = "happy2"
-	play(id+"_"+feeling,1.0,"snore" if feeling=="snore" else "voice")
+	play(id+"_"+feeling,pitch,"snore" if feeling=="snore" else "voice")
 
 func scene(id: String, night: float, rain: float) -> void:
 	for key in goals:

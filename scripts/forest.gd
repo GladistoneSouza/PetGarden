@@ -36,7 +36,7 @@ func adopt(o: Dictionary, root: Node3D) -> void:
 	model.accent = keep
 	o.leaves = null
 	# Uma floresta já crescida, com um pouco de cada idade.
-	o.phase = int(world.state.grown.get(o.key,[ADULT,ADULT,YOUNG,ADULT,SAPLING,OLD,ADULT,SEED][number%8]))
+	o.phase = int(world.elder.grown.get(o.key,[ADULT,ADULT,YOUNG,ADULT,SAPLING,OLD,ADULT,SEED][number%8]))
 	o.phase = clampi(o.phase,SEED,STUMP)
 	o.age = LASTS[o.phase]*rng.randf_range(0.05,0.7)
 	o.grow = [0.0,0.16,0.55,1.0,1.0,1.0,0.0][o.phase]
@@ -78,7 +78,7 @@ func next(o: Dictionary) -> void:
 	o.phase = (o.phase+1)%7
 	o.age = 0.0
 	o.wilted = o.phase==DRY
-	world.state.grown[o.key] = o.phase
+	world.elder.grown[o.key] = o.phase
 	if o.phase==STUMP:
 		fallen += 1
 		if o.p.distance_to(world.place)<7.0:
