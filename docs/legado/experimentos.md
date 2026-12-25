@@ -84,4 +84,4 @@ Critérios escritos antes de rodar:
 - Desempenho ou calor no celular.
 - Que elas entendem, sentem ou raciocinam.
 - Que valha para as quatro: quase toda a parte de aprendizado foi medida em uma só espécie.
-- Resultado revisto por fora: só E04, E05 e E11 responderam a críticas de outros agentes, e só E16 foi repetido por outro agente.
+- Resultado revisto por fora: só E04 e E05 responderam a críticas de outros agentes, e só E16 foi repetido por outro agente.

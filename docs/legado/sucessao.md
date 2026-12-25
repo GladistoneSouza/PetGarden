@@ -39,7 +39,7 @@ O que descobri lendo o código, e que poupa um erro:
 
 - **Pais de quem já nasceu.** Dá para refazer a ligação só quando o filhote está em `kin[id][1]`, com dois nomes em `parents`, e `kin[id][0]` não tem pais. Aí eles são `pets[id]` e `kin[id][0]`. Não vale sempre: `Collection.restore()` pula parente inválido, e o filhote pode ter subido de lugar. Em qualquer outro caso, "origem desconhecida". Não invente linhagem.
 - **Quem usa `parents` hoje:** `introduce()` em `company.gd` (tamanho 2 dá laço de família), `show_diary()` (imprime como nome) e `restore()` em `pet_state.gd`, que descarta texto com mais de 20 letras; um `soul` pode ter 32.
-- **O autor nem sempre é quem está na vez.** São 124 chamadas de `say()`. Em "X viu Y imitando" há dois envolvidos; ovo, estátua e bichinho de passagem não têm autor. Comece pelos poucos tipos que valem história, não por todas.
+- **O autor nem sempre é quem está na vez.** São 123 chamadas de `say()`. Em "X viu Y imitando" há dois envolvidos; ovo, estátua e bichinho de passagem não têm autor. Comece pelos poucos tipos que valem história, não por todas.
 - **O save não tem data** de nascimento nem de chegada. A idade não serve para calcular: o par copia a do primeiro, e save sem idade recebe 72 horas. Guarde a partir da 0.28.0 e, para os antigos, não mostre data. Cor dos olhos também não tem nome em `looks.gd`.
 - O histórico precisa de teto. Nascimento e descoberta nunca são apagados.
 - Não há save de exemplo da 0.27.0 no repositório. Gere os três com o código de `632b5fd` antes de mexer em qualquer coisa.
