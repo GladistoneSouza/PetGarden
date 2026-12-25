@@ -9,6 +9,8 @@ signal sound(what: String, pitch: float)
 signal voice(feeling: String)
 # Os dois já se acostumaram um com o outro: pode aparecer um ovo no ninho.
 signal egg_due
+# Um marco entre os moradores, que merece ficar mais tempo na tela.
+signal milestone(text: String)
 # O ovo abriu.
 signal hatched
 
@@ -24,6 +26,7 @@ const Shoal = preload("res://scripts/shoal.gd")
 const Forest = preload("res://scripts/forest.gd")
 const Home = preload("res://scripts/home.gd")
 const Nest = preload("res://scripts/nest.gd")
+const Company = preload("res://scripts/company.gd")
 const Looks = preload("res://scripts/looks.gd")
 const RADIUS = 12.0
 const RINGS = 92
@@ -45,7 +48,7 @@ const WEATHERS = ["day","night","rain"]
 # As variáveis de OWN são sempre as de quem está na vez ("now"). No passo do mundo cada
 # um tem a sua vez, com o mesmo código; fora do passo, a vez é de quem você escolheu.
 # Assim tudo o que uma criatura sabe fazer vale para o par e para o filhote.
-const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose"]
+const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose",&"pal",&"pal_left",&"outdoors",&"nap_left",&"ground_tilt",&"was_wet"]
 var bodies: Array = [{}]
 var now: int = 0
 var chosen: int = 0
@@ -56,6 +59,16 @@ var blank: Dictionary = {}
 # O primeiro morador guarda o que o jardim já cresceu: casa, plantas, tesouros.
 var elder: RefCounted
 var nest: Node3D
+var company: RefCounted = Company.new()
+# De cada um: para quem está olhando, se dorme fora de casa, e quanto ainda dorme.
+var pal: int = -1
+var pal_left: float = 0.0
+var outdoors: bool = false
+var nap_left: float = 0.0
+# O corpo deita junto com a ladeira: frente e lado, em radianos.
+var ground_tilt := Vector2.ZERO
+var was_wet: bool = false
+var splash: CPUParticles3D
 # Quanto tempo os dois já passaram juntos nesta visita, e quanto basta para o ovo.
 var together: float = 0.0
 const BONDING = 90.0
@@ -139,8 +152,11 @@ func join(who: RefCounted, at: Variant = null) -> int:
 	grow_model()
 	build_body_effects()
 	settle_in(at)
+	# Cada um respira no seu tempo.
+	model.elapsed = 3.7*(bodies.size()-1)
 	turn(back)
 	arrange_beds()
+	company.introduce()
 	return bodies.size()-1
 
 # Lugar na cama para todos: lado a lado, e o filhote na frente, entre os dois.
@@ -318,6 +334,10 @@ var sneeze_left: float = 0.0
 var touched: float = 99.0
 var tilt_up: float = 0.0
 var need_up: float = 0.0
+var need_near: float = 1.0
+var come_near: float = 1.0
+var dodge: float = 0.0
+var dodge_left: float = 0.0
 var peek_wait: float = 0.0
 var grass: ShaderMaterial
 var far_isles: Array = []
@@ -419,6 +439,7 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 		blank[v] = value.duplicate() if value is Array or value is Dictionary else value
 	state = pet_state
 	elder = pet_state
+	company.setup(self)
 	traits = TRAITS[id]
 	rng.seed = hash(id)
 	noise.seed = 7
@@ -1279,11 +1300,11 @@ func tree(p: Vector2, tall: float, bark: Color, leaves: Color, crown: float) -> 
 	var turn = Vector3(0,rng.randf()*TAU,0)
 	add_prop("trunk",on_ground(p,-0.03),Vector3(crown,tall/1.72,crown),turn,bark.lightened(0.12))
 	add_prop("crown",on_ground(p,tall+0.28*crown),Vector3(1.0,0.92,1.0)*crown*1.02,turn,leaves)
-	obstacles.append({"p":p,"r":0.24*crown,"h":tall+1.1*crown})
+	obstacles.append({"p":p,"r":0.24*crown,"h":tall+1.1*crown,"veil":true})
 
 func pine(p: Vector2, size: float, col: Color) -> void:
 	add_prop("pine",on_ground(p,-0.03),Vector3(1.0,1.12,1.0)*size,Vector3(0,rng.randf()*TAU,0),col)
-	obstacles.append({"p":p,"r":0.44*size,"h":1.75*size})
+	obstacles.append({"p":p,"r":0.44*size,"h":1.75*size,"veil":true})
 
 func crystal(p: Vector2, size: float, warm: bool) -> void:
 	add_prop("crystal",on_ground(p,-0.03),Vector3.ONE*size*1.15,Vector3(0,rng.randf()*TAU,0),Color("#ffc27a") if warm else Color("#b795ff"),Color("#ff7a30") if warm else Color("#7a4dff"))
@@ -1301,7 +1322,7 @@ func big_mushroom(p: Vector2, size: float, col: Color, lean: float) -> void:
 	halos.append([on_ground(p,0.05),size*1.25,col.lightened(0.15)])
 	model.accent = keep
 	# Chapéu baixo bloqueia inteiro; o alto, só o pé.
-	obstacles.append({"p":p,"r":0.2*size if size>1.7 else 0.54*size,"h":size*1.2})
+	obstacles.append({"p":p,"r":0.2*size if size>1.7 else 0.54*size,"h":size*1.2,"cap":size*0.52})
 
 func decorate_spore() -> void:
 	big_mushroom(Vector2(4.75,-1.15),0.95,Color("#d9408f"),0.05)
@@ -1311,7 +1332,7 @@ func decorate_spore() -> void:
 	# Praia: palmeiras, estrelas-do-mar e corais no raso.
 	for d in [[Vector2(-3.7,6.9),1.25,0.4],[Vector2(4.6,6.1),1.35,2.6],[Vector2(5.0,8.6),1.1,1.4],[Vector2(-1.3,8.3),1.2,1.0],[Vector2(-1.5,-5.0),1.2,2.4],[Vector2(4.2,-6.9),1.3,0.6]]:
 		add_prop("palm",on_ground(d[0],-0.05),Vector3.ONE*d[1],Vector3(0,d[2],0),Color.WHITE)
-		obstacles.append({"p":d[0],"r":0.20,"h":2.2})
+		obstacles.append({"p":d[0],"r":0.20,"h":2.2,"veil":true})
 	for p in [Vector2(-0.9,5.9),Vector2(1.6,7.4),Vector2(3.5,5.4),Vector2(-2.2,7.6),Vector2(0.5,-2.95),Vector2(3.6,-4.6)]:
 		add_prop("star",on_ground(p,0.01),Vector3.ONE*rng.randf_range(0.8,1.2),Vector3(0,rng.randf()*TAU,0),[Color.WHITE,Color("#ffd7e6"),Color("#fff0a8")][rng.randi()%3])
 	for p in scatter(46,-1.6,-0.55,0.75,9.0):
@@ -1503,7 +1524,7 @@ func ice_spire(p: Vector2, size: float, col: Color) -> void:
 
 func snowy_pine(p: Vector2, size: float) -> void:
 	add_prop("snowpine",on_ground(p,-0.03),Vector3(1.0,1.15,1.0)*size,Vector3(0,rng.randf()*TAU,0),Color.WHITE.darkened(rng.randf()*0.08))
-	obstacles.append({"p":p,"r":0.44*size,"h":1.8*size})
+	obstacles.append({"p":p,"r":0.44*size,"h":1.8*size,"veil":true})
 
 # Pedra antiga com uma runa acesa: a mesma escrita que a Foxy tem no corpo.
 func rune_stone(p: Vector2, tall: float, sign_of: int, toward: Vector2) -> void:
@@ -1897,7 +1918,8 @@ func night_details(delta: float) -> void:
 		if breath_ring<=0.0:
 			breath_ring = 3.9
 			ring_at(place+Vector2(sin(heading),cos(heading))*-0.9 if height(place)>water_level() else place)
-			ring_at(home.plan.p+home.plan.dir*0.75)
+			if not outdoors:
+				ring_at(home.plan.p+home.plan.dir*0.75)
 	for i in range(visitors.size()):
 		var v = visitors[i]
 		v.calm = move_toward(v.calm,1.0 if asleep and night>0.6 else 0.0,delta*(0.09+0.02*i))
@@ -2048,7 +2070,18 @@ func build_effects() -> void:
 		rain_drops.scale_amount_min = 0.6
 		rain_drops.scale_amount_max = 1.3
 	add_child(rain_drops)
-	for i in range(9):
+	splash = spray([Color("#ffffff"),Color("#d5f5fb"),Color("#9adcee")],34,0.75,0.045)
+	splash.one_shot = true
+	splash.emitting = false
+	splash.explosiveness = 0.9
+	splash.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	splash.emission_sphere_radius = 0.32
+	splash.direction = Vector3.UP
+	splash.spread = 42
+	splash.gravity = Vector3(0,-6.0,0)
+	splash.initial_velocity_min = 1.0
+	splash.initial_velocity_max = 2.2
+	for i in range(14):
 		var ripple = MeshInstance3D.new()
 		var hoop = TorusMesh.new()
 		hoop.inner_radius = 0.93
@@ -2061,7 +2094,7 @@ func build_effects() -> void:
 		ripple.material_override = mat
 		ripple.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(ripple)
-		rings.append({"node":ripple,"age":9.0})
+		rings.append({"node":ripple,"age":9.0,"size":1.0})
 	marker = MeshInstance3D.new()
 	var ring = TorusMesh.new()
 	ring.inner_radius = 0.15
@@ -2155,7 +2188,7 @@ func take_off() -> void:
 		return
 	# Também voa quando não há caminho a pé: passa por cima.
 	var far = place.distance_to(target)
-	soaring = (far>1.9 and mode!="fetch") or not nav.walkable(place,target)
+	soaring = (far>1.9 and not mode in ["fetch","share"]) or not nav.walkable(place,target)
 
 func go(p: Vector2, how: String = "walk") -> void:
 	p = nav.free_spot(p)
@@ -2274,6 +2307,8 @@ func visit(o: Dictionary) -> bool:
 		cost += maxf(0.0,(o.p-p).normalized().dot(Vector2(sin(yaw),cos(yaw))))*3.0
 		if not inside(p,0.87) or (height(p)<water_level() and not wet_ok):
 			cost += 50.0
+		if bodies.size()>1 and company.sitting_on(p):
+			cost += 15.0
 		for other in blocks_near(p):
 			if other.p!=o.p and p.distance_to(other.p)<other.r+traits.body:
 				cost += 20.0
@@ -2462,6 +2497,8 @@ func throw_item(what: String, p: Vector2) -> bool:
 	go(p,"fetch")
 	sound.emit("throw",1.0)
 	say(state.pet_name+(" viu uma fruta!" if what=="food" else " viu a bola!"))
+	if what=="ball" and bodies.size()>1:
+		company.share_ball(p)
 	return true
 
 func drop_item() -> void:
@@ -2477,6 +2514,7 @@ func toggle_sleep() -> void:
 			model.bloom(int(state.grown["florada"]))
 		mode = "idle"
 		napping = false
+		outdoors = false
 		wait = 1.5
 		model.react("pet")
 		say("Bom dia, "+state.pet_name+"!")
@@ -2591,7 +2629,12 @@ func think() -> void:
 			seek_comfort(idea.need)
 		"invent", "game":
 			start_game(idea.game)
+		"watch", "company", "tag":
+			if not company.start(idea.what):
+				wait = 0.5
 		"nap":
+			if company.nap_together():
+				return
 			feel("sleepy",2.4)
 			toggle_sleep()
 			napping = true
@@ -2764,6 +2807,10 @@ func pay_attention() -> void:
 		at = item.node.position
 	elif mode=="chase" and is_instance_valid(chased):
 		at = chased.position
+	elif mode=="share" and not company.ball_of(pal).is_empty():
+		at = company.ball_of(pal).node.position
+	elif (pal_left>0.0 or mode=="tag") and pal>=0 and pal<bodies.size() and mode!="sleep":
+		at = of(pal,&"model").position+Vector3(0,0.7,0)
 	elif glance>0.0 and admire<=0.0:
 		at = camera.position
 	elif mode=="idle":
@@ -2810,6 +2857,15 @@ func arrive() -> void:
 			chase_left = 0.0
 			feel("star")
 			say(state.pet_name+" quase pegou a borboleta!")
+		"tag":
+			company.caught()
+			return
+		"flee":
+			company.run_away()
+			return
+		"share":
+			company.kick_shared()
+			return
 		"bed":
 			state.interact("sleep")
 			mode = "sleep"
@@ -2836,14 +2892,11 @@ func arrive() -> void:
 				item.kicks += 1
 				sound.emit("kick",1.0)
 				model.react("play")
-				if item.kicks>=4:
-					judge_game()
-					state.interact("play")
-					say(state.pet_name+" se divertiu muito!")
-					drop_item()
-					mode = "idle"
-					wait = 2.0
-					tell_changed()
+				var friends = company.sharers(now)
+				if item.kicks>=(4 if friends.is_empty() else company.KICKS):
+					finish_ball()
+				elif not friends.is_empty() and rng.randf()<0.65:
+					company.pass_to(item,friends[rng.randi()%friends.size()])
 				else:
 					var dir = aim_kick()
 					item.v = Vector3(dir.x*1.5,2.6,dir.y*1.5)
@@ -2858,6 +2911,11 @@ func arrive() -> void:
 				return
 			mode = "idle"
 			wait = traits.rest*rng.randf_range(0.6,1.5)
+			if plan.has("pal"):
+				var then = plan
+				plan = {}
+				company.arrived(then)
+				return
 			if not plan.is_empty():
 				glance = plan.get("glance",0.0)
 				wait = maxf(wait,plan.get("wait",plan.get("seconds",1.2)+0.4))
@@ -2889,10 +2947,23 @@ func arrive() -> void:
 					tell_changed()
 				if plan.has("say"):
 					say(state.pet_name+" "+plan.say)
+				if plan.has("nook"):
+					company.lie_down(now)
 				plan = {}
 			elif swimming and rng.randf()<0.6:
 				diving = 2.6
 	refresh()
+
+# Fim do jogo de bola, sozinho ou com os outros.
+func finish_ball() -> void:
+	judge_game()
+	state.interact("play")
+	say(state.pet_name+" se divertiu muito!")
+	company.ball_done(now)
+	drop_item()
+	mode = "idle"
+	wait = 2.0
+	tell_changed()
 
 # Que chão é este, para o que rola em cima dele.
 func floor_at(p: Vector2) -> String:
@@ -3061,6 +3132,9 @@ func keep_out(p: Vector2, early: float = 0.0) -> Vector2:
 			p = o.p+gap.normalized()*least
 	return p
 
+var item_now: Dictionary = {}
+var reach_wait: float = 0.0
+
 func path_reset() -> void:
 	nav.path_goal = Vector2(INF,INF)
 
@@ -3086,7 +3160,35 @@ func catch_it() -> void:
 	tell_changed()
 
 func move(delta: float) -> void:
+	if mode=="share":
+		# A bola é do outro: corre atrás dela também, e espera se ele a levar na boca.
+		item_now = company.ball_of(pal)
+		if item_now.is_empty():
+			mode = "idle"
+			wait = 1.0
+			return
+		var where = of(pal,&"place") if item_now.get("held",false) else Vector2(item_now.node.position.x,item_now.node.position.z)
+		target = nav.free_spot(where)
+		if pal_left>0.0 or item_now.get("held",false) and place.distance_to(where)<1.7:
+			model.gait = lerpf(model.gait,0.0,minf(delta*7.0,1.0))
+			return
+	elif mode=="tag":
+		if company.tag.is_empty() or pal_left>0.0:
+			model.gait = lerpf(model.gait,0.0,minf(delta*7.0,1.0))
+			return
+		target = nav.free_spot(of(pal,&"place"))
+		if id=="ember" and not soaring:
+			# Só voa atrás se a pé não der.
+			reach_wait -= delta
+			if reach_wait<=0.0:
+				reach_wait = 0.8
+				soaring = of(pal,&"soaring") or not nav.walkable(place,target)
+		if place.distance_to(of(pal,&"place"))<company.room_for(pal)+0.14:
+			arrive()
+			return
 	var to = target-place
+	if mode=="share" and place.distance_to(Vector2(item_now.node.position.x,item_now.node.position.z))<traits.front+0.10:
+		to = Vector2.ZERO
 	if mode=="fetch" and not item.is_empty() and place.distance_to(Vector2(item.node.position.x,item.node.position.z))<traits.front+0.10:
 		to = Vector2.ZERO
 	if mode=="hunt":
@@ -3146,16 +3248,16 @@ func move(delta: float) -> void:
 			soaring = false
 			model.gait = lerpf(model.gait,0.0,minf(delta*7.0,1.0))
 			return
-	var reach = 0.30 if mode=="fetch" else (0.45 if mode=="chase" else (0.7 if not route.is_empty() else 0.12))
+	var reach = 0.30 if mode in ["fetch","share"] else 0.0 if mode=="tag" else (0.45 if mode=="chase" else (0.7 if not route.is_empty() else 0.12))
 	var gait = 0.0
-	if mode!="hunt" and to.length()<reach and not (mode=="fetch" and not item.is_empty() and item.v.length()>1.2):
+	if mode!="hunt" and to.length()<reach and not (mode=="fetch" and not item.is_empty() and item.v.length()>1.2 or mode=="share" and item_now.v.length()>1.2):
 		arrive()
 	elif to.length()>0.02:
 		var way = target if soaring or soar>0.25 else nav.next_point(place,target,delta)
 		var dir = (way-place).normalized()
 		heading = lerp_angle(heading,atan2(dir.x,dir.y),minf(delta*5.0,1.0))
 		var facing = Vector2(sin(heading),cos(heading))
-		var speed = traits.speed*(1.35 if mode in ["fetch","chase","hunt"] else 1.0)
+		var speed = traits.speed*(1.35 if mode in ["fetch","chase","hunt","share","tag"] else 1.18 if mode=="flee" else 1.0)
 		var grounded = not swimming and flying<0.2 and not slick(place)
 		if grounded:
 			speed *= 1.0+Tracks.EASIER*tracks.wear(place)
@@ -3184,9 +3286,22 @@ func move(delta: float) -> void:
 		gait = 1.0
 		if grounded:
 			tracks.press(place,delta)
-		if stuck>60.0:
+		if plan.has("pal") and (stuck>10.0 or place.distance_to(of(plan.pal,&"place"))<company.room_for(plan.pal)+plan.gap+0.25):
+			# Já está perto o bastante do amigo; o ponto exato pode estar ocupado.
+			arrive()
+		elif stuck>3.0 and bodies.size()>1 and mode in ["walk","visit"] and place.distance_to(target)<1.6 and company.sitting_on(target):
+			# Alguém está bem no lugar aonde ia: faz ali do lado, ou procura outro lado.
+			if mode=="visit" and stuck<9.0:
+				visit(subject)
+				stuck = 3.0
+			elif mode=="visit":
+				mode = "idle"
+				wait = 1.0
+			else:
+				arrive()
+		elif stuck>60.0:
 			# Rede de segurança: nunca ficar preso tentando chegar a um lugar.
-			if mode=="bed" or mode=="fetch":
+			if mode=="bed" or mode=="fetch" or plan.has("nook"):
 				place = target
 			else:
 				mode = "idle"
@@ -3211,6 +3326,7 @@ func step(delta: float) -> void:
 				live(delta)
 		turn(chosen)
 		aside = false
+	company.step(delta)
 	if nest:
 		nest.step(delta)
 	if bodies.size()==2 and (nest==null or not nest.waiting() and not nest.opened):
@@ -3247,6 +3363,8 @@ func live(delta: float) -> void:
 	petted_left = maxf(0.0,petted_left-delta)
 	sneeze_left = maxf(0.0,sneeze_left-delta)
 	slip = maxf(0.0,slip-delta)
+	pal_left = maxf(0.0,pal_left-delta)
+	nap_left = maxf(0.0,nap_left-delta)
 	if mode!="perform":
 		dive_nose = 0.0
 	if id=="frost":
@@ -3269,6 +3387,9 @@ func live(delta: float) -> void:
 	pay_attention()
 	if mode=="sleep" and mind.wants_to_wake(self):
 		toggle_sleep()
+	elif mode=="sleep" and outdoors and weather=="rain" and id!="frost":
+		toggle_sleep()
+		say(state.pet_name+" acordou com a chuva.")
 	if mode=="idle" and glance>0.0 and admire<=0.0 and spin_left<=0.0:
 		# Olha para você depois de uma arte ou de um carinho.
 		heading = lerp_angle(heading,yaw,minf(delta*3.0,1.0))
@@ -3295,17 +3416,24 @@ func live(delta: float) -> void:
 	if was_swimming and not swimming and height_now>-0.3:
 		drip_left = 4.0
 		wet = 1.0
+	if swimming!=was_wet:
+		# Entrou ou saiu: a água abre em ondas e respinga.
+		was_wet = swimming
+		if clock>0.5:
+			splash_at(place,1.0)
 	wet = maxf(0.0,wet-delta*0.9)
 	diving = maxf(0.0,diving-delta) if swimming else 0.0
 	# No meio do nado, às vezes some lá embaixo e volta.
 	if swimming and diving<=0.0 and mode in ["walk","hunt"] and height(place)<water_level()-0.8 and rng.randf()<delta*(0.5 if mode=="hunt" else 0.16):
 		diving = rng.randf_range(2.0,3.8)
+		splash_at(place,0.7)
 	if fallen_fruit!=null and mode=="idle" and wait<1.6:
 		var at = fallen_fruit
 		fallen_fruit = null
 		if state.fullness<100:
 			throw_item("food",at+Vector2.from_angle(rng.randf()*TAU)*1.1)
-	var goal = h
+	var stand = lay_on_ground(delta,h)
+	var goal = stand
 	if swimming:
 		goal = water_level()-0.13+0.03*sin(clock*2.2)
 		if diving>0.0:
@@ -3349,14 +3477,16 @@ func live(delta: float) -> void:
 	goal += hop
 	height_now = lerpf(height_now,goal,minf(delta*(16.0 if mode=="perform" else 5.0 if soar>0.3 else 3.2 if flying>0.05 or diving>0.0 else 9.0),1.0)) if delta>0 else goal
 	if not swimming and id!="ember":
-		height_now = maxf(height_now,h-0.02)
+		height_now = maxf(height_now,stand-0.02)
 	model.swim = move_toward(model.swim,1.0 if swimming else 0.0,delta*3.0)
 	model.fly = flying
 	if swimming:
 		height_now = maxf(height_now,h+0.02)
 	model.position = Vector3(place.x,height_now,place.y)
 	model.rotation.y = heading+sin(clock*34.0)*0.16*wet+TAU*smoothstep(0.0,1.0,1.0-slip/1.1)*float(slip>0.0)
-	model.rotation.z = sin(clock*34.0+1.0)*0.12*wet
+	model.rotation.z = sin(clock*34.0+1.0)*0.12*wet+ground_tilt.y
+	# A cabeça continua nivelada enquanto o corpo acompanha a ladeira.
+	model.level = ground_tilt*0.85
 	var front = Vector3(sin(heading),0,cos(heading))
 	breath.emitting = mode=="perform" and playthings.KINDS[subject.kind].accepts in ["fire","freeze"] and act<1.3 and act>0.15 or (sneeze_left>0.0 and sneeze_left<0.35) or (roar_left>0.0 and roar_left<1.5)
 	breath.position = mouth(0.05)
@@ -3376,7 +3506,7 @@ func live(delta: float) -> void:
 			var k = clampf(dream_level*3.0-float(i)*0.22,0.0,1.0)
 			dream[i].visible = k>0.01
 			dream[i].scale = Vector3.ONE*maxf(k*1.9,0.01)
-	model.rotation.x = lerpf(model.rotation.x,0.45 if diving>1.6 else (-0.3 if diving>0.0 and diving<0.7 else dive_nose),minf(delta*(9.0 if dive_nose!=0.0 else 4.0),1.0))
+	model.rotation.x = lerpf(model.rotation.x,0.45 if diving>1.6 else (-0.3 if diving>0.0 and diving<0.7 else dive_nose)-ground_tilt.x,minf(delta*(9.0 if dive_nose!=0.0 else 8.0 if ground_tilt!=Vector2.ZERO else 4.0),1.0))
 	listen(delta,h)
 	dust.emitting = model.gait>0.6 and not swimming and flying<0.2 and h>water_level()
 	if not aside:
@@ -3389,10 +3519,12 @@ func live(delta: float) -> void:
 		ring_at(place)
 	for q in rings if not aside else []:
 		q.age += delta
+		if q.age<0.0:
+			continue
 		var life = q.age/1.6
 		q.node.visible = life<1.0
-		q.node.scale = Vector3(0.35+life*0.95,0.15,0.35+life*0.95)
-		q.node.material_override.albedo_color.a = 0.55*(1.0-clampf(life,0.0,1.0))
+		q.node.scale = Vector3(0.35+life*0.95*q.size,0.15,0.35+life*0.95*q.size)
+		q.node.material_override.albedo_color.a = (0.55 if q.size<=1.0 else 0.85)*(1.0-clampf(life,0.0,1.0))
 	bubbles.emitting = diving>0.0
 	bubbles.position = Vector3(place.x,maxf(water_level()-0.3,h),place.y)
 	model.sleeping = mode=="sleep"
@@ -3425,18 +3557,50 @@ func live(delta: float) -> void:
 	marker.visible = marker_life>0
 	marker.scale = Vector3.ONE*(1.6-marker_life*0.7)
 
+# Deita o corpo na ladeira: mede o chão nas quatro patas e devolve a altura do meio
+# delas. Na água, em casa e no ar, fica reto.
+func lay_on_ground(delta: float, h: float) -> float:
+	var want = Vector2.ZERO
+	var stand = h
+	if not swimming and not indoors and flying<0.2 and soar<0.05 and h>water_level()-0.2:
+		var size: float = traits.scale*model.stature()
+		var ahead = Vector2(sin(heading),cos(heading))*traits.front*0.48*size
+		var side = Vector2(cos(heading),-sin(heading))*traits.body*0.72*size
+		var a = height(place+ahead)
+		var b = height(place-ahead)
+		var c = height(place+side)
+		var d = height(place-side)
+		want = Vector2(atan2(a-b,ahead.length()*2.0),atan2(c-d,side.length()*2.0)).clampf(-0.75,0.75)
+		if id=="ember":
+			# O dragão se apoia na borda mais alta: inclina só um pouco.
+			want *= 0.5
+		else:
+			stand = clampf((a+b+c+d)*0.25,h-0.20,h+0.08)
+	ground_tilt = ground_tilt.lerp(want,minf(delta*8.0,1.0)) if delta>0.0 else want
+	return stand
+
 func butterfly_wanted(fly: Node3D) -> bool:
 	for i in range(bodies.size()):
 		if of(i,&"chase_left")>0.0 and is_same(of(i,&"chased"),fly):
 			return true
 	return false
 
-func ring_at(p: Vector2) -> void:
+# Três ondas, uma atrás da outra, e gotas para cima.
+func splash_at(p: Vector2, force: float) -> void:
+	for i in range(3):
+		ring_at(p,-0.24*i,(2.6-0.5*i)*force)
+	splash.position = Vector3(p.x,water_level()+0.04,p.y)
+	splash.restart()
+	sound.emit("splash",1.0)
+
+func ring_at(p: Vector2, age: float = 0.0, size: float = 1.0) -> void:
 	var oldest = rings[0]
 	for q in rings:
 		if q.age>oldest.age:
 			oldest = q
-	oldest.age = 0.0
+	oldest.age = age
+	oldest.size = size
+	oldest.node.hide()
 	oldest.node.position = Vector3(p.x,water_level()+0.025,p.y)
 
 # Sons do corpo: passos, braçadas, asas, fogo e mergulhos.
@@ -3492,18 +3656,46 @@ func update_camera(delta: float) -> void:
 		yaw += delta*0.055*calm
 		distance = lerpf(distance,8.2+2.4*sin(clock*0.07),delta*0.25*calm)
 		pitch = lerpf(pitch,0.40+0.14*sin(clock*0.05+1.0),delta*0.25*calm)
-	elif touched>3.0:
+	elif touched>3.0 and dodge_left<=0.0:
 		direct(delta)
 	# Sobe por cima de morros e pedras que entrariam na frente.
 	# Basta conferir algumas vezes por segundo.
 	peek_wait -= delta
 	if peek_wait<=0.0:
 		peek_wait = 0.2
-		need_up = 0.0
-		while need_up<0.72 and pitch+need_up<1.25 and hidden(yaw,pitch+need_up):
-			need_up += 0.09
+		# Primeiro tenta ver tudo; se não der, basta que nada sólido tape: as plantas
+		# já somem sozinhas na frente dele. Em último caso, chega mais perto.
+		need_near = 1.0
+		need_up = lift_for(false)
+		if need_up<0.0:
+			need_up = lift_for(true)
+		if need_up<0.0:
+			var best = 0.0
+			for up in [0.0,0.24,0.48,0.72]:
+				var clear = view_clear(yaw,minf(pitch+up,1.25),true)
+				if clear>best+0.3:
+					best = clear
+					need_up = up
+			if best>2.9:
+				need_near = clampf((best-0.4)/distance,0.0,1.0)
+			else:
+				# Encostada em algo alto: perto demais seria dentro dele. Fica por cima.
+				need_up = 0.72
+			# Sem o seu dedo na tela, também dá um passo para o lado que mostra melhor.
+			if touched>1.2:
+				for turn_by in [0.3,-0.3,0.6,-0.6,0.9,-0.9,1.3,-1.3]:
+					if view_clear(yaw+turn_by,minf(pitch+0.36,1.25),true)>=distance:
+						dodge = turn_by
+						dodge_left = 2.5
+						break
+	dodge_left = maxf(0.0,dodge_left-delta)
+	if dodge_left>0.0 and touched>1.2:
+		var part = signf(dodge)*minf(absf(dodge),delta*0.6)
+		yaw += part
+		dodge -= part
 	tilt_up = lerpf(tilt_up,need_up,minf(delta*(4.0 if need_up>tilt_up else 1.2),1.0))
-	camera.position = focus+aim(yaw,pitch+tilt_up)*distance
+	come_near = lerpf(come_near,need_near,minf(delta*(5.0 if need_near<come_near else 1.0),1.0))
+	camera.position = focus+aim(yaw,pitch+tilt_up)*distance*come_near
 	camera.look_at(focus)
 	var chest = Vector3(place.x,height_now+0.55,place.y)
 	for mat in veils:
@@ -3514,23 +3706,34 @@ func update_camera(delta: float) -> void:
 func aim(a: float, b: float) -> Vector3:
 	return Vector3(sin(a)*cos(b),sin(b),cos(a)*cos(b))
 
-func hidden(a: float, b: float) -> bool:
+# Quanto a câmera precisa subir para ver a criatura; -1 se nem assim.
+func lift_for(solid: bool) -> float:
+	var up = 0.0
+	while up<=0.72 and (up==0.0 or pitch+up<1.25):
+		if view_clear(yaw,pitch+up,solid)>=distance:
+			return up
+		up += 0.09
+	return -1.0
+
+# Até onde a vista está livre, da criatura para a câmera.
+func view_clear(a: float, b: float, solid: bool) -> float:
 	var dir = aim(a,b)
-	var t = 1.2
+	var t = 0.9
 	while t<distance:
 		var q = focus+dir*t
 		var p = Vector2(q.x,q.z)
 		if inside(p,1.0):
 			var ground = height(p)
-			if q.y<ground+0.30:
-				return true
+			if q.y<ground+(0.10 if t<1.6 else 0.30):
+				return t
 			for o in blocks_near(p):
-				if indoors and o.has("home"):
+				if indoors and o.has("home") or solid and o.has("veil"):
 					continue
-				if q.y<ground+o.get("h",0.7) and p.distance_to(o.p)<o.r+0.18:
-					return true
-		t += 0.35
-	return false
+				var gap = p.distance_to(o.p)
+				if gap<o.r+0.18 and q.y<ground+o.get("h",0.7) or o.has("cap") and gap<o.cap+0.15 and absf(q.y-ground-o.h*0.85)<o.h*0.25+0.15:
+					return t
+		t += 0.25
+	return distance
 
 # Sem o seu dedo na tela, a câmera procura o rosto dele, sem pressa.
 func direct(delta: float) -> void:

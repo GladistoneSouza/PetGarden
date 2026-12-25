@@ -364,7 +364,7 @@ func plant_bamboo(p: Vector2, size: float) -> void:
 	var node = world.prop_node(world,"bamboo",Color.WHITE)
 	node.position = world.on_ground(p,-0.03)
 	node.rotation.y = p.x*3.0
-	world.obstacles.append({"p":p,"r":0.34*size,"h":2.1*size})
+	world.obstacles.append({"p":p,"r":0.34*size,"h":2.1*size,"veil":true})
 	stalks.append({"node":node,"p":p,"size":size,"grown":1.0})
 
 func nearest_bamboo(from: Vector2) -> Dictionary:

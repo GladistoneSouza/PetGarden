@@ -81,6 +81,9 @@ func decide(world: Node3D) -> Dictionary:
 	# Com um ovo no ninho, os dois se revezam para esquentar.
 	if world.nest and world.nest.waiting() and not world.swimming:
 		pull["nest"] = 2.2*(0.4+1.2*state.now_feels("social"))
+	# E o que dá vontade de fazer com os outros.
+	if world.bodies.size()>1:
+		world.company.wishes(pull)
 	for key in pull:
 		if not fresh(key):
 			pull[key] *= 0.35
@@ -107,7 +110,7 @@ func decide(world: Node3D) -> Dictionary:
 			var known = Invention.recall(rng,state)
 			if world.game_kinds().has(known.get("at","")):
 				return {"what":"game","game":known}
-		"chase", "seek", "tour", "hunt", "perch", "home", "build", "nest":
+		"chase", "seek", "tour", "hunt", "perch", "home", "build", "nest", "watch", "company", "tag":
 			return {"what":choice}
 	return {"what":"wander"}
 
@@ -139,4 +142,4 @@ func remember(what: String, idea: Dictionary) -> Dictionary:
 
 # Só acorda sozinha de uma soneca; se foi você que a pôs na cama, ela espera.
 func wants_to_wake(world: Node3D) -> bool:
-	return world.napping and world.state.energy>=RESTED
+	return world.napping and world.nap_left<=0.0 and world.state.energy>=RESTED

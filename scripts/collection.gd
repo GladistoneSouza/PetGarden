@@ -8,6 +8,8 @@ var pets: Dictionary = {}
 var kin: Dictionary = {}
 # O ovo no ninho de cada mundo; vazio quando não há.
 var eggs: Dictionary = {}
+# Quando você esteve em cada mundo pela última vez.
+var visited: Dictionary = {}
 const ROOM = 3
 # Ninguém chega no primeiro minuto de vida de um mundo novo.
 const SETTLED = 1.0
@@ -19,6 +21,7 @@ func reset() -> void:
 	pets.clear()
 	kin.clear()
 	eggs.clear()
+	visited.clear()
 	for id in State.SPECIES:
 		var pet = State.new()
 		pet.species = id
@@ -52,6 +55,10 @@ func welcome(id: String, rng: RandomNumberGenerator) -> RefCounted:
 # cuidar dele. Quem vem dentro já está decidido, e a casca dá uma pista.
 const HATCH = 24.0
 const WARMTH = 12.0
+
+# Horas desde a sua última visita. Zero na primeira, ou se o relógio voltou.
+func away(id: String, now: float) -> float:
+	return maxf(0.0,(now-visited[id])/3600.0) if visited.has(id) else 0.0
 
 func can_lay(id: String) -> bool:
 	return kin[id].size()==1 and eggs[id].is_empty() and family(id).all(func(s): return s.life_phase()>0)
@@ -93,7 +100,7 @@ func snapshot() -> Dictionary:
 	for id in pets:
 		data[id] = pets[id].snapshot()
 		more[id] = kin[id].map(func(s): return s.snapshot())
-	return {"version": 2, "pets": data, "kin": more, "eggs": eggs.duplicate(true)}
+	return {"version": 2, "pets": data, "kin": more, "eggs": eggs.duplicate(true), "visited": visited.duplicate()}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary:
@@ -126,6 +133,9 @@ func restore(data: Variant) -> bool:
 						kin[id].append(relative)
 		if data.get("eggs") is Dictionary and kin[id].size()==1:
 			eggs[id] = safe_egg(id,data["eggs"].get(id))
+		var last = data["visited"].get(id) if data.get("visited") is Dictionary else null
+		if last is float or last is int:
+			visited[id] = maxf(0.0,float(last))
 	return true
 
 func safe_egg(id: String, value: Variant) -> Dictionary:

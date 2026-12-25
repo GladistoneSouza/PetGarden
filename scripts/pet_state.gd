@@ -13,6 +13,11 @@ var looks: Dictionary = {}
 var sex: String = "f"
 var cradle: Dictionary = {}
 var parents: Array = []
+# Quem é, para os outros moradores: não muda quando troca de nome.
+var soul: String = "%08x%08x" % [randi(),randi()]
+# Laço com cada um dos outros, de 0 a 1 (company.gd), e o cantinho de dormir da família.
+var ties: Dictionary = {}
+var nook: String = ""
 const SEXES = {"spore":"f","ember":"m","moss":"m","frost":"f"}
 var fullness: int = 70
 var happiness: int = 75
@@ -192,7 +197,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
+	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "soul": soul, "ties": ties.duplicate(), "nook": nook, "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -203,6 +208,15 @@ func restore(data: Variant) -> bool:
 	sex = data.get("sex") if data.get("sex") in ["f","m"] else SEXES[species]
 	cradle = safe_traits(data.get("cradle"),BORN[species],0.05,0.95) if data.get("cradle") is Dictionary and not data["cradle"].is_empty() else {}
 	parents = data["parents"].filter(func(n): return n is String and n.length()<=20).slice(0,2) if data.get("parents") is Array else []
+	if data.get("soul") is String and data["soul"].length() in range(4,33):
+		soul = data["soul"]
+	ties = {}
+	if data.get("ties") is Dictionary:
+		for who in data["ties"]:
+			var much = data["ties"][who]
+			if who is String and who.length()<=32 and ties.size()<8 and (much is float or much is int):
+				ties[who] = clampf(float(much),0.0,1.0)
+	nook = data["nook"] if data.get("nook") is String and data["nook"].length()<40 else ""
 	var stored_name: Variant = data.get("name", "")
 	# Faísca agora é o nome guardado para a criatura de trovão.
 	if species=="ember" and stored_name is String and stored_name=="Faísca" and not data.has("renamed"):

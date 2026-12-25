@@ -75,7 +75,7 @@ func setup(owner_world: Node3D) -> void:
 			for item in o.parts:
 				overlay(item.node,o.dry)
 		list.append(o)
-		world.obstacles.append({"p":o.p,"r":o.r,"h":TALL.get(o.kind,0.6)})
+		world.obstacles.append({"p":o.p,"r":o.r,"h":TALL.get(o.kind,0.6)}.merged({"veil":true} if o.kind=="tree" else {}))
 		show_object(o)
 
 func accepts(o: Dictionary) -> bool:

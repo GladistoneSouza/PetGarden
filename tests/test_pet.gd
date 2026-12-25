@@ -26,7 +26,7 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 			return true
 	return false
 
-const PARTS = ["base","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost"]
+const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost"]
 
 func run() -> void:
 	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, frost, app), só elas:
@@ -48,6 +48,8 @@ func run() -> void:
 			test_heritage()
 			test_invention()
 			test_discovery()
+		elif part=="company":
+			await test_company()
 		elif part=="app":
 			await test_app()
 		elif part.begins_with("family_"):
@@ -352,7 +354,9 @@ func test_world(id: String) -> void:
 	# Fogo, sopro e bola saem da boca, em qualquer idade e com a cabeça virada.
 	w.model.head.rotation.y = 0.5
 	var lips = w.model.muzzle.global_position-w.global_position
-	check(w.mouth().distance_to(lips)<0.001 and lips.y-w.height_now>0.35 and Vector2(lips.x,lips.z).distance_to(w.place)>0.4,id+" has its mouth on its face (%.2f high)" % (lips.y-w.height_now))
+	# Na ladeira o corpo inclina: a altura da boca se mede a partir dele.
+	var above = w.model.to_local(w.model.muzzle.global_position).y*w.model.scale.y
+	check(w.mouth().distance_to(lips)<0.001 and above>0.35 and Vector2(lips.x,lips.z).distance_to(w.place)>0.4,id+" has its mouth on its face (%.2f high)" % above)
 	# O calor é de verdade: soprar fogo ou gelo muda o lugar, e a criatura descobre.
 	if id in ["ember","frost"]:
 		var kind = "torch" if id=="ember" else "iceblock"
@@ -555,6 +559,7 @@ func test_world(id: String) -> void:
 	s.energy = 95
 	w.step(0.05)
 	check(w.mode=="idle" and not s.sleeping,id+" wakes from a nap by itself")
+	test_ground(w,id)
 	w.queue_free()
 	await process_frame
 
@@ -881,6 +886,169 @@ func test_relatives() -> void:
 	check(luck[2]>330 and luck[2]<510 and luck[0]>luck[1] and luck[1]>luck[2],"rare cubs appear now and then "+str(luck))
 	var plain = kid.newcomer(dice,"f",{"breed":"obsidiana"},[])
 	check(plain.energy==State.new().energy and plain.fullness==State.new().fullness and plain.maturity()==0.0,"being rare gives no advantage")
+
+# O laço entre eles: nasce do que vivem juntos, não depende de você e nunca se perde.
+func test_company() -> void:
+	var dice = RandomNumberGenerator.new()
+	dice.seed = 8
+	var Company = World.Company
+	var c = Collection.new()
+	c.pets.frost.age = 400.0
+	c.pets.frost.bond = 30
+	var w = World.new()
+	root.add_child(w)
+	w.set_process(false)
+	w.setup("frost",c.pets.frost)
+	w.rng.seed = 3
+	await process_frame
+	var one = c.pets.frost
+	check(w.company.while_away(50.0)=="" and one.nook=="","alone, nothing happens while you are away")
+	var two = c.welcome("frost",dice)
+	w.join(two)
+	check(one.soul!=two.soul and Company.tie(one,two)==Company.FIRST and Company.tie(two,one)==Company.FIRST and Company.title(one,two)=="ainda se conhecendo","newcomers start as strangers")
+	w.caress()
+	check(Company.tie(one,two)==Company.FIRST and one.bond==31,"your affection and their friendship are separate")
+	var told = []
+	w.milestone.connect(func(t): told.append(t))
+	for i in range(40):
+		w.company.closer(0,1,0.02)
+	check(told.size()==2 and told[0].ends_with("agora são amigos!") and told[1].ends_with("grandes amigos!") and Company.tie(one,two)<1.0,"friendship grows in steps, each told once "+str(told))
+	# Bola: os dois correm, e quem chega primeiro joga para o outro.
+	var ready = func():
+		for k in range(2):
+			w.on_behalf(k,func():
+				w.drop_item()
+				w.mode = "idle"
+				w.plan = {}
+				w.route = []
+				w.inventing = {}
+				w.indoors = false
+				w.homeward = false
+				w.carrying = false
+				w.treasure = false
+				w.wait = 999.0
+				w.state.energy = 90
+				w.place = w.nav.free_spot(Vector2(-3.4+k*1.6,3.4)))
+	ready.call()
+	w.throw_item("ball",w.nav.free_spot(Vector2(-1.2,4.6)))
+	check(w.of(1,&"mode")=="share" and w.company.sharers(0)==[1],"both run after the ball")
+	var most = 0
+	for i in range(2400):
+		w.step(0.05)
+		most = maxi(most,w.item.get("kicks",0))
+		if w.item.is_empty():
+			break
+	check(w.item.is_empty() and most>=4 and w.of(1,&"mode")!="share" and one.diary.has("jogou bola em dupla") and two.diary.has("jogou bola em dupla") and two.energy<90,"they play ball together to the end (%d kicks)" % most)
+	# Pega-pega com troca de papéis; você interrompe quando quiser.
+	ready.call()
+	check(w.company.start("tag") and w.mode=="tag" and w.of(1,&"mode")=="flee","one calls the other to play tag")
+	var swaps = [0]
+	until(w,40,func():
+		swaps[0] = maxi(swaps[0],w.company.tag.get("swaps",0))
+		return w.company.tag.is_empty())
+	check(w.company.tag.is_empty() and swaps[0]>=1 and one.diary.has("brincou de pega-pega") and not w.of(1,&"mode") in ["tag","flee"],"tag swaps roles and ends well (%d)" % swaps[0])
+	ready.call()
+	w.company.start("tag")
+	w.call_to(w.nav.free_spot(w.place+Vector2(1.0,0.0)))
+	w.step(0.05)
+	check(w.mode=="walk" and w.company.tag.is_empty() and w.of(1,&"mode")=="idle","calling one of them stops the chase")
+	# Olhar e imitar.
+	ready.call()
+	two.games = [{"moves":["hop","roll"],"at":"drift","parent":"","joy":0.9,"skill":0.9,"times":9}]
+	var copies = {}
+	var fair = true
+	for i in range(60):
+		var g = World.Invention.imitate(dice,State.new(),two)
+		copies[World.Invention.key_of(g)] = true
+		fair = fair and g.moves.size()==2 and g.at=="drift" and g.moves[0]!=g.moves[1] and g.times==0
+	check(fair and copies.has("hop-roll@drift") and copies.size()>1 and two.games[0].times==9,"copying a game sometimes changes it (%d versions)" % copies.size())
+	check(w.company.start("watch") and until(w,30,func(): return one.diary.has("ficou de olho no outro")),"one goes to see what the other is doing")
+	ready.call()
+	check(w.company.start("company") and until(w,30,func(): return one.diary.has("fez companhia")) and two.diary.has("fez companhia"),"one keeps the other company")
+	# Dormir juntos num cantinho que acharam.
+	ready.call()
+	told.clear()
+	w.weather = "day"
+	one.energy = 25
+	two.energy = 40
+	check(w.company.nap_together() and one.nook!="" and told.any(func(t): return t.contains("descobriram um cantinho")),"they find a nook of their own")
+	check(until(w,90,func(): return w.mode=="sleep" and w.of(1,&"mode")=="sleep") and w.outdoors and w.place.distance_to(w.of(1,&"place"))<w.traits.body*2.6 and w.place.distance_to(w.traits.bed)>1.5,"they sleep side by side, away from the house")
+	w.weather = "rain"
+	w.step(0.05)
+	check(w.mode=="sleep","snow does not wake Foxy")
+	w.weather = "day"
+	one.energy = 95
+	two.energy = 95
+	check(until(w,60,func(): return w.mode!="sleep" and w.of(1,&"mode")!="sleep") and not w.outdoors and not one.sleeping,"they wake up on their own")
+	# Você ficou fora.
+	ready.call()
+	check(w.company.while_away(0.5)=="","a short break has no story")
+	var tale: String = w.company.while_away(9.0)
+	check(tale.begins_with("Enquanto você estava fora, "+one.pet_name+" e "+two.pet_name) and (w.mode=="sleep" and w.outdoors and w.place.distance_to(w.company.nook()[0])<0.01 or tale.contains("fizeram") or tale.contains("esculpiram") or tale.contains("desenterraram")),"what is told is there to be seen: "+tale)
+	ready.call()
+	one.sleeping = false
+	two.sleeping = false
+	var grown = one.grown.duplicate()
+	for i in range(12):
+		tale = w.company.while_away(9.0)
+		if one.grown!=grown:
+			break
+		ready.call()
+		one.sleeping = false
+		two.sleeping = false
+	check(one.grown!=grown and not tale.contains("cantinho") and tale!="","together they also change the garden: "+tale)
+	# Salvar, trocar de nome e abrir de novo.
+	c.visited.frost = 1000.0
+	two.rename("Outro nome")
+	var much = Company.tie(one,two)
+	var path = "user://test_company.json"
+	var d = Collection.new()
+	check(c.save(path) and d.load_save(path) and absf(Company.tie(d.pets.frost,d.kin.frost[0])-much)<0.0001 and d.pets.frost.nook==one.nook and d.away("frost",1000.0+7200.0)==2.0 and d.away("frost",5.0)==0.0 and d.away("moss",9e9)==0.0,"friendship, nook and last visit survive saving and renaming")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var old = State.new()
+	check(old.restore({"version":1,"ties":{"a":"x","b":7.0},"nook":5,"soul":9}) and old.ties=={"b":1.0} and old.nook=="" and old.soul.length()==16,"old or broken saves open without friendships")
+	one.nook = "nada|3"
+	check(w.company.nook().is_empty() and w.company.nook_name()=="","a nook that no longer exists is forgotten")
+	w.queue_free()
+	await process_frame
+
+# O corpo acompanha a ladeira e a câmera não fica atrás de nada.
+func test_ground(w: Node3D, id: String) -> void:
+	var dice = RandomNumberGenerator.new()
+	dice.seed = 9
+	var gaps = []
+	var hidden = 0
+	w.immerse()
+	var n = 0
+	while n<150:
+		var p = Vector2.from_angle(dice.randf()*TAU)*dice.randf_range(0.5,9.5)
+		if w.nav.blocked(p) or w.height(p)<w.water_level()+0.1:
+			continue
+		n += 1
+		w.mode = "idle"
+		w.wait = 999.0
+		w.place = p
+		w.heading = dice.randf()*TAU
+		w.height_now = w.surface(p)
+		for i in range(12):
+			w.step(0.1)
+		var worst = 0.0
+		for q in [Vector3(0.2,0,0.26),Vector3(-0.2,0,0.26),Vector3(0.2,0,-0.26),Vector3(-0.2,0,-0.26)]:
+			var paw = w.model.transform*(q/w.model.scale.x)
+			worst = maxf(worst,paw.y-w.height(Vector2(paw.x,paw.z)))
+		gaps.append(worst)
+		w.focus = Vector3(w.place.x,w.height_now+0.4,w.place.y)
+		w.yaw = dice.randf()*TAU
+		w.pitch = 0.46
+		w.distance = 8.6
+		w.dodge_left = 0.0
+		for i in range(50):
+			w.touched = 1.5
+			w.update_camera(0.1)
+		hidden += int(w.view_clear(w.yaw,w.pitch+w.tilt_up,true)<w.distance*w.come_near-0.1)
+	gaps.sort()
+	check(gaps[int(n*0.9)]<0.16,id+" keeps its feet on the ground on slopes (%.2f)" % gaps[int(n*0.9)])
+	check(hidden<=n*0.03,id+" is not hidden behind rocks or walls (%d of %d)" % [hidden,n])
 
 # Uma ilha com família: cada um vive a própria vida, com o mesmo repertório.
 func test_family(id: String) -> void:

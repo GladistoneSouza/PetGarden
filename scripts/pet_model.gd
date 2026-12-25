@@ -74,6 +74,16 @@ var dot_strength: float = 0.0
 var tuck: float = 0.0
 # -1 soltando o ar, 1 cheio. Só conta quando dorme.
 var breathing: float = 0.0
+# Quanto a cabeça compensa a inclinação do corpo no chão: frente e lado.
+var level := Vector2.ZERO
+var levelled := Vector2.ZERO
+# O sono: para que lado está deitado, quando vira de novo e o espasmo do sonho.
+var lying: float = 0.0
+var lying_goal: float = 0.0
+var turn_wait: float = 20.0
+var stir: float = 0.0
+var twitch: float = 0.0
+var twitch_wait: float = 6.0
 var blanket: Array = []
 var petals: Array = []
 
@@ -1042,6 +1052,19 @@ func react(what: String) -> void:
 	action = what
 	reaction = 1.5
 
+# Ninguém dorme feito estátua: sonha, treme uma patinha e de vez em quando se vira.
+func rest(delta: float) -> void:
+	twitch = maxf(0.0,twitch-delta/1.3)
+	twitch_wait -= delta
+	if twitch_wait<=0.0:
+		twitch = 1.0
+		twitch_wait = 9.0+11.0*absf(sin(elapsed*3.7))
+	turn_wait -= delta
+	if turn_wait<=0.0:
+		turn_wait = 28.0+30.0*absf(sin(elapsed*2.3))
+		lying_goal = 0.0 if absf(lying_goal)>0.1 and sin(elapsed*5.1)>0.3 else (0.34 if lying_goal<=0.0 else -0.34)
+		stir = 1.0
+
 func _process(delta: float) -> void:
 	if not is_instance_valid(creature):
 		return
@@ -1096,13 +1119,26 @@ func _process(delta: float) -> void:
 		creature.position.x = 0.0
 		if pose in ["sit","beg","stars"] and kind!="spore":
 			creature.position.y -= 0.05*ease_now
-	breathing = sin(elapsed*1.6) if sleeping else 0.0
-	creature.scale.y = lerpf(creature.scale.y,(0.9 if sleeping else 1.0)+(breathing*0.040 if sleeping else wave*0.014),minf(delta*6.0,1.0))
+	if sleeping:
+		rest(delta)
+	else:
+		lying_goal = 0.0
+		twitch = 0.0
+	stir = maxf(0.0,stir-delta/2.6)
+	lying = lerpf(lying,lying_goal,minf(delta*(1.1 if sleeping else 3.0),1.0))
+	creature.rotation.y = lying
+	# Vira de lado com um empurrãozinho, como quem se ajeita.
+	creature.rotation.z += sin(stir*PI)*0.10*signf(lying_goal-lying+0.001)
+	creature.position.y += sin(stir*PI)*0.035
+	# Uns cinco segundos por respiração: enche devagar e solta mais devagar ainda.
+	breathing = sin(elapsed*1.2+0.35*sin(elapsed*1.2)) if sleeping else 0.0
+	creature.scale.y = lerpf(creature.scale.y,(0.9 if sleeping else 1.0)+(breathing*0.052 if sleeping else wave*0.014),minf(delta*6.0,1.0))
 	var nod = 0.0
 	if reaction>0:
 		nod = sin(reaction*16.0)*0.14*excitement if action=="feed" else -0.14*excitement
-	head.rotation.x = lerpf(head.rotation.x,(0.22 if sleeping else 0.0)+nod+nose+(0.0 if sleeping else look.y),minf(delta*8.0,1.0))
-	head.rotation.z = sin(elapsed*1.5)*0.035 + (0.16*excitement*sin(reaction*9.0) if action=="pet" else 0.0)
+	head.rotation.x = lerpf(head.rotation.x,(0.22 if sleeping else 0.0)+nod+nose+(0.0 if sleeping else look.y)+level.x*(1.0-tuck),minf(delta*8.0,1.0))
+	levelled = levelled.lerp(level*(1.0-tuck),minf(delta*8.0,1.0))
+	head.rotation.z = (sin(elapsed*1.5)*0.035 if not sleeping else 0.10*signf(lying_goal)*tuck+0.02*breathing) - levelled.y + (0.16*excitement*sin(reaction*9.0) if action=="pet" else 0.0)
 	look = look.lerp(look_goal,minf(delta*5.0,1.0))
 	head.rotation.y = lerpf(head.rotation.y,0.0 if sleeping else look.x+(sin(k*TAU)*0.55 if pose=="look" else 0.0),minf(delta*9.0,1.0))
 	tail.rotation.y = lerpf(sin(elapsed*(9.0 if reaction>0 else 2.0+gait*4.0))*(0.22+gait*0.15),{"ember":-2.25,"frost":-1.43}.get(kind,0.0),tuck)
@@ -1158,6 +1194,9 @@ func _process(delta: float) -> void:
 			leg.position.y -= 0.02*ease_now
 		if pose=="beg" and front:
 			leg.rotation.x += (-0.9+sin(elapsed*9.0)*0.35)*ease_now*(1.0 if side>0 else 0.35)
+		if twitch>0.0 and (front==(side>0)):
+			# Corre no sonho: duas patinhas dão uns tremeliques.
+			leg.rotation.x += sin(elapsed*19.0)*0.22*sin(twitch*PI)
 		if digging and front:
 			leg.rotation.x += sin(elapsed*22.0+(0.0 if side>0 else PI))*0.7
 	for i in range(wings.size()):
@@ -1171,7 +1210,7 @@ func _process(delta: float) -> void:
 			wing.rotation = rest+Vector3(0,0,side*(wave*0.05-0.35*tuck+sin(elapsed*11.0)*0.12*excitement))
 	for ear in ears:
 		var side = signf(ear.position.x)
-		ear.rotation.z = -side*(0.52+0.55*tuck+0.10*sin(elapsed*1.3+side)*(1.0-tuck)+0.25*smoothstep(0.93,1.0,sin(elapsed*0.9+side*0.4)))
+		ear.rotation.z = -side*(0.52+0.55*tuck+0.10*sin(elapsed*1.3+side)*(1.0-tuck)+0.25*smoothstep(0.93,1.0,sin(elapsed*0.9+side*0.4))+(0.22*sin(elapsed*23.0)*sin(twitch*PI) if twitch>0.0 and side>0 else 0.0))
 	for wing in wings:
 		if kind=="ember":
 			wing.scale = Vector3.ONE*wing_scale

@@ -15,6 +15,8 @@ Regra do dono, em 2026-12-25: **refinar o visual não autoriza remover, trocar o
 | Musgo | fazer crescer, pular, tocar, dançar no toco, trançar a própria casa de bambu | ouvir a floresta, rolar na grama, cheirar flores |
 | Mochi | nadar, espalhar esporos, pular nos cogumelos, cavar na praia | cambalhota, dançar sozinha |
 
+Juntos, em todas as espécies: pega-pega, bola em dupla, companhia, guarda do sono, imitar o outro e dormir no cantinho deles (`test_company`).
+
 Vale também para o par e o filhote: eles fazem tudo o que a espécie sabe, com o mesmo código (`test_family`).
 
 Em todas: personalidade que vem do vivido, memória de lugares e pessoas, brincadeiras inventadas, descobertas de calor e de chão, rastros, vínculo, nome e saves antigos abrindo.
@@ -23,5 +25,6 @@ Em todas: personalidade que vem do vivido, memória de lugares e pessoas, brinca
 
 - Aparência: `pet_model.gd` e `sculpt/`. Não decide nada.
 - Vontades e hábitos: `behavior.gd`, `invention.gd`, `discovery.gd`.
+- O que fazem uns com os outros: `company.gd`.
 - O indivíduo, com idade, memória e personalidade: `pet_state.gd`. Trocar o corpo não mexe nele.
 - Mundo e objetos: `world.gd`, `playthings.gd`, `climate.gd`, `home.gd`.

@@ -49,6 +49,8 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | C24 | Foxy se enrola na cauda para dormir | testado | animacao foxy | a cauda vem de trás até o focinho, nas duas fases |
 | C25 | Cada espécie tem algo que brota com a idade: cogumelos, rochas, ramos floridos, cristais | testado | corpo fases biologia | 0.20.0, `SPROUTS` em `pet_model.gd`; dá para ver a idade sem barra |
 | C26 | Mochi mais tartaruga: casco com anéis, runas grandes, vida na água e na terra | parcial | corpo mochi comportamento | casco e runas na 0.20.0; ela já nada, mergulha e anda na praia; falta comportamento próprio em cada lado, como tomar sol |
+| C27 | Patas no chão: o corpo acompanha a ladeira e a cabeça fica nivelada | testado | corpo animacao | 0.22.0; 150 lugares sorteados, os mesmos antes e depois: em 9 de cada 10, a pata mais solta fica a até 0,06 do chão na Mochi (era 0,51), 0,09 no Musgo (0,36) e 0,03 na Foxy (0,10) |
+| C28 | Sono vivo: respiração lenta, tremeliques de sonho e virar de lado | integrado | animacao | 0.22.0 |
 
 ## Família e gerações
 
@@ -64,15 +66,18 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | F08 | Pais morrem e a família continua | adiada | familia legado | volta quando houver duas gerações |
 | F09 | Legado: árvore, fotos, diário, objetos, construções | adiada | familia legado | junto com F08, nunca depois |
 | F10 | Vida infinita opcional | adiada | familia legado | junto com F08 |
-| F11 | Filhotes aprendem hábitos dos pais | adiada | familia memoria | volta depois de F03 |
-| F12 | Vínculo entre duas criaturas e formação de casal | próxima | familia comportamento | depois de F03 |
+| F11 | Filhotes aprendem hábitos dos pais | parcial | familia memoria | 0.22.0: olha o outro brincar e tenta imitar, às vezes mudando um passo; hábitos inteiros dos pais ficam para depois |
+| F12 | Vínculo entre duas criaturas e formação de casal | parcial | familia comportamento | 0.22.0: laço entre cada dois, em quatro degraus, separado do afeto por você (`company.gd`); formação de casal por vontade fica para as novas gerações |
 | F13 | Ovo no ninho, incubação e nascimento | testado | familia fases | 0.21.0: 24 horas, ou até 12 com carinho; a casca dá pista de quem vem |
 | F14 | Irmãos diferentes: mutação rara e predisposições que a vida muda | parcial | genetica personalidade somiaa | 0.21.0: filhote incomum (24%) e raro (14%), só na aparência; o dono amou a ideia em 2026-12-25; faltam irmãos e predisposições |
 | F15 | Brasa é um indivíduo, não a espécie: cada nascido tem nome, aparência e história próprios | testado | nucleo familia | 0.21.0: `OWN` em `world.gd` e `looks.gd` |
-| F16 | Brincar, dormir junto, disputar brinquedo, cuidar e aprender olhando uns aos outros | adiada | familia comportamento | etapa 3; o dono pediu para vir depois de brincar com os dois |
+| F16 | Brincar, dormir junto, disputar brinquedo, cuidar e aprender olhando uns aos outros | parcial | familia comportamento | 0.22.0: pega-pega, bola em dupla com passe, companhia, guarda do sono, dormir junto e aprender olhando; falta disputar brinquedo |
 | F17 | Genes recessivos, herança e evolução das características com o tempo | adiada | genetica | etapa 4; "ir com calma nesses detalhes" (dono, 2026-12-25) |
 | F18 | Raro com chifre, cristal, cogumelo ou padrão de escama de outro formato | próxima | corpo genetica | hoje muda cor, luz, olhos e pintas; a forma é a mesma |
 | F19 | Ambientes de referência: vulcão com ruínas, vale com torres e ponte, lagoa com píer e cogumelões, cabana de palha | próxima | mundo casas | imagens que o dono mandou em 2026-12-25; junto com M27 e M30 |
+| F20 | Dormir juntos num cantinho que eles acham sozinhos, fora de casa | testado | familia comportamento mundo | 0.22.0; prefere o que a família fez crescer: cogumelos, flores, escultura; chuva acorda |
+| F21 | "Enquanto você estava fora...": um acontecimento sem missão nem recompensa | testado | familia memoria identidade | 0.22.0; depois de 2 horas fora; o que a frase conta está à vista e fica salvo; "você participa da vida deles, não controla" |
+| F22 | Os dois transformam o jardim juntos | testado | familia mundo | 0.22.0; cada um já cultivava com o mesmo jardim; agora também acontece na sua ausência |
 
 ## PetWorld
 
@@ -121,6 +126,8 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M28 | Escama por baixo em todas, e por cima o material do habitat: rocha com fendas na Brasa, pelo e folhas no Musgo, pelo e cristais na Foxy, pele de anfíbio na Mochi | testado | corpo grafico | pedido do dono em 2026-12-25; 0.20.0, `SKIN` em `pet_model.gd`; faltam geada, membranas translúcidas e musgo separado do pelo |
 | M29 | Corpo que reage ao mundo: pelo ao vento, água escorrendo, reflexos involuntários | próxima | corpo animacao elementos | pegadas na neve e sacudir já existem; vento depende de M21 |
 | M30 | Cenários mais interativos, também para pais e filhotes usarem juntos | próxima | mundo familia | pedido do dono em 2026-12-25; por mundo: ruínas e pedras quentes, abrigos e frutos, rampas e cavernas de gelo, praias e cavernas na água |
+| M31 | Câmera que não atravessa pedra nem parede | testado | camera grafico | 0.22.0; sobe, chega perto ou dá um passo de lado; com o dedo na tela, só sobe e chega perto |
+| M32 | Ondas e respingos ao entrar, sair e mergulhar | integrado | grafico agua | 0.22.0 |
 
 ## Comportamento e vida artificial
 
@@ -141,7 +148,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V13 | Vida sem LLM: necessidades, percepção, memória, aprendizado simples e acaso com pesos | integrado | comportamento somiaa | já é assim; programar as condições, não os acontecimentos |
 | V14 | Inventar brincadeiras: combinar, avaliar, praticar, variar e aprender com o carinho | testado | comportamento criatividade | 0.12.0; estudo, experimento e limites em `criatividade.md` |
 | V15 | Descobrir um uso novo para um objeto, não só brincar ao lado dele | testado | comportamento criatividade elementos | 0.13.0: descobre e usa; a revisão mostrou que o ganho de conforto vem quase todo de lembrar lugares, veja `descoberta.md` |
-| V16 | Imitar a invenção de outra criatura, com erros: começo de cultura | adiada | comportamento criatividade coletivo | volta com F03 ou M23 |
+| V16 | Imitar a invenção de outra criatura, com erros: começo de cultura | testado | comportamento criatividade coletivo | 0.22.0: `Invention.imitate`; em 40% das vezes um movimento muda no jeito de quem copia |
 | V17 | Umidade e solo fértil, para Musgo e Mochi também terem o que descobrir | próxima | comportamento elementos | mesma mecânica do calor |
 | V18 | Água que congela e derrete, vapor, neve que some perto do fogo | parcial | mundo elementos | 0.15.0: o sopro da Foxy transforma neve em gelo liso, e a neve o cobre de novo; faltam água, vapor e fogo |
 | V19 | Seguir o próprio rastro, para as trilhas se reforçarem | adiada | comportamento elementos coletivo | testado na 0.13.1 sem efeito claro e retirado; volta com várias criaturas no mesmo mundo, em M23 |

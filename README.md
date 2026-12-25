@@ -1,4 +1,4 @@
-# Pet Garden — v0.21.0
+# Pet Garden — v0.22.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -39,6 +39,14 @@ Toque no bichinho ou no nome dele para escolher de quem você cuida: comida, bol
 
 A cor do filhote é sorteada no ovo: 62% parecida com a dos pais, 24% incomum e 14% rara. A casca já mostra as escamas e a luz das runas de quem vem. Raro é só aparência, sem vantagem nenhuma.
 
+### Convivência
+
+Os moradores se percebem. Um vai ver o que o outro está fazendo e às vezes tenta imitar a brincadeira dele; senta ao lado para fazer companhia; fica de guarda enquanto o outro dorme; chama para um pega-pega. Se você joga a bola, quem estiver livre corre junto e eles passam a bola um para o outro.
+
+Disso nasce um laço entre cada dois: ainda se conhecendo, amigos, grandes amigos, inseparáveis. Ele não depende do afeto por você, nunca diminui e aparece no diário.
+
+Com sono e confiança, dois deles procuram um cantinho para dormir juntos, de preferência ao lado de algo que a família fez crescer. Quando você passa mais de duas horas fora, algo pode ter acontecido: acharam o cantinho, voltaram a ele ou mexeram no jardim. A frase conta, e a cena mostra. Não há missão nem recompensa.
+
 ### Elementos
 
 O elemento decide o que a criatura consegue fazer; a personalidade vem do que ela vive. Água e gelo são elementos diferentes, com corpo, habitat e capacidades próprios.
@@ -74,7 +82,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 - `scripts/pet_model.gd`: montagem, rosto e animações das criaturas.
 - `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura. `peles.py` gera as texturas de escama, pelo, pedra e chifre (`texturas/`). Direção visual em [docs/arte.md](docs/arte.md).
 - `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas, a família de cada mundo, o ovo e o save.
-- `scripts/looks.gd`: a aparência de cada indivíduo e o sorteio do raro. `scripts/nest.gd`: o ninho, o ovo e o nascimento.
+- `scripts/looks.gd`: a aparência de cada indivíduo e o sorteio do raro. `scripts/nest.gd`: o ninho, o ovo e o nascimento. `scripts/company.gd`: o que os moradores fazem uns com os outros, e o laço entre eles.
 - Vários moradores num mundo: as variáveis de `OWN`, em `world.gd`, são sempre as de quem está na vez. `live()` roda uma vez para cada um; `of(i, "place")` lê a de outro; `on_behalf(i, ...)` age por ele. Variável nova de criatura entra em `OWN`.
 - `scripts/glyph.gd`: ícones desenhados em código.
 
@@ -144,4 +152,4 @@ Plantas e cogumelos crescidos murcham depois de alguns minutos com o mundo abert
 tests/rodar.sh
 ```
 
-Roda dez partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura e quase 12 de cada família. Resultado em `tests/results.txt`.
+Roda onze partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura e quase 12 de cada família. Resultado em `tests/results.txt`.

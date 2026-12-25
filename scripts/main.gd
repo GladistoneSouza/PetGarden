@@ -368,7 +368,7 @@ func build_habitat() -> void:
 	add_tool(row,"weather","Dia","day",Color("#e2eef7"))
 
 const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
-const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo"}
+const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo","watch":"ver o que o outro faz","company":"fazer companhia","tag":"brincar de pega-pega"}
 
 # O diário: como nasceu, como é, como está, e o que causou cada mudança.
 func roll_name() -> void:
@@ -435,6 +435,11 @@ func show_diary() -> void:
 			diary.queue_free()
 			diary = null)
 		phases.add_child(b)
+	var others = worlds[open_id].family().filter(func(s): return s!=pet)
+	if not others.is_empty():
+		var bonds = label("Com a família: "+"; ".join(others.map(func(s): return s.pet_name+", "+World.Company.title(pet,s)))+".",15,INK)
+		bonds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		page.add_child(bonds)
 	for key in TRAIT_NAMES:
 		page.add_child(label("%s: nasceu %d, hoje %d" % [TRAIT_NAMES[key],roundi(pet.born(key)*100),roundi(pet.nature[key]*100)],15,INK))
 		var bar = ProgressBar.new()
@@ -576,6 +581,7 @@ func enter(id: String) -> void:
 			world.nest.show_open(collection.kin[id][1].looks)
 		world.egg_due.connect(func(): lay_egg(id))
 		world.hatched.connect(func(): hatch_egg(id))
+		world.milestone.connect(func(text): on_happened(id,text,5.0))
 		world.happened.connect(func(text): on_happened(id,text))
 		world.changed.connect(func(): persist(); refresh())
 		# Só o mundo aberto faz barulho.
@@ -591,6 +597,7 @@ func enter(id: String) -> void:
 			news = arrived.pet_name+" chegou para morar com "+collection.pets[id].pet_name+"!"
 	open_id = id
 	var world = worlds[id]
+	var tale = catch_up(id) if not news.contains("chegou") else ""
 	world.immerse()
 	stage.texture = views[id].get_texture()
 	name_edit.text = world.state.pet_name
@@ -598,7 +605,7 @@ func enter(id: String) -> void:
 	habitat.show()
 	curtain.hide()
 	show_hint("Toque no chão, nos objetos ou no bichinho")
-	on_happened(id,news,4.0 if news.contains("chegou") else 0.0)
+	on_happened(id,news if tale=="" else tale,8.0 if tale!="" else 4.0 if news.contains("chegou") else 0.0)
 	fit()
 	refresh()
 
@@ -693,6 +700,15 @@ func press(pos: Vector2) -> void:
 		tap_at = pos
 		tap_left = 0.30
 
+# O que aconteceu neste mundo enquanto você esteve fora.
+func catch_up(id: String) -> String:
+	var now = Time.get_unix_time_from_system()
+	var tale: String = worlds[id].company.while_away(collection.away(id,now))
+	collection.visited[id] = now
+	if tale!="":
+		persist()
+	return tale
+
 func watch(on: bool) -> void:
 	disarm()
 	worlds[open_id].watching = on
@@ -744,7 +760,12 @@ func on_happened(id: String, text: String, keep: float = 0.0) -> void:
 	if id==open_id and (keep>0.0 or toast_keep<=0.0):
 		toast_keep = keep
 		toast.text = text
-		toast_left = 3.4
+		toast_left = maxf(3.4,keep)
+		# Frase longa quebra em duas linhas em vez de sair da tela.
+		var long = text.length()>46
+		toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if long else TextServer.AUTOWRAP_OFF
+		toast.custom_minimum_size.x = 430.0 if long else 0.0
+		toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func commit_name() -> void:
 	if open_id=="":
@@ -755,6 +776,8 @@ func commit_name() -> void:
 	refresh()
 
 func persist() -> void:
+	if open_id!="":
+		collection.visited[open_id] = Time.get_unix_time_from_system()
 	if not collection.save():
 		toast.text = "Não foi possível salvar."
 		toast_left = 4.0
@@ -998,6 +1021,13 @@ func _notification(what: int) -> void:
 		else:
 			persist()
 			get_tree().quit()
+	elif what==NOTIFICATION_APPLICATION_RESUMED:
+		# O jogo ficou aberto no bolso: vale como ter saído.
+		if open_id!="" and worlds.has(open_id):
+			var tale = catch_up(open_id)
+			if tale!="":
+				on_happened(open_id,tale,8.0)
+				refresh()
 	elif what==NOTIFICATION_APPLICATION_PAUSED or what==NOTIFICATION_WM_CLOSE_REQUEST:
 		if is_instance_valid(name_edit):
 			commit_name()

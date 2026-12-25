@@ -86,6 +86,22 @@ static func pick_move(rng: RandomNumberGenerator, state: RefCounted) -> String:
 static func taste_for(state: RefCounted, move: String) -> float:
 	return float(state.taste.get(move,0.5))
 
+# Tenta repetir a brincadeira de outra. Nem sempre sai igual: às vezes um movimento vira
+# outro, do jeito de quem imita. Vazia se não há nada novo para aprender.
+static func imitate(rng: RandomNumberGenerator, state: RefCounted, other: RefCounted) -> Dictionary:
+	if other.games.is_empty():
+		return {}
+	var seen = other.games[rng.randi()%other.games.size()]
+	var game = {"moves":seen.moves.duplicate(),"at":seen.at,"parent":title(seen),"joy":0.0,"skill":0.0,"times":0}
+	if rng.randf()<0.40:
+		var i = rng.randi()%game.moves.size()
+		var move = pick_move(rng,state)
+		if (i==0 or game.moves[i-1]!=move) and (i==game.moves.size()-1 or game.moves[i+1]!=move):
+			game.moves[i] = move
+	if state.tried.has(key_of(game)) or state.games.any(func(g): return key_of(g)==key_of(game)):
+		return {}
+	return game
+
 # Quanto agrada a esta criatura: energia que combina com ela, surpresa e gosto.
 static func judge(state: RefCounted, game: Dictionary) -> float:
 	var energy = 0.0
