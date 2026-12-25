@@ -200,6 +200,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V22 | Fazer o próprio gelo de propósito, para ter onde jogar a bola | testado | comportamento criatividade elementos | 0.16.0; junta duas descobertas dela; experimento e limites em `descoberta.md` |
 | V23 | Notar que o plano não rendeu e tentar outro: pista maior, ou levar a bola ao lago | testado | comportamento criatividade | 0.18.0: compara três jeitos de jogar e largou quase sempre a pista própria; veja `descoberta.md`; a pista maior não foi feita |
 | V24 | Olhar se o caminho está livre antes de chutar a bola | testado | comportamento | 0.17.0: a bola vai 25 cm mais longe; veja `descoberta.md` |
+| V25 | Hábitos que se igualam: medir de novo a cada versão grande e corrigir a lagoa, onde todas ainda caçam mais do que qualquer outra coisa | próxima | comportamento personalidade somiaa | medido na 0.27.0 com a mesma régua da 0.23.0 e seis irmãos por mundo (45 minutos simulados), distância consigo mesmo e com o irmão: vulcão 0,15 e 0,27; gelo 0,17 e 0,26; floresta 0,34 e 0,40, com poucas escolhas na conta; lagoa 0,17 e 0,22; suspeita: o peso inicial da caça e a fome, já que o gosto por ela varia de 0 a 1 entre as irmãs; corrigir junto com os peixes (M57) |
 
 ## Interface
 
