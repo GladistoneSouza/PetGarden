@@ -96,6 +96,8 @@ func decide(world: Node3D) -> Dictionary:
 	# Com um ovo no ninho, os dois se revezam para esquentar.
 	if world.nest and world.nest.waiting() and not world.swimming:
 		pull["nest"] = 2.2*(0.4+1.2*state.now_feels("social"))
+	# O ciclo do mundo: plantar e cuidar puxa tanto quanto houver o que fazer.
+	pull["grow"] = 0.0 if world.indoors or state.fullness<HUNGRY else world.cycles.pull()*(0.4+1.2*state.now_feels("curious"))
 	# E o que dá vontade de fazer com os outros.
 	if world.bodies.size()>1:
 		world.company.wishes(pull)
@@ -131,7 +133,7 @@ func decide(world: Node3D) -> Dictionary:
 			var known = Invention.recall(rng,state)
 			if world.game_kinds().has(known.get("at","")):
 				return {"what":"game","game":known}
-		"chase", "seek", "tour", "hunt", "perch", "home", "build", "nest", "watch", "company", "tag", "call":
+		"chase", "seek", "tour", "hunt", "perch", "home", "build", "nest", "watch", "company", "tag", "call", "grow":
 			return {"what":choice}
 	return {"what":"wander"}
 

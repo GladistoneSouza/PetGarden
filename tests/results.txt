@@ -126,7 +126,7 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 PASS: alone, it may bring something home while you are away: Enquanto você estava fora, Foxy achou uma pinha e guardou em casa.
 PASS: newcomers start as strangers
 PASS: your affection and their friendship are separate
-PASS: friendship grows in steps, each told once ["Foxy e Boreal agora são amigos!", "Foxy e Boreal agora são grandes amigos!"]
+PASS: friendship grows in steps, each told once ["Foxy e Opala agora são amigos!", "Foxy e Opala agora são grandes amigos!"]
 PASS: both run after the ball
 PASS: they play ball together to the end (7 kicks)
 PASS: one calls the other to play tag
@@ -143,8 +143,8 @@ PASS: they sleep side by side, away from the house
 PASS: snow does not wake Foxy
 PASS: they wake up on their own
 PASS: a short break has no story
-PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Boreal esculpiram mais um pedaço do gelo.
-PASS: together they also change the garden: Enquanto você estava fora, Foxy e Boreal esculpiram mais um pedaço do gelo.
+PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Opala voltaram para o cantinho deles, perto dos cristais que cantam.
+PASS: together they also change the garden: Enquanto você estava fora, Foxy e Opala esculpiram mais um pedaço do gelo.
 PASS: finds something and thinks of the other
 PASS: called on the way, it does not lose what it carries
 PASS: and leaves it at home
@@ -168,7 +168,7 @@ CHECKS: 41; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 5834 ms
+INFO: spore world built in 3524 ms
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -206,19 +206,19 @@ PASS: spore goes to bed
 PASS: spore is not disturbed asleep
 PASS: spore sleeps at night
 PASS: spore wakes up
-INFO: spore idle 15% of the time, 32 different moments in 10 min
-INFO: sounds in 10 min spore { "splash": 260, "voz hum": 2, "voz curious": 25, "step_grass": 417, "swim": 246, "plunge": 33, "voz happy": 29, "puff": 13, "sparkle": 17, "voz excited": 8, "boing": 3, "bubbles": 1 }
+INFO: spore idle 15% of the time, 34 different moments in 10 min
+INFO: sounds in 10 min spore { "swim": 306, "splash": 245, "plunge": 46, "bubbles": 11, "sparkle": 21, "voz excited": 6, "voz curious": 24, "voz happy": 37, "step_grass": 277, "puff": 15, "dig": 2, "boing": 3, "voz hum": 1, "grow": 1 }
 PASS: spore makes many sounds
 PASS: spore keeps busy
 PASS: spore never walks through scenery (0, )
 PASS: spore stays on its island for 30 minutes 
 PASS: spore explores and plays on its own
-PASS: spore never gets stuck (longest trip 16.0s, visit de (4.213481, 8.94329) para (4.251247, 9.025452))
-INFO: spore visited 38 areas of 3 m in 30 min; nature { "curious": 0.62193650587932, "brave": 0.46637040941492, "social": 0.52096, "playful": 0.52009139021976 }
+PASS: spore never gets stuck (longest trip 18.1s, visit de (-1.079014, -7.145536) para (-0.984925, -7.104888))
+INFO: spore visited 39 areas of 3 m in 30 min; nature { "curious": 0.62806141718878, "brave": 0.46496812514767, "social": 0.52654106908394, "playful": 0.51000339779328 }
 PASS: spore explores most of the island on its own
-INFO: spore drift 0.016, mood { "curious": 0.08684672434574, "brave": 0.13947169093847, "social": 0.00058515191579, "playful": 0.10015095624291 }
-PASS: spore keeps its identity after 30 minutes (0.016)
-INFO: spore indoors 15% of the time, 2 treasures, home stage 0
+INFO: spore drift 0.020, mood { "curious": 0.13572397615747, "brave": 0.14581719264774, "social": 0.04621449592601, "playful": 0.09796466751052 }
+PASS: spore keeps its identity after 30 minutes (0.020)
+INFO: spore indoors 8% of the time, 2 treasures, home stage 0
 PASS: spore uses its home without living there
 PASS: spore brings treasures home
 PASS: Mochi swims, dives and hunts on its own
@@ -230,16 +230,35 @@ PASS: spore gathers its own food, and the plant stays
 PASS: spore eats it (61), without counting as your affection
 PASS: spore stores what is left over
 PASS: spore eats from the pantry
+PASS: spore sees free ground as an opportunity to dig
+PASS: spore digs up a seed and carries it in the mouth
+PASS: spore plants it even after you interrupt
+PASS: spore remembers who planted it, in a fitting place
+PASS: spore notices what it needs
+PASS: spore fetches the care in the mouth
+PASS: spore gives it
+PASS: spore makes it grow with care
+PASS: spore: without care it grows slower
+PASS: spore sees it ready, with a story: Uma anêmona, que Mochi plantou. Mochi cuidou por último.
+PASS: spore keeps the garden in the save
+PASS: spore: being away never kills what grows
+PASS: spore: the old one ends and leaves a seed of the next generation
+PASS: spore respects the limit of the place (5)
+PASS: spore gets a visitor
+PASS: a turtle lays eggs on the beach
+PASS: and goes back to the water
+PASS: the babies hatch
+PASS: and reach the water
 PASS: spore rolls over after lots of petting
 PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
 PASS: spore keeps its feet on the ground on slopes (0.13)
 PASS: spore is not hidden behind rocks or walls (0 of 150)
-CHECKS: 61; FAILURES: 0
+CHECKS: 80; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 5103 ms
+INFO: ember world built in 4114 ms
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -271,8 +290,8 @@ PASS: ember uses hoop24
 PASS: ember tracks fade slowly (0.97 to 0.84)
 PASS: ember rain or snow wipes tracks faster
 PASS: ember has its mouth on its face (0.54 high)
-PASS: ember changes the temperature around torch (9.4)
-PASS: ember finds out what it did { "torch": { "n": 2, "change": 8.34151581360254 } }
+PASS: ember changes the temperature around torch (9.5)
+PASS: ember finds out what it did { "torch": { "n": 2, "change": 6.81514991995011 } }
 PASS: ember performs an invention next to statue
 PASS: ember learns from praise after an invention
 PASS: ember walks into its home
@@ -284,19 +303,19 @@ PASS: ember goes to bed
 PASS: ember is not disturbed asleep
 PASS: ember sleeps at night
 PASS: ember wakes up
-INFO: ember idle 16% of the time, 47 different moments in 10 min
-INFO: sounds in 10 min ember { "step_stone": 99, "flap": 727, "fire": 33, "sparkle": 29, "voz happy": 26, "voz excited": 45, "puff": 18, "voz curious": 4, "crack": 6, "voz hum": 4, "voz sneeze": 2, "shake": 3, "bell": 2 }
+INFO: ember idle 18% of the time, 60 different moments in 10 min
+INFO: sounds in 10 min ember { "flap": 708, "step_stone": 86, "fire": 39, "voz happy": 22, "grow": 5, "voz excited": 36, "puff": 21, "sparkle": 10, "dig": 2, "voz hum": 10, "voz curious": 4, "shake": 1, "bell": 2, "crack": 1, "voz sneeze": 1 }
 PASS: ember makes many sounds
 PASS: ember keeps busy
 PASS: ember never walks through scenery (0, )
 PASS: ember stays on its island for 30 minutes 
 PASS: ember explores and plays on its own
-PASS: ember never gets stuck (longest trip 6.4s, visit de (-0.283406, 8.389402) para (-0.268687, 8.475216))
-INFO: ember visited 39 areas of 3 m in 30 min; nature { "curious": 0.60307117225854, "brave": 0.70712037108501, "social": 0.425152, "playful": 0.61198116379757 }
+PASS: ember never gets stuck (longest trip 6.7s, walk de (6.774611, -4.986665) para (6.8, -5.0))
+INFO: ember visited 42 areas of 3 m in 30 min; nature { "curious": 0.60343945506972, "brave": 0.7061521263406, "social": 0.43082553694547, "playful": 0.61599646516251 }
 PASS: ember explores most of the island on its own
-INFO: ember drift 0.021, mood { "curious": 0.17413226891587, "brave": 0.1353971121586, "social": 0.00059522156922, "playful": 0.15737803044682 }
-PASS: ember keeps its identity after 30 minutes (0.021)
-INFO: ember indoors 8% of the time, 5 treasures, home stage 0
+INFO: ember drift 0.018, mood { "curious": 0.15711538969232, "brave": 0.12371439529074, "social": 0.05324496257158, "playful": 0.07021979550818 }
+PASS: ember keeps its identity after 30 minutes (0.018)
+INFO: ember indoors 16% of the time, 3 treasures, home stage 0
 PASS: ember uses its home without living there
 PASS: ember brings treasures home
 PASS: dragon flies and roars from the heights
@@ -307,16 +326,36 @@ PASS: ember gathers its own food, and the plant stays
 PASS: ember eats it (61), without counting as your affection
 PASS: ember stores what is left over
 PASS: ember eats from the pantry
+PASS: ember sees free ground as an opportunity to dig
+PASS: ember digs up a seed and carries it in the mouth
+PASS: ember plants it even after you interrupt
+PASS: ember remembers who planted it, in a fitting place
+PASS: ember notices what it needs
+PASS: ember fetches the care in the mouth
+PASS: ember gives it
+PASS: ember makes it grow with care
+PASS: ember: without care it grows slower
+PASS: ember sees it ready, with a story: Uma coroa de pedra, que Brasa plantou. Brasa aqueceu por último.
+PASS: ember keeps the garden in the save
+PASS: ember: being away never kills what grows
+PASS: ember: the old one ends and leaves a seed of the next generation
+PASS: ember respects the limit of the place (5)
+PASS: ember gets a visitor
+PASS: ember: the visitor always gets away, and nobody chases nothing
+PASS: two dragons waking different statues call the lightning
+PASS: the lightning leaves a crystal and fades
+PASS: every sign plays and goes away
+PASS: alone, it is a matter of luck
 PASS: ember rolls over after lots of petting
 PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
 PASS: ember keeps its feet on the ground on slopes (0.02)
 PASS: ember is not hidden behind rocks or walls (0 of 150)
-CHECKS: 67; FAILURES: 0
+CHECKS: 87; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 3601 ms
+INFO: moss world built in 3487 ms
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -362,22 +401,22 @@ PASS: moss goes to bed
 PASS: moss is not disturbed asleep
 PASS: moss sleeps at night
 PASS: moss wakes up
-INFO: moss idle 17% of the time, 43 different moments in 10 min
-INFO: sounds in 10 min moss { "step_grass": 769, "splash": 112, "voz hum": 4, "grow": 43, "sparkle": 42, "voz happy": 48, "voz curious": 39, "crack": 18, "voz yawn": 1, "voz excited": 7, "party": 1, "throw": 1, "munch": 1 }
+INFO: moss idle 15% of the time, 32 different moments in 10 min
+INFO: sounds in 10 min moss { "sparkle": 43, "voz happy": 48, "voz curious": 43, "step_grass": 833, "splash": 129, "grow": 44, "crack": 20, "voz hum": 2, "throw": 1, "munch": 1, "voz excited": 2, "party": 1 }
 PASS: moss makes many sounds
 PASS: moss keeps busy
 PASS: moss never walks through scenery (0, )
 PASS: moss stays on its island for 30 minutes 
 PASS: moss explores and plays on its own
-PASS: moss never gets stuck (longest trip 19.5s, walk de (-2.892898, -7.268507) para (-2.85353, -7.351271))
-INFO: moss visited 33 areas of 3 m in 30 min; nature { "curious": 0.46885734097161, "brave": 0.35, "social": 0.568864, "playful": 0.49604831697969 }
+PASS: moss never gets stuck (longest trip 21.0s, walk de (-1.981977, -7.788695) para (-1.916947, -7.850169))
+INFO: moss visited 35 areas of 3 m in 30 min; nature { "curious": 0.4721830864414, "brave": 0.35, "social": 0.57196484365052, "playful": 0.49534221985875 }
 PASS: moss explores most of the island on its own
-INFO: moss drift 0.018, mood { "curious": 0.04199381770926, "brave": 0.0, "social": 0.00052689132317, "playful": 0.27952929590543 }
+INFO: moss drift 0.018, mood { "curious": 0.01135732808461, "brave": 0.0, "social": 0.0158014076934, "playful": 0.29085413889313 }
 PASS: moss keeps its identity after 30 minutes (0.018)
-INFO: moss indoors 3% of the time, 4 treasures, home stage 8
+INFO: moss indoors 3% of the time, 3 treasures, home stage 8
 PASS: moss uses its home without living there
 PASS: moss brings treasures home
-PASS: trees die and are born (110 births)
+PASS: trees die and are born (108 births)
 PASS: moss notices a wilted plant and heals it on its own
 PASS: rain waters plants
 PASS: moss still asks you for food when hungry
@@ -386,16 +425,32 @@ PASS: moss gathers its own food, and the plant stays
 PASS: moss eats it (61), without counting as your affection
 PASS: moss stores what is left over
 PASS: moss eats from the pantry
+PASS: moss sees free ground as an opportunity to dig
+PASS: moss digs up a seed and carries it in the mouth
+PASS: moss plants it even after you interrupt
+PASS: moss remembers who planted it, in a fitting place
+PASS: moss notices what it needs
+PASS: moss fetches the care in the mouth
+PASS: moss gives it
+PASS: moss makes it grow with care
+PASS: moss: without care it grows slower
+PASS: moss sees it ready, with a story: Um girassol, que Musgo plantou. Musgo regou por último.
+PASS: moss keeps the garden in the save
+PASS: moss: being away never kills what grows
+PASS: moss: the old one ends and leaves a seed of the next generation
+PASS: moss respects the limit of the place (5)
+PASS: moss gets a visitor
+PASS: moss: the visitor always gets away, and nobody chases nothing
 PASS: moss rolls over after lots of petting
 PASS: moss naps when tired
 PASS: moss wakes from a nap by itself
 PASS: moss keeps its feet on the ground on slopes (0.14)
 PASS: moss is not hidden behind rocks or walls (0 of 150)
-CHECKS: 69; FAILURES: 0
+CHECKS: 85; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 1868 ms
+INFO: frost world built in 2163 ms
 PASS: frost walks where it is called
 PASS: frost fetches and eats food
 PASS: frost chases the ball
@@ -429,7 +484,7 @@ PASS: frost prepares the ice before playing
 PASS: frost finishes the game on her own ice
 PASS: frost has its mouth on its face (0.48 high)
 PASS: frost changes the temperature around iceblock (-18.3)
-PASS: frost finds out what it did { "iceblock": { "n": 2, "change": -3.48734300424199 } }
+PASS: frost finds out what it did { "iceblock": { "n": 2, "change": -10.8912773055315 } }
 PASS: frost performs an invention next to rink
 PASS: frost learns from praise after an invention
 PASS: frost walks into its home
@@ -451,22 +506,22 @@ PASS: frost goes to bed
 PASS: frost is not disturbed asleep
 PASS: frost sleeps at night
 PASS: frost wakes up
-INFO: frost idle 14% of the time, 44 different moments in 10 min
-INFO: sounds in 10 min frost { "step_snow": 796, "voz happy": 13, "shake": 5, "voz hum": 11, "step_ice": 262, "slide_ice": 9, "sparkle": 14, "bell": 8, "voz excited": 18, "freeze": 1, "puff": 1, "dig": 10, "voz curious": 9 }
+INFO: frost idle 17% of the time, 51 different moments in 10 min
+INFO: sounds in 10 min frost { "step_snow": 648, "voz excited": 14, "sparkle": 11, "step_ice": 330, "dig": 8, "voz happy": 20, "slide_ice": 11, "voz hum": 14, "freeze": 7, "bell": 6, "voz curious": 13, "puff": 3, "shake": 2, "grow": 1 }
 PASS: frost makes many sounds
 PASS: frost keeps busy
 PASS: frost never walks through scenery (0, )
 PASS: frost stays on its island for 30 minutes 
 PASS: frost explores and plays on its own
-PASS: frost never gets stuck (longest trip 16.8s, visit de (-7.684279, -3.119178) para (-7.66595, -3.207659))
-INFO: frost visited 35 areas of 3 m in 30 min; nature { "curious": 0.68530533247905, "brave": 0.5, "social": 0.473056, "playful": 0.61867812424088 }
+PASS: frost never gets stuck (longest trip 21.4s, walk de (4.326979, -2.481175) para (4.4, -2.4))
+INFO: frost visited 32 areas of 3 m in 30 min; nature { "curious": 0.68916255522012, "brave": 0.5, "social": 0.47903888765863, "playful": 0.60925820769337 }
 PASS: frost explores most of the island on its own
-INFO: frost drift 0.014, mood { "curious": 0.10363882093104, "brave": 0.0, "social": 0.00056654268895, "playful": 0.09106780223836 }
-PASS: frost keeps its identity after 30 minutes (0.014)
-INFO: frost indoors 7% of the time, 2 treasures, home stage 0
+INFO: frost drift 0.012, mood { "curious": 0.11589849585041, "brave": 0.0, "social": 0.03515632379343, "playful": 0.06604070279426 }
+PASS: frost keeps its identity after 30 minutes (0.012)
+INFO: frost indoors 7% of the time, 3 treasures, home stage 0
 PASS: frost uses its home without living there
 PASS: frost brings treasures home
-PASS: Foxy walks on the ice and slips now and then (41)
+PASS: Foxy walks on the ice and slips now and then (36)
 PASS: Foxy never swims: the lake is solid
 PASS: frost still asks you for food when hungry
 PASS: frost knows where its food comes from
@@ -474,12 +529,28 @@ PASS: frost gathers its own food, and the plant stays
 PASS: frost eats it (61), without counting as your affection
 PASS: frost stores what is left over
 PASS: frost eats from the pantry
+PASS: frost sees free ground as an opportunity to dig
+PASS: frost digs up a seed and carries it in the mouth
+PASS: frost plants it even after you interrupt
+PASS: frost remembers who planted it, in a fitting place
+PASS: frost notices what it needs
+PASS: frost fetches the care in the mouth
+PASS: frost gives it
+PASS: frost makes it grow with care
+PASS: frost: without care it grows slower
+PASS: frost sees it ready, with a story: Uma estrela de gelo, que Foxy começou. Foxy esculpiu por último.
+PASS: frost keeps the garden in the save
+PASS: frost: being away never kills what grows
+PASS: frost: the old one ends and leaves a seed of the next generation
+PASS: frost respects the limit of the place (5)
+PASS: frost gets a visitor
+PASS: frost: the visitor always gets away, and nobody chases nothing
 PASS: frost rolls over after lots of petting
 PASS: frost naps when tired
 PASS: frost wakes from a nap by itself
 PASS: frost keeps its feet on the ground on slopes (0.04)
 PASS: frost is not hidden behind rocks or walls (0 of 150)
-CHECKS: 78; FAILURES: 0
+CHECKS: 94; FAILURES: 0
 == app
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
@@ -518,8 +589,8 @@ PASS: watching offers a camera
 ERROR: Parameter "t" is null.
    at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
    GDScript backtrace (most recent call first):
-       [0] photo (res://scripts/main.gd:773)
-       [1] test_app (res://tests/test_pet.gd:861)
+       [0] photo (res://scripts/main.gd:777)
+       [1] test_app (res://tests/test_pet.gd:972)
 PASS: a photo that cannot be saved says so
 PASS: the camera leaves with the watching mode
 PASS: weather button cycles
@@ -548,15 +619,15 @@ PASS: spore feeds the one you chose
 PASS: spore gives each one its own bond
 PASS: spore lets the egg rest between caresses
 PASS: spore sees the cub hatch
-INFO: spore family, overlap 0.0%, same toy 0.0%, longest trip 16.0, areas [35, 32, 37], toys [5, 4, 5]
+INFO: spore family, overlap 0.1%, same toy 0.0%, longest trip 12.2, areas [34, 33, 33], toys [3, 3, 5]
 PASS: spore family stays on the island and keeps its turns 
 PASS: spore family: everyone plays and explores on their own
-PASS: spore family: bodies do not go through each other (0.0%)
+PASS: spore family: bodies do not go through each other (0.1%)
 PASS: spore family: two rarely crowd the same toy (0.0%)
-PASS: spore family: nobody gets stuck (16.0 s)
+PASS: spore family: nobody gets stuck (12.2 s)
 PASS: spore family: news always arrive with the chosen one in place
 PASS: spore cub lives its own story
-PASS: spore family sleeps side by side (1.17)
+PASS: spore family sleeps side by side (1.15)
 CHECKS: 15; FAILURES: 0
 == family_ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
@@ -568,15 +639,15 @@ PASS: ember feeds the one you chose
 PASS: ember gives each one its own bond
 PASS: ember lets the egg rest between caresses
 PASS: ember sees the cub hatch
-INFO: ember family, overlap 0.0%, same toy 0.0%, longest trip 6.7, areas [35, 39, 39], toys [5, 6, 7]
+INFO: ember family, overlap 0.1%, same toy 0.0%, longest trip 6.0, areas [40, 41, 35], toys [6, 4, 7]
 PASS: ember family stays on the island and keeps its turns 
 PASS: ember family: everyone plays and explores on their own
-PASS: ember family: bodies do not go through each other (0.0%)
+PASS: ember family: bodies do not go through each other (0.1%)
 PASS: ember family: two rarely crowd the same toy (0.0%)
-PASS: ember family: nobody gets stuck (6.7 s)
+PASS: ember family: nobody gets stuck (6.0 s)
 PASS: ember family: news always arrive with the chosen one in place
 PASS: ember cub lives its own story
-PASS: ember family sleeps side by side (1.03)
+PASS: ember family sleeps side by side (1.04)
 CHECKS: 15; FAILURES: 0
 == family_moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
@@ -588,12 +659,12 @@ PASS: moss feeds the one you chose
 PASS: moss gives each one its own bond
 PASS: moss lets the egg rest between caresses
 PASS: moss sees the cub hatch
-INFO: moss family, overlap 0.0%, same toy 0.0%, longest trip 21.4, areas [32, 36, 34], toys [7, 6, 6]
+INFO: moss family, overlap 0.0%, same toy 0.0%, longest trip 19.9, areas [34, 29, 32], toys [5, 6, 6]
 PASS: moss family stays on the island and keeps its turns 
 PASS: moss family: everyone plays and explores on their own
 PASS: moss family: bodies do not go through each other (0.0%)
 PASS: moss family: two rarely crowd the same toy (0.0%)
-PASS: moss family: nobody gets stuck (21.4 s)
+PASS: moss family: nobody gets stuck (19.9 s)
 PASS: moss family: news always arrive with the chosen one in place
 PASS: moss cub lives its own story
 PASS: moss family sleeps side by side (0.73)
@@ -608,14 +679,14 @@ PASS: frost feeds the one you chose
 PASS: frost gives each one its own bond
 PASS: frost lets the egg rest between caresses
 PASS: frost sees the cub hatch
-INFO: frost family, overlap 0.0%, same toy 0.0%, longest trip 19.0, areas [27, 32, 32], toys [4, 4, 5]
+INFO: frost family, overlap 0.0%, same toy 0.0%, longest trip 17.7, areas [30, 33, 33], toys [4, 3, 3]
 PASS: frost family stays on the island and keeps its turns 
 PASS: frost family: everyone plays and explores on their own
 PASS: frost family: bodies do not go through each other (0.0%)
 PASS: frost family: two rarely crowd the same toy (0.0%)
-PASS: frost family: nobody gets stuck (19.0 s)
+PASS: frost family: nobody gets stuck (17.7 s)
 PASS: frost family: news always arrive with the chosen one in place
 PASS: frost cub lives its own story
-PASS: frost family sleeps side by side (1.00)
+PASS: frost family sleeps side by side (1.02)
 CHECKS: 15; FAILURES: 0
-TOTAL: 536; tudo passou
+TOTAL: 607; tudo passou

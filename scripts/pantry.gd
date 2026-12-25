@@ -75,7 +75,7 @@ func neediest() -> int:
 	var best = -1
 	var least = 70.0
 	for i in range(world.bodies.size()):
-		if i==world.now or not world.company.awake(i) or world.of(i,&"meal"):
+		if i==world.now or not world.company.awake(i) or world.of(i,&"meal") or world.of(i,&"cargo"):
 			continue
 		var s = world.of(i,&"state")
 		var much = s.fullness-(12.0 if s.life_phase()==0 else 0.0)

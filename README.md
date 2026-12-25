@@ -1,4 +1,4 @@
-# Pet Garden — v0.26.0
+# Pet Garden — v0.27.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -22,6 +22,12 @@ Cada push roda os testes, gera dois APKs pelo Gradle (`celular`, arm64, e `pc-wa
 | Foxy | Vale Congelado | desliza no lago congelado (às vezes escorrega), caça de focinho nos montes de neve, cava tesouros, toca os cristais, esculpe blocos de gelo com o sopro, sacode a neve do pelo |
 
 Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
+
+### O mundo que se renova
+
+Eles cavam, acham uma semente, levam na boca, plantam e voltam com o que ela pede: água para a flor, bolha de ar para o coral, neve para a escultura de gelo, brasa para o cristal. O que cresce amadurece, envelhece e deixa outra semente. Toque em um pé para saber quem plantou e quem cuidou. Com o jogo fechado, o jardim cresce e nada morre.
+
+De vez em quando passa alguém: um coelhinho na neve, um ouriço na mata, uma salamandra no vulcão, uma tartaruga que enterra ovos na praia. E as estátuas do Brasa às vezes respondem ao fogo.
 
 ### Crescer
 

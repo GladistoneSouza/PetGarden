@@ -61,6 +61,21 @@ Decisões da etapa 1:
 
 Limite de desempenho: até três criaturas animadas por ilha no celular, a medir.
 
+## Ecossistemas vivos
+
+O mundo muda os bichinhos, eles mudam o mundo, e o mundo mudado oferece outra coisa para fazer.
+Regras que valem para qualquer ciclo novo:
+
+- Um mecanismo, quatro caras. `cycles.gd` só conhece achar, levar, pôr, cuidar e crescer.
+- O mundo oferece, ninguém manda: a vontade depende do que existe agora (pé com sede,
+  semente à vista, terra livre) e da curiosidade de cada um. Com fome, comer vem antes.
+- Sempre há um teto: 5 pés, 2 sementes soltas, um visitante ou uma ninhada por vez.
+- Todo fim é um começo: o pé velho deixa a semente da geração seguinte.
+- Ausência não castiga: fora do jogo o jardim só cresce, por conta simples, sem simular.
+
+Medido em simulação (casal, sem jogador): em uma hora, 8 a 10 plantios, 22 a 30 cuidados e
+3 a 5 ciclos completos por mundo, ocupando de 3% a 16% do tempo deles.
+
 ## PetWorld
 
 Quatro biomas ligados por uma região neutra; três casais de cada espécie, 24 fundadores.

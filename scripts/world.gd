@@ -27,6 +27,8 @@ const Forest = preload("res://scripts/forest.gd")
 const Home = preload("res://scripts/home.gd")
 const Keepsakes = preload("res://scripts/keepsakes.gd")
 const Pantry = preload("res://scripts/pantry.gd")
+const Cycles = preload("res://scripts/cycles.gd")
+const Wildlife = preload("res://scripts/wildlife.gd")
 const Senses = preload("res://scripts/senses.gd")
 const Nest = preload("res://scripts/nest.gd")
 const Company = preload("res://scripts/company.gd")
@@ -51,7 +53,7 @@ const WEATHERS = ["day","night","rain"]
 # As variáveis de OWN são sempre as de quem está na vez ("now"). No passo do mundo cada
 # um tem a sua vez, com o mesmo código; fora do passo, a vez é de quem você escolheu.
 # Assim tudo o que uma criatura sabe fazer vale para o par e para o filhote.
-const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"meal",&"foraging",&"heard_at",&"heard_left",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose",&"pal",&"pal_left",&"outdoors",&"nap_left",&"ground_tilt",&"was_wet"]
+const OWN: Array[StringName] = [&"state",&"traits",&"model",&"indoors",&"homeward",&"carrying",&"treasure",&"meal",&"cargo",&"foraging",&"heard_at",&"heard_left",&"route",&"hunted",&"roar_left",&"climb",&"drips",&"drip_left",&"snore",&"visitors",&"breath_ring",&"place",&"height_now",&"heading",&"mode",&"target",&"wait",&"swimming",&"diving",&"flying",&"stuck",&"soaring",&"soar",&"nav",&"mind",&"admire",&"napping",&"notice",&"plan",&"chased",&"chase_left",&"petted",&"petted_left",&"spin_left",&"sneeze_left",&"dust",&"ring_wait",&"notice_left",&"item",&"subject",&"last_subject",&"praise",&"inventing",&"last_game",&"game_praise",&"skin",&"noticing",&"felt_before",&"floor_before",&"watched",&"place_left",&"mist",&"mist_left",&"act",&"hop",&"home_spot",&"wet",&"glance",&"dream",&"dream_level",&"breath",&"puff",&"burst",&"bubbles",&"stride",&"flap_wait",&"was_fire",&"was_diving",&"was_soaring",&"hop_beat",&"snowy",&"slip",&"dive_nose",&"pal",&"pal_left",&"outdoors",&"nap_left",&"ground_tilt",&"was_wet"]
 var bodies: Array = [{}]
 var now: int = 0
 var chosen: int = 0
@@ -64,6 +66,8 @@ var elder: RefCounted
 var nest: Node3D
 var company: RefCounted = Company.new()
 var pantry: RefCounted = Pantry.new()
+var cycles: RefCounted = Cycles.new()
+var wildlife: RefCounted = Wildlife.new()
 var senses: RefCounted = Senses.new()
 # De cada um: para quem está olhando, se dorme fora de casa, e quanto ainda dorme.
 var pal: int = -1
@@ -280,6 +284,8 @@ var carrying: bool = false
 var treasure: Dictionary = {}
 # Comida que leva na boca, e se foi até ali para colher (pantry.gd).
 var meal: Dictionary = {}
+# O que está fazendo pelo ciclo do mundo: cavar, plantar, levar água (cycles.gd).
+var cargo: Dictionary = {}
 var foraging: bool = false
 # De onde veio o último som que notou, e por quanto tempo ainda olha para lá.
 var heard_at := Vector2.ZERO
@@ -451,6 +457,8 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	state = pet_state
 	elder = pet_state
 	pantry.setup(self)
+	cycles.setup(self)
+	wildlife.setup(self)
 	senses.setup(self)
 	company.setup(self)
 	traits = TRAITS[id]
@@ -520,6 +528,8 @@ func finish() -> void:
 		add_child(shoal)
 		shoal.setup(self,18)
 	settle_in()
+	cycles.finish()
+	wildlife.finish()
 	night = 1.0 if is_dark() else 0.0
 	ready_now = true
 	refresh()
@@ -2214,6 +2224,7 @@ func go(p: Vector2, how: String = "walk") -> void:
 	route = []
 	hunted = {}
 	model.trick_left = 0.0
+	model.digging = false
 	take_off()
 
 # Um passeio longo: emenda vários pontos sem parar em cada um.
@@ -2379,6 +2390,7 @@ func visit(o: Dictionary) -> bool:
 	foraging = false
 	plan = {}
 	model.trick_left = 0.0
+	model.digging = false
 	subject = o
 	stuck = 0.0
 	take_off()
@@ -2469,8 +2481,10 @@ func perform(delta: float) -> void:
 	else:
 		say(state.pet_name+" "+text)
 	foraging = false
+	if subject.kind=="statue":
+		wildlife.kindled(subject)
 	senses.make(subject.kind,place,subject)
-	if subject.kind in playthings.LOOT and not treasure and not meal and rng.randf()<Keepsakes.chance(home.kept()):
+	if subject.kind in playthings.LOOT and not treasure and not meal and not cargo and rng.randf()<Keepsakes.chance(home.kept()):
 		find_keepsake(subject.kind)
 	model.react("play")
 	feel("star" if subject.kind in ["dune","geode","clam","drift"] else ("note" if subject.kind in ["bell","stump","drumcap","chime"] else "heart"))
@@ -2620,6 +2634,9 @@ func think() -> void:
 		# Só larga quando chega em casa: se você chamar no caminho, ele volta a levar.
 		go_home({"trick":"sit","seconds":2.6,"wait":3.6,"emote":"star","stash":true})
 		return
+	if cargo:
+		cycles.carry_on()
+		return
 	var idea: Dictionary = mind.decide(self)
 	match idea.what:
 		"care":
@@ -2693,6 +2710,9 @@ func think() -> void:
 			seek_comfort(idea.need)
 		"forage":
 			foraging = visit(idea.object)
+		"grow":
+			if not cycles.begin():
+				wait = 0.5
 		"snack":
 			go_home({"trick":"","glance":2.0,"emote":"","snack":true})
 			say(state.pet_name+" foi ver o que tem na despensa.")
@@ -2936,7 +2956,7 @@ func arrive() -> void:
 			glance = 2.0
 			chase_left = 0.0
 			feel("star")
-			say(state.pet_name+" quase pegou a borboleta!")
+			say(state.pet_name+" quase pegou "+(chased.get_meta("called","a borboleta") if is_instance_valid(chased) else "a borboleta")+"!")
 		"tag":
 			company.caught()
 			return
@@ -3021,6 +3041,10 @@ func arrive() -> void:
 				if plan.get("weave",false):
 					carrying = false
 					home.place_stick()
+				if plan.get("cycle",false):
+					cycles.arrived()
+				if is_instance_valid(plan.get("watch")):
+					heading = atan2(plan.watch.position.x-place.x,plan.watch.position.z-place.y)
 				if plan.get("stash",false):
 					stash_keepsake()
 				if plan.get("store",false):
@@ -3207,6 +3231,7 @@ func update_item(delta: float) -> void:
 func keep_out(p: Vector2, early: float = 0.0) -> Vector2:
 	if indoors:
 		return p
+	p = cycles.push(p,traits.body)
 	for o in blocks_near(p):
 		var gap = p-o.p
 		var least = o.r+traits.body*0.94
@@ -3297,7 +3322,7 @@ func move(delta: float) -> void:
 			mode = "idle"
 			wait = 1.4
 			feel("curious")
-			say(state.pet_name+" desistiu da borboleta.")
+			say(state.pet_name+" desistiu d"+(chased.get_meta("called","a borboleta") if is_instance_valid(chased) else "a borboleta")+".")
 			return
 	# Casa: entra e sai sempre pela porta, andando reto lá dentro.
 	var inbound = mode=="bed" or mode=="walk" and homeward
@@ -3383,6 +3408,10 @@ func move(delta: float) -> void:
 				wait = 1.0
 			else:
 				arrive()
+		elif stuck>8.0 and plan.get("cycle",false):
+			# Não chega por este lado: para, e a próxima tentativa escolhe outro.
+			mode = "idle"
+			wait = 0.6
 		elif stuck>60.0:
 			# Rede de segurança: nunca ficar preso tentando chegar a um lugar.
 			if mode=="bed" or mode=="fetch" or plan.has("nook"):
@@ -3412,6 +3441,8 @@ func step(delta: float) -> void:
 		aside = false
 	company.step(delta)
 	senses.step(delta)
+	cycles.step(delta)
+	wildlife.step(delta)
 	shade_under()
 	if nest:
 		nest.step(delta)
@@ -3880,7 +3911,7 @@ func interest(i: int) -> float:
 	var much: float = {"perform":3.0,"tag":4.5,"flee":4.5,"share":4.0,"fetch":3.0,"chase":3.0,"hunt":3.0,"visit":1.4,"walk":1.0}.get(how,0.8)
 	if of(i,&"indoors"):
 		much *= 0.7
-	for what in [[&"inventing",2.5],[&"meal",2.0],[&"treasure",2.0]]:
+	for what in [[&"inventing",2.5],[&"meal",2.0],[&"treasure",2.0],[&"cargo",2.2]]:
 		much += 0.0 if of(i,what[0]).is_empty() else what[1]
 	much += 1.5 if of(i,&"soaring") else 0.0
 	much += 2.0 if of(i,&"carrying") else 0.0

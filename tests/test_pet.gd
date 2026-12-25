@@ -286,6 +286,8 @@ func test_world(id: String) -> void:
 	root.add_child(w)
 	w.set_process(false)
 	w.setup(id,s)
+	# Bichinhos de passagem distraem de verdade; aqui só entram no teste deles.
+	w.wildlife.ahead = 99999.0
 	print("INFO: %s world built in %d ms" % [id,Time.get_ticks_msec()-started])
 	await process_frame
 	w.wait = 999
@@ -561,6 +563,8 @@ func test_world(id: String) -> void:
 		s.fullness = 35
 		return asked.get("beg",false)),id+" still asks you for food when hungry")
 	test_pantry(w,s)
+	test_cycles(w,s)
+	test_wildlife(w,s)
 	s.fullness = 80
 	w.mode = "idle"
 	w.place = w.nav.free_spot(Vector2(-4.4,1.6))
@@ -614,6 +618,113 @@ func test_pantry(w: Node, s: RefCounted) -> void:
 	s.fullness = 50
 	check(until(w,60,func(): return P.stock()==0) and s.fullness>=70 and w.home.larder.is_empty(),w.id+" eats from the pantry")
 	s.fullness = 80
+
+# O ciclo: cavar, plantar, levar o cuidado na boca, crescer, envelhecer e virar semente.
+func test_cycles(w: Node, s: RefCounted) -> void:
+	var C = w.cycles
+	var id: String = w.id
+	w.drop_item()
+	w.weather = "day"
+	s.energy = 95
+	s.fullness = 95
+	w.wildlife.ahead = 9999.0
+	for e in C.garden().duplicate():
+		C.remove(e)
+	w.cargo = {}
+	w.treasure = {}
+	w.meal = {}
+	w.hold(null)
+	w.mode = "idle"
+	w.wait = 0.1
+	var held = func(): return w.model.muzzle.get_children().any(func(x): return x.has_meta("held"))
+	check(C.idea().get("phase","")=="dig",id+" sees free ground as an opportunity to dig")
+	# Cavar pode não dar em nada; tenta de novo como faria sozinho.
+	var got = false
+	for i in range(8):
+		s.energy = 95
+		w.mode = "idle"
+		C.begin()
+		if until(w,40,func(): return w.cargo.is_empty() or w.cargo.phase=="plant") and w.cargo.get("phase","")=="plant":
+			got = true
+			break
+	check(got and held.call() and not w.model.digging,id+" digs up a seed and carries it in the mouth")
+	# Você chama no meio do caminho: ele atende e depois volta a plantar.
+	w.call_to(w.nav.free_spot(w.place+Vector2(1.0,0.4)))
+	check(until(w,60,func(): return C.planted().size()==1) and not held.call() and w.cargo.is_empty(),id+" plants it even after you interrupt")
+	if C.planted().is_empty():
+		return
+	var e = C.planted()[0]
+	check(e.by==s.soul and C.fits(Vector2(99,99))==false and (id!="spore" or w.height(C.at(e))<w.water_level()),id+" remembers who planted it, in a fitting place")
+	e.age = 20.0
+	w.mode = "idle"
+	w.wait = 0.1
+	check(C.idea().get("phase","")=="take" and C.begin(),id+" notices what it needs")
+	check(until(w,60,func(): return not w.cargo.is_empty() and w.cargo.phase=="give") and held.call(),id+" fetches the care in the mouth")
+	check(until(w,60,func(): return e.cared) and e.cares==1 and e.last==s.pet_name and not held.call(),id+" gives it")
+	C.step(C.CARED)
+	check(e.stage==1 and not e.cared,id+" makes it grow with care")
+	C.step(C.CARED+1)
+	check(e.stage==1,id+": without care it grows slower")
+	e.stage = 2
+	e.age = C.ALONE
+	C.step(0.1)
+	check(e.stage==C.READY and C.story(e).contains(s.pet_name) and not C.thirsty(e),id+" sees it ready, with a story: "+C.story(e))
+	# Vai e volta do save sem perder nada.
+	var copy = State.new()
+	copy.restore(JSON.parse_string(JSON.stringify(s.snapshot())))
+	check(copy.garden.size()==C.garden().size() and copy.garden[C.garden().find(e)].form==e.form and copy.garden[C.garden().find(e)].by==s.soul,id+" keeps the garden in the save")
+	# Fora do jogo nada morre nem envelhece.
+	var count = C.planted().size()
+	C.away(500.0)
+	check(C.planted().size()==count and C.planted().all(func(x): return x.stage==C.READY),id+": being away never kills what grows")
+	e.age = C.PRIME
+	C.step(0.1)
+	e.age = C.FADE
+	C.step(0.1)
+	check(not C.garden().any(func(x): return is_same(x,e)) and C.loose().size()>=1 and C.loose().any(func(x): return x.gen==2),id+": the old one ends and leaves a seed of the next generation")
+	# Cheio até o limite, ninguém planta mais.
+	for i in range(20):
+		var p = C.spot(Vector2.ZERO,9.0)
+		if p!=null and C.planted().size()<C.ROOM:
+			C.add(C.entry(p,C.READY,i%5,1))
+	check(C.planted().size()==C.ROOM and C.idea().is_empty() and C.pull()==0.0 and C.plots.size()==C.garden().size(),id+" respects the limit of the place (%d)" % C.planted().size())
+	for x in C.garden().duplicate():
+		C.remove(x)
+
+func test_wildlife(w: Node, s: RefCounted) -> void:
+	var W = w.wildlife
+	var id: String = w.id
+	W.ahead = 0.0
+	w.mode = "idle"
+	w.wait = 30.0
+	w.step(0.05)
+	check(not W.walkers.is_empty(),id+" gets a visitor")
+	if id=="spore":
+		check(until(w,60,func(): return W.eggs!=null) and s.grown["ninhada"]==1,"a turtle lays eggs on the beach")
+		check(until(w,60,func(): return W.walkers.is_empty()),"and goes back to the water")
+		W.eggs_age = W.HATCH
+		w.step(0.05)
+		check(W.eggs==null and W.walkers.size()==W.BABIES and s.grown["ninhada"]==0,"the babies hatch")
+		check(until(w,60,func(): return W.walkers.is_empty()) ,"and reach the water")
+	else:
+		var node = W.walkers[0].node
+		w.go(W.walkers[0].p,"chase")
+		w.chased = node
+		w.chase_left = 60.0
+		check(until(w,60,func(): return W.walkers.is_empty()) and w.mode!="chase",id+": the visitor always gets away, and nobody chases nothing")
+		until(w,0.2,func(): return false)
+	if id=="ember":
+		var statues = w.playthings.list.filter(func(o): return o.kind=="statue")
+		W.last_fire = {"by":"outro","key":statues[0].key,"when":w.clock,"name":"Vesúvio"}
+		check(W.kindled(statues[1])=="raio" and not W.lights.is_empty() and W.last_fire.is_empty(),"two dragons waking different statues call the lightning")
+		check(w.cycles.planted().size()==1 and until(w,3,func(): return W.lights.is_empty()),"the lightning leaves a crystal and fades")
+		for what in W.SIGNS:
+			W.omen(what,statues[2])
+		check(until(w,5,func(): return W.lights.is_empty()),"every sign plays and goes away")
+		check(W.kindled(statues[1]) in W.SIGNS and W.kindled(statues[2]) in W.SIGNS and W.last_fire.by==s.soul,"alone, it is a matter of luck")
+	w.mode = "idle"
+	w.wait = 0.0
+	W.ahead = 9999.0
 
 func test_home(w: Node, s: RefCounted) -> void:
 	w.mode = "idle"

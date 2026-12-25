@@ -394,7 +394,7 @@ func build_habitat() -> void:
 	add_tool(row,"weather","Dia","day",Color("#e2eef7"))
 
 const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
-const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo","watch":"ver o que o outro faz","company":"fazer companhia","tag":"brincar de pega-pega","call":"chamar os outros"}
+const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo","watch":"ver o que o outro faz","company":"fazer companhia","tag":"brincar de pega-pega","call":"chamar os outros","grow":"plantar e cuidar do que cresce"}
 
 # O jeito que a vida deu a ele, em uma ou duas frases.
 func tastes(pet: RefCounted) -> String:
@@ -747,7 +747,11 @@ func press(pos: Vector2) -> void:
 # O que aconteceu neste mundo enquanto você esteve fora.
 func catch_up(id: String) -> String:
 	var now = Time.get_unix_time_from_system()
-	var tale: String = worlds[id].company.while_away(collection.away(id,now))
+	var gone: float = collection.away(id,now)
+	var bloom: String = worlds[id].cycles.away(gone) if gone>=1.0 else ""
+	var tale: String = worlds[id].company.while_away(gone)
+	if tale=="":
+		tale = bloom
 	collection.visited[id] = now
 	if tale!="":
 		persist()
@@ -807,6 +811,11 @@ func tap(pos: Vector2) -> void:
 	if armed=="" and world.home.pantry_hit(at):
 		sounds.play("tap")
 		on_happened(open_id,world.pantry.story(),4.0)
+		return
+	var plant = world.cycles.hit(at) if armed=="" else {}
+	if not plant.is_empty():
+		sounds.play("tap")
+		on_happened(open_id,world.cycles.story(plant),6.0)
 		return
 	if armed=="" and world.home_hit(at):
 		world.visit_home()

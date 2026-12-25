@@ -4,6 +4,7 @@ const Invention = preload("res://scripts/invention.gd")
 const Discovery = preload("res://scripts/discovery.gd")
 const Looks = preload("res://scripts/looks.gd")
 const Keepsakes = preload("res://scripts/keepsakes.gd")
+const Cycles = preload("res://scripts/cycles.gd")
 
 const SPECIES = ["spore", "ember", "moss", "frost"]
 const DEFAULT_NAMES = ["Mochi", "Brasa", "Musgo", "Foxy"]
@@ -22,7 +23,7 @@ var nook: String = ""
 # O que descobriu que gosta de fazer, de -1 (não liga) a 1 (adora), e quantas vezes fez.
 # A primeira impressão pesa muito; depois cada vez conta menos, mas nunca deixa de contar.
 var habits: Dictionary = {}
-const HABITS = ["play","explore","tour","hunt","chase","perch","quirk","invent","game","home","seek","build","watch","company","tag","call"]
+const HABITS = ["play","explore","tour","hunt","chase","perch","quirk","invent","game","home","seek","build","watch","company","tag","call","grow"]
 const FIRST_MARK = 0.65
 const LAST_MARK = 0.06
 const KNOWN = 4
@@ -37,6 +38,8 @@ var likes: Dictionary = {}
 var grown: Dictionary = {}
 # O que a família guardou em casa, cada coisa com a sua história (keepsakes.gd).
 var keepsakes: Array = []
+# O que a família plantou e as sementes soltas (cycles.gd).
+var garden: Array = []
 # O que inventou, o gosto por cada movimento e o que já experimentou (invention.gd).
 var games: Array = []
 var taste: Dictionary = {}
@@ -227,7 +230,7 @@ func rename(value: String) -> void:
 		pet_name = default_name()
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "soul": soul, "ties": ties.duplicate(), "nook": nook, "habits": habits.duplicate(true), "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "keepsakes": keepsakes.duplicate(true), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
+	return {"version": 1, "renamed": true, "looks": looks.duplicate(), "sex": sex, "cradle": cradle.duplicate(), "parents": parents.duplicate(), "soul": soul, "ties": ties.duplicate(), "nook": nook, "habits": habits.duplicate(true), "age": age, "seen": seen, "ripe": ripe, "species": species, "name": pet_name, "fullness": fullness, "happiness": happiness, "energy": energy, "bond": bond, "sleeping": sleeping, "likes": likes.duplicate(), "grown": grown.duplicate(), "keepsakes": keepsakes.duplicate(true), "garden": garden.duplicate(true), "nature": nature.duplicate(), "mood": mood.duplicate(), "diary": diary.duplicate(true), "games": games.duplicate(true), "taste": taste.duplicate(), "tried": tried.duplicate(), "effects": effects.duplicate(true), "places": places.duplicate(), "rolls": rolls.duplicate(true), "makes": makes.duplicate(true), "ways": ways.duplicate(true), "spot": spot.duplicate()}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
@@ -271,6 +274,7 @@ func restore(data: Variant) -> bool:
 	likes = safe_counts(data.get("likes"), 50)
 	grown = safe_counts(data.get("grown"), 10)
 	keepsakes = Keepsakes.safe(species,data.get("keepsakes"),grown.get("tesouros",0))
+	garden = Cycles.safe(data.get("garden"))
 	nature = safe_traits(data.get("nature"),BORN[species],0.05,0.95)
 	mood = safe_traits(data.get("mood"),{"curious":0.0,"brave":0.0,"social":0.0,"playful":0.0},-MOOD_LIMIT,MOOD_LIMIT)
 	effects = Discovery.safe_effects(data.get("effects"))
