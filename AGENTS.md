@@ -1,5 +1,7 @@
 # Para quem for continuar o Pet Garden
 
+Chegando agora? Comece por [docs/legado/sucessao.md](docs/legado/sucessao.md): estado exato, primeiro trabalho e a prova de que os documentos bastam.
+
 Leia nesta ordem: `README.md` (como tudo funciona), `docs/vida.md` (biologia e planos),
 `docs/ideias.md` (toda ideia recebida, com estado), `docs/arte.md` (direção visual), `docs/patrimonio.md` (o que não pode se perder), `docs/criatividade.md`, `docs/descoberta.md` e `docs/rastros.md` (estudos e experimentos, com o que falhou).
 

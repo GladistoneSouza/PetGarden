@@ -1,0 +1,4 @@
+DADO frost 7 segue interessante 39% dormindo 7% trocas 72 maior espera 155s sons { "ignore": 4, "busy": 16, "look": 3, "answer": 2, "come": 9 } laco 0.53
+DADO ember 7 segue interessante 41% dormindo 16% trocas 90 maior espera 170s sons { "ignore": 5, "busy": 18, "look": 9, "answer": 5, "come": 6 } laco 0.67
+DADO spore 7 segue interessante 43% dormindo 12% trocas 60 maior espera 168s sons { "ignore": 0, "busy": 4, "look": 2, "answer": 0, "come": 8 } laco 0.62
+DADO moss 7 segue interessante 35% dormindo 9% trocas 86 maior espera 186s sons { "ignore": 1, "busy": 6, "look": 1, "answer": 0, "come": 0 } laco 0.38

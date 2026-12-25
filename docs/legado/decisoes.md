@@ -1,0 +1,50 @@
+# Decisões e motivos
+
+Só as que ainda valem e que alguém poderia desfazer sem saber por quê. Ideia sem decisão fica em [ideias.md](../ideias.md).
+
+## Do dono
+
+Só ele muda.
+
+| Decisão | Motivo | Onde |
+| --- | --- | --- |
+| Evolução sem regressão: mexer no visual não tira, troca nem simplifica o que elas fazem | refinar a aparência não pode custar comportamento | [patrimonio.md](../patrimonio.md), `test_heritage` |
+| Primeiro como a criatura vive, depois o corpo | corpo sem vida vira enfeite | [vida.md](../vida.md) |
+| Linguagem dracônica e rúnica comum, nunca a mesma fórmula de rosto | parentes, não cópias | [arte.md](../arte.md) |
+| Toda ideia recebida entra em `ideias.md` com estado; adiar pode, esquecer calado não | ele tem muitas ideias, e nenhuma pode sumir sem ele saber | `AGENTS.md` |
+| Só ele promove a `validado`, depois de ver no celular | imagem no computador não prova o jogo | `AGENTS.md` |
+| Escrita direta na `main` e iniciativa liberadas | ele não quer ser babá de agente | 2026-12-24 |
+| Família em etapas pequenas; raro é só aparência | carinho com os detalhes, sem corrida por poder | [vida.md](../vida.md) |
+| Menos espécies, mais profundidade: nada de quinta criatura agora | proposta que ele encaminhou e que passou a valer | X11 |
+| Objetivos que eles conseguem repetir sem fim e com variação | o mundo tem de continuar interessante | `cycles.gd` |
+| Botões fechados por padrão; ficam abertos até novo toque; livrinho com histórico e família | a interface ficou poluída | U01 a U06 |
+| Referências de terceiros são inspiração, nunca cópia | direito e identidade própria | `AGENTS.md` |
+
+## Técnicas
+
+Escolhas de quem cuidou do código. Mude quando tiver motivo e medida.
+
+| Decisão | Por que não a alternativa | Fonte |
+| --- | --- | --- |
+| Um mecanismo e uma tabela por mundo (`cycles`, `pantry`, `keepsakes`, `senses`) | quatro sistemas separados envelhecem de jeitos diferentes | [vida.md](../vida.md#ecossistemas-vivos) |
+| Vários moradores trocando a vez, em vez de reescrever `world.gd` em classes | com um só, nada muda, e os testes antigos provam isso; reescrever 4 mil linhas não tinha essa prova | `15159fc` |
+| Vontade por sorteio com pesos, e não por regra fixa ou IA generativa | roda no celular, dá para explicar cada escolha e para medir | `behavior.gd` |
+| A experiência mexe muito no humor e só um décimo na personalidade | na primeira versão, 30 minutos levaram a coragem de 0,45 a 0,83 | [plasticidade](../../experimentos/2026-12-23-plasticidade.md) |
+| O hábito vai de um terço a três vezes, nunca a zero | gosto não pode apagar repertório | `fondness()` |
+| Sem morte, perda ou punição por ausência | é companhia, não obrigação | README |
+| Autonomia com motivo para o encontro: eles se alimentam, mas às vezes ainda pedem | na primeira versão ninguém mais procurava o jogador | `3537e73` |
+| Casa cheia: sai o repetido mais antigo, e presente nunca sai | reforço sem descarte fazia cada casa virar depósito de uma coisa só | `15359a1` |
+| Resposta a um som não gera outro som | evita conversa sem fim | `senses.gd` |
+| Relevo por textura, não por geometria | o ar de massinha vinha do material liso, e triângulo custa caro no celular | [arte.md](../arte.md) |
+| Critério numérico escrito antes de rodar o experimento | duas melhorias "óbvias" não passaram | [experimentos.md](experimentos.md) |
+| Origem na árvore da família: "chegou de fora", "cria de", "origem desconhecida" | não inventar linhagem para save antigo | U05 |
+
+## Recusadas ou desfeitas
+
+| O quê | Por quê |
+| --- | --- |
+| Não enjoar do que alivia o frio (V21) | ajudava na versão simplificada e não no jogo completo: 50,6% para 47,9% |
+| Seguir o próprio rastro (V19) | não deu para mostrar efeito; volta com várias criaturas |
+| Textura igual no corpo todo | tirou a fofura da Mochi; o rosto ficou liso |
+| Colisão rígida entre moradores | prendia um de frente para o outro; agora cedem passagem |
+| Árvores pontilhadas ao sumir da câmera | viravam ruído no celular; hoje somem inteiras |

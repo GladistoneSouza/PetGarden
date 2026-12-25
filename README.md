@@ -35,7 +35,7 @@ Todas falam a mesma língua dracônica e rúnica, cada uma com rosto e anatomia 
 
 As runas são malhas à parte (`*_rune`), com material próprio: brilham à noite, no carinho e ao usar o elemento. No diário (toque no coração) dá para espiar as duas fases. O dado ao lado do nome sorteia outro.
 
-Biologia das espécies, família e PetWorld: [docs/vida.md](docs/vida.md). Para outro agente continuar o trabalho: [AGENTS.md](AGENTS.md). Toda ideia recebida, com estado: [docs/ideias.md](docs/ideias.md).
+Biologia das espécies, família e PetWorld: [docs/vida.md](docs/vida.md). Para outro agente continuar o trabalho: [AGENTS.md](AGENTS.md) e o [legado](docs/legado/README.md), com atlas em imagens, decisões e experimentos. Toda ideia recebida, com estado: [docs/ideias.md](docs/ideias.md).
 
 ### Família
 
@@ -55,7 +55,7 @@ Com sono e confiança, dois deles procuram um cantinho para dormir juntos, de pr
 
 ### Hábitos
 
-A espécie diz o que o corpo consegue; a vida diz o que cada um gosta. Toda vez que escolhe algo (passear, caçar, inventar, ficar em casa, brincar com o outro), a experiência pode ser boa ou sem graça, e isso muda a vontade de repetir. A primeira impressão pesa muito, e as seguintes, cada vez menos. Seu carinho logo depois conta como uma experiência ótima, e olhar o outro também passa gosto. O hábito multiplica a vontade entre um terço e três vezes, então nada some do repertório. O diário conta: "Adora dar um passeio longo. Não liga muito para ficar em casa."
+A espécie diz o que o corpo consegue; a vida diz o que cada um gosta. Toda vez que escolhe algo (passear, caçar, inventar, ficar em casa, brincar com o outro), a experiência pode ser boa ou sem graça, e isso muda a vontade de repetir. A primeira impressão pesa muito, e as seguintes, cada vez menos. Seu carinho logo depois conta como uma experiência ótima, e olhar o outro também passa gosto. Quando nada disso acontece, o quanto agradou é sorteado: numa criatura sozinha, o jeito próprio ainda é mais sorte do que história ([medida](docs/legado/experimentos.md#e13-o-jeito-próprio-vem-do-vivido-ou-da-sorte)). O hábito multiplica a vontade entre um terço e três vezes, então nada some do repertório. O diário conta: "Adora dar um passeio longo. Não liga muito para ficar em casa."
 
 Quem imita uma brincadeira e gosta chama o inventor, e os dois fazem juntos, cada um com a sua versão. Tudo isso roda no celular, sem IA generativa.
 

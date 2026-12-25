@@ -1,0 +1,8 @@
+DADO frost 8 media 69 minimo 55 { "pediu": 0, "comeu": 3, "dividiu": 1, "guardou": 7, "despensa": 1, "colheu": 10 }
+DADO frost 7 media 70 minimo 63 { "pediu": 0, "comeu": 0, "dividiu": 4, "guardou": 3, "despensa": 0, "colheu": 7 }
+DADO ember 7 media 69 minimo 57 { "pediu": 0, "comeu": 3, "dividiu": 1, "guardou": 8, "despensa": 1, "colheu": 11 }
+DADO ember 8 media 66 minimo 57 { "pediu": 1, "comeu": 1, "dividiu": 3, "guardou": 7, "despensa": 1, "colheu": 10 }
+DADO spore 8 media 84 minimo 66 { "pediu": 0, "comeu": 27, "dividiu": 2, "guardou": 1, "despensa": 0, "colheu": 1 }
+DADO spore 7 media 87 minimo 69 { "pediu": 0, "comeu": 34, "dividiu": 1, "guardou": 1, "despensa": 0, "colheu": 1 }
+DADO moss 7 media 71 minimo 50 { "pediu": 2, "comeu": 7, "dividiu": 1, "guardou": 0, "despensa": 0, "colheu": 1 }
+DADO moss 8 media 65 minimo 34 { "pediu": 5, "comeu": 7, "dividiu": 0, "guardou": 1, "despensa": 0, "colheu": 4 }

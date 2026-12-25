@@ -1,0 +1,39 @@
+Vidas concluídas: Counter({'completo': 8, 'sem_juntar': 8})
+todos, completo {'chutes': 312, 'mira_gelo': 152, 'primeiro_piso': Counter({'sem contato': 128, 'snow': 94, 'ice': 90}), 'pisou_no_gelo': 90, 'passos_contato': 633, 'passos_gelo': 493, 'chutes_com_choque': 180, 'distancia_media': 0.963}
+  mira ice {'chutes': 152, 'mira_gelo': 152, 'primeiro_piso': Counter({'ice': 82, 'sem contato': 64, 'snow': 6}), 'pisou_no_gelo': 82, 'passos_contato': 505, 'passos_gelo': 469, 'chutes_com_choque': 95, 'distancia_media': 1.171}
+  mira snow {'chutes': 160, 'mira_gelo': 0, 'primeiro_piso': Counter({'snow': 88, 'sem contato': 64, 'ice': 8}), 'pisou_no_gelo': 8, 'passos_contato': 128, 'passos_gelo': 24, 'chutes_com_choque': 85, 'distancia_media': 0.766}
+  carregada=True {'chutes': 135, 'mira_gelo': 99, 'primeiro_piso': Counter({'sem contato': 62, 'ice': 49, 'snow': 24}), 'pisou_no_gelo': 49, 'passos_contato': 258, 'passos_gelo': 212, 'chutes_com_choque': 93, 'distancia_media': 0.943}
+    mira gelo {'chutes': 99, 'mira_gelo': 99, 'primeiro_piso': Counter({'sem contato': 52, 'ice': 43, 'snow': 4}), 'pisou_no_gelo': 43, 'passos_contato': 221, 'passos_gelo': 202, 'chutes_com_choque': 74, 'distancia_media': 0.968}
+  carregada=False {'chutes': 177, 'mira_gelo': 53, 'primeiro_piso': Counter({'snow': 70, 'sem contato': 66, 'ice': 41}), 'pisou_no_gelo': 41, 'passos_contato': 375, 'passos_gelo': 281, 'chutes_com_choque': 87, 'distancia_media': 0.979}
+    mira gelo {'chutes': 53, 'mira_gelo': 53, 'primeiro_piso': Counter({'ice': 39, 'sem contato': 12, 'snow': 2}), 'pisou_no_gelo': 39, 'passos_contato': 284, 'passos_gelo': 267, 'chutes_com_choque': 21, 'distancia_media': 1.551}
+todos, sem_juntar {'chutes': 312, 'mira_gelo': 56, 'primeiro_piso': Counter({'sem contato': 149, 'snow': 119, 'ice': 44}), 'pisou_no_gelo': 45, 'passos_contato': 490, 'passos_gelo': 339, 'chutes_com_choque': 183, 'distancia_media': 0.827}
+  mira ice {'chutes': 56, 'mira_gelo': 56, 'primeiro_piso': Counter({'ice': 43, 'sem contato': 11, 'snow': 2}), 'pisou_no_gelo': 43, 'passos_contato': 355, 'passos_gelo': 334, 'chutes_com_choque': 15, 'distancia_media': 1.794}
+  mira snow {'chutes': 256, 'mira_gelo': 0, 'primeiro_piso': Counter({'sem contato': 138, 'snow': 117, 'ice': 1}), 'pisou_no_gelo': 2, 'passos_contato': 135, 'passos_gelo': 5, 'chutes_com_choque': 168, 'distancia_media': 0.615}
+
+primeiro chute, completo {'chutes': 104, 'mira_gelo': 48, 'primeiro_piso': Counter({'sem contato': 40, 'snow': 38, 'ice': 26}), 'pisou_no_gelo': 26, 'passos_contato': 174, 'passos_gelo': 122, 'chutes_com_choque': 57, 'distancia_media': 0.916}
+  mira ice {'chutes': 48, 'mira_gelo': 48, 'primeiro_piso': Counter({'ice': 25, 'sem contato': 21, 'snow': 2}), 'pisou_no_gelo': 25, 'passos_contato': 128, 'passos_gelo': 117, 'chutes_com_choque': 32, 'distancia_media': 1.055}
+  mira snow {'chutes': 56, 'mira_gelo': 0, 'primeiro_piso': Counter({'snow': 36, 'sem contato': 19, 'ice': 1}), 'pisou_no_gelo': 1, 'passos_contato': 46, 'passos_gelo': 5, 'chutes_com_choque': 25, 'distancia_media': 0.798}
+  carregada=True {'chutes': 45, 'mira_gelo': 29, 'primeiro_piso': Counter({'sem contato': 20, 'ice': 13, 'snow': 12}), 'pisou_no_gelo': 13, 'passos_contato': 62, 'passos_gelo': 42, 'chutes_com_choque': 30, 'distancia_media': 0.863}
+    mira gelo {'chutes': 29, 'mira_gelo': 29, 'primeiro_piso': Counter({'sem contato': 17, 'ice': 12}), 'pisou_no_gelo': 12, 'passos_contato': 42, 'passos_gelo': 37, 'chutes_com_choque': 24, 'distancia_media': 0.797}
+  carregada=False {'chutes': 59, 'mira_gelo': 19, 'primeiro_piso': Counter({'snow': 26, 'sem contato': 20, 'ice': 13}), 'pisou_no_gelo': 13, 'passos_contato': 112, 'passos_gelo': 80, 'chutes_com_choque': 27, 'distancia_media': 0.957}
+    mira gelo {'chutes': 19, 'mira_gelo': 19, 'primeiro_piso': Counter({'ice': 13, 'sem contato': 4, 'snow': 2}), 'pisou_no_gelo': 13, 'passos_contato': 86, 'passos_gelo': 80, 'chutes_com_choque': 8, 'distancia_media': 1.449}
+primeiro chute, sem_juntar {'chutes': 104, 'mira_gelo': 15, 'primeiro_piso': Counter({'sem contato': 47, 'snow': 46, 'ice': 11}), 'pisou_no_gelo': 11, 'passos_contato': 132, 'passos_gelo': 82, 'chutes_com_choque': 60, 'distancia_media': 0.794}
+  mira ice {'chutes': 15, 'mira_gelo': 15, 'primeiro_piso': Counter({'ice': 11, 'sem contato': 3, 'snow': 1}), 'pisou_no_gelo': 11, 'passos_contato': 85, 'passos_gelo': 82, 'chutes_com_choque': 6, 'distancia_media': 1.737}
+  mira snow {'chutes': 89, 'mira_gelo': 0, 'primeiro_piso': Counter({'snow': 45, 'sem contato': 44}), 'pisou_no_gelo': 0, 'passos_contato': 47, 'passos_gelo': 0, 'chutes_com_choque': 54, 'distancia_media': 0.635}
+
+621 completo 3 39 16 9 56 0.876
+622 completo 8 39 19 13 41 1.036
+623 completo 6 39 18 13 73 1.067
+624 completo 6 39 15 10 48 0.891
+625 completo 5 39 22 14 83 1.063
+626 completo 4 39 18 6 37 0.824
+627 completo 3 39 15 8 66 1.025
+628 completo 10 39 29 17 89 0.925
+621 sem_juntar 0 39 11 9 68 0.993
+622 sem_juntar 0 39 11 6 52 0.828
+623 sem_juntar 0 39 5 5 39 0.882
+624 sem_juntar 0 39 6 4 14 0.646
+625 sem_juntar 0 39 6 5 39 0.846
+626 sem_juntar 0 39 4 3 17 0.632
+627 sem_juntar 0 39 10 10 93 1.192
+628 sem_juntar 0 39 3 2 17 0.598

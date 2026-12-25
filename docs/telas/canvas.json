@@ -1,0 +1,62 @@
+{
+ "v": 1,
+ "title": "Interface nova do PetGarden",
+ "boards": {
+  "boards/1-fechado.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1. Tela normal, ações fechadas"
+  },
+  "boards/2-acoes.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2. Ações abertas"
+  },
+  "boards/3-historico.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3. Livrinho: histórico"
+  },
+  "boards/4-familia.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "4. Livrinho: família"
+  },
+  "boards/5-nascimento.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "5. Aviso importante"
+  }
+ },
+ "order": [
+  "boards/1-fechado.html",
+  "boards/2-acoes.html",
+  "boards/3-historico.html",
+  "boards/4-familia.html",
+  "boards/5-nascimento.html"
+ ],
+ "notes": {
+  "n1": {
+   "type": "title",
+   "x": 0,
+   "y": -150,
+   "text": "Interface nova (nomes, datas e fatos são exemplos)"
+  }
+ },
+ "pages": [
+  {
+   "name": "Page 1",
+   "id": "page-1"
+  }
+ ]
+}
