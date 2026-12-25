@@ -17,7 +17,7 @@ Adiar pode. Esquecer calado, não.
 
 Uma ideia por linha, com código fixo que nunca é reaproveitado. As etiquetas são
 minúsculas e separadas por espaço, para outro programa (Simon, SOMIAA) ler a tabela.
-Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promove a validado.
+Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e vida fora do jogo revistas em 2026-12-25, versão 0.27.0. Só o dono do projeto promove a validado.
 
 ## Corpo e fases
 
@@ -35,7 +35,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | C10 | Contraste da pelagem da Foxy | integrado | corpo foxy | neve azulada para a pelagem branca se destacar; visual aprovado pelo dono em imagens em 2026-12-24, falta ver no celular |
 | C11 | Foxy filhote | testado | corpo foxy | nasce filhote na 0.11.0, inclusive em saves antigos |
 | C12 | Movimento conforme a maturidade | parcial | animacao fases | filhote ginga e tropeça; o do adulto espera o corpo adulto |
-| C13 | Ovo e recém-nascido | próxima | fases familia | junto com a família |
+| C13 | Ovo e recém-nascido | testado | fases familia | feito na 0.21.0; detalhes em F13; o dono viu o ovo do Musgo e da Oliva no celular em 2026-12-25, falta ver nascer |
 | C14 | Adultos majestosos | adiada | corpo fases | volta depois da família; o Brasa precisa caber no vulcão |
 | C15 | Ancião e transmissão de conhecimento | adiada | fases familia | volta com três gerações rodando |
 | C16 | Experiências influenciam o corpo | parcial | biologia plasticidade | adiantam o crescimento, com teto; ainda não mudam a forma |
@@ -64,7 +64,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | F06 | Reconhecer cada um pela aparência | integrado | corpo genetica | 0.21.0: cada um com a sua cor e os seus olhos |
 | F07 | Tela "Nasceu um filhotinho!" com nome | testado | familia nome | 0.21.0: painel com nome sorteado, que dá para trocar |
 | F08 | Pais morrem e a família continua | adiada | familia legado | volta quando houver duas gerações |
-| F09 | Legado: árvore, fotos, diário, objetos, construções | adiada | familia legado | junto com F08, nunca depois |
+| F09 | Legado: árvore, fotos, diário, objetos, construções | adiada | familia legado | árvore e diário foram adiantados pelo dono em 2026-12-25, em U04 e U05; o resto junto com F08, nunca depois |
 | F10 | Vida infinita opcional | adiada | familia legado | junto com F08 |
 | F11 | Filhotes aprendem hábitos dos pais | parcial | familia memoria | 0.22.0: olha o outro brincar e tenta imitar, às vezes mudando um passo; hábitos inteiros dos pais ficam para depois |
 | F12 | Vínculo entre duas criaturas e formação de casal | parcial | familia comportamento | 0.22.0: laço entre cada dois, em quatro degraus, separado do afeto por você (`company.gd`); formação de casal por vontade fica para as novas gerações |
@@ -170,6 +170,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | M70 | Chão que responde ao passo: rachaduras acendem onde o dragão pisa e esfriam devagar | próxima | mundo brasa grafico | do dono, 2026-12-25 ("interação com o solo vulcânico"); medir o peso no celular; junto com M33 |
 | M71 | Plantas de fogo: folhas com a ponta em brasa e arbustos que parecem coral, no jardim de cristais | próxima | mundo brasa | das imagens do dono, 2026-12-25; é o canteiro (M48) do vulcão |
 | M72 | Sopro em dupla: os dois dragões sopram ao mesmo tempo, os fogos se encontram no ar e viram faíscas roxas | próxima | comportamento brasa familia | das imagens do dono, 2026-12-25; brincadeira de casal, nunca briga |
+| M73 | Paisagem das ilhas: casa dentro da raiz da árvore com porta acesa, cachoeira e riacho em volta, escada e trilha de pedra; na lagoa, cogumelo grande com porta; no gelo, degraus de rocha e arcos; no vulcão, rios de lava que se ligam | próxima | mundo grafico casas | das imagens que o dono mandou em 2026-12-25; junta com F19, M42, M50, M52 e M53, um mundo por versão |
 | X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25 |
 
 ## Comportamento e vida artificial
@@ -181,8 +182,8 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | V03 | Preferência também por lugares e fenômenos: aurora, neve, companhia, solidão | parcial | comportamento memoria | 0.13.0: lembra cantos quentes e frios; falta gostar de aurora, companhia e solidão |
 | V04 | Percepção de verdade: vento, sons e luz provocam a reação | parcial | comportamento percepcao | 0.26.0: sons, em `senses.gd`; faltam vento e luz, que dependem de M21 |
 | V05 | Orelhas e cauda reagem ao vento e aos sons | parcial | animacao percepcao | 0.26.0: orelhas de Musgo e Foxy sobem ao ouvir; falta vento e cauda |
-| V06 | O mundo continua vivendo quando você sai | próxima | nucleo simulacao | fora dele, só as necessidades e a idade andam; com o jogo fechado, só a idade; falta decidir e lembrar sem desenhar |
-| V07 | Ao voltar, contar o que ela fez enquanto você não estava | próxima | comportamento memoria | depende de V06 |
+| V06 | O mundo continua vivendo quando você sai | parcial | nucleo simulacao | 0.22.0 e 0.27.0: depois de um tempo fora, um acontecimento e o crescimento do jardim são calculados na volta; de resto, fora dele, só as necessidades e a idade andam; com o jogo fechado, só a idade; falta decidir e lembrar sem desenhar |
+| V07 | Ao voltar, contar o que ela fez enquanto você não estava | parcial | comportamento memoria | 0.22.0: conta um acontecimento, F21; o livrinho (U04) vai guardar a lista |
 | V08 | Visita a outro habitat: Brasa na neve, Foxy na lagoa | adiada | social mundo | junto com M10; volta quando V03 e M21 estiverem prontos |
 | V09 | PetGarden como laboratório de vida artificial para o SOMIAA | pesquisa | somiaa comportamento | medir antes de afirmar: repetir o experimento de V01 a cada mudança |
 | V10 | Criatura muda o ambiente, e o ambiente muda a criatura | testado | comportamento elementos | plantas e, na 0.13.0, calor |
@@ -210,7 +211,7 @@ Conferido no código em 2026-12-23, versão 0.13.1. Só o dono do projeto promov
 | U02 | Botões de fruta, bola, dormir e tempo redesenhados | próxima | interface grafico | do dono, 2026-12-25: "tá zoado" |
 | U03 | Mensagens sempre do mesmo tamanho e no mesmo lugar, com o rosto de quem fez; comum some sozinha, especial vai para o livrinho, nascimento abre um cartão | próxima | interface | do dono ("tortas") e da proposta de 2026-12-25 |
 | U04 | Livrinho: histórico salvo do que cada um fez, com dia e hora, começando simples | próxima | interface dados | do dono, 2026-12-25; as repetições pequenas têm limite, nascimentos e descobertas nunca são apagados |
-| U05 | Árvore da família e ficha: pais, geração, nascimento, cor, olhos e o que o distingue | próxima | interface familia dados | do dono, 2026-12-25; hoje o filhote guarda só o nome dos pais e perde a ligação se um for renomeado; guardar o identificador (`soul`) e refazer os que já nasceram, cujos pais são os dois primeiros do mundo |
+| U05 | Árvore da família e ficha: pais, geração, nascimento, cor, olhos e o que o distingue | próxima | interface familia dados | do dono, 2026-12-25; inclui o ovo que está no ninho; hoje o filhote guarda só o nome dos pais e perde a ligação se um for renomeado; guardar o identificador (`soul`) e refazer os que já nasceram, cujos pais são os dois primeiros do mundo |
 | U06 | O diário de hoje vira a página "Jeito de ser" do livrinho, sem perder nada | próxima | interface personalidade | 2026-12-25 |
 | U07 | Modo laboratório escondido: ação atual, próximo objetivo, eventos, quadros por segundo e objetos ativos | próxima | interface processo | da proposta de 2026-12-25; depois do livrinho; o contador de quadros ajuda a medir o celular |
 | U08 | Câmera livre no modo de observar | próxima | interface camera | da proposta de 2026-12-25; o modo sem interface já existe (0.26.0) |
