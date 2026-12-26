@@ -89,6 +89,8 @@ Os 74% ajudaram a achar o problema da maquete: um tom só, sem luz nem acabament
 5. **Rode os testes.** Se a imagem incomodar e você não souber por quê, meça com `cores.py`: serve para entender, não para aprovar.
 6. **Mostre** os dois lados ao dono, com o que ainda não está bom. Ele aprova antes de a linguagem ir para o resto.
 
+Exemplo, à espera do parecer do dono: [carro](legado/imagens/quintal-carro.jpg), [sofá](legado/imagens/quintal-sofa.jpg) e [piso](legado/imagens/quintal-piso.jpg), antes e depois.
+
 Está pronto quando: não sobra placa reta; a peça se reconhece no tamanho do celular; topo claro e base escura; encosta no chão com sombra; de dia e de noite; cabe na caixa e no teto de triângulos; sem marca, placa nem endereço; e, ao lado de um objeto de outro mundo, parece do mesmo jogo.
 
 ## Limites para o celular
