@@ -31,6 +31,8 @@ const PHONE = [
 const DRAWING = [
 	["conceito",Vector2(3.0,1.55),-0.5,-0.06,0.27,8.4,"day"],
 	["conceito_perto",Vector2(3.0,1.9),-0.42,-0.06,0.27,3.4,"day"],
+	["perto_sofa",Vector2(1.55,2.0),0.15,0.42,0.30,3.6,"day"],
+	["perto_carro",Vector2(3.0,6.9),-0.5,0.10,0.28,4.6,"day"],
 ]
 
 func _initialize() -> void:
