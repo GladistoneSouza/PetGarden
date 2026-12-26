@@ -4,7 +4,7 @@ O cabeçalho de cada arquivo diz como rodar. Os experimentos não precisam de te
 
 | Para | Use |
 | --- | --- |
-| ver o jogo | `ver.sh` com `telas.gd`, `icones.gd`, `corpos.gd`, `dormindo.gd`, `noites.gd`, `filme.gd` |
+| ver o jogo | `ver.sh` com `telas.gd`, `icones.gd`, `corpos.gd`, `dormindo.gd`, `noites.gd`, `filme.gd`, `quintal.gd` |
 | refazer os corpos | `esculpir.sh` |
 | fotografar qualquer versão com a mesma câmera | `retrato.gd` |
 | irmãos ficam diferentes? | `jeito.gd` e `jeito.py` |

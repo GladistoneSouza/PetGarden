@@ -16,6 +16,7 @@ Só ele muda.
 | Escrita direta na `main` e iniciativa liberadas | ele não quer ser babá de agente | 2026-12-24 |
 | Família em etapas pequenas; raro é só aparência | carinho com os detalhes, sem corrida por poder | [vida.md](../vida.md) |
 | Menos espécies, mais profundidade: nada de quinta criatura agora | proposta que ele encaminhou e que passou a valer | X11 |
+| Exceção: a Pandora, cachorra de verdade, no Quintal de Casa. Fidelidade a ela e ao lugar vale mais que quantidade de função; primeiro a geometria, depois o corpo, por fim os dois juntos | homenagem da família | [quintal.md](../quintal.md) |
 | Objetivos que eles conseguem repetir sem fim e com variação | o mundo tem de continuar interessante | `cycles.gd` |
 | Botões fechados por padrão; ficam abertos até novo toque; livrinho com histórico e família | a interface ficou poluída | U01 a U06 |
 | Referências de terceiros são inspiração, nunca cópia | direito e identidade própria | `AGENTS.md` |
@@ -28,6 +29,8 @@ Escolhas de quem cuidou do código. Mude quando tiver motivo e medida.
 | --- | --- | --- |
 | Um mecanismo e uma tabela por mundo (`cycles`, `pantry`, `keepsakes`, `senses`) | quatro sistemas separados envelhecem de jeitos diferentes | [vida.md](../vida.md#ecossistemas-vivos) |
 | Vários moradores trocando a vez, em vez de reescrever `world.gd` em classes | com um só, nada muda, e os testes antigos provam isso; reescrever 4 mil linhas não tinha essa prova | `15159fc` |
+| Mundo novo estende `world.gd` e responde por função (`rim`, `inside`, `soil`, `tones`) | mais um nome em cada tabela do núcleo espalharia o quintal por 23 arquivos | `yard.gd` |
+| Telhado e muro somem inteiros ao tapar a criatura | abrir só um buraco em volta dela deixava bordas borradas em cima dos carros | `yard.gd` |
 | Vontade por sorteio com pesos, e não por regra fixa ou IA generativa | roda no celular, dá para explicar cada escolha e para medir | `behavior.gd` |
 | A experiência mexe muito no humor e só um décimo na personalidade | na primeira versão, 30 minutos levaram a coragem de 0,45 a 0,83 | [plasticidade](../../experimentos/2026-12-23-plasticidade.md) |
 | O hábito vai de um terço a três vezes, nunca a zero | gosto não pode apagar repertório | `fondness()` |

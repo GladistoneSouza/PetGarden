@@ -171,7 +171,31 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | M71 | Plantas de fogo: folhas com a ponta em brasa e arbustos que parecem coral, no jardim de cristais | próxima | mundo brasa | das imagens do dono, 2026-12-25; é o canteiro (M48) do vulcão |
 | M72 | Sopro em dupla: os dois dragões sopram ao mesmo tempo, os fogos se encontram no ar e viram faíscas roxas | próxima | comportamento brasa familia | das imagens do dono, 2026-12-25; brincadeira de casal, nunca briga |
 | M73 | Paisagem das ilhas: casa dentro da raiz da árvore com porta acesa, cachoeira e riacho em volta, escada e trilha de pedra; na lagoa, cogumelo grande com porta; no gelo, degraus de rocha e arcos; no vulcão, rios de lava que se ligam | próxima | mundo grafico casas | das imagens que o dono mandou em 2026-12-25; junta com F19, M42, M50, M52 e M53, um mundo por versão |
-| X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25 |
+| X11 | Menos espécies, mais profundidade: nada de quinta criatura por enquanto | integrado | processo | proposta que o dono encaminhou em 2026-12-25; no mesmo dia ele abriu uma exceção, a Pandora (Q01) |
+
+## Quintal de Casa
+
+| Código | Ideia | Estado | Etiquetas | Nota |
+|---|---|---|---|---|
+| Q01 | Quinto lugar: Quintal de Casa, com a Pandora, uma cachorra de verdade; homenagem, sem fantasia | parcial | mundos pandora | pedido do dono em 2026-12-25, que abre exceção à regra X11; plano em `quintal.md`; maquete pronta, falta ele conferir |
+| Q02 | Da casa para a rua: cerâmica com telhado de barro e vigas à mostra, cobertura de metal, área aberta de concreto, portão | parcial | mundos pandora cenario | na maquete; o metal vai de muro a muro e não chega ao portão, com teste |
+| Q03 | Sofá vermelho, poltrona branca, bicicleta preta e azul, mesa com toalha azul, água, balde laranja, mangueira vermelha | parcial | mundos pandora cenario | formas provisórias, com lugar, tamanho e colisão; o acabamento é do Marco 2 |
+| Q04 | Dois carros compactos, prata e branco, o branco de capô aberto, sem placa e sem marca | parcial | mundos pandora cenario | formas provisórias na área aberta |
+| Q05 | Telhado, muros e portão somem quando tapam a criatura e voltam depois | parcial | camera pandora | na maquete; a criatura ficou à vista em 120 de 120 ângulos medidos |
+| Q06 | Corpo da Pandora: branca, magra, pernas longas, focinho comprido, orelhas grandes rosadas, cauda flexível, um olho azul e um castanho | próxima | corpo pandora | Marco 3; só depois de a geometria do lugar ser aprovada |
+| Q07 | Animações dela: respirar, andar, correr, sentar, deitar, dormir enrolada, inclinar a cabeça, mexer orelhas e cauda, receber carinho | próxima | animacao pandora | Marco 3 |
+| Q08 | Subir, descansar, dormir e descer do sofá | próxima | comportamento pandora | Marco 5; o jogo ainda não sabe pôr uma criatura em cima de um objeto |
+| Q09 | Beber água no quintal | próxima | comportamento pandora | Marco 5; beber não existe hoje |
+| Q10 | Observar a rua pelo portão e reagir ao que passa | próxima | comportamento pandora | Marco 5 |
+| Q11 | Chuva que respeita o telhado: seco embaixo, poça e pegada molhada no aberto, pelo molhado, sacudir | próxima | clima pandora | Marco 5; hoje a chuva cai em volta da criatura e atravessaria o telhado |
+| Q12 | Ela pode escolher ficar na chuva, sem ser regra fixa | próxima | comportamento pandora | contado da Pandora real; no jogo o gosto vem do que ela viver |
+| Q13 | Separar o visto na Pandora real, o proposto para o jogo e a hipótese | integrado | processo pandora | tabela em `quintal.md` |
+| Q14 | Mangueira como brincadeira, com o jogador junto | adiada | comportamento pandora | volta depois de sofá, água e portão funcionarem |
+| Q15 | Sons do quintal e acontecimentos enquanto o jogador não está, sem punir a ausência | adiada | som pandora | volta no fim do Marco 5 |
+| Q16 | Personalizar o quintal | adiada | interface pandora | volta depois do Marco 5 |
+| Q17 | Caminho escrito para criar outros animais domésticos | parcial | processo pandora | rascunho em `quintal.md`; fecha com o que a Pandora ensinar |
+| Q18 | Bandido, outro animal da família: segunda homenagem | adiada | pandora familia | do dono, 2026-12-25: só registrar; volta quando ele pedir, depois da Pandora |
+| Q19 | Kombi azul de brinquedo que aparece nas fotos | pesquisa | mundos pandora | não está na lista do dono; perguntar se entra |
 
 ## Comportamento e vida artificial
 

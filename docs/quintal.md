@@ -1,0 +1,108 @@
+# Quintal de Casa
+
+O quinto lugar do jogo: o quintal da casa da família do dono, e a Pandora, uma cachorra de verdade. É uma homenagem. Ela é um animal doméstico, sem nada de fantasia, e **parecer com ela e com o lugar vale mais do que ter muitas funções**.
+
+Estado: **Marco 1, maquete, esperando o dono conferir a geometria.** Não aparece na galeria nem no save.
+
+As fotos de referência ficam só no computador do dono. Este repositório é público: aqui não entram foto, placa, marca nem endereço.
+
+## A regra do telhado
+
+Da casa para a rua: cerâmica com telhado de barro, cobertura de metal, área aberta, portão. **O metal vai de um muro ao outro e não chega ao portão.** Foi o ponto que mais mudou até a versão 4 do desenho; `test_yard` guarda.
+
+## Medidas da maquete
+
+Em metros, em `scripts/yard.gd`. Trocar o número lá muda também colisão, caminhos e telhados.
+
+| O quê | Medida | De onde veio |
+| --- | --- | --- |
+| Largura entre os muros | 6,2 | estimativa: dois carros compactos e três passagens |
+| Da casa ao portão | 11,8 | estimativa |
+| Cerâmica / metal / área aberta | 3,9 / 2,4 / 5,5 | proporção do esquema visto de cima |
+| Telhado de barro, da casa ao beiral | 3,60 a 2,78 de altura | estimativa |
+| Cobertura de metal | 2,62 a 2,28 de altura | estimativa |
+| Muros baixos e portão | 1,85 e 2,05 | proporção do desenho aprovado |
+| Parede da casa, porta, janela | invenção | não aparece em nenhuma imagem |
+| Degrau entre cerâmica e concreto | 5 cm, com mureta de 6 cm | hipótese |
+
+Onde a foto e o desenho aprovado discordam: a poltrona seguiu a foto (redonda, estofada; no desenho é de plástico). A bicicleta seguiu o desenho (embaixo do metal; na foto está encostada na parede, sobre a cerâmica).
+
+## O que já existe e serve
+
+| Sistema | Serve? | O que falta para a Pandora |
+| --- | --- | --- |
+| Vontades (`behavior.gd`) | sim | uma linha em `TEMPER` e `QUIRKS` |
+| Personalidade, humor, hábito, gosto, memória do lugar (`pet_state.gd`) | sim, sem mudança | valores de nascença neutros |
+| Livrinho | sim | o título |
+| Caminhos e colisão | sim: a volta inteira no quintal passou no teste | nada |
+| Câmera | sim | telhado, muros e portão que somem quando tapam: feito na maquete |
+| Objetos (`playthings.gd`) | sim | sofá, água e portão como objetos |
+| Subir num objeto | **não existe** | altura em cima do sofá; hoje a altura é só a do chão |
+| Beber | **não existe** | uma ação nova, no mesmo caminho das outras |
+| Dormir | em parte | hoje é dentro de uma casa oca com porta; o dela é o sofá |
+| Chuva | em parte | hoje cai em volta da criatura e **atravessaria o telhado** |
+| Corpo (`pet_model.gd`) | em parte | esqueleto e animações servem; runas, chifres e troca de fase não se aplicam |
+| Par, ovo, filhote | não se aplica | poder desligar num mundo, sem `if` espalhado |
+| Plantio, despensa, tesouros, bichos | a decidir | hoje cada um exige uma linha por mundo |
+| Save | sim, a confirmar com teste | `reset()` cria todas as espécies, então um save antigo ganha a Pandora. Um APK antigo que abrir o save novo perde ela |
+
+Os quatro mundos são citados pelo nome em 257 linhas de 23 arquivos, quase sempre em tabelas. É o maior risco: uma tabela sem a linha nova trava o jogo.
+
+## Como ela entra sem mexer nos outros
+
+1. **O lugar responde por função.** `yard.gd` estende `world.gd` e troca só o que é do lugar: `rim`, `inside`, `raw_height`, `ground_color`, `soil`, `tones`, piso, muros. Nenhum `if` com o nome do quintal no núcleo.
+2. **A Pandora é dado.** Um arquivo só dela, com temperamento, manias, nomes, frases, cores e sons. O núcleo consulta; não conhece a Pandora.
+3. **Uma tabela por vez.** Cada tabela do núcleo que precisar aceitar um mundo novo muda sozinha, num commit, com prova de que os quatro continuam iguais. A primeira já foi: céu e barranco, com malhas e cores idênticas antes e depois.
+
+## O que sabemos dela
+
+Três colunas que não se misturam. Uma observação solta não vira preferência fixa: no jogo ela começa neutra e o gosto vem do que viver, como os outros.
+
+| Visto ou contado da Pandora real | Proposto para o jogo | Hipótese, sem confirmação |
+| --- | --- | --- |
+| olho esquerdo azul-claro, direito castanho-acinzentado (fotos) | começar com vontade de circular e de observar | gosta mais do sofá do que do chão |
+| pelo branco e curto, creme na cabeça e nas pernas (fotos) | ir ao portão quando algo passa na rua | late ou se agita no portão |
+| orelhas grandes em pé, rosadas; focinho longo, nariz marrom-rosado (fotos) | água, sofá e portão como objetos | brinca com a mangueira |
+| cauda ora caída, ora curvada para cima (fotos) | cauda para cima ligada ao humor | o que cada posição quer dizer nela |
+| descansa com as patas da frente esticadas; inclina a cabeça olhando alguém (fotos) | as duas como poses próprias | |
+| circula pelo quintal, fica fora na chuva, observa em volta, dorme enrolada no sofá vermelho (contado) | na chuva, escolher entre ficar e se abrigar | gosta da chuva, ou só não se incomoda |
+
+## Marcos
+
+| Marco | Entrega | Termina quando |
+| --- | --- | --- |
+| 0 Diagnóstico | este documento | feito |
+| 1 Maquete | geometria, colisão, câmera, imagens | o dono e a família reconhecem o lugar |
+| 2 Cenário | materiais, plantas e objetos esculpidos, dia e noite | o lugar fica no mesmo nível dos outros mundos |
+| 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora |
+| 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes |
+| 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada |
+| 6 Celular | desempenho e APK | o dono confirma no aparelho |
+
+O corpo só começa depois que a geometria for aprovada.
+
+## Animal doméstico novo: o caminho
+
+Rascunho, para fechar no Marco 5 com o que a Pandora ensinar.
+
+1. Fotos fora do repositório. Uma lista do que se vê, do que contam e do que é palpite.
+2. O corpo sai das fotos, sem elemento, runa nem fase, com a proporção real e o tamanho dos outros.
+3. Um arquivo de dados do animal. Nada dele no núcleo.
+4. Um lugar próprio ou um que já existe.
+5. Quem conhece o animal aprova parado, antes de qualquer animação.
+
+## Fora deste trabalho
+
+- **Bandido**, outro animal da família: segunda homenagem, futura. Só o registro; nenhum sistema é feito pensando nele.
+- Par, ovo, elemento ou evolução para a Pandora.
+- Punição por ausência do jogador: não existe no jogo e não entra aqui.
+
+## Ver e testar
+
+```bash
+ferramentas/ver.sh quintal.gd 1100 825                 # de vários lados
+VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
+godot --headless --path . --script res://tests/test_pet.gd -- yard
+```
+
+Peso: até 96 chamadas de desenho e 550 mil triângulos, contra 160 a 424 e 1,6 a 2 milhões nos quatro mundos. A maquete ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir.

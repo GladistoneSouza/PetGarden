@@ -54,6 +54,7 @@ Depois há um sorteio. `mind.chances` guarda as chances da última escolha sorte
 | um objeto novo | `KINDS`, `CAN` e `LAYOUT` em `playthings.gd` | `HERITAGE` no teste; `senses.gd` se faz som |
 | uma comida, um achado, um cultivo | `pantry.gd`, `keepsakes.gd`, `cycles.gd` | uma linha por mundo: os quatro ou nenhum |
 | um campo salvo | `snapshot()` e `restore()` em `pet_state.gd` ou `collection.gd` | valor padrão, limite e um teste com save antigo |
+| um lugar novo | um arquivo que estende `world.gd` e troca as funções do lugar, como `yard.gd` | tabela do núcleo que ainda usa o nome do mundo vira função, com prova de que os outros não mudaram |
 | um corpo | `sculpt/`, `pet_model.gd` | refazer as fotos da galeria |
 | a tela | `main.gd`; o livrinho, `book.gd` | `ferramentas/ver.sh telas.gd 540 1200`; o desenho que guiou está em [docs/telas](../telas) |
 | uma história no livrinho | `tell()` ou `note()` no lugar em que acontece; tipo novo em `KINDS`, de `storybook.gd` | quem fez; `FOREVER`, se nunca pode sair |
@@ -70,6 +71,6 @@ Cada indivíduo é o `snapshot()` de `pet_state.gd`: nome, `soul`, aparência, s
 
 ## Testes e versões
 
-`tests/rodar.sh` roda 11 partes em processos separados, cerca de 2 minutos no total. Cada parte de espécie simula 30 minutos de vida e falha se alguém atravessar um objeto, ficar preso ou parado demais. `test_heritage` guarda o que nenhuma versão pode perder.
+`tests/rodar.sh` roda 12 partes em processos separados, cerca de 2 minutos no total. Cada parte de espécie simula 30 minutos de vida e falha se alguém atravessar um objeto, ficar preso ou parado demais. `test_heritage` guarda o que nenhuma versão pode perder.
 
 Push em branch: só testes. Push na `main`: testes, dois APKs, instalação num Android emulado e pré-versão `teste-N`. Um push novo na `main` sem `[skip ci]` cancela a montagem que estiver em curso.

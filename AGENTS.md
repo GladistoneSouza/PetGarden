@@ -12,13 +12,14 @@ O resto, quando o assunto pedir: `docs/ideias.md` (toda ideia recebida, com esta
 - Toda ideia recebida entra em `docs/ideias.md` com estado. Adiar pode; esquecer calado, não.
 - `validado` só quando ele confirmar no celular.
 - Criatura nova: primeiro como ela vive, depois o corpo. Mesma linguagem dracônica e
-  rúnica, nunca a mesma fórmula de rosto e anatomia.
+  rúnica, nunca a mesma fórmula de rosto e anatomia. Exceção: animal doméstico (a Pandora) não tem nada de fantasia.
 - Brasa é o dragão de fogo; Faísca está guardado para a criatura de trovão. Água e gelo
   são elementos diferentes. O elemento decide o que ela faz; a personalidade vem do vivido.
 - Em 2026-12-24 o dono liberou iniciativa e criatividade neste projeto, com escrita direta na `main`. Continuam valendo os testes antes de publicar e o `validado` só dele.
 - Evolução sem regressão (dono, 2026-12-25): mexer no visual não tira, troca nem simplifica nada do que as criaturas já fazem. Veja `docs/patrimonio.md`.
 - As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
-- Próximos passos: ele ver no celular a 0.28.0 (livrinho, ações fechadas, avisos) e o que veio da 0.22.0 à 0.27.0, com o desempenho de três moradores; depois a floresta (0.29.0) e os outros mundos, na ordem de `docs/legado/sucessao.md`. Nada de quinta espécie agora; PetWorld só mais tarde.
+- Próximos passos: o **Quintal de Casa**, com a Pandora, pedido por ele em 2026-12-25 ([docs/quintal.md](docs/quintal.md)). A maquete espera ele conferir a geometria; o corpo dela só vem depois. Ainda falta ele ver no celular a 0.28.0 e o que veio da 0.22.0 à 0.27.0, com o desempenho de três moradores. Depois a floresta e os outros mundos, na ordem de `docs/legado/sucessao.md`. Fora a Pandora, nada de espécie nova; PetWorld só mais tarde.
+- O repositório é público: foto da casa ou da Pandora, placa, marca e endereço nunca entram aqui.
 
 ## Antes de publicar
 

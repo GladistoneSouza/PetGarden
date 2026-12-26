@@ -6,7 +6,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 
 1. `git pull` e `git log --oneline -5`. Se houver versão depois da 0.28.0, este texto já envelheceu: siga o `git log`.
 2. Leia, nesta ordem: `AGENTS.md`, `README.md`, [arquitetura.md](arquitetura.md), [decisoes.md](decisoes.md). O resto, só quando precisar.
-3. `tests/rodar.sh` (cerca de 2 minutos). Esperado: `TOTAL: 664; tudo passou`.
+3. `tests/rodar.sh` (cerca de 2 minutos). Esperado: `TOTAL: 713; tudo passou`.
 4. `ferramentas/ver.sh telas.gd 540 1200` e olhe as imagens em `saida/`. Com placa de vídeo leva meio minuto; sem ela, passa de 5 minutos, e aí rode sozinho.
 5. Responda à prova no fim desta página.
 
@@ -15,11 +15,11 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | O quê | Estado |
 | --- | --- |
 | Última versão com código | 0.28.0, `0e493ff`, pré-versão `teste-39` |
-| Testes | 664 passaram no computador e no GitHub; o APK instalou e abriu no Android emulado |
+| Testes | 713 passam (664 da 0.28.0 e 49 do quintal); na 0.28.0, o APK instalou e abriu no Android emulado |
 | Visto pelo dono no celular | versões até a 0.18.0, e depois, já com família, o ovo do Musgo com a Oliva em 4%. Nada disso virou confirmação |
-| Ideias no caderno | 181: 47 próximas, 25 parciais, 22 adiadas, 8 em pesquisa, 1 recusada; o resto está no jogo |
+| Ideias no caderno | 200: 54 próximas, 31 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
-| Trabalho pela metade | nenhum |
+| Trabalho pela metade | Quintal de Casa, Marco 1: maquete pronta em `scripts/yard.gd`, fora da galeria, esperando o dono conferir |
 
 **Só o celular do dono responde:** trava ou esquenta com três moradores? Saves, nomes e ovo sobreviveram à atualização? A foto aparece na galeria do aparelho? O teclado cobre o campo do nome no livrinho? As letras do aviso dão para ler? Em que momento cinco minutos só olhando ficam chatos?
 
@@ -34,7 +34,11 @@ Livrinho, ações fechadas e avisos com rosto (U01 a U06). Como funciona está n
 - **O retrato** é tirado com a cortina fechada, ao abrir o mundo. No computador não somou espera: 9,49 s com ele e 9,46 s sem, na primeira abertura sem cache, uma medida de cada. Os materiais só compilam antes. No celular ninguém mediu.
 - **O histórico ainda não procura sequências.** Achar "plantou, regou, floriu, a borboleta veio" é V27.
 
-## Primeiro trabalho: 0.29.0, floresta
+## Primeiro trabalho: Quintal de Casa
+
+Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. Não comece o corpo da Pandora antes de ele aprovar a geometria.
+
+## Em seguida: floresta
 
 O dono pediu a floresta depois da interface. Requisitos em [ideias.md](../ideias.md): canteiro (M48), borboletas nas flores (M49), toca (M50), frutos do jardim (M51) e intenção que dura (V26). Antes de programar, meça como o jardim é usado hoje (`ferramentas/ciclo.gd`), para poder dizer o que mudou.
 
@@ -53,7 +57,7 @@ O [atlas](atlas.md) mostra um motivo para ela: a lagoa e o vulcão quase não mu
 ## Limites
 
 - Nunca: segredo ou chave no repositório (`assinatura/teste.keystore` é pública e só de teste), dado pessoal do dono, arte de terceiros, push forçado.
-- Só com ele: marcar `validado`, tirar algo de `patrimonio.md`, quinta espécie, morte, qualquer coleta de dados.
+- Só com ele: marcar `validado`, tirar algo de `patrimonio.md`, outra espécie além da Pandora, morte, qualquer coleta de dados.
 - Pode sozinho: o próximo passo claro e reversível, com testes e imagem.
 - Texto longo e polido que ele encaminha costuma ser proposta de um conselheiro. A fala curta é dele, e é a decisão.
 
