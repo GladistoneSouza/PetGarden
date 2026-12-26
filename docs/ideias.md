@@ -196,6 +196,10 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q17 | Caminho escrito para criar outros animais domésticos | parcial | processo pandora | rascunho em `quintal.md`; fecha com o que a Pandora ensinar |
 | Q18 | Bandido, outro animal da família: segunda homenagem | adiada | pandora familia | do dono, 2026-12-25: só registrar; volta quando ele pedir, depois da Pandora |
 | Q19 | Kombi azul de brinquedo que aparece nas fotos | pesquisa | mundos pandora | não está na lista do dono; perguntar se entra |
+| Q20 | Direção artística como disciplina escrita: critérios, referências, comparação antes e depois | integrado | processo arte | pedido do dono em 2026-12-25; em `arte.md`, com `atelie.gd` e `cores.py` |
+| Q21 | Carro prateado, sofá vermelho e piso cerâmico refinados, com antes e depois na mesma luz e câmera | produzido | mundos pandora arte | espera ele aprovar; sem marca nem placa |
+| Q22 | Resto do quintal na mesma linguagem: carro branco, muros, portão com diagonais, telhado, luz, borda orgânica | próxima | mundos pandora arte | só depois de ele aprovar os três objetos; tabela em `quintal.md` |
+| Q23 | Vida miúda no chão do quintal: folhas caídas, vasos, trepadeira | próxima | mundos pandora arte | veio do estudo dos quatro mundos; junto com o resto do cenário |
 
 ## Comportamento e vida artificial
 

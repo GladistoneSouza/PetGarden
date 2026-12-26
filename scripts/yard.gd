@@ -100,6 +100,8 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 func _process(delta: float) -> void:
 	clock += delta
 	update_sky(delta)
+	for what in ["low","high"]:
+		gloss.set_shader_parameter(what,sky.get_shader_parameter(what))
 	shade_under()
 	update_camera(delta)
 
@@ -174,6 +176,9 @@ shader_type spatial;
 render_mode specular_disabled;
 uniform float edge = 0.0;
 uniform float tile = 0.64;
+uniform sampler2D marble: repeat_enable, filter_linear_mipmap;
+uniform sampler2D contact: repeat_disable, filter_linear;
+uniform vec4 yard;
 """+UNDER+"""varying vec3 wp;
 varying vec3 up;
 float hash(vec2 p){
@@ -190,19 +195,35 @@ float noise(vec2 p){
 void vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; up = NORMAL; }
 void fragment(){
 	vec3 c;
+	// Derivada fica fora do if: dentro dele, placa de celular pode errar na divisa.
+	vec2 q = wp.xz/tile;
+	vec2 qx = dFdx(q);
+	vec2 qy = dFdy(q);
+	float soft = fwidth(q.x)+fwidth(q.y);
 	if (wp.z>edge){
-		// Cerâmica marrom-acinzentada, com rejunte claro.
-		vec2 q = wp.xz/tile;
-		vec2 f = abs(fract(q)-0.5);
-		float grout = smoothstep(0.472,0.486,max(f.x,f.y))*step(0.5,up.y);
-		float marble = noise(wp.xz*5.0)*0.6+noise(wp.xz*13.0+7.0)*0.4;
-		c = mix(vec3(0.40,0.325,0.295),vec3(0.60,0.525,0.485),marble)*(0.90+0.18*hash(floor(q)));
-		c = mix(c,vec3(0.74,0.66,0.58),grout);
+		// Cerâmica marmorizada: cada peça é um pedaço diferente do mesmo mármore, em um de quatro giros.
+		vec2 slab = floor(q);
+		vec2 f = fract(q)-0.5;
+		float turn = floor(hash(slab)*4.0);
+		vec2 r = mod(turn,2.0)>0.5 ? vec2(-f.y,f.x) : f;
+		r = turn>1.5 ? -r : r;
+		vec3 m = textureGrad(marble,r*0.42+vec2(hash(slab+17.0),hash(slab+31.0)),qx*0.42,qy*0.42).rgb;
+		c = mix(vec3(0.700,0.550,0.548),vec3(0.930,0.785,0.735),m.r);
+		c = mix(c,vec3(0.990,0.880,0.830),m.g*0.35);
+		c *= (0.95+0.10*m.b)*(0.93+0.13*hash(slab+5.0));
+		// Quina arredondada e rejunte, com borda que não serrilha de longe.
+		float rim = 0.5-max(abs(f.x),abs(f.y));
+		c *= mix(0.84,1.0,smoothstep(0.012,0.055+soft*0.5,rim));
+		c = mix(vec3(0.520,0.375,0.350),c,smoothstep(0.011-soft*0.35,0.015+soft*0.35,rim)*step(0.5,up.y));
+		// Esmalte: clareia de raspão, como louça.
+		c = mix(c,vec3(0.96,0.87,0.83),0.30*pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0));
+		c = mix(vec3(0.600,0.450,0.420),c,step(0.5,up.y));
 	} else {
 		float stain = noise(wp.xz*0.9)*0.6+noise(wp.xz*3.3+5.0)*0.4;
 		c = mix(vec3(0.50,0.475,0.45),vec3(0.63,0.605,0.58),stain);
 	}
-	ALBEDO = c*under(wp.xz);
+	float near = texture(contact,(wp.xz-yard.xy)/yard.zw).r*step(0.5,up.y);
+	ALBEDO = c*under(wp.xz)*mix(vec3(1.0),vec3(0.42,0.34,0.42),near);
 	ROUGHNESS = 1.0;
 }
 """
@@ -210,6 +231,7 @@ void fragment(){
 	floor_mat.shader = shader
 	floor_mat.set_shader_parameter("edge",at(0,TILED).y-0.02)
 	floor_mat.set_shader_parameter("tile",0.45*M)
+	floor_mat.set_shader_parameter("marble",load("res://texturas/marmore.png"))
 	for d in [[-THICK,TILED-0.14,FLOOR],[TILED-0.14,TILED,CURB],[TILED,DEEP+0.1,CONCRETE]]:
 		var a = at(-THICK,d[1])
 		var b = at(WIDE+THICK,d[0])
@@ -218,6 +240,30 @@ void fragment(){
 		slab.material_override = floor_mat
 		add_child(slab)
 		slab.position = Vector3((a.x+b.x)*0.5,(d[2]-0.1)*0.5,(a.y+b.y)*0.5)
+
+# O escurinho onde as coisas encostam no chão, que é o que as faz pesar. Calculado uma vez:
+# quanto cada objeto fecha a luz embaixo dele, e o pé dos muros.
+const PRESS = {"bike":0.35,"table":0.35,"armchair":0.70,"water":0.60}
+const GRAIN = Vector2i(72,136)
+
+func press() -> void:
+	var from = at(0,DEEP)
+	var size = Vector2(WIDE,DEEP)*M
+	var data = PackedByteArray()
+	data.resize(GRAIN.x*GRAIN.y)
+	for y in range(GRAIN.y):
+		for x in range(GRAIN.x):
+			var p = from+size*Vector2((x+0.5)/GRAIN.x,(y+0.5)/GRAIN.y)
+			var wall = minf(minf(p.x-from.x,from.x+size.x-p.x),from.y+size.y-p.y)
+			var dark = 0.42*pow(1.0-clampf(wall/(0.42*M),0.0,1.0),2.0)
+			for b in boxes:
+				var q = (p-b.p).rotated(b.turn).abs()-b.half+Vector2(0.12,0.12)
+				var far = q.max(Vector2.ZERO).length()+minf(maxf(q.x,q.y),0.0)
+				var reach = clampf(b.tall*0.30,0.12,0.34)*M
+				dark = maxf(dark,PRESS.get(b.kind,0.85)*pow(1.0-smoothstep(-0.10,reach,far),1.4))
+			data[y*GRAIN.x+x] = roundi(dark*255.0)
+	floor_mat.set_shader_parameter("yard",Vector4(from.x,from.y,size.x,size.y))
+	floor_mat.set_shader_parameter("contact",ImageTexture.create_from_image(Image.create_from_data(GRAIN.x,GRAIN.y,false,Image.FORMAT_R8,data)))
 
 func shade_under() -> void:
 	super.shade_under()
@@ -508,6 +554,7 @@ func build_things() -> void:
 		if t.get("solid",true):
 			boxes.append({"kind":t.kind,"p":p,"turn":root.rotation.y,"half":Vector2(t.size.x,t.size.z)*M*0.5,"tall":t.size.y*M})
 			cover(p,root.rotation.y,Vector2(t.size.x,t.size.z)*M*0.5,t.size.y*M,t.kind=="column")
+	press()
 
 # O motor só conhece obstáculo redondo. Uma caixa vira uma fila de círculos, com outros
 # menores fechando as quinas.
@@ -543,19 +590,40 @@ func rod(root: Node3D, a: Vector3, b: Vector3, r: float, col: Color) -> void:
 	var side = way.cross(Vector3.FORWARD if absf(way.z)<0.9 else Vector3.RIGHT).normalized()
 	item.basis = Basis(side,way,side.cross(way))
 
-func shape_sofa(root: Node3D, s: Vector3, _t: Dictionary) -> void:
-	var black = Color("#23232a")
-	var red = Color("#c22f33")
-	var seat = 0.40*M
-	for x in [-1.0,1.0]:
-		var side = x*(s.x*0.5-0.04)
-		for z in [-1.0,1.0]:
-			piece(root,box(Vector3(0.08,0.60*M,0.08)),Vector3(side,0.30*M,z*(s.z*0.5-0.05)),black)
-		piece(root,box(Vector3(0.09,0.06,s.z)),Vector3(side,0.60*M,0),black)
-	piece(root,box(Vector3(s.x-0.10,0.07,s.z-0.08)),Vector3(0,seat-0.20*M,0),black)
-	for x in [-0.25,0.25]:
-		piece(root,box(Vector3(s.x*0.45,0.15*M,s.z*0.86)),Vector3(x*s.x*0.93,seat-0.075*M,0.04),red)
-		piece(root,box(Vector3(s.x*0.45,0.42*M,0.15*M)),Vector3(x*s.x*0.93,seat+0.20*M,-s.z*0.5+0.12*M),red.darkened(0.06),Vector3(-0.16,0,0))
+# Esculpido em sculpt/quintal.py, em metros, dentro da caixa de THINGS. O alfa da cor é o
+# brilho: tecido quase nada, lataria bastante, vidro todo. O reflexo é o céu do jogo, sem
+# captura de ambiente, que o celular não aguenta.
+var gloss := ShaderMaterial.new()
+
+func sculpted(root: Node3D, mesh: String) -> void:
+	if gloss.shader==null:
+		gloss.shader = Shader.new()
+		gloss.shader.code = """
+shader_type spatial;
+render_mode specular_disabled;
+uniform vec3 low;
+uniform vec3 high;
+void fragment(){
+	float g = COLOR.a;
+	vec3 r = (INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.0)).xyz;
+	float edge = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0);
+	vec3 sky = mix(low,high,smoothstep(0.15,0.95,r.y));
+	// Nuvens largas passando no reflexo: é o que faz o vidro parecer vidro.
+	sky = mix(sky,vec3(dot(low,vec3(0.4)))+low*0.3,0.55*smoothstep(0.35,0.85,0.5+0.5*sin(r.x*4.5+r.y*8.0+1.0)));
+	float seen = (0.30*g*g*g+0.50*edge*g*g)*smoothstep(-0.12,0.28,r.y);
+	ALBEDO = COLOR.rgb*(1.0-seen);
+	EMISSION = sky*seen;
+	ROUGHNESS = 1.0;
+}
+"""
+	var item = MeshInstance3D.new()
+	item.mesh = load("res://models/"+mesh+".res")
+	item.material_override = gloss
+	item.scale = Vector3.ONE*M
+	root.add_child(item)
+
+func shape_sofa(root: Node3D, _s: Vector3, _t: Dictionary) -> void:
+	sculpted(root,"sofa")
 
 func shape_armchair(root: Node3D, s: Vector3, _t: Dictionary) -> void:
 	# Poltrona redonda, como a da foto: assento baixo abraçado pelo encosto.
@@ -644,6 +712,9 @@ func shape_hose(root: Node3D, s: Vector3, _t: Dictionary) -> void:
 
 # Carro compacto, sem marca e sem placa: um perfil de lado, mais estreito em cima.
 func shape_car(root: Node3D, s: Vector3, t: Dictionary) -> void:
+	if not t.get("open",false):
+		sculpted(root,"car")
+		return
 	var paint = Color(t.paint)
 	var glass = Color("#33424f")
 	var dark = Color("#2a2c31")

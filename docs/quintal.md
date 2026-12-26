@@ -2,7 +2,7 @@
 
 O quinto lugar do jogo: o quintal da casa da família do dono, e a Pandora, uma cachorra de verdade. É uma homenagem. Ela é um animal doméstico, sem nada de fantasia, e **parecer com ela e com o lugar vale mais do que ter muitas funções**.
 
-Estado: **Marco 1, maquete, esperando o dono conferir a geometria.** Não aparece na galeria nem no save.
+Estado: **direção artística, com três objetos prontos (carro prateado, sofá e piso cerâmico), esperando o dono aprovar.** A maquete ele achou próxima da proposta, sem responder às dúvidas de medida. Não aparece na galeria nem no save.
 
 As fotos de referência ficam só no computador do dono. Este repositório é público: aqui não entram foto, placa, marca nem endereço.
 
@@ -73,6 +73,7 @@ Três colunas que não se misturam. Uma observação solta não vira preferênci
 | --- | --- | --- |
 | 0 Diagnóstico | este documento | feito |
 | 1 Maquete | geometria, colisão, câmera, imagens | o dono e a família reconhecem o lugar |
+| 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | o dono aprova os três; só então a linguagem vai para o resto |
 | 2 Cenário | materiais, plantas e objetos esculpidos, dia e noite | o lugar fica no mesmo nível dos outros mundos |
 | 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora |
 | 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes |
@@ -80,6 +81,21 @@ Três colunas que não se misturam. Uma observação solta não vira preferênci
 | 6 Celular | desempenho e APK | o dono confirma no aparelho |
 
 O corpo só começa depois que a geometria for aprovada.
+
+## Depois dos três objetos
+
+Do dono, em 2026-12-25. Critério de aceitação: **aconchego, identidade familiar e coerência com os outros mundos.** Geometria funcional, testes, colisão e navegação ficam como estão.
+
+| Elemento | O que ele pediu |
+| --- | --- |
+| Carro branco | a mesma carroceria, com o capô aberto |
+| Muros | textura suave de reboco, com variações discretas |
+| Portão | travessas diagonais, estrutura parecida com a real |
+| Telhado | curvatura das telhas, detalhe nas vigas, acabamento |
+| Luz | sombra de contato (feita), luz indireta, cores mais acolhedoras |
+| Ilha | borda orgânica, como a dos outros mundos |
+
+Do estudo, entra também: chão com vida miúda (folhas caídas, vasos, trepadeira), que os quatro mundos têm e o quintal não. A cerâmica está mais escura que no desenho aprovado porque fica na sombra do telhado; quem resolve é a luz indireta, não a tinta.
 
 ## Animal doméstico novo: o caminho
 
@@ -101,6 +117,7 @@ Rascunho, para fechar no Marco 5 com o que a Pandora ensinar.
 
 ```bash
 ferramentas/ver.sh quintal.gd 1100 825                 # de vários lados
+ferramentas/ver.sh atelie.gd 900 900                   # cada objeto, sempre na mesma câmera e luz
 VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
 godot --headless --path . --script res://tests/test_pet.gd -- yard
 ```

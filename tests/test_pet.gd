@@ -1478,6 +1478,19 @@ func test_yard() -> void:
 	check(w.clay_mesh().get_aabb().position.z<sheet.end.z,"the clay roof overlaps the metal one, with no gap for the rain")
 	var cars = w.boxes.filter(func(b): return b.kind=="car")
 	check(cars.size()==2 and cars.all(func(b): return b.p.y+b.half.y<sheet.position.z),"both cars stay under the open sky")
+	# O acabamento não mexe na planta: o esculpido cabe na caixa em que ela esbarra, e pesa pouco.
+	var heavy = {"car":25000,"sofa":20000}
+	for kind in heavy:
+		var size: Vector3 = w.THINGS.filter(func(t): return t.kind==kind)[0].size
+		var mesh = load("res://models/"+kind+".res")
+		var reach: AABB = mesh.get_aabb()
+		var out_by = Vector3(maxf(reach.end.x,-reach.position.x)-size.x*0.5,reach.end.y-size.y,maxf(reach.end.z,-reach.position.z)-size.z*0.5)
+		var mirror = 0.09 if kind=="car" else 0.001     # só o retrovisor sai um pouco dos lados
+		check(out_by.x<mirror and out_by.y<0.001 and out_by.z<0.001 and reach.position.y>-0.02,"the sculpted %s fits its collision box %s" % [kind,out_by])
+		check(reach.size.x>size.x*0.94 and reach.size.y>size.y*0.94 and reach.size.z>size.z*0.94,"the sculpted %s fills its box: nobody bumps into thin air" % kind)
+		var tris = mesh.surface_get_array_index_len(0)/3
+		check(tris<heavy[kind],"the %s is light enough for a phone (%d triangles)" % [kind,tris])
+	check(w.floor_mat.get_shader_parameter("contact")!=null,"objects darken the floor where they touch it")
 	var apart = true
 	for a in w.boxes:
 		check(Rect2(w.at(0,w.DEEP),Vector2(w.WIDE,w.DEEP)*w.M).grow(0.02).encloses(Rect2(a.p,Vector2.ZERO).expand(a.p+a.half.rotated(-a.turn)).expand(a.p-a.half.rotated(-a.turn))),"%s stays inside the walls" % a.kind)

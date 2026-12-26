@@ -66,4 +66,12 @@ h, tone = escamas(); grava('escama', h, 5.0, .66, tone)
 grava('pelo', pelo(3, 5200, 46, 5.5), 4.0, .80)
 grava('pedra', pedra(), 3.0, .74, junto=False)
 grava('placa', placa(), 3.5, .10)
+# Mármore da cerâmica: nuvens no vermelho, veios finos no verde, grão no azul. A cor é do shader (yard.gd).
+def marmore():
+    soft = lambda h, a, b: np.clip((h-a)/(b-a), 0, 1)
+    wx, wy = .55*ruido(41, 5, 5), .55*ruido(42, 5, 5)
+    cloud = ruido(43, 4, 4)+.40*ruido(44, 9, 9)+.10*ruido(45, 24, 24)
+    vein = np.exp(-((ruido(46, 4, 4)+.25*wx+.16*ruido(47, 18, 18))/.075)**2)*soft(ruido(48, 4, 4)+.3*wy, -.2, 1.2)
+    return np.dstack([soft(cloud, -2.6, 2.6), vein, soft(ruido(49, 90, 90), -2.5, 2.5)])
+Image.fromarray(np.uint8(marmore()*255)).save(f'{out}/marmore.png')
 grava('chifre', .5*ruido(11, 5, 46)+.25*ruido(12, 14, 90)+.12*ruido(13, 70, 70), 2.6, .62)

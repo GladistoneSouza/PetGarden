@@ -1,4 +1,4 @@
-# Guia de arte v0.2
+# Guia de arte v0.3
 
 Para quem for mexer no visual não reinventar as criaturas a cada versão. Direção aprovada pelo dono em 2026-12-24, em imagens; no celular ainda não foi vista.
 
@@ -40,6 +40,46 @@ Filhote: cabeça grande, formas redondas, sem runas. Adolescente: runas, chifres
 | Lagoa da Mochi | água clara, corais, cogumelos | areia molhada, plantas da água |
 
 Os terrários flutuantes, com a borda à vista, fazem parte da identidade.
+
+## Linguagem dos lugares
+
+Estudo dos quatro mundos em 2026-12-25, pedido pelo dono para o Quintal não parecer importado de outro jogo. Vale para todo lugar e objeto novo.
+
+| Aspecto | O que os quatro têm em comum | Erro que já cometemos |
+|---|---|---|
+| Formas | arredondadas, afiladas, com pequenas irregularidades; quina viva só em cristal | a maquete feita de caixas |
+| Proporções | peças grossas, um pouco gordinhas | tubo e pneu na medida real somem de longe |
+| Cores | uma dominante, uma vizinha e pontinhos de cor viva | 74% da tela cinza |
+| Materiais | quase tudo fosco; brilho só em cristal, gelo e água | prata clara que vira branco no sol |
+| Texturas | manchas largas e suaves; detalhe fino é raro | mármore com contraste alto parece camuflagem |
+| Luz | topo claro, base escura, sombra puxada para o roxo, dobra escurecida na malha | objeto sem sombra de contato parece flutuar |
+| Detalhe | a criatura é a mais detalhada; o cenário fica um degrau abaixo | |
+| Objetos | o chão tem vida miúda: flor, tufo, risquinho | piso vazio |
+| Câmera | perto da criatura, de cima, com a borda da ilha à vista; toda borda é orgânica | ilha retangular |
+
+Medido na câmera do jogo, de dia, por `ferramentas/cores.py`. Cinza é o que tem croma abaixo de 12.
+
+| Lugar | Tela cinza | Croma | Luz | Cores que mais cobrem |
+|---|---|---|---|---|
+| Floresta | 2% | 48 | 53 | `#64a73c` `#315422` `#4f8b34` |
+| Lagoa | 4% | 36 | 68 | `#4db0cd` `#6bae51` `#b0dcde` |
+| Montanha | 4% | 50 | 57 | `#e8943e` `#94552f` `#70393c` |
+| Vale | 11% | 22 | 76 | `#b6d1f7` `#dff3fd` `#596781` |
+| Quintal, maquete | 74% | 14 | 47 | `#5b4a41` `#8b7c6d` `#b8aa9b` |
+| Quintal, três objetos | 27% | 16 | 55 | `#896a62` `#a59285` `#5a4c49` |
+
+O número acusa um lugar sem vida; não prova que ele ficou bonito. Isso é o olho do dono.
+
+## Como refinar um objeto
+
+1. **Referência.** O desenho aprovado dá a qualidade; a foto dá a verdade. Foto da família fica fora do repositório.
+2. **Antes.** Fotografe com `ferramentas/atelie.gd` e guarde as imagens noutra pasta.
+3. **Forma, depois cor, depois detalhe.** Esculpa em `sculpt/`, dentro da caixa de colisão que já existe. O acabamento não muda a planta.
+4. **Depois.** Mesma câmera, mesma luz, mesmo clima. Mudou a luz? É outra comparação.
+5. **Meça** com `cores.py` e rode os testes.
+6. **Mostre** os dois lados ao dono, com o que ainda não está bom. Ele aprova antes de a linguagem ir para o resto.
+
+Está pronto quando: não sobra placa reta; a peça se reconhece no tamanho do celular; topo claro e base escura; encosta no chão com sombra; de dia e de noite; cabe na caixa e no teto de triângulos; sem marca, placa nem endereço; e, ao lado de um objeto de outro mundo, parece do mesmo jogo.
 
 ## Limites para o celular
 
