@@ -25,7 +25,7 @@ class Dog(Sculpt):
     def __init__(self): super().__init__(); self.owner, self.now, self.bare = [], 'chest', []
     def of(self, bone): self.tag(); self.now = bone; return self
     def tag(self): self.owner += [self.now]*(len(self.shapes)-len(self.owner)); return self
-    def limb(self, pts, rad, col, k=.06, joint=.006):
+    def limb(self, pts, rad, col, k=.06, joint=.001):
         """Curva em vez de quinas, com emenda quase seca: somar macio engordava cada junta da perna fina."""
         if len(pts) > 2: n = len(pts); pts = curve(pts, 5); rad = np.interp(np.arange(len(pts))/5, range(n), rad)
         for i in range(len(pts)-1): super().limb(pts[i:i+2], rad[i:i+2], col, k if i == 0 else joint)
@@ -88,7 +88,7 @@ def ruff(s):
             a = (i-(n-1)/2)*.285+rs.uniform(-.06, .06); y0 = y+rs.uniform(-.030, .030); l = rs.uniform(.14, .19)
             z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
             b, t = s.surface(*o(a, y0)), s.surface(*o(a*.95+rs.uniform(-.06, .06), max(y0-l, .66))); f = unit(V(np.sin(a), 0, np.cos(a)))
-            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*((.016 if y > 1 else .010)-.004*abs(a)), rs.uniform(.032, .042), .019, f))
+            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*((.011 if y > 1 else .006)-.004*abs(a)), rs.uniform(.032, .042), .019, f))
     for k, n in ((1, 'L'), (-1, 'R')):
         for y, x, l in ((.80, .075, .16), (.75, .125, .15), (.69, .085, .15), (.66, .130, .14)):
             b, t = s.surface((k*x, y, -1.2), (k*x, y, -.3)), s.surface((k*x, y-l, -1.2), (k*x, y-l, -.1))
@@ -103,7 +103,7 @@ def tail(s, more):
         i = int(4+j*.95); a = j*2.4; o = V(np.sin(a), np.cos(a), 0); e = min(i+10, len(P)-1)
         last = i+13 > len(P); more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), (P[-1]+V(0, 0, -.05+.012*(j % 3)) if last else P[e])+o*(.003 if last else R[e]*.97+.016), .058, .020, o))
     s.smooth = len(s.shapes)
-    for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008)
+    for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008 if 'tail' in bone else .016)
 
 def pandora():
     s = Dog()

@@ -67,7 +67,11 @@ func build(_id: String = "pandora", _phase_of: int = 1, _grown_up: float = 1.0) 
 	var edge = lips.mesh.get_aabb()
 	muzzle = pivot(head,Vector3(0,edge.position.y,edge.end.z))
 	for side in [-1,1]:
-		add_eye(body.mesh.get_meta("eye"),body.mesh.get_meta("eye_normal")*Vector3(0.75,1,1),side,EYE,EYES[side][0],EYES[side][1],LINE,0.05,0.58)
+		add_eye(body.mesh.get_meta("eye"),body.mesh.get_meta("eye_normal")*Vector3(0.75,1,1),side,EYE,EYES[side][0],EYES[side][1],LINE,0.05,0.42)
+		# O rosto dela é mais curvo: sem isto as pontas da pálpebra fechada somem na pele.
+		lids[-1].position.z = 0.022
+		for bead in lids[-1].get_children():
+			bead.scale *= 1.3
 		for i in range(7):
 			eyes[-1].material_override.set_shader_parameter(["high","low","tilt","arch","lash","size","pupil"][i],LOOK[i])
 	remember_pose()
