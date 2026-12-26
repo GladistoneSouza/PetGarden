@@ -21,7 +21,7 @@ for n, k in (('L', 1), ('R', -1)):
 BONES = list(JOINT)
 
 class Dog(Sculpt):
-    ink = (.40, .46, .46)          # sombra quente no pelo branco
+    ink = (.33, .44, .48)          # sombra quente no pelo branco
     def __init__(self): super().__init__(); self.owner, self.now, self.bare = [], 'chest', []
     def of(self, bone): self.tag(); self.now = bone; return self
     def tag(self): self.owner += [self.now]*(len(self.shapes)-len(self.owner)); return self
@@ -80,7 +80,11 @@ def ruff(s):
             a = (i-(n-1)/2)*.44+rs.uniform(-.07, .07); y0 = y+rs.uniform(-.018, .018); l = rs.uniform(.135, .165)
             z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
             b, t = s.surface(*o(a, y0)), s.surface(*o(a*.95, max(y0-l, .66))); f = unit(V(np.sin(a), 0, np.cos(a)))
-            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*(.013-.004*abs(a)), rs.uniform(.052, .062), .019, f))
+            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*((.017 if y > 1 else .012)-.004*abs(a)), rs.uniform(.052, .062), .019, f))
+    for k, n in ((1, 'L'), (-1, 'R')):
+        for y, x, l in ((.80, .075, .16), (.75, .125, .15), (.69, .085, .15), (.66, .130, .14)):
+            b, t = s.surface((k*x, y, -1.2), (k*x, y, -.3)), s.surface((k*x, y-l, -1.2), (k*x, y-l, -.1))
+            out.append(('thigh'+n, b+V(0, 0, .022), V(k*x, y-l, max(t[2], b[2]-.02))+V(0, 0, -.016), .046, .019, V(k*.25, 0, -1)))
     return out
 
 def tail(s, more):

@@ -30,7 +30,7 @@ const PHONE = [
 # O enquadramento do desenho aprovado, para comparar.
 const DRAWING = [
 	["conceito",Vector2(3.0,1.55),-0.5,-0.06,0.27,8.4,"day"],
-	["conceito_perto",Vector2(3.0,1.9),-0.5,-0.06,0.27,4.0,"day"],
+	["conceito_perto",Vector2(3.0,1.9),-0.42,-0.06,0.27,3.4,"day"],
 ]
 
 func _initialize() -> void:
@@ -64,7 +64,7 @@ func run() -> void:
 		w.model.tilt = 0.22 if which=="conceito" else 0.0
 		w.model.tilt_goal = w.model.tilt
 		w.model.elapsed = 1.0
-		w.model.look_goal = Vector2(0.0,-0.10 if which=="conceito" else 0.0)
+		w.model.look_goal = Vector2(0.38,-0.10) if which=="conceito" else Vector2.ZERO
 		for i in range(90):
 			w.touched = 0.0
 			w._process(0.1)
