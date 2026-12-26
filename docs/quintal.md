@@ -117,7 +117,7 @@ Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutr
 | 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | aprovado pelo dono em 2026-12-25 |
 | 2 Cenário | materiais, plantas e objetos esculpidos, luz, dia, noite e chuva | feito; o dono viu, pediu a parte coberta mais clara e passou ao corpo dela |
 | 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora; corpo parado feito em 2026-12-26 |
-| 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes |
+| 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes; jeito e velocidade lidos do morador, e não do mundo, por causa do [Bandido](bandido.md) |
 | 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada |
 | 6 Celular | desempenho e APK | o dono confirma no aparelho |
 
@@ -158,7 +158,7 @@ Rascunho, para fechar no Marco 5 com o que a Pandora ensinar.
 
 ## Fora deste trabalho
 
-- **Bandido**, outro animal da família: segunda homenagem, futura. Só o registro; nenhum sistema é feito pensando nele.
+- **Bandido**, o segundo cachorro da família: vai morar aqui também, depois da Pandora. Tudo em [bandido.md](bandido.md).
 - Par, ovo, elemento ou evolução para a Pandora.
 - Punição por ausência do jogador: não existe no jogo e não entra aqui.
 

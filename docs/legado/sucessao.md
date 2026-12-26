@@ -17,7 +17,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | Última versão com código | 0.28.1, pré-versão `teste-40` |
 | Testes | 910 passam, 75 deles do quintal e 47 da Pandora |
 | Visto pelo dono no celular | a 0.28.0, em 2026-12-25: 18 telas dos quatro mundos, das ações, de "Jeito de ser" e de "Família", sem comentário. Mostram o save antigo aberto, com nomes, pares e três ovos (Musgo 75%, Lagoa 64%, Vulcão 64%). Isso não é confirmação |
-| Ideias no caderno | 209: 53 próximas, 33 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
+| Ideias no caderno | 218: 62 próximas, 33 parciais, 25 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
 | Trabalho pela metade | Quintal de Casa: cenário inteiro pronto em `scripts/yard.gd` e `sculpt/quintal.py`, e o corpo da Pandora, parada, em `scripts/pandora.gd` e `sculpt/pandora.py`. Tudo fora da galeria. Falta a família dizer se é ela. Ela ainda não anda, não há objeto que se usa e a chuva atravessa o telhado |
 
@@ -36,7 +36,7 @@ Livrinho, ações fechadas e avisos com rosto (U01 a U06). Como funciona está n
 
 ## Primeiro trabalho: Quintal de Casa
 
-Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. O dono pediu uma etapa de direção artística antes do resto ([arte.md](../arte.md), "Linguagem dos lugares", "Como refinar um objeto" e "Como compor um lugar"). Ele aprovou os três primeiros objetos, e a mesma linguagem foi para o lugar inteiro. Em 2026-12-25 ele pediu o corpo dela, com as palavras "segue o visual dela mesmo", sem ser realista. Está pronto, parado ([quintal.md](../quintal.md), "O corpo"). Não comece a animação antes de a família reconhecer a Pandora.
+Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. O dono pediu uma etapa de direção artística antes do resto ([arte.md](../arte.md), "Linguagem dos lugares", "Como refinar um objeto" e "Como compor um lugar"). Ele aprovou os três primeiros objetos, e a mesma linguagem foi para o lugar inteiro. Em 2026-12-25 ele pediu o corpo dela, com as palavras "segue o visual dela mesmo", sem ser realista. Está pronto, parado ([quintal.md](../quintal.md), "O corpo"). Não comece a animação antes de a família reconhecer a Pandora. O segundo cachorro, o Bandido, já tem a história registrada em [bandido.md](../bandido.md); faltam as fotos e o vídeo.
 
 ## Em seguida: floresta
 
@@ -57,7 +57,7 @@ O [atlas](atlas.md) mostra um motivo para ela: a lagoa e o vulcão quase não mu
 ## Limites
 
 - Nunca: segredo ou chave no repositório (`assinatura/teste.keystore` é pública e só de teste), dado pessoal do dono, arte de terceiros, push forçado.
-- Só com ele: marcar `validado`, tirar algo de `patrimonio.md`, outra espécie além da Pandora, morte, qualquer coleta de dados.
+- Só com ele: marcar `validado`, tirar algo de `patrimonio.md`, outra espécie além da Pandora e do Bandido, morte, qualquer coleta de dados.
 - Pode sozinho: o próximo passo claro e reversível, com testes e imagem.
 - Texto longo e polido que ele encaminha costuma ser proposta de um conselheiro. A fala curta é dele, e é a decisão.
 

@@ -194,7 +194,7 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q15 | Sons do quintal e acontecimentos enquanto o jogador não está, sem punir a ausência | adiada | som pandora | volta no fim do Marco 5 |
 | Q16 | Personalizar o quintal | adiada | interface pandora | volta depois do Marco 5 |
 | Q17 | Caminho escrito para criar outros animais domésticos | parcial | processo pandora | rascunho em `quintal.md`; fecha com o que a Pandora ensinar |
-| Q18 | Bandido, outro animal da família: segunda homenagem | adiada | pandora familia | do dono, 2026-12-25: só registrar; volta quando ele pedir, depois da Pandora |
+| Q18 | Bandido, outro animal da família: segunda homenagem | próxima | bandido familia | do dono; em 2026-12-26 ele contou como o Bandido era; tudo em `bandido.md`; Q27 a Q35 |
 | Q19 | Kombi azul de brinquedo que aparece nas fotos | pesquisa | mundos pandora | não está na lista do dono; perguntar se entra |
 | Q20 | Direção artística como disciplina escrita: critérios, referências, comparação antes e depois | integrado | processo arte | pedido do dono em 2026-12-25; em `arte.md`, com `atelie.gd` e `cores.py` |
 | Q21 | Carro prateado, sofá vermelho e piso cerâmico refinados, com antes e depois na mesma luz e câmera | produzido | mundos pandora arte | ele aprovou pelas imagens em 2026-12-25, com o piso mais cinza-amarronzado, já corrigido; sem marca nem placa |
@@ -203,6 +203,15 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q24 | Coerência artística, não uniformidade ambiental; medida de cor é diagnóstico, não meta | integrado | processo arte | orientação que o dono encaminhou em 2026-12-25; em `arte.md` |
 | Q25 | O que o quintal ensinou de luz, material e composição beneficia os outros mundos e os próximos agentes | parcial | processo arte mundos | pedido do dono em 2026-12-25; o guia está em `arte.md`, "Como compor um lugar"; falta rever os quatro mundos com ele, sem tirar nada do que fazem |
 | Q26 | Câmera mais perto no quintal: no tamanho certo ao lado do sofá, a Pandora fica pequena na tela do celular | próxima | camera pandora | visto pelo agente em 2026-12-26; junto com o Marco 4 |
+| Q27 | Corpo do Bandido: preto, curto e brilhante, mancha branca no peito, patas da frente com marcas diferentes, robusto, cabeça larga, focinho curto, orelhas pequenas e pontudas, cauda fina | próxima | corpo bandido | do dono, 2026-12-26; esperando as fotos |
+| Q28 | Os cantinhos dele: em cima do carro branco, dentro do prateado, poltrona, mesa, de barriga para cima, sentado recebendo carinho | próxima | comportamento bandido | das fotos, segundo a conversa; depende de subir em objeto (Q08) |
+| Q29 | Esfregar as costas nas plantas baixas e nas coisas, quase parando, indo e voltando | próxima | animacao bandido | contado pelo dono; o vídeo decide velocidade e postura; passo a passo em `bandido.md` |
+| Q30 | Prazer sensorial: fazer algo só porque a sensação é boa, sem comida nem prêmio | próxima | comportamento personalidade | proposta que o dono encaminhou em 2026-12-26; caso direto de V28 |
+| Q31 | Folha que dobra nas costas de quem passa, balança, volta ao lugar e faz som discreto | próxima | mundo som bandido | idem; serve depois às plantas dos outros mundos |
+| Q32 | O ritmo como parte da personalidade: passo lento e pouca energia são do Bandido, não de todo cachorro | próxima | personalidade bandido | contado pelo dono; hoje a velocidade e o jeito são por mundo, não por morador |
+| Q33 | A rotina dele: ir até o portão, voltar e deitar | próxima | comportamento bandido | contado pelo dono; junto com Q10 |
+| Q34 | Pandora e Bandido no mesmo quintal, cada um com o seu jeito e os seus cantinhos | próxima | familia pandora bandido | encaminhado pelo dono em 2026-12-26 |
+| Q35 | O Bandido aparece como era no dia a dia: sem asa, auréola nem símbolo de despedida | integrado | processo bandido | encaminhado pelo dono em 2026-12-26; regra em `bandido.md` |
 
 ## Comportamento e vida artificial
 

@@ -18,8 +18,8 @@ O resto, quando o assunto pedir: `docs/ideias.md` (toda ideia recebida, com esta
 - Em 2026-12-24 o dono liberou iniciativa e criatividade neste projeto, com escrita direta na `main`. Continuam valendo os testes antes de publicar e o `validado` só dele.
 - Evolução sem regressão (dono, 2026-12-25): mexer no visual não tira, troca nem simplifica nada do que as criaturas já fazem. Veja `docs/patrimonio.md`.
 - As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
-- Próximos passos: o **Quintal de Casa**, com a Pandora, pedido por ele em 2026-12-25 ([docs/quintal.md](docs/quintal.md)). O cenário e o corpo dela, parada, estão prontos e fora da galeria ([docs/arte.md](docs/arte.md)). A animação só vem depois de a família dizer que é ela. Ele mandou 18 telas da 0.28.0 no celular, sem comentar; ainda falta ele dizer o que achou, e o desempenho com três moradores. Depois a floresta e os outros mundos, na ordem de `docs/legado/sucessao.md`. Fora a Pandora, nada de espécie nova; PetWorld só mais tarde.
-- O repositório é público: foto da casa ou da Pandora, placa, marca e endereço nunca entram aqui.
+- Próximos passos: o **Quintal de Casa**, com a Pandora, pedido por ele em 2026-12-25 ([docs/quintal.md](docs/quintal.md)). O cenário e o corpo dela, parada, estão prontos e fora da galeria ([docs/arte.md](docs/arte.md)). A animação só vem depois de a família dizer que é ela. Ele mandou 18 telas da 0.28.0 no celular, sem comentar; ainda falta ele dizer o que achou, e o desempenho com três moradores. Depois a floresta e os outros mundos, na ordem de `docs/legado/sucessao.md`. Fora a Pandora e, depois dela, o Bandido ([docs/bandido.md](docs/bandido.md)), nada de espécie nova; PetWorld só mais tarde.
+- O repositório é público: foto da casa, da Pandora ou do Bandido, placa, marca e endereço nunca entram aqui.
 
 ## Antes de publicar
 
