@@ -116,29 +116,53 @@ Em duas fotos as orelhas são bem maiores em relação à cabeça, como em cacho
 
 ### O corpo
 
-![A Pandora de quatro lados](legado/imagens/pandora-corpo.jpg)
+![Anterior e refinada, na mesma câmera, escala, pose e luz](legado/imagens/pandora-antes-depois.jpg)
+
+Terceira versão, de 2026-12-26. A primeira era "cachorro, raposa e girafa"; a segunda acertou as proporções, mas ficou "com um pescoço de pelúcia". O dono aceitou a segunda como base, sem ser a definitiva, e pediu para seguir com escultura e animação juntas. **A terceira espera ele.**
 
 | O quê | Decisão | Por quê |
 | --- | --- | --- |
 | Traço | o do desenho aprovado: olho grande, forma limpa | do dono: a aparência é a dela, mas sem ser 3D realista |
-| Anatomia | refeita em 2026-12-26: pescoço 42% mais grosso e cabeça 18% mais perto das costas, peito 13% mais fundo, barriga 49% mais cheia no ponto mais fino, coxa e pernas uns 20% mais grossas, orelha 38% mais baixa | correção que o dono encaminhou: a primeira parecia "uma mistura de cachorro, raposa e girafa". O estilo estava aprovado, a anatomia não. **Espera aprovação** |
-| Cabeça e patas | 8% e 6% maiores que o esculpido; o rosto e o focinho não mudam de forma | com o corpo cheio, os 18% e 14% de antes deixaram de ser necessários. `CABECA=1 PATA=1` antes do `esculpir.sh` desliga |
-| Contra a foto | na mesma câmera, o que falta do contorno dela caiu de 17% para 8%; o que sobra foi de 23% para 27% | sobra na cabeça, orelhas e patas, que são o traço, e um pouco no pescoço e na barriga |
-| Olho | a pálpebra de cima é esculpida e cobre a beira do olho | o olho parecia pousado na pele |
-| Onde foto e desenho discordam | a foto: focinho mais comprido, pelo do peito curto | mesma regra do lugar |
-| Uma peça só, com 23 ossos | nas outras criaturas o corpo é feito de peças soltas | pelo branco e liso mostra qualquer emenda |
-| Pivôs iguais aos das outras | cabeça, pernas, orelhas e cauda; os ossos copiam os pivôs a cada quadro | os movimentos que já existem servem sem mudar o núcleo |
+| Volumes | tronco, pescoço, focinho, pernas e cauda são cascos feitos de seções, medidas numa folha de quatro lados; antes eram bolas somadas | bola somada em bola parece peça encaixada |
+| Folha e foto | a folha, gerada por IA, deu as seções; a foto de corpo inteiro corrigiu lombo, flanco, frente do peito e cauda, que tinham saído magros | a folha é conceito; quem manda é a foto |
+| Contra a foto | na mesma câmera e com a mesma pose, o que sobra do contorno dela caiu de 21% para 12%; o que falta subiu de 8% para 11%. Coincidência total: de 0,77 para 0,79 | o contorno sozinho não mostra o ganho maior, que é a continuidade; para isso, a malha cinza |
+| Olho | encaixado entre a testa e a bochecha, com a pálpebra de cima esculpida; fechado, é um risco deitado na pele | o olho parecia pousado, e fechado parecia um cordão |
+| Cabeça | 8% maior que o esculpido (`CABECA=1` antes do `esculpir.sh` desliga) | no celular o rosto precisa ser lido de longe |
+| Uma peça só, com 27 ossos | nas outras criaturas o corpo é feito de peças soltas | pelo branco e liso mostra qualquer emenda |
 | Altura | 55 cm na cernelha, na régua do quintal (`SCALE`) | estimativa; falta medir a de verdade |
-| Peso | 82 mil triângulos, uma malha | sem runa, broto nem casco |
+| Peso | 74 mil triângulos, uma malha | eram 82 mil |
+
+![A mesma comparação em cinza neutro, sem pintura](legado/imagens/pandora-cinza.jpg)
+
+### O movimento
+
+![Seis movimentos, quadro a quadro](legado/imagens/pandora-movimentos.jpg)
+
+Filme dela no quintal: [pandora-viva.mp4](legado/imagens/pandora-viva.mp4). O roteiro do filme é escrito; dentro do jogo ela ainda não decide nada sozinha (Marco 4).
+
+O `pet_model.gd` continua decidindo **o que** ela faz. O **como** é dela, em `scripts/pandora.gd`:
+
+| Movimento | Como funciona |
+| --- | --- |
+| Respirar | a costela abre e a barriga acompanha; mais depressa depois de andar, mais fundo e devagar dormindo |
+| Andar | quatro tempos, uma pata por vez: trás, frente do mesmo lado, e o outro lado. O passo é contado pelo chão que passou, então a pata não patina |
+| Trotar | acima de certa velocidade, patas opostas juntas |
+| Sentar e deitar | duas alturas, `fore` e `rear`, de 0 em pé a 1 no chão. Só atrás, senta; as duas, deita; só na frente, é o convite para brincar. Deita sentando antes e levanta pela frente |
+| Pernas | cada pata tem um lugar no chão, e ombro, cotovelo, coxa, joelho e jarrete se dobram até lá; a escápula desliza para a pata da frente alcançar mais longe |
+| Orelhas | cada uma escuta por si; juntas, para a frente na atenção, para trás no carinho e no sono |
+| Cabeça | de vez em quando inclina e encara. O pescoço desfaz a inclinação do corpo, e o olhar fica no horizonte |
+| Cauda | cada osso segue o anterior com atraso; no chão, desce até encostar e se deita para o lado |
+
+Falta: galope, dormir enrolada (contado dela), farejar com o corpo todo e o jeito dela de andar, que depende do vídeo e da família.
 
 ### Os cinco pontos
 
-Critérios que o dono encaminhou em 2026-12-26 para julgar a Pandora parada. Ela precisa ser reconhecível, não fotorrealista. A coluna da direita é a leitura do agente, não aprovação.
+Critérios que o dono encaminhou em 2026-12-26 para julgar a Pandora. Ela precisa ser reconhecível, não fotorrealista. A coluna da direita é a leitura do agente, não aprovação.
 
 | Ponto | O que olhar | Leitura do agente |
 | --- | --- | --- |
 | Identidade | olhos de cores diferentes, nariz, focinho, orelhas | presentes; quem decide é a família |
-| Silhueta | corpo de cachorro, pernas compridas, cauda | a primeira foi reprovada pela anatomia; a corrigida espera o dono |
+| Silhueta | corpo de cachorro, pernas compridas, cauda | a primeira foi reprovada, a segunda virou base aceitável; a terceira espera o dono |
 | Expressividade | olhar e inclinação da cabeça | boa de perto; na câmera do celular o rosto fica pequeno |
 | Integração artística | mesmo universo de Foxy, Brasa, Musgo e Mochi | a mais fraca: mesma luz e acabamento, proporções mais naturais e corpo bem menor |
 | Integração ambiental | tamanho perto dos carros e do sofá | boa, sobre a altura estimada de 55 cm |
@@ -155,12 +179,12 @@ Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutr
 | 1 Maquete | geometria, colisão, câmera, imagens | o dono e a família reconhecem o lugar |
 | 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | aprovado pelo dono em 2026-12-25 |
 | 2 Cenário | materiais, plantas e objetos esculpidos, luz, dia, noite e chuva | feito; o dono viu, pediu a parte coberta mais clara e passou ao corpo dela |
-| 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora; corpo parado feito em 2026-12-26 e com a anatomia corrigida no mesmo dia |
+| 3 Pandora | corpo, olhos, focinho, orelhas, cauda; respirar, andar, sentar, deitar | a família reconhece a Pandora; corpo na terceira versão e movimentos básicos feitos em 2026-12-26 |
 | 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes; jeito e velocidade lidos do morador, e não do mundo, por causa do [Bandido](bandido.md) |
 | 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada |
 | 6 Celular | desempenho e APK | o dono confirma no aparelho |
 
-A animação só começa depois que a família reconhecer a Pandora parada.
+A animação ia esperar a família reconhecer a Pandora parada. Em 2026-12-26 o dono liberou as duas juntas: a expressão dela também depende de como se move.
 
 ## Depois dos três objetos
 
@@ -206,12 +230,14 @@ Rascunho, para fechar no Marco 5 com o que a Pandora ensinar.
 ```bash
 ferramentas/ver.sh quintal.gd 1100 825                 # de vários lados
 ferramentas/ver.sh atelie.gd 900 900                   # cada objeto, sempre na mesma câmera e luz
-ferramentas/ver.sh pandora.gd 1920 1080                # ela em fundo liso: corpo e rosto
+ferramentas/ver.sh pandora.gd 1920 1080                # ela em fundo liso: corpo e rosto; CINZA=1 mostra só a escultura
+ferramentas/ver.sh pandora_move.gd 960 720             # cada movimento em doze quadros; FILME=andar grava
+ferramentas/ver.sh pandora_filme.gd 540 960 pandora.avi  # ela viva no quintal, 20 s
 ferramentas/ver.sh turma.gd 1920 900                   # ela ao lado das quatro, e as cinco em silhueta
-PASSO=.018 ferramentas/esculpir.sh pandora             # rascunho rápido; sem PASSO, o definitivo
+PASSO=.0121 ferramentas/esculpir.sh pandora            # rascunho em 10 s; sem PASSO, o definitivo, em 40 s
 VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  # o enquadramento do desenho aprovado
 VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
 godot --headless --path . --script res://tests/test_pet.gd -- yard pandora
 ```
 
-Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 570 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir. Corpo com ossos é novidade no jogo: falta medir no celular.
+Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 560 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir. Corpo com ossos é novidade no jogo: falta medir no celular.

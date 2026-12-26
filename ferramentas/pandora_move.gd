@@ -21,7 +21,7 @@ func stage():
 	dog=Pandora.new(); root.add_child(dog); dog.build()
 	if OS.has_environment("OSSO"):
 		var clay=StandardMaterial3D.new(); clay.albedo_color=Color("#8c8c8c"); dog.bones.get_child(0).material_override=clay
-func follow(turn,far=7.6):
+func follow(turn,far=8.4):
 	var c=dog.position; cam.position=c+Vector3(sin(turn)*far,1.25,cos(turn)*far); cam.look_at(c+Vector3(0,.62,0))
 func frame(turn):
 	dog.position.x+=going/30.0; dog.gait=lerpf(dog.gait,1.0 if going>0 else 0.0,.2); follow(turn); await process_frame
@@ -37,7 +37,7 @@ func run():
 	stage()
 	var film=OS.get_environment("FILME")
 	if film!="":
-		var turn={"parada":-.9}.get(film,0.0)
+		var turn={"parada":.85}.get(film,0.0)
 		for what in film.split("+"):
 			await begin(what)
 			for f in range(int({"andar":4.5,"trotar":3.0,"sentar":3.5,"deitar":4.5,"dormir":8.0,"parada":9.0,"convite":3.2}[what]*30)): await frame(turn)

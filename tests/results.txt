@@ -55,8 +55,8 @@ PASS: a full home changes slowly
 PASS: a home full of gifts gives none away
 PASS: the collection survives saving
 PASS: broken keepsakes are repaired
-INFO: how different two homes are, by taste 0.42, by chance 0.27; 4.8 kinds in each
-PASS: homes that start the same end up with a face of their own (0.42, by chance 0.27)
+INFO: how different two homes are, by taste 0.43, by chance 0.27; 4.8 kinds in each
+PASS: homes that start the same end up with a face of their own (0.43, by chance 0.27)
 PASS: repeating the same thing makes one record
 PASS: somebody else in between does not split the record, and each one has its own
 PASS: hours later it is another record
@@ -154,7 +154,7 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 PASS: alone, it may bring something home while you are away: Enquanto você estava fora, Foxy achou uma pinha e guardou em casa.
 PASS: newcomers start as strangers
 PASS: your affection and their friendship are separate
-PASS: friendship grows in steps, each told once ["Foxy e Safira agora são amigos!", "Foxy e Safira agora são grandes amigos!"]
+PASS: friendship grows in steps, each told once ["Foxy e Cristal agora são amigos!", "Foxy e Cristal agora são grandes amigos!"]
 PASS: both run after the ball
 PASS: they play ball together to the end (7 kicks)
 PASS: one calls the other to play tag
@@ -171,8 +171,8 @@ PASS: they sleep side by side, away from the house
 PASS: snow does not wake Foxy
 PASS: they wake up on their own
 PASS: a short break has no story
-PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Safira voltaram para o cantinho deles, perto dos cristais que cantam.
-PASS: together they also change the garden: Enquanto você estava fora, Foxy e Safira esculpiram mais um pedaço do gelo.
+PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Cristal voltaram para o cantinho deles, perto dos cristais que cantam.
+PASS: together they also change the garden: Enquanto você estava fora, Foxy e Cristal esculpiram mais um pedaço do gelo.
 PASS: finds something and thinks of the other
 PASS: called on the way, it does not lose what it carries
 PASS: and leaves it at home
@@ -196,7 +196,7 @@ CHECKS: 41; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 7060 ms
+INFO: spore world built in 9548 ms
 PASS: spore nothing dissolves in dots
 PASS: spore far scenery is whole
 PASS: spore the short list forgets nobody (0)
@@ -322,7 +322,7 @@ CHECKS: 116; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 6583 ms
+INFO: ember world built in 8853 ms
 PASS: ember nothing dissolves in dots
 PASS: ember far scenery is whole
 PASS: ember the short list forgets nobody (0)
@@ -451,7 +451,7 @@ CHECKS: 119; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 5217 ms
+INFO: moss world built in 7867 ms
 PASS: moss nothing dissolves in dots
 PASS: moss far scenery is whole
 PASS: moss the short list forgets nobody (0)
@@ -578,7 +578,7 @@ CHECKS: 117; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 2810 ms
+INFO: frost world built in 4315 ms
 PASS: frost nothing dissolves in dots
 PASS: frost far scenery is whole
 PASS: frost the short list forgets nobody (0)
@@ -982,7 +982,7 @@ PASS: the core does not know Pandora: tracks.gd
 PASS: the core does not know Pandora: veil.gd
 PASS: the core does not know Pandora: wildlife.gd
 PASS: the core does not know Pandora: world.gd
-PASS: her body is light: 73936 triangles
+PASS: her body is light: 73696 triangles
 PASS: she is as tall as the real one: 0.58 m
 PASS: her paws touch the floor
 PASS: two eyes that can close
@@ -1012,7 +1012,7 @@ PASS: she trots on her own four feet: { "padL": 1.0, "toeR": 1.0, "toeL": 0.5, "
 PASS: trotting, opposite feet land together
 PASS: sit: she does not sink into the floor (-0.006)
 PASS: sitting, only her rump goes down
-PASS: lie: she does not sink into the floor (-0.000)
+PASS: lie: she does not sink into the floor (0.000)
 PASS: lying, all of her goes down
 PASS: stand: she does not sink into the floor (0.000)
 PASS: she stands up again
