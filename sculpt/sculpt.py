@@ -1000,7 +1000,7 @@ if __name__ == '__main__':
     out = sys.argv[1]
     sys.modules['sculpt'] = sys.modules['__main__']      # quintal.py usa estas mesmas ferramentas
     import quintal
-    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale, brotos, quintal.carro, quintal.sofa):
+    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale, brotos, quintal.carro, quintal.carro_branco, quintal.sofa, quintal.bicicleta, quintal.poltrona, quintal.mesa, quintal.miudezas, quintal.plantas):
         if len(sys.argv) < 3 or fn.__name__ in sys.argv[2:]: fn()
     index = {}
     for name, (v, n, c, f, meta) in OUT.items():
