@@ -63,7 +63,7 @@ func run() -> void:
 		w.all_shown = v[0] in ["planta","ilha","noite","do_portao"]
 		w.model.tilt = 0.22 if which=="conceito" else 0.0
 		w.model.tilt_goal = w.model.tilt
-		w.model.look_goal = Vector2(0.38,-0.10) if which=="conceito" else Vector2.ZERO
+		w.model.look_goal = Vector2(0.14,-0.10) if which=="conceito" else Vector2.ZERO
 		w.model.look = w.model.look_goal
 		w.model.elapsed = 1.0
 		for i in range(90):

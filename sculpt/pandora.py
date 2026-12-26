@@ -25,8 +25,9 @@ class Dog(Sculpt):
     def __init__(self): super().__init__(); self.owner, self.now, self.bare = [], 'chest', []
     def of(self, bone): self.tag(); self.now = bone; return self
     def tag(self): self.owner += [self.now]*(len(self.shapes)-len(self.owner)); return self
-    def limb(self, pts, rad, col, k=.06, joint=.010):
-        """Emenda quase seca entre os trechos: somar macio engordava cada junta da perna fina."""
+    def limb(self, pts, rad, col, k=.06, joint=.006):
+        """Curva em vez de quinas, com emenda quase seca: somar macio engordava cada junta da perna fina."""
+        if len(pts) > 2: n = len(pts); pts = curve(pts, 5); rad = np.interp(np.arange(len(pts))/5, range(n), rad)
         for i in range(len(pts)-1): super().limb(pts[i:i+2], rad[i:i+2], col, k if i == 0 else joint)
         return self
     def skin(self, mask, col, amount=1.0):
@@ -55,7 +56,7 @@ def ear(s, k):
     """Triângulo grande de ponta redonda, um pouco aberto para fora, com concha."""
     base, tip = V(k*.112, 1.440, .455), V(k*.212, 1.835, .440)
     L = np.linalg.norm(tip-base); y = (tip-base)/L; z = V(k*.38, .05, 1); z = unit(z-y*(z@y)); x = np.cross(y, z)*k
-    T = [-.2, 0, .10, .25, .42, .60, .76, .88, .95, 1.0]; W = 1.08*np.array([.080, .096, .106, .110, .103, .085, .062, .042, .029, .012])
+    T = [-.12, 0, .10, .25, .42, .60, .76, .88, .95, 1.0]; W = 1.08*np.array([.040, .090, .106, .110, .103, .085, .062, .042, .029, .012])
     def local(P):
         q = P-base; t = (q@y)/L; u = q@x-.012*np.sin(np.clip(t, 0, 1)*3.14)      # a borda de fora é mais curva
         w = np.interp(t, T, W); return u, t, q@z-.42*u*u/.105+.030*np.sin(np.clip(t, 0, 1)*3.14), w
@@ -82,12 +83,12 @@ def ruff(s):
     """Pelo mais denso no pescoço e no peito: mechas em telhado, a ponta de cima cobrindo a
     raiz de baixo. A raiz fica enterrada; raiz para fora vira rachadura no pelo liso."""
     out = []; rs = np.random.RandomState(4)
-    for row, (y, n) in enumerate([(1.150, 4), (1.085, 5), (1.020, 6), (.955, 5), (.890, 6), (.825, 5)]):
+    for row, (y, n) in enumerate([(1.150, 7), (1.085, 8), (1.020, 9), (.955, 8), (.890, 9), (.825, 8)]):
         for i in range(n):
-            a = (i-(n-1)/2)*.44+rs.uniform(-.07, .07); y0 = y+rs.uniform(-.020, .020); l = rs.uniform(.13, .17)
+            a = (i-(n-1)/2)*.285+rs.uniform(-.06, .06); y0 = y+rs.uniform(-.030, .030); l = rs.uniform(.14, .19)
             z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
-            b, t = s.surface(*o(a, y0)), s.surface(*o(a*.95, max(y0-l, .66))); f = unit(V(np.sin(a), 0, np.cos(a)))
-            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*((.016 if y > 1 else .010)-.004*abs(a)), rs.uniform(.052, .062), .019, f))
+            b, t = s.surface(*o(a, y0)), s.surface(*o(a*.95+rs.uniform(-.06, .06), max(y0-l, .66))); f = unit(V(np.sin(a), 0, np.cos(a)))
+            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*((.016 if y > 1 else .010)-.004*abs(a)), rs.uniform(.032, .042), .019, f))
     for k, n in ((1, 'L'), (-1, 'R')):
         for y, x, l in ((.80, .075, .16), (.75, .125, .15), (.69, .085, .15), (.66, .130, .14)):
             b, t = s.surface((k*x, y, -1.2), (k*x, y, -.3)), s.surface((k*x, y-l, -1.2), (k*x, y-l, -.1))
@@ -100,7 +101,7 @@ def tail(s, more):
     for i in range(5): s.of('tail%d' % i).limb([path[i], path[i+1]], [r[i], r[i+1]], FUR, .05)
     for j in range(30):
         i = int(4+j*.95); a = j*2.4; o = V(np.sin(a), np.cos(a), 0); e = min(i+10, len(P)-1)
-        last = i+10 > e; more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), P[e]+V(0, 0, -.04)*last+o*(.004 if last else R[e]*.97+.016), .058, .020, o))
+        last = i+13 > len(P); more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), (P[-1]+V(0, 0, -.05+.012*(j % 3)) if last else P[e])+o*(.003 if last else R[e]*.97+.016), .058, .020, o))
     s.smooth = len(s.shapes)
     for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008)
 
@@ -113,7 +114,7 @@ def pandora():
     s.of('neck').limb([(0, .900, .220), (0, 1.080, .335), (0, 1.250, .430)], [.168, .142, .128], FUR, .12)
     # Cabeça: testa larga e lisa, focinho longo que afina pouco, bochecha discreta.
     s.of('head').blob((0, 1.375, .490), (.180, .158, .190), FUR, .06).blob((0, 1.420, .545), (.140, .100, .130), FUR, .06)
-    s.limb([(0, 1.312, .600), (0, 1.274, .760), (0, 1.256, .870)], [.106, .083, .067], FUR, .070)
+    s.limb([(0, 1.312, .600), (0, 1.274, .760), (0, 1.256, .870)], [.106, .085, .070], FUR, .070)
     s.limb([(0, 1.250, .580), (0, 1.210, .820)], [.080, .046], FUR, .045)               # queixo
     for k in (-1, 1): s.blob((k*.092, 1.305, .505), (.076, .090, .120), FUR, .06).blob((k*.032, 1.236, .866), (.038, .036, .044), FUR, .025)
     s.blob((0, 1.286, .926), (.053, .038, .034), NOSE, .010).blob((0, 1.262, .930), (.032, .030, .026), NOSE, .012)
