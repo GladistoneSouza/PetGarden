@@ -30,7 +30,7 @@ for n, k in (('L', 1), ('R', -1)):
 JOINT = {b: tuple(float(x) for x in p) for b, p in JOINT.items()}
 BONES = list(JOINT)
 # Quanto a cabeça cresce sobre a folha: no celular ela precisa ser lida de longe.
-HEAD = float(os.environ.get('CABECA', 1.0))
+HEAD = float(os.environ.get('CABECA', 1.08))
 
 class Dog(Sculpt):
     ink = (.33, .44, .48)          # sombra quente no pelo branco
@@ -86,7 +86,7 @@ class Dog(Sculpt):
         W = np.exp(-(D-D.min(1, keepdims=True))/soft); W[W < .05] = 0
         I = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, I, 1); return I, w/w.sum(1, keepdims=True)
 
-EYE = (.056, .043)          # meia largura e meia altura do olho; em pandora.gd, a mesma medida inteira
+EYE = (.056, .048)          # meia largura e meia altura do olho; em pandora.gd, a mesma medida inteira
 
 def ear(s, k):
     """Triângulo grande de ponta redonda, um pouco aberto para fora, com concha."""
@@ -132,7 +132,7 @@ def lids(s, p, n):
     """A pálpebra de cima cobre a beira do olho, que fica encaixado, e não pousado na pele."""
     z = n; x = unit(np.cross(V(0, 1, 0), z)); y = np.cross(z, x); a, b = EYE; fold = []
     for u in np.linspace(-.80, .96, 9):      # no meio cobre o olho; nas pontas some dentro da pele
-        q = p+x*u*a*.94+y*b*.92*np.sqrt(1-u*u); near = s.surface(q+z*.10, q-z*.10)-z*.005; fold.append(near+(q+z*.003-near)*max(1-((u-.10)/.90)**2, 0))
+        q = p+x*u*a*.94+y*b*.98*np.sqrt(1-u*u); near = s.surface(q+z*.10, q-z*.10)-z*.005; fold.append(near+(q+z*.003-near)*max(1-((u-.10)/.90)**2, 0))
     fold = curve(fold, 3); R = np.interp(np.linspace(0, 4, len(fold)), range(5), [.001, .003, .0045, .004, .001]); s.of('head')
     for k in (1, -1): Sculpt.limb(s, [q*V(k, 1, 1) for q in fold], R, FUR, .012)
     s.tag()
@@ -145,12 +145,12 @@ def style(v, I, w):
 def body(s):
     # Tronco: costela funda, cintura que sobe em curva suave, garupa. Mais largo em cima que na quilha.
     s.loft([((458, 386), (464, 470), 40), ((485, 360), (488, 505), 58, 0, .06), ((520, 348), (520, 521), 71, 0, .10), ((560, 346), (560, 525), 77, 0, .12),
-            ((600, 353), (600, 520), 77, 0, .12), ((640, 358), (640, 506), 72, 0, .10), ((680, 360), (680, 489), 65, 0, .06), ((720, 357), (720, 479), 60),
-            ((760, 352), (760, 478), 60), ((800, 353), (800, 476), 61), ((840, 361), (840, 468), 55), ((862, 374), (862, 460), 44)],
+            ((600, 353), (600, 520), 77, 0, .12), ((640, 358), (640, 506), 72, 0, .10), ((680, 360), (680, 489), 65, 0, .06), ((720, 357), (720, 479), 57),
+            ((760, 352), (760, 478), 57), ((800, 353), (800, 476), 61), ((840, 361), (840, 468), 55), ((862, 374), (862, 460), 44)],
            .08, [('chest', 0, 6), ('hips', 6, 11)], (.04, .06))
     # Pescoço: afina atrás da mandíbula e abre em cone até virar ombro e peito.
     s.loft([((452, 198), (386, 296), 44), ((473, 211), (401, 317), 45), ((490, 249), (413, 350), 47), ((512, 291), (421, 389), 53), ((542, 327), (431, 430), 63), ((580, 346), (442, 474), 68)],
-           .05, [('neck', 0, 4), ('chest', 4, 5)], (.03, .06))
+           .08, [('neck', 0, 4), ('chest', 4, 5)], (.03, .06))
     # Cabeça: o crânio é um ovo; o focinho é um casco que nasce dentro dele, atrás dos olhos.
     s.of('head').blob(L(402, 244), (60*PX, 58*PX, 53*PX), FUR, .035).blob(L(424, 252), (52*PX, 50*PX, 40*PX), FUR, .05)
     s.loft([((374, 232), (384, 309), 43), ((352, 242), (362, 312), 36.5, 0, -.25), ((336, 251), (344, 316), 32, 0, -.25), ((322, 258), (330, 319), 28.5, 0, -.20), ((309, 265), (316, 319), 26, 0, -.10), ((299, 271), (303, 315), 23), ((292, 277), (298, 307), 18)], .045, None, (.03, .012))
@@ -167,11 +167,13 @@ def body(s):
         s.loft([((500, 368), (548, 368), 17, k*52), ((474, 405), (560, 405), 27, k*55), ((457, 448), (558, 448), 31, k*54), ((465, 490), (549, 490), 31, k*53.5), ((478, 524), (543, 524), 29.5, k*53.5),
                 ((481, 560), (535, 560), 26.5, k*52.5), ((481, 600), (527, 600), 22, k*50), ((480, 638), (520, 638), 19.5, k*48), ((478, 663), (518, 663), 20.5, k*48), ((475, 690), (510, 690), 18.5, k*48), ((468, 722), (503, 722), 20, k*49)],
                .075, [('arm'+n, 0, 4), ('fore'+n, 4, 8), ('hand'+n, 8, 10)], (.04, .03))
-        s.of('hand'+n).blob(L(515, 671, k*48), (.012, .013, .010), FUR, .020); paw(s, k*50*PX, .280, k, 1.04)
+        s.of('arm'+n).blob(L(500, 402, k*68), (.040, .070, .060), FUR, .035).blob(L(532, 462, k*68), (.043, .090, .052), FUR, .035)      # escápula e tríceps
+        s.of('hand'+n).blob(L(515, 671, k*48), (.011, .012, .008), FUR, .022); paw(s, k*50*PX, .280, k, 1.04)
         # Coxa larga e chata, que desce em cunha até o jarrete; o tendão fica atrás.
         s.loft([((800, 382), (872, 392), 28, k*44), ((775, 428), (890, 430), 38, k*47), ((768, 470), (893, 468), 40, k*47), ((783, 505), (888, 502), 36.5, k*47), ((803, 538), (887, 532), 32, k*49), ((828, 570), (893, 560), 26, k*52),
                 ((855, 597), (907, 581), 21.5, k*52), ((875, 619), (926, 604), 18.5, k*50), ((889, 642), (931, 628), 19.5, k*51), ((893, 668), (929, 667), 18, k*51.5), ((894, 698), (928, 698), 18, k*53), ((890, 722), (926, 722), 20, k*54)],
                .085, [('thigh'+n, 0, 4), ('shin'+n, 4, 7.5), ('foot'+n, 7.5, 11)], (.05, .03))
+        s.of('thigh'+n).blob(L(826, 462, k*70), (.047, .115, .095), FUR, .035).blob(L(858, 520, k*60), (.040, .100, .050), FUR, .035)      # quadríceps e a parte de trás da coxa
         s.of('foot'+n); paw(s, k*55*PX, -.812, k, 1.08)
     s.of('tail0'); tail(s)
 
@@ -197,7 +199,7 @@ def pandora():
     print('pandora_body', len(v), 'v', len(f), 't')
     # Boca e narinas, presas à cabeça. A boca corre em volta do focinho: ângulo e altura.
     mid = L(318, 0)[2]; view = lambda u, y: ((2*np.sin(u/.08), y, mid+2*np.cos(u/.08)), (0, y, mid))
-    line = [(np.radians(a)*.08, L(0, y)[1]) for a, y in ((0, 310), (40, 312), (72, 311.5), (100, 308), (120, 303), (134, 298))]
+    line = [(np.radians(a)*.08, L(0, y)[1]) for a, y in ((0, 309), (35, 311.5), (70, 309.5), (100, 305.5), (120, 301), (134, 296))]
     bits = [ribbon(s, view, curve([(k*u, y) for u, y in line]), .0036, LIP, .0014) for k in (1, -1)]
     bits += [ribbon(s, front, [(0, L(0, 303)[1]), (0, L(0, 311)[1])], .0030, LIP, .002, False)]
     for k in (1, -1): bits.append(ribbon(s, front, curve([(k*x, L(0, y)[1]) for x, y in ((.016, 293), (.024, 292), (.031, 288.5), (.037, 289.5))]), .0050, NOSTRIL, .0016))

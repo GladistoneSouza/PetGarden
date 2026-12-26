@@ -7,7 +7,7 @@ const SCALE = 0.77
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
 const EYES = {-1:[Color("#c58a48"),Color("#7d5028")],1:[Color("#bfe6f9"),Color("#559bd2")]}
 const LINE = Color("#4a2f2c")
-const EYE = Vector3(0.112,0.086,-0.001)
+const EYE = Vector3(0.112,0.096,-0.001)
 # alto, baixo, inclinação, curva, traço, tamanho da íris, pupila
 const LOOK = [0.90,0.80,0.10,2.1,0.16,0.94,Vector2(0.42,0.47)]
 # Quem segura cada osso. O que não está aqui pende do corpo.
@@ -134,7 +134,7 @@ void fragment(){
 	vec4 h = texture(hair,at.xy)*facing.z+texture(hair,at.xz)*facing.y+texture(hair,at.zy*vec2(-1.0,1.0))*facing.x;
 	ALBEDO = COLOR.rgb*mix(mix(1.0,h.a,depth),1.0,bare);
 	EMISSION = ALBEDO*lift*0.10;
-	ALBEDO *= 1.0+lift*0.37;
+	ALBEDO *= 1.0+lift*0.20;
 	NORMAL_MAP = h.rgb;
 	NORMAL_MAP_DEPTH = depth*(1.0-bare);
 	ROUGHNESS = mix(0.88,0.42,bare);
