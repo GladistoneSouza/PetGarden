@@ -2,7 +2,8 @@ extends "res://scripts/pet_model.gd"
 # A Pandora, uma cachorra de verdade. Tudo o que é só dela mora aqui; o núcleo não a conhece.
 # Os movimentos são os de pet_model.gd, com os mesmos pivôs. O corpo dela é uma peça só:
 # a cada quadro os ossos copiam os pivôs.
-const SCALE = 0.80
+# 55 cm na cernelha (estimativa), na régua do quintal.
+const SCALE = 0.77
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
 const EYES = {-1:[Color("#b07c42"),Color("#6e4524")],1:[Color("#bfe6f9"),Color("#559bd2")]}
 const LINE = Color("#4a2f2c")

@@ -4,6 +4,7 @@ O corpo é uma peça só, com ossos, em vez de peças soltas: pelo branco e liso
 qualquer emenda. Um osso é dono das formas criadas depois de of('nome'); perto da
 divisa, a pele é dos dois. Chão em y=0, ela olha para +z, a cernelha fica perto de 1.
 """
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from sculpt import (V, Sculpt, OUT, around, curve, front, finish, part, patch, rgb, ribbon, rot, sheet, smooth, unit)
 
@@ -34,7 +35,9 @@ class Dog(Sculpt):
         A = np.minimum.reduce([abs(D)[i:i-1 or None, j:j-1 or None, k:k-1 or None] for i in (0, 1) for j in (0, 1) for k in (0, 1)])
         up = lambda X: X.repeat(n, 0).repeat(n, 1).repeat(n, 2)[:len(ax[0]), :len(ax[1]), :len(ax[2])]
         d = up(C); near = up(A) < 2.2*n*(ax[0][1]-ax[0][0]); i, j, k = np.nonzero(near)
-        P = np.stack([ax[0][i], ax[1][j], ax[2][k]], 1); d[near] = np.concatenate([self.eval(P[a:a+100000]) for a in range(0, len(P), 100000)]); return d
+        P = np.stack([ax[0][i], ax[1][j], ax[2][k]], 1); 
+        with ThreadPoolExecutor(5) as crew: d[near] = np.concatenate(list(crew.map(self.eval, [P[a:a+40000] for a in range(0, len(P), 40000)])))
+        return d
     def bones(self, P, soft=.030):
         self.tag(); D = np.full((len(P), len(BONES)), 9.0)
         for (f, _, _), b in zip(self.shapes, self.owner): i = BONES.index(b); D[:, i] = np.minimum(D[:, i], f(P))
@@ -50,19 +53,16 @@ def ear(s, k):
         q = P-base; t = (q@y)/L; u = q@x-.012*np.sin(np.clip(t, 0, 1)*3.14)      # a borda de fora é mais curva
         w = np.interp(t, T, W); return u, t, q@z-.42*u*u/.105+.030*np.sin(np.clip(t, 0, 1)*3.14), w
     def f(P):
-        u, t, h, w = local(P); th = np.interp(t, [0, 1], [.034, .017])
-        g = (np.sqrt((u/w)**2+(h/th)**2)-1)*np.minimum(w, th)
+        u, t, h, w = local(P); th = np.interp(t, [0, 1], [.026, .0135])
+        g = np.hypot(np.maximum(np.abs(u)-np.maximum(w-th, 0), 0), h)-th       # borda redonda, da grossura da orelha
         return np.maximum(g, np.maximum(-.12-t, t-1)*L)
     s.shapes.append((f, rgb(FUR), .030))
-    s.blob(tip-y*.018-z*.001, (.020, .024, .012), FUR, .006, np.stack([x, y, z], 1))
     def inside(P, N):
-        u, t, h, w = local(P); return smooth(.84, .62, np.abs(u)/w)*smooth(.95, .84, t)*smooth(.06, .20, t)*smooth(.05, .35, N@z)*smooth(.050, .036, h)*(np.linalg.norm(P-base, axis=1) < .6)
+        u, t, h, w = local(P); return smooth(.84, .62, np.abs(u)/w)*smooth(.95, .84, t)*smooth(.05, .35, N@z)*smooth(-.03, .03, t-.20-.30*smooth(.0, -1, u/w)**2-.13*np.abs(((u/w*2.6+.3) % 1)*2-1))      # embaixo, pelos brancos em pontas*(np.linalg.norm(P-base, axis=1) < .6)
     def edge(P, N):
         u, t, h, w = local(P); return smooth(.02, .30, t)*(np.linalg.norm(P-base-y*.2, axis=1) < .30)*(P[:, 1] > 1.44)
     s.paint(edge, CREAM, .60); s.skin(inside, PINK, .90)
     s.paint(lambda P, N: inside(P, N)*smooth(.55, .05, local(P)[1])*smooth(.55, 0, np.abs(local(P)[0])/local(P)[3]), ROSE, .55)
-    for u, h, l in ((-.066, .06, .13), (-.034, .03, .11), (.050, .04, .10)):      # pelos brancos na base
-        b = base+x*u+y*h+z*(.42*u*u/.105+.012); s.leaf(b, b+y*l-x*u*.45+z*.012, .030, .014, z, FUR, .010)
 
 def paw(s, x, z, k, big=1.0):
     s.blob((x, .052, z), (.055*big, .043, .076*big), FUR, .035)
@@ -73,21 +73,21 @@ def paw(s, x, z, k, big=1.0):
 
 def locks(s):
     out = []; rs = np.random.RandomState(4)
-    for y, n in ((1.135, 4), (1.055, 5), (.975, 4), (.895, 5), (.815, 4)):
+    for y, n in ((1.120, 3), (1.030, 4), (.940, 3), (.850, 4)):
         for i in range(n):
-            a = (i-(n-1)/2)*.52+rs.uniform(-.08, .08); y0 = y+rs.uniform(-.022, .022); l = rs.uniform(.15, .19)
+            a = (i-(n-1)/2)*.66+rs.uniform(-.08, .08); y0 = y+rs.uniform(-.025, .025); l = rs.uniform(.17, .21)
             z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
             b, t = s.surface(*o(a, y0)), s.surface(*o(a*.94, max(y0-l, .645))); f = unit(V(np.sin(a), 0, np.cos(a)))
-            out.append(('neck' if y > 1.0 else 'chest', b-f*.006, t+f*.004, rs.uniform(.056, .070), .017, f))
+            out.append(('neck' if y > 1.0 else 'chest', b-f*.004, t+f*.014, rs.uniform(.072, .086), .017, f))
     return out
 
 def tail(s, more):
-    path = [V(*JOINT['tail%d' % i]) for i in range(5)]+[V(0, .940, -1.440)]; r = [.050, .072, .092, .100, .086, .022]
+    path = [V(*JOINT['tail%d' % i]) for i in range(5)]+[V(0, .940, -1.440)]; r = [.050, .072, .094, .106, .092, .022]
     P = curve(path, 8); R = np.interp(np.arange(len(P))/8, range(6), r)
     for i in range(5): s.of('tail%d' % i).limb([path[i], path[i+1]], [r[i], r[i+1]], FUR, .05)
     for j in range(30):
         i = int(4+j*.95); a = j*2.4; o = V(np.sin(a), np.cos(a), 0); e = min(i+10, len(P)-1)
-        more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), P[e]+V(0, 0, -.05*(i+10 > e))+o*(R[e]*.97+.002), .058, .020, o))
+        more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), P[e]+V(0, 0, -.05*(i+10 > e))+o*(R[e]*.97+.016), .058, .020, o))
     for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008)
 
 def pandora():
@@ -116,7 +116,7 @@ def pandora():
     # desencontradas. Em fileiras viravam babado.
     tail(s, locks(s))
     # Creme na testa, nas orelhas, na cauda e atrás das pernas.
-    s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, 1.53, .50))*V(1, 1.2, .8), axis=1)/.125)**2), CREAM, .45)
+    s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, 1.53, .50))*V(1, 1.2, .8), axis=1)/.125)**2), CREAM, .34)
     s.paint(lambda P, N: smooth(-.70, -1.25, P[:, 2])*smooth(-.6, .5, N[:, 1]), CREAM, .55)
     s.paint(lambda P, N: smooth(.55, .15, P[:, 1])*smooth(.1, -.8, N[:, 2]), CREAM, .35)
     s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, .60, .0))*V(1, 1, .35), axis=1)/.10)**2), '#eebfae', .30)     # barriga rosada

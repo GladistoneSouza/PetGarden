@@ -1,5 +1,5 @@
 extends SceneTree
-# A maquete do Quintal de Casa vista de vários lados, com a Foxy de visita para dar a escala.
+# A maquete do Quintal de Casa vista de vários lados, com a Pandora parada nele.
 #   ferramentas/ver.sh quintal.gd 1100 825                vistas gerais
 #   VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  a câmera do jogo, na tela do celular
 #   VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  o enquadramento do desenho aprovado
@@ -39,7 +39,6 @@ func run() -> void:
 	root.add_child(w)
 	w.setup("yard",s)
 	w.set_process(false)
-	w.model.build("frost",1,1.0)
 	w.model.scale = Vector3.ONE*w.traits.scale*w.model.stature()
 	var which = OS.get_environment("VISTAS")
 	var phone = which=="celular"
@@ -59,6 +58,8 @@ func run() -> void:
 		w.pitch = v[4]
 		w.distance = v[5]
 		w.all_shown = v[0] in ["planta","ilha","noite","do_portao"]
+		w.model.tilt_goal = 0.22 if which=="conceito" else 0.0
+		w.model.look_goal = Vector2(0.0,-0.10 if which=="conceito" else 0.0)
 		for i in range(90):
 			w.touched = 0.0
 			w._process(0.1)
