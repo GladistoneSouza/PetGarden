@@ -4,9 +4,9 @@ extends "res://scripts/pet_model.gd"
 # a cada quadro os ossos copiam os pivôs.
 const SCALE = 0.80
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
-const EYES = {-1:[Color("#c98f4a"),Color("#7a4a22")],1:[Color("#b4e2fa"),Color("#4b93d4")]}
+const EYES = {-1:[Color("#b07c42"),Color("#6e4524")],1:[Color("#bfe6f9"),Color("#559bd2")]}
 const LINE = Color("#4a2f2c")
-const EYE = Vector3(0.138,0.122,-0.006)
+const EYE = Vector3(0.132,0.114,-0.006)
 # alto, baixo, inclinação, curva, traço, tamanho da íris, pupila
 const LOOK = [0.92,0.80,0.10,2.1,0.13,0.84,Vector2(0.46,0.50)]
 # Quem segura cada osso. O que não está aqui pende do corpo.

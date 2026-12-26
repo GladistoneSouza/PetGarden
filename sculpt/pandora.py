@@ -7,8 +7,8 @@ divisa, a pele é dos dois. Chão em y=0, ela olha para +z, a cernelha fica pert
 import numpy as np
 from sculpt import (V, Sculpt, OUT, around, curve, front, finish, part, patch, rgb, ribbon, rot, sheet, smooth, unit)
 
-FUR, CREAM, PINK, ROSE = '#dfd9cf', '#dcc6a4', '#d99c92', '#bd7d74'
-NOSE, NOSTRIL, LIP, RIM, CLAW = '#8a493f', '#3f1f1c', '#5d3733', '#6d453f', '#a87b70'
+FUR, CREAM, PINK, ROSE = '#dcdad6', '#dccbb0', '#d29a92', '#b57a72'
+NOSE, NOSTRIL, LIP, RIM, CLAW = '#6b3b35', '#2f1817', '#5a3a37', '#7a544e', '#9a7168'
 
 # Onde cada osso gira. L é o lado esquerdo dela, o do olho azul: x positivo.
 JOINT = {
@@ -20,13 +20,21 @@ for n, k in (('L', 1), ('R', -1)):
 BONES = list(JOINT)
 
 class Dog(Sculpt):
-    ink = (.34, .47, .52)          # sombra quente no pelo branco
+    ink = (.40, .46, .46)          # sombra quente no pelo branco
     def __init__(self): super().__init__(); self.owner, self.now, self.bare = [], 'chest', []
     def of(self, bone): self.tag(); self.now = bone; return self
     def tag(self): self.owner += [self.now]*(len(self.shapes)-len(self.owner)); return self
     def skin(self, mask, col, amount=1.0):
         """Pele à mostra: nariz, dentro da orelha, unha. Sem pelo e com mais brilho."""
         self.bare.append((mask, amount)); return self.paint(mask, col, amount)
+    def field(self, ax, n=5):
+        """Só calcula fino perto da pele; longe dela, vale a conta grossa."""
+        big = [np.append(a[::n], a[::n][-1]+n*(a[1]-a[0])) for a in ax]; D = super().field(big)
+        C = np.minimum.reduce([D[i:i-1 or None, j:j-1 or None, k:k-1 or None] for i in (0, 1) for j in (0, 1) for k in (0, 1)])
+        A = np.minimum.reduce([abs(D)[i:i-1 or None, j:j-1 or None, k:k-1 or None] for i in (0, 1) for j in (0, 1) for k in (0, 1)])
+        up = lambda X: X.repeat(n, 0).repeat(n, 1).repeat(n, 2)[:len(ax[0]), :len(ax[1]), :len(ax[2])]
+        d = up(C); near = up(A) < 2.2*n*(ax[0][1]-ax[0][0]); i, j, k = np.nonzero(near)
+        P = np.stack([ax[0][i], ax[1][j], ax[2][k]], 1); d[near] = np.concatenate([self.eval(P[a:a+100000]) for a in range(0, len(P), 100000)]); return d
     def bones(self, P, soft=.030):
         self.tag(); D = np.full((len(P), len(BONES)), 9.0)
         for (f, _, _), b in zip(self.shapes, self.owner): i = BONES.index(b); D[:, i] = np.minimum(D[:, i], f(P))
@@ -37,7 +45,7 @@ def ear(s, k):
     """Triângulo grande de ponta redonda, um pouco aberto para fora, com concha."""
     base, tip = V(k*.112, 1.440, .455), V(k*.200, 1.835, .440)
     L = np.linalg.norm(tip-base); y = (tip-base)/L; z = V(k*.38, .05, 1); z = unit(z-y*(z@y)); x = np.cross(y, z)*k
-    T = [-.2, 0, .10, .25, .42, .60, .76, .88, .95, 1.0]; W = np.array([.080, .094, .102, .105, .097, .078, .054, .034, .021, .004])
+    T = [-.2, 0, .10, .25, .42, .60, .76, .88, .95, 1.0]; W = np.array([.080, .096, .106, .110, .103, .085, .062, .042, .029, .012])
     def local(P):
         q = P-base; t = (q@y)/L; u = q@x-.012*np.sin(np.clip(t, 0, 1)*3.14)      # a borda de fora é mais curva
         w = np.interp(t, T, W); return u, t, q@z-.42*u*u/.105+.030*np.sin(np.clip(t, 0, 1)*3.14), w
@@ -46,33 +54,31 @@ def ear(s, k):
         g = (np.sqrt((u/w)**2+(h/th)**2)-1)*np.minimum(w, th)
         return np.maximum(g, np.maximum(-.12-t, t-1)*L)
     s.shapes.append((f, rgb(FUR), .030))
-    s.blob(tip-y*.022, (.020, .024, .012), FUR, .020, np.stack([x, y, z], 1))
+    s.blob(tip-y*.018-z*.001, (.020, .024, .012), FUR, .006, np.stack([x, y, z], 1))
     def inside(P, N):
         u, t, h, w = local(P); return smooth(.84, .62, np.abs(u)/w)*smooth(.95, .84, t)*smooth(.06, .20, t)*smooth(.05, .35, N@z)*smooth(.050, .036, h)*(np.linalg.norm(P-base, axis=1) < .6)
     def edge(P, N):
         u, t, h, w = local(P); return smooth(.02, .30, t)*(np.linalg.norm(P-base-y*.2, axis=1) < .30)*(P[:, 1] > 1.44)
     s.paint(edge, CREAM, .60); s.skin(inside, PINK, .90)
     s.paint(lambda P, N: inside(P, N)*smooth(.55, .05, local(P)[1])*smooth(.55, 0, np.abs(local(P)[0])/local(P)[3]), ROSE, .55)
-    for u, h, l in ((-.075, .03, .17), (-.045, .0, .14), (-.010, -.01, .10), (.060, .01, .12)):      # pelos brancos na base
-        b = base+x*u+y*(.0+h)+z*.020; s.leaf(b, b+y*l+x*(-u*.55)+z*.040, .034, .016, z, FUR, .012)
+    for u, h, l in ((-.066, .06, .13), (-.034, .03, .11), (.050, .04, .10)):      # pelos brancos na base
+        b = base+x*u+y*h+z*(.42*u*u/.105+.012); s.leaf(b, b+y*l-x*u*.45+z*.012, .030, .014, z, FUR, .010)
 
 def paw(s, x, z, k, big=1.0):
-    s.blob((x, .052, z), (.060*big, .050, .078*big), FUR, .035)
+    s.blob((x, .052, z), (.055*big, .043, .076*big), FUR, .035)
     for i, (dx, dz) in enumerate(((-.043, -.012), (-.015, .008), (.015, .008), (.043, -.012))):
         c = V(x+dx*big, .036, z+.066*big+dz); s.blob(c, (.0205, .034, .040), FUR, .007)
         p = c+V(dx*.10, -.010, .040)
         s.skin(lambda P, N, p=p: smooth(.017, .009, np.linalg.norm((P-p)*V(1.5, .9, 1), axis=1)), CLAW, .9)
 
 def locks(s):
-    out = []
-    for i in range(34):
-        a = 1.45*(2*((i*.618) % 1)-1); y = 1.17-.43*i/33; l = .15+.05*((i*.37) % 1); w = .046+.012*((i*.71) % 1)
-        z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
-        b, t = s.surface(*o(a, y)), s.surface(*o(a*.93, max(y-l, .64))); f = unit(V(np.sin(a), 0, np.cos(a)))
-        out.append(('neck' if y > 1.0 else 'chest', b-f*.012, t+f*.010, w, .020, f))
-    for k, n in ((1, 'L'), (-1, 'R')):
-        for y, x, l in ((.74, .09, .14), (.66, .12, .13), (.60, .085, .11)):
-            b = s.surface((k*x, y, -1.2), (k*x, y, -.4)); out.append(('thigh'+n, b+V(0, 0, .015), b+V(0, -l, .01 if y > .7 else .05)+V(0, 0, -.028), .040, .020, V(k*.3, 0, -1)))
+    out = []; rs = np.random.RandomState(4)
+    for y, n in ((1.135, 4), (1.055, 5), (.975, 4), (.895, 5), (.815, 4)):
+        for i in range(n):
+            a = (i-(n-1)/2)*.52+rs.uniform(-.08, .08); y0 = y+rs.uniform(-.022, .022); l = rs.uniform(.15, .19)
+            z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
+            b, t = s.surface(*o(a, y0)), s.surface(*o(a*.94, max(y0-l, .645))); f = unit(V(np.sin(a), 0, np.cos(a)))
+            out.append(('neck' if y > 1.0 else 'chest', b-f*.006, t+f*.004, rs.uniform(.056, .070), .017, f))
     return out
 
 def tail(s, more):
@@ -81,8 +87,8 @@ def tail(s, more):
     for i in range(5): s.of('tail%d' % i).limb([path[i], path[i+1]], [r[i], r[i+1]], FUR, .05)
     for j in range(30):
         i = int(4+j*.95); a = j*2.4; o = V(np.sin(a), np.cos(a), 0); e = min(i+10, len(P)-1)
-        more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.016), P[e]+V(0, 0, -.05*(i+10 > e))+o*(R[e]*.96+.006), .052, .024, o))
-    for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .014)
+        more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), P[e]+V(0, 0, -.05*(i+10 > e))+o*(R[e]*.97+.002), .058, .020, o))
+    for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008)
 
 def pandora():
     s = Dog()
@@ -93,19 +99,19 @@ def pandora():
     s.of('neck').limb([(0, .900, .220), (0, 1.080, .335), (0, 1.250, .430)], [.168, .142, .128], FUR, .12)
     # Cabeça: testa larga e lisa, focinho longo que afina pouco, bochecha discreta.
     s.of('head').blob((0, 1.375, .490), (.180, .158, .190), FUR, .06).blob((0, 1.420, .545), (.140, .100, .130), FUR, .06)
-    s.limb([(0, 1.322, .600), (0, 1.298, .760), (0, 1.288, .862)], [.104, .083, .068], FUR, .070)
-    s.limb([(0, 1.262, .580), (0, 1.240, .815)], [.080, .048], FUR, .045)               # queixo
-    for k in (-1, 1): s.blob((k*.105, 1.300, .500), (.082, .092, .120), FUR, .06).blob((k*.034, 1.268, .862), (.040, .036, .044), FUR, .025)
-    s.blob((0, 1.318, .918), (.054, .040, .034), NOSE, .010).blob((0, 1.292, .922), (.032, .030, .026), NOSE, .012)
+    s.limb([(0, 1.312, .600), (0, 1.274, .760), (0, 1.256, .870)], [.106, .083, .067], FUR, .070)
+    s.limb([(0, 1.250, .580), (0, 1.210, .820)], [.080, .046], FUR, .045)               # queixo
+    for k in (-1, 1): s.blob((k*.092, 1.305, .505), (.076, .090, .120), FUR, .06).blob((k*.032, 1.236, .866), (.038, .036, .044), FUR, .025)
+    s.blob((0, 1.286, .926), (.053, .038, .034), NOSE, .010).blob((0, 1.262, .930), (.032, .030, .026), NOSE, .012)
     for n, k in (('L', 1), ('R', -1)): s.of('ear'+n); ear(s, k)
     # Pernas longas e finas.
     for n, k in (('L', 1), ('R', -1)):
         s.of('arm'+n).limb([(k*.100, .800, .220), (k*.128, .560, .195)], [.092, .066], FUR, .07)
-        s.of('fore'+n).limb([(k*.128, .550, .190), (k*.124, .330, .215), (k*.122, .130, .225)], [.062, .048, .041], FUR, .05)
-        s.of('hand'+n).limb([(k*.122, .115, .225), (k*.122, .060, .245)], [.044, .046], FUR, .03); paw(s, k*.122, .262, k)
+        s.of('fore'+n).limb([(k*.128, .550, .190), (k*.124, .330, .215), (k*.122, .130, .225)], [.059, .044, .037], FUR, .05)
+        s.of('hand'+n).limb([(k*.122, .115, .225), (k*.122, .060, .245)], [.037, .040], FUR, .03); paw(s, k*.122, .262, k)
         s.of('thigh'+n).blob((k*.098, .700, -.420), (.086, .195, .165), FUR, .09, rot(x=-.25)).limb([(k*.120, .640, -.370), (k*.140, .545, -.345)], [.105, .080], FUR, .05)
-        s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.080, .056, .043], FUR, .05)
-        s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.044, .043], FUR, .035); paw(s, k*.128, -.515, k)
+        s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.080, .054, .039], FUR, .05)
+        s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.040, .038], FUR, .035); paw(s, k*.128, -.515, k)
     # Pelo mais comprido no pescoço, no peito e na cauda: mechas baixas, coladas no corpo e
     # desencontradas. Em fileiras viravam babado.
     tail(s, locks(s))
@@ -115,10 +121,10 @@ def pandora():
     s.paint(lambda P, N: smooth(.55, .15, P[:, 1])*smooth(.1, -.8, N[:, 2]), CREAM, .35)
     s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, .60, .0))*V(1, 1, .35), axis=1)/.10)**2), '#eebfae', .30)     # barriga rosada
     # Olhos: amendoados, contorno marrom-rosado. O rosto entre eles e o nariz é liso.
-    p = s.surface((.086, 1.392, 1.2), (.086, 1.392, .3)); n = s.normal(p[None])[0]
+    p = s.surface((.086, 1.398, 1.2), (.086, 1.398, .3)); n = s.normal(p[None])[0]
     for k in (1, -1): s.paint(lambda P, N, e=p*V(k, 1, 1): np.exp(-(np.linalg.norm((P-e)*V(1, 1.15, .7), axis=1)/.080)**4), RIM, .42)
-    s.skin(lambda P, N: smooth(.060, .050, np.linalg.norm((P-V(0, 1.316, .905))*V(1, 1.25, 1), axis=1))*smooth(.862, .876, P[:, 2]), NOSE, 1.0)
-    s.paint(lambda P, N: smooth(.060, .050, np.linalg.norm((P-V(0, 1.316, .905))*V(1, 1.25, 1), axis=1))*smooth(.872, .885, P[:, 2])*smooth(.35, .95, N[:, 1]), '#b9786b', .55)
+    s.skin(lambda P, N: smooth(.060, .050, np.linalg.norm((P-V(0, 1.282, .915))*V(1, 1.25, 1), axis=1))*smooth(.872, .886, P[:, 2]), NOSE, 1.0)
+    s.paint(lambda P, N: smooth(.060, .050, np.linalg.norm((P-V(0, 1.282, .915))*V(1, 1.25, 1), axis=1))*smooth(.882, .895, P[:, 2])*smooth(.35, .95, N[:, 1]), '#94635a', .55)
     step = STEP; v, n_, c, f = s.mesh((-.36, -.02, -1.62), (.36, 1.90, 1.00), step)
     bare = np.zeros(len(v))
     for m, am in s.bare: bare = np.maximum(bare, np.clip(m(v, n_)*am, 0, 1))
@@ -126,10 +132,10 @@ def pandora():
     print('pandora_body', len(v), 'v', len(f), 't')
     # Boca e narinas, presas à cabeça.
     view = around(0, .800, .070); h = V(*JOINT['head'])
-    side = [(.000, 1.256), (.022, 1.246), (.050, 1.241), (.080, 1.243), (.105, 1.250), (.126, 1.262)]
+    side = [(.000, 1.224), (.022, 1.214), (.050, 1.210), (.080, 1.213), (.105, 1.221), (.126, 1.233)]
     bits = [ribbon(s, view, curve([(k*u, y) for u, y in side]), .0046, LIP, .003) for k in (1, -1)]
-    bits += [ribbon(s, front, [(0, 1.282), (0, 1.256)], .0040, LIP, .003, False)]
-    for k in (1, -1): bits.append(patch(s, front, k*.027-.013, k*.027+.013, lambda u, k=k: 1.318+.012*np.sqrt(max(0, 1-((u-k*.027)/.013)**2)), lambda u, k=k: 1.318-.010*np.sqrt(max(0, 1-((u-k*.027)/.013)**2)), NOSTRIL, .002, 10, 4))
+    bits += [ribbon(s, front, [(0, 1.250), (0, 1.224)], .0040, LIP, .003, False)]
+    for k in (1, -1): bits.append(ribbon(s, front, curve([(k*.020, 1.268), (k*.030, 1.273), (k*.037, 1.283), (k*.045, 1.280)]), .0062, NOSTRIL, .002))
     sheet('pandora_mouth', [(v-h, n, c, f) for v, n, c, f in bits])
 
 STEP = float(__import__("os").environ.get("PASSO", .014))

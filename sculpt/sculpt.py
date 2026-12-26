@@ -81,10 +81,11 @@ class Sculpt:
         """Primeiro ponto da superfície indo de a até b."""
         t = np.linspace(0, 1, 600)[:, None]; P = np.array(a)*(1-t)+np.array(b)*t
         i = np.argmax(self.eval(P) < 0); return P[i]
-    def mesh(self, lo, hi, step):
-        ax = [np.arange(l, h+step, step) for l, h in zip(lo, hi)]
+    def field(self, ax):
         G = np.stack(np.meshgrid(*ax, indexing='ij'), -1); P = G.reshape(-1, 3)
-        d = np.concatenate([self.eval(P[i:i+200000]) for i in range(0, len(P), 200000)]).reshape(G.shape[:3])
+        return np.concatenate([self.eval(P[i:i+200000]) for i in range(0, len(P), 200000)]).reshape(G.shape[:3])
+    def mesh(self, lo, hi, step):
+        d = self.field([np.arange(l, h+step, step) for l, h in zip(lo, hi)])
         v, f, _, _ = marching_cubes(d, 0, spacing=(step,)*3); v = v+np.array(lo)
         n = self.normal(v); v = v-n*np.clip(self.eval(v), -step, step)[:, None]
         n = self.normal(v); _, c = self.eval(v, True)
