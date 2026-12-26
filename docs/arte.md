@@ -103,6 +103,7 @@ O método é um laço: **referência, execução, comparação, avaliação, cor
 | Problema na imagem | O que resolve | Onde |
 |---|---|---|
 | Sombra marrom e pesada embaixo de telhado | luz redonda, fraca e sem sombra, no meio da área coberta, como o sol que bate no chão e volta; e clarear um pouco as cores ali | `build_light`, `glow_indoors` |
+| Telha, coluna e muro apagados na sombra | mais luz refletida por material: a telha vista por baixo acende em laranja, muro e móvel clareiam, o cimento coberto clareia menos para o sol lá fora continuar mais forte | `coat`, `build_floor`, `sculpted` |
 | Área coberta e aberta parecem a mesma | sol só na aberta; na coberta, sombra clara e quente | idem |
 | Noite fria | uma fonte de luz com motivo (a janela), que pega nos móveis e na criatura | `lamp` |
 | Coisa que parece flutuar | mapa de sombra de contato, calculado uma vez a partir das caixas de colisão | `press` |
@@ -119,6 +120,7 @@ Regras que ficaram:
 
 - **Um material para a casa inteira.** O acabamento de cada peça vai no alfa da cor do vértice; o shader escolhe reboco, telha, madeira, metal ou vidro. A casa toda são poucas chamadas de desenho.
 - **Textura é máscara, não pintura.** Um canal por ideia (mancha, risco, grão), e a cor fica no shader. Trocar o tom do piso não exigiu refazer imagem.
+- **Claridade se acerta ao lado do desenho.** Recorte a mesma parte nos dois, compare a olho e só então meça. No quintal, a telha estava em L 25 e o desenho em L 32; o olho viu primeiro.
 - **Cor aprovada é a da tela.** A luz quente empurra tudo para o rosa. Para sair cinza-amarronzado, a tinta precisa ser mais cinza do que se quer ver. Julgue na foto, de dia e na chuva.
 - **Foto diz o que a coisa é; desenho diz onde fica e o clima.** Anote quando os dois discordarem.
 - **Prove que só a aparência mudou:** caixas, relevo e caminhos iguais, comparados por número, antes e depois.

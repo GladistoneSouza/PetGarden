@@ -113,7 +113,7 @@ func glow_indoors() -> void:
 	# De dia, o cimento ensolarado devolve luz quente para baixo dos telhados. À noite, quem
 	# aquece é a janela da casa.
 	var bright = (1.0-night)*(1.0-rain*0.65)
-	bounce.light_energy = 0.62*bright
+	bounce.light_energy = 0.72*bright
 	lamp.light_energy = 1.35*night
 	for mat in coats:
 		mat.set_shader_parameter("day",bright)
@@ -261,7 +261,7 @@ void fragment(){
 		c = mix(c,c*0.58,k.g*0.70)*(0.93+0.14*grit);
 	}
 	// Embaixo dos telhados a luz bate nos muros e no piso e volta: é sombra clara, não breu.
-	c *= 1.0+vec3(0.22,0.23,0.24)*smoothstep(roofed-0.9,roofed+0.7,wp.z)*day;
+	c *= 1.0+vec3(0.40,0.41,0.42)*(wp.z>edge ? 1.0 : 0.45)*smoothstep(roofed-0.9,roofed+0.7,wp.z)*day;
 	float near = texture(contact,(wp.xz-yard.xy)/yard.zw).r*step(0.5,up.y);
 	ALBEDO = c*under(wp.xz)*mix(vec3(1.0),vec3(0.42,0.34,0.42),near);
 	ROUGHNESS = 1.0;
@@ -336,12 +336,13 @@ varying vec3 wp;
 varying vec3 wn;
 void vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX)*NORMAL); }
 bool is(float a, float b){ return abs(a-b)<0.04; }
-vec3 coat(vec4 paint, float sway, out vec3 glow){
+vec3 coat(vec4 paint, float sway, bool front, out vec3 glow){
 	vec3 c = paint.rgb;
 	glow = vec3(0.0);
 	// De volta para os metros da planta: x da esquerda para a direita, z da casa para o portão.
 	vec3 p = vec3(wp.x/UNIT+WIDE*0.5,(wp.y-FLOOR)/UNIT,DEEP*0.5-wp.z/UNIT);
 	vec2 q = abs(wn.x)>0.6 ? p.zy : abs(wn.y)>0.6 ? p.xz : p.xy;
+	float covered = smoothstep(6.8,5.4,p.z);
 	vec3 fine = texture(cement,q*0.55).rgb;
 	vec3 large = texture(cement,q*0.17+0.31).rgb;
 	vec3 stone = texture(marble,q*0.93).rgb;
@@ -354,7 +355,7 @@ vec3 coat(vec4 paint, float sway, out vec3 glow){
 		c *= mix(vec3(0.86,0.78,0.71),vec3(1.0),smoothstep(-0.05,0.45+0.25*large.r,p.y));
 		// Penumbra encostada no telhado, que é o que faz ele pesar em cima da parede.
 		float top = p.z<4.10 ? mix(3.60,2.78,p.z/4.10) : p.z<6.30 ? mix(2.62,2.28,(p.z-3.90)/2.40) : 99.0;
-		c *= mix(vec3(0.74,0.66,0.65),vec3(1.0),smoothstep(-0.05,0.60,top-p.y));
+		c *= mix(vec3(0.82,0.75,0.73),vec3(1.0),smoothstep(-0.05,0.55,top-p.y));
 		float within = step(-0.02,p.x)*step(p.x,WIDE+0.02)*step(-0.02,p.z);
 		// O rodapé de cerâmica, só na parte coberta de barro.
 		float skirt = within*step(p.z,TILED)*step(p.y,0.14)*step(abs(wn.y),0.5);
@@ -362,20 +363,24 @@ vec3 coat(vec4 paint, float sway, out vec3 glow){
 		base = mix(base,vec3(0.76,0.66,0.58),max(step(0.128,p.y),step(0.978,fract(q.x/0.45))));
 		c = mix(c,base,skirt);
 		// A claridade que o piso devolve para a parede, embaixo dos telhados.
-		c *= 1.0+0.12*within*smoothstep(6.8,5.4,p.z)*day;
+		c *= 1.0+vec3(0.22,0.25,0.29)*within*covered*day;
 		// Sol filtrado pelas folhas, na parede da esquerda.
 		float leafy = within*step(p.x,0.10)*step(0.5,abs(wn.x))*smoothstep(3.7,4.7,p.z)*smoothstep(8.6,7.0,p.z)*smoothstep(0.45,0.80,p.y)*smoothstep(1.95,1.55,p.y);
 		c += vec3(0.30,0.24,0.15)*leafy*smoothstep(0.50,0.66,spots)*smoothstep(0.34,0.52,clump)*day*day;
 	} else if (is(paint.a,0.8)){
 		c *= (0.86+0.20*large.r)*(0.93+0.14*fine.b);
+		// Por baixo, a telha recebe a luz que volta do piso: laranja acesa, e não marrom.
+		if (!front) c = mix(c,c*vec3(1.72,1.36,1.15)+vec3(0.10,0.03,0.01),day);
 	} else if (is(paint.a,0.7)){
-		c *= (0.90+0.14*grain.r)*(0.94+0.12*grain.b);
+		c *= (0.90+0.14*grain.r)*(0.94+0.12*grain.b)*(1.0+0.22*day);
 	} else if (is(paint.a,0.6)){
-		c *= 0.92+0.14*large.r;
+		c *= (0.92+0.14*large.r)*(front ? 1.0 : 1.0+0.12*day);
 		c = mix(c,c*vec3(0.92,0.80,0.70),smoothstep(0.62,0.90,fine.r)*0.45);
 	} else if (is(paint.a,0.5)){
 		c *= 0.85+0.30*smoothstep(0.35,0.65,fract(q.x*0.7+q.y*0.9));
 		glow = vec3(1.00,0.66,0.30)*night*0.85;
+	} else {
+		c *= 1.0+0.20*covered*day;
 	}
 	return c;
 }
@@ -398,7 +403,7 @@ func cut(keep: float, opens: bool = true) -> ShaderMaterial:
 	ALPHA = seen;
 """ if opens else "")+"""
 	vec3 glow;
-	ALBEDO = coat(COLOR,sin(TIME*0.5)+0.5*sin(TIME*0.83+1.0),glow);
+	ALBEDO = coat(COLOR,sin(TIME*0.5)+0.5*sin(TIME*0.83+1.0),FRONT_FACING,glow);
 	EMISSION = glow;
 	ROUGHNESS = 1.0;
 }
@@ -778,7 +783,7 @@ uniform float day = 1.0;
 void fragment(){
 	float g = COLOR.a;
 	float at = (INV_VIEW_MATRIX*vec4(VERTEX,1.0)).z;
-	vec3 paint = COLOR.rgb*(1.0+0.16*smoothstep(roofed-0.9,roofed+0.7,at)*day);
+	vec3 paint = COLOR.rgb*(1.0+0.32*smoothstep(roofed-0.9,roofed+0.7,at)*day);
 	vec3 r = (INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.0)).xyz;
 	float edge = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0);
 	vec3 sky = mix(low,high,smoothstep(0.15,0.95,r.y));
@@ -829,6 +834,7 @@ func shape_table(root: Node3D, _t: Dictionary) -> void:
 shader_type spatial;
 render_mode specular_disabled;
 uniform sampler2D print: repeat_enable, filter_linear_mipmap;
+uniform float day = 1.0;
 varying vec3 at;
 void vertex(){ at = VERTEX; }
 void fragment(){
@@ -837,11 +843,12 @@ void fragment(){
 	vec3 k = texture(print,(at.xz+way*max(0.738-at.y,0.0))/0.62).rgb;
 	vec3 c = mix(vec3(0.735,0.735,0.790),vec3(0.130,0.610,0.780),k.r);
 	c = mix(c,vec3(0.170,0.205,0.290),k.g*0.9);
-	ALBEDO = c*COLOR.rgb*(0.96+0.08*k.b);
+	ALBEDO = c*COLOR.rgb*(0.96+0.08*k.b)*(1.0+0.32*day);
 	ROUGHNESS = 1.0;
 }
 """
 	mat.set_shader_parameter("print",load("res://texturas/toalha.png"))
+	coats.append(mat)
 	sculpted(root,"cloth",mat)
 
 func shape_column(_root: Node3D, t: Dictionary) -> void:
