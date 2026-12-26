@@ -7,9 +7,9 @@ const SCALE = 0.77
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
 const EYES = {-1:[Color("#c58a48"),Color("#7d5028")],1:[Color("#bfe6f9"),Color("#559bd2")]}
 const LINE = Color("#4a2f2c")
-const EYE = Vector3(0.140,0.122,-0.006)
+const EYE = Vector3(0.130,0.108,-0.001)
 # alto, baixo, inclinação, curva, traço, tamanho da íris, pupila
-const LOOK = [0.92,0.80,0.10,2.1,0.13,0.84,Vector2(0.42,0.47)]
+const LOOK = [0.88,0.78,0.10,2.1,0.13,0.84,Vector2(0.42,0.47)]
 # Quem segura cada osso. O que não está aqui pende do corpo.
 const UP = {"neck":"","head":"neck","earL":"head","earR":"head","tail1":"tail0","tail2":"tail1","tail3":"tail2","tail4":"tail3",
 	"foreL":"armL","handL":"foreL","foreR":"armR","handR":"foreR","shinL":"thighL","footL":"shinL","shinR":"thighR","footR":"shinR"}
@@ -68,11 +68,11 @@ func build(_id: String = "pandora", _phase_of: int = 1, _grown_up: float = 1.0) 
 	muzzle = pivot(head,Vector3(0,edge.position.y,edge.end.z))
 	var size: float = body.mesh.get_meta("head_size").x
 	for side in [-1,1]:
-		add_eye(body.mesh.get_meta("eye"),body.mesh.get_meta("eye_normal")*Vector3(0.75,1,1),side,EYE*size,EYES[side][0],EYES[side][1],LINE,0.05*size,0.42*size)
+		add_eye(body.mesh.get_meta("eye"),body.mesh.get_meta("eye_normal")*Vector3(0.95,1,1),side,EYE*size,EYES[side][0],EYES[side][1],LINE,0.05*size,0.42*size)
 		# O rosto dela é mais curvo: sem isto as pontas da pálpebra fechada somem na pele.
 		lids[-1].position.z = 0.022*size
 		for bead in lids[-1].get_children():
-			bead.scale *= 1.3
+			bead.scale *= Vector3(1.9,1.0,1.0)
 		for i in range(7):
 			eyes[-1].material_override.set_shader_parameter(["high","low","tilt","arch","lash","size","pupil"][i],LOOK[i])
 	remember_pose()
@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 	head.rotation.z += tilt
 	# A cauda é uma corrente: cada osso passa a curva ao próximo.
 	for i in range(5):
-		var bend = tail_up*[0.38,0.46,0.46,0.40,0.34][i] if tail_up>=0.0 else -tail_up*[-0.80,-0.30,-0.12,0.02,0.10][i]
+		var bend = tail_up*[0.52,0.50,0.50,0.44,0.38][i] if tail_up>=0.0 else -tail_up*[-1.02,-0.26,-0.06,0.12,0.22][i]
 		joint["tail%d"%i].rotation.x = bend
 		if i>0:
 			joint["tail%d"%i].rotation.y = tail.rotation.y*0.55
@@ -112,7 +112,7 @@ func fur() -> ShaderMaterial:
 shader_type spatial;
 uniform sampler2D hair : filter_linear_mipmap, repeat_enable;
 uniform float often = 2.3;
-uniform float depth = 0.34;
+uniform float depth = 0.20;
 // Luz que o lugar devolve: pelo branco na sombra continua branco.
 uniform float lift = 0.0;
 varying vec3 at;
