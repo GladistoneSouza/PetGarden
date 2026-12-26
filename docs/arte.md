@@ -133,16 +133,20 @@ O que a Pandora ensinou, com o que falhou.
 | --- | --- | --- |
 | Emenda entre peças no pelo branco | corpo numa peça só, com ossos; o peso de cada osso sai da distância até as formas dele | `Dog.bones`, em `sculpt/pandora.py` |
 | Sombra das dobras parecendo sujeira | calcular a sombra quase sem contar as mechas | `Dog.air` |
-| Fileira de mechas vira babado; mecha com a raiz para fora vira rachadura | raiz enterrada, só a ponta sai, posição sorteada, relevo baixo | `ruff` |
+| Mecha esculpida vira babado, rachadura, pena ou lagarta | pelo curto não tem mecha: volume liso, risco comprido e raso, e só a ponta da cauda em pincel | `tail` |
 | Tufo dentro da orelha parecendo espinho | pintar os pelos em pontas, sem relevo | `ear` |
 | Borda da orelha serrilhada | grossura constante, com a borda redonda | `ear` |
-| Junta engordando a perna fina | curva com emenda quase seca, em vez de soma macia | `Dog.limb` |
+| Anel em cada junta do pescoço e da perna | o membro inteiro é um tubo curvo só, com 16 pedaços por trecho; com 5, os anéis voltam na luz de raspão | `Dog.limb` |
+| Olho pousado na pele | pálpebra de cima que cobre a beira do olho no meio e some dentro da pele nas pontas; pálpebra de baixo vira olheira | `lids` |
 | Pelo escorregando quando o corpo mexe | posição e normal de repouso guardadas na malha | `rig`, em `bake.gd` |
 | Proporção de foto destoando do elenco | crescer cabeça e patas pelo peso dos ossos depois de esculpir: o rosto não muda de forma e a medida volta com um número | `style`, em `sculpt/pandora.py` |
 | Branco cinza na sombra e estourado no sol | tinta menos branca, e o lugar devolve luz a ela na sombra | `lift`, em `pandora.gd` |
 
 - **Julgue em três lugares:** fundo liso mostra a forma; só o lugar dela mostra se o branco parece branco; só ao lado do elenco se vê se é do mesmo jogo (`ferramentas/turma.gd`).
 - **Foto de cima engana.** Encurta perna e focinho. Compare de frente, de lado e no ângulo da foto.
+- **Estilizar um animal é simplificar e enfatizar suas características reconhecíveis, não deformar arbitrariamente sua anatomia.** Lição que o dono encaminhou em 2026-12-26, depois de a primeira Pandora sair "cachorro, raposa e girafa". Primeiro o animal certo, com costela, ombro, coxa e pescoço no lugar; só depois o traço.
+- **Palavra não é medida.** "Esguia" virou magra demais. Ponha o modelo na câmera e na pose da foto, sobreponha os contornos e olhe separado o que falta e o que sobra: um número só esconde os dois.
+- **Folha de modelo sem perspectiva** (`ferramentas/pandora.gd`): frente, lado, costas e três quartos, luz neutra. Pescoço comprido aparece na hora.
 
 ## Limites para o celular
 

@@ -33,7 +33,7 @@ class Dog(Sculpt):
     def tag(self): self.owner += [self.now]*(len(self.shapes)-len(self.owner)); return self
     def limb(self, pts, rad, col, k=.06):
         """Um tubo curvo só, que se junta de uma vez ao resto: somado aos pedaços, cada emenda virava anel."""
-        if len(pts) > 2: n = len(pts); pts = curve(pts, 5); rad = np.interp(np.arange(len(pts))/5, range(n), rad)
+        if len(pts) > 2: n = len(pts); q = 16 if STEP <= .012 else 5; pts = curve(pts, q); rad = np.interp(np.arange(len(pts))/q, range(n), rad)      # com 5, só no rascunho: deixa anéis na luz de raspão
         P0, R0 = np.array(pts, float), np.array(rad, float)
         def f(P):
             d = np.full(len(P), 9.0)

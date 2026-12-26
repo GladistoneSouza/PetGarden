@@ -16,7 +16,7 @@ func run():
 	for k in range(4):
 		var m=Pandora.new(); root.add_child(m); m.build(); m.position=Vector3((k-1.5)*1.75,0,0); dogs.append(m)
 	# corpo: de frente, de lado, de costas e três quartos, com luz neutra e a câmera na altura dela
-	for shot in [["corpo",[0.0,PI/2,PI,0.65],[-1.0,-1.0,-1.0,.8],[0,0,0,0],Vector3(0,.55,11.6),Vector3(0,.55,0),1.0],["rosto",[1.45,0.0,0.6,-0.5],[.9,.9,.9,.9],[0,0,.25,0],Vector3(0,1.35,6.2),Vector3(0,1.0,.3),.74]]:
+	for shot in [["corpo",[0.0,PI/2,PI,0.65],[-1.0,-1.0,-1.0,.8],[0,0,0,0],Vector3(0,.70,11.6),Vector3(0,.70,0),1.0],["rosto",[1.45,0.0,0.6,-0.5],[.9,.9,.9,.9],[0,0,.25,0],Vector3(0,1.35,6.2),Vector3(0,1.0,.3),.74]]:
 		for k in range(4):
 			dogs[k].rotation.y=shot[1][k]; dogs[k].tail_up=shot[2][k]; dogs[k].tilt_goal=shot[3][k]; dogs[k].position.x=(k-1.5)*shot[6]
 			if shot[0]=="corpo": dogs[k].position.x=[-1.98,-.78,.50,1.66][k]
