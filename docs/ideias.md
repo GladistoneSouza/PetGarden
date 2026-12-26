@@ -199,7 +199,8 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q20 | Direção artística como disciplina escrita: critérios, referências, comparação antes e depois | integrado | processo arte | pedido do dono em 2026-12-25; em `arte.md`, com `atelie.gd` e `cores.py` |
 | Q21 | Carro prateado, sofá vermelho e piso cerâmico refinados, com antes e depois na mesma luz e câmera | produzido | mundos pandora arte | espera ele aprovar; sem marca nem placa |
 | Q22 | Resto do quintal na mesma linguagem: carro branco, muros, portão com diagonais, telhado, luz, borda orgânica | próxima | mundos pandora arte | só depois de ele aprovar os três objetos; tabela em `quintal.md` |
-| Q23 | Vida miúda no chão do quintal: folhas caídas, vasos, trepadeira | próxima | mundos pandora arte | veio do estudo dos quatro mundos; junto com o resto do cenário |
+| Q23 | Plantas do desenho aprovado: vaso pendurado na parede e trepadeira florida no muro | próxima | mundos pandora arte | junto com o resto do cenário; a primeira versão punha também folhas no chão, e saiu: o quintal não copia os outros mundos |
+| Q24 | Coerência artística, não uniformidade ambiental; medida de cor é diagnóstico, não meta | integrado | processo arte | orientação que o dono encaminhou em 2026-12-25; em `arte.md` |
 
 ## Comportamento e vida artificial
 

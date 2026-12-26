@@ -95,7 +95,9 @@ Do dono, em 2026-12-25. Critério de aceitação: **aconchego, identidade famili
 | Luz | sombra de contato (feita), luz indireta, cores mais acolhedoras |
 | Ilha | borda orgânica, como a dos outros mundos |
 
-Do estudo, entra também: chão com vida miúda (folhas caídas, vasos, trepadeira), que os quatro mundos têm e o quintal não. A cerâmica está mais escura que no desenho aprovado porque fica na sombra do telhado; quem resolve é a luz indireta, não a tinta.
+O aconchego vem de **luz, material, acabamento e forma**, não de objeto a mais (orientação que o dono encaminhou em 2026-12-25). O chão continua limpo, como no desenho aprovado. Planta, só as que estão nele: o vaso pendurado na parede da esquerda e a trepadeira florida no muro. Folha caída, tufo e flor no cimento saíram do plano. A porcentagem de cinza não é meta: concreto é cinza, e a casa tem concreto.
+
+A cerâmica está mais escura que no desenho aprovado porque fica na sombra do telhado; quem resolve é a luz indireta, não a tinta.
 
 ## Animal doméstico novo: o caminho
 

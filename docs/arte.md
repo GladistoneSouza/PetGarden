@@ -43,21 +43,31 @@ Os terrários flutuantes, com a borda à vista, fazem parte da identidade.
 
 ## Linguagem dos lugares
 
-Estudo dos quatro mundos em 2026-12-25, pedido pelo dono para o Quintal não parecer importado de outro jogo. Vale para todo lugar e objeto novo.
+Estudo dos quatro mundos em 2026-12-25, pedido pelo dono para o Quintal não parecer importado de outro jogo.
+
+**Coerência artística, não uniformidade ambiental** (orientação que o dono encaminhou em 2026-12-25). O jeito de desenhar é o mesmo em todo lugar; o que existe no lugar é dele. A floresta tem mato, o vulcão tem lava, e o quintal tem concreto, cerâmica, parede e carro.
+
+| É de todos | É de cada lugar |
+|---|---|
+| forma, proporção, acabamento, luz e sombra, nível de detalhe, câmera | paleta, plantas, objetos, do que as coisas são feitas, quanto há de cinza |
+
+Objeto novo precisa de origem: uma foto, o desenho aprovado ou o que a família contou. "Os outros mundos têm" não é origem, e "melhora o número" também não.
 
 | Aspecto | O que os quatro têm em comum | Erro que já cometemos |
 |---|---|---|
 | Formas | arredondadas, afiladas, com pequenas irregularidades; quina viva só em cristal | a maquete feita de caixas |
 | Proporções | peças grossas, um pouco gordinhas | tubo e pneu na medida real somem de longe |
-| Cores | uma dominante, uma vizinha e pontinhos de cor viva | 74% da tela cinza |
+| Cores | uma dominante, uma vizinha e pontinhos de cor viva; quais são, o lugar decide | tudo num tom só, sem dominante |
 | Materiais | quase tudo fosco; brilho só em cristal, gelo e água | prata clara que vira branco no sol |
 | Texturas | manchas largas e suaves; detalhe fino é raro | mármore com contraste alto parece camuflagem |
 | Luz | topo claro, base escura, sombra puxada para o roxo, dobra escurecida na malha | objeto sem sombra de contato parece flutuar |
 | Detalhe | a criatura é a mais detalhada; o cenário fica um degrau abaixo | |
-| Objetos | o chão tem vida miúda: flor, tufo, risquinho | piso vazio |
+| Objetos | cada um conta algo do lugar | querer pôr folha e tufo no cimento porque os outros mundos têm |
 | Câmera | perto da criatura, de cima, com a borda da ilha à vista; toda borda é orgânica | ilha retangular |
 
-Medido na câmera do jogo, de dia, por `ferramentas/cores.py`. Cinza é o que tem croma abaixo de 12.
+### Medidas: diagnóstico, não meta
+
+Métrica visual ajuda a achar onde olhar. Não substitui o julgamento estético, e nenhuma linha abaixo é alvo: chegar aos 2% da floresta descaracterizaria a casa. Nenhum teste automático cobra cor. Medida na câmera do jogo, de dia, por `ferramentas/cores.py`. Cinza é o que tem croma abaixo de 12.
 
 | Lugar | Tela cinza | Croma | Luz | Cores que mais cobrem |
 |---|---|---|---|---|
@@ -68,7 +78,7 @@ Medido na câmera do jogo, de dia, por `ferramentas/cores.py`. Cinza é o que te
 | Quintal, maquete | 74% | 14 | 47 | `#5b4a41` `#8b7c6d` `#b8aa9b` |
 | Quintal, três objetos | 27% | 16 | 55 | `#896a62` `#a59285` `#5a4c49` |
 
-O número acusa um lugar sem vida; não prova que ele ficou bonito. Isso é o olho do dono.
+Os 74% ajudaram a achar o problema da maquete: um tom só, sem luz nem acabamento. Os 27% não provam que ficou bonito. Quem diz isso é o olho do dono, na imagem.
 
 ## Como refinar um objeto
 
@@ -76,7 +86,7 @@ O número acusa um lugar sem vida; não prova que ele ficou bonito. Isso é o ol
 2. **Antes.** Fotografe com `ferramentas/atelie.gd` e guarde as imagens noutra pasta.
 3. **Forma, depois cor, depois detalhe.** Esculpa em `sculpt/`, dentro da caixa de colisão que já existe. O acabamento não muda a planta.
 4. **Depois.** Mesma câmera, mesma luz, mesmo clima. Mudou a luz? É outra comparação.
-5. **Meça** com `cores.py` e rode os testes.
+5. **Rode os testes.** Se a imagem incomodar e você não souber por quê, meça com `cores.py`: serve para entender, não para aprovar.
 6. **Mostre** os dois lados ao dono, com o que ainda não está bom. Ele aprova antes de a linguagem ir para o resto.
 
 Está pronto quando: não sobra placa reta; a peça se reconhece no tamanho do celular; topo claro e base escura; encosta no chão com sombra; de dia e de noite; cabe na caixa e no teto de triângulos; sem marca, placa nem endereço; e, ao lado de um objeto de outro mundo, parece do mesmo jogo.
