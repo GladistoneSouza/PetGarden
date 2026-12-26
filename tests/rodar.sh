@@ -5,9 +5,9 @@
 # Seis partes por vez, para não encher a memória; JUNTOS=12 roda todas de uma vez.
 cd "$(dirname "$0")/.." || exit 1
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-parts=(base company spore ember moss frost app family_spore family_ember family_moss family_frost yard)
+parts=(base company spore ember moss frost app family_spore family_ember family_moss family_frost yard pandora)
 # As mais demoradas começam primeiro.
-order=(moss spore family_moss family_spore ember frost family_ember family_frost company app base yard)
+order=(moss spore family_moss family_spore ember frost family_ember family_frost company app base yard pandora)
 export tmp
 printf '%s\n' "${order[@]}" | xargs -P "${JUNTOS:-6}" -I{} bash -c '
   mkdir "$tmp/{}"

@@ -150,4 +150,4 @@ def pandora():
     for k in (1, -1): bits.append(ribbon(s, front, curve([(k*.020, 1.268), (k*.030, 1.273), (k*.037, 1.283), (k*.045, 1.280)]), .0062, NOSTRIL, .002))
     sheet('pandora_mouth', [(v-h, n, c, f) for v, n, c, f in bits])
 
-STEP = float(__import__("os").environ.get("PASSO", .014))
+STEP = float(__import__("os").environ.get("PASSO", .012))
