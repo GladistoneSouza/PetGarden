@@ -6,7 +6,7 @@ const SCALE = 0.80
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
 const EYES = {-1:[Color("#c98f4a"),Color("#7a4a22")],1:[Color("#b4e2fa"),Color("#4b93d4")]}
 const LINE = Color("#4a2f2c")
-const EYE = Vector3(0.118,0.108,-0.050)
+const EYE = Vector3(0.138,0.122,-0.006)
 # alto, baixo, inclinação, curva, traço, tamanho da íris, pupila
 const LOOK = [0.92,0.80,0.10,2.1,0.13,0.84,Vector2(0.46,0.50)]
 # Quem segura cada osso. O que não está aqui pende do corpo.
@@ -66,7 +66,7 @@ func build(_id: String = "pandora", _phase_of: int = 1, _grown_up: float = 1.0) 
 	var edge = lips.mesh.get_aabb()
 	muzzle = pivot(head,Vector3(0,edge.position.y,edge.end.z))
 	for side in [-1,1]:
-		add_eye(body.mesh.get_meta("eye"),body.mesh.get_meta("eye_normal"),side,EYE,EYES[side][0],EYES[side][1],LINE)
+		add_eye(body.mesh.get_meta("eye"),body.mesh.get_meta("eye_normal")*Vector3(0.75,1,1),side,EYE,EYES[side][0],EYES[side][1],LINE,0.05,0.42)
 		for i in range(7):
 			eyes[-1].material_override.set_shader_parameter(["high","low","tilt","arch","lash","size","pupil"][i],LOOK[i])
 	remember_pose()
@@ -123,7 +123,7 @@ void fragment(){
 	NORMAL_MAP = h.rgb;
 	NORMAL_MAP_DEPTH = depth*(1.0-bare);
 	ROUGHNESS = mix(0.88,0.42,bare);
-	RIM = 0.22*(1.0-bare);
+	RIM = 0.12*(1.0-bare);
 	RIM_TINT = 0.6;
 }
 """
