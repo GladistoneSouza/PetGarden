@@ -103,7 +103,7 @@ Do dono, em 2026-12-25. Critério de aceitação: **aconchego, identidade famili
 | Muros | textura suave de reboco, com variações discretas | reboco quente, pé mais sujo, telhas em cima, sol entre folhas no da esquerda |
 | Portão | travessas diagonais, estrutura parecida com a real | duas folhas com moldura, grade, diagonais, dobradiça e ferrolho |
 | Telhados | curvatura das telhas, detalhe nas vigas, acabamento | telha de capa e canal, caibro e ripa; chapa ondulada com viga clara |
-| Luz | sombra de contato, luz indireta, contraste entre coberto e aberto | sombra clara e quente embaixo dos telhados; à noite, a janela da casa acende |
+| Luz | sombra de contato, luz indireta, contraste entre coberto e aberto | sombra clara e quente embaixo dos telhados, reforçada a pedido dele até chegar perto do desenho; à noite, a janela da casa acende |
 | Ilha | borda orgânica, como a dos outros mundos | feita |
 
 As quatro árvores de fora ficaram mais altas: a copa atravessava o muro.
