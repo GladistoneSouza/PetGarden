@@ -2,6 +2,7 @@ extends SceneTree
 # A maquete do Quintal de Casa vista de vários lados, com a Foxy de visita para dar a escala.
 #   ferramentas/ver.sh quintal.gd 1100 825                vistas gerais
 #   VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  a câmera do jogo, na tela do celular
+#   VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  o enquadramento do desenho aprovado
 # x e z em metros, como em scripts/yard.gd. As imagens saem em saida/quintal_<nome>.png.
 const Yard = preload("res://scripts/yard.gd")
 const State = preload("res://scripts/pet_state.gd")
@@ -23,7 +24,11 @@ const PHONE = [
 	["cel_carros",Vector2(3.1,9.0),0.2,0.35,0.60,8.6,"day"],
 	["cel_portao",Vector2(3.1,11.1),2.8,2.6,0.46,8.6,"day"],
 	["cel_muro",Vector2(0.55,8.0),1.4,-1.4,0.46,8.6,"day"],
+	["cel_noite",Vector2(1.9,2.1),0.3,0.10,0.30,8.6,"night"],
+	["cel_chuva",Vector2(3.0,5.1),0.4,0.35,0.46,8.6,"rain"],
 ]
+# O enquadramento do desenho aprovado, para comparar.
+const DRAWING = [["conceito",Vector2(3.0,1.55),0.35,-0.06,0.27,8.4,"day"]]
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -36,13 +41,14 @@ func run() -> void:
 	w.set_process(false)
 	w.model.build("frost",1,1.0)
 	w.model.scale = Vector3.ONE*w.traits.scale*w.model.stature()
-	var phone = OS.get_environment("VISTAS")=="celular"
+	var which = OS.get_environment("VISTAS")
+	var phone = which=="celular"
 	if phone:
 		w.immerse()
 	else:
 		w.follow = 1.0
-		w.camera.fov = 34
-	for v in PHONE if phone else WIDE:
+		w.camera.fov = 74 if which=="conceito" else 34
+	for v in PHONE if phone else DRAWING if which=="conceito" else WIDE:
 		w.place = w.nav.free_spot(w.at(v[1].x,v[1].y))
 		w.height_now = w.surface(w.place)
 		w.heading = v[2]

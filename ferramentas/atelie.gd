@@ -19,7 +19,18 @@ const YARD = [
 	["piso_perto",Vector3(3.1,0.0,2.3),0.35,0.62,5.0,34.0,"day"],
 	["piso_jogo",Vector3(3.1,0.3,2.3),0.25,0.46,8.6,42.0,"day"],
 	["conjunto",Vector3(2.0,0.5,2.2),0.62,0.50,10.5,42.0,"day"],
+	["branco_frente",Vector3(4.36,0.65,8.9),-0.55,0.36,8.6,34.0,"day"],
+	["poltrona",Vector3(0.55,0.36,3.32),0.95,0.42,4.0,34.0,"day"],
+	["bicicleta",Vector3(0.36,0.50,5.05),1.15,0.24,4.6,34.0,"day"],
+	["mesa",Vector3(5.76,0.45,1.95),-0.95,0.42,4.6,34.0,"day"],
+	["portao",Vector3(3.1,0.95,11.8),2.72,0.14,7.6,42.0,"day"],
+	["muro",Vector3(0.0,1.45,4.3),1.10,0.06,7.4,42.0,"day"],
+	["telhado",Vector3(3.1,2.45,3.6),0.20,-0.24,4.4,60.0,"day"],
+	["casa",Vector3(3.1,1.35,0.0),3.00,0.10,7.0,42.0,"day"],
+	["casa_noite",Vector3(3.1,1.35,0.0),3.00,0.10,7.0,42.0,"night"],
 ]
+# Nestas, a casa aparece inteira.
+const WHOLE = ["portao","muro","telhado","casa","casa_noite"]
 # Em cada mundo, objetos vistos de perto: o tipo em playthings.gd, ou uma posição.
 const NEAR = {"moss":["log","veggie","stump"],"spore":["clam","drumcap","fountain"],"ember":["statue","bell","spring"],"frost":["iceblock","chime","rink"]}
 
@@ -66,7 +77,7 @@ func yard() -> void:
 	var boxes = w.boxes      # o carro branco é a última caixa: sem ele, some também a sombra de contato
 	for v in YARD:
 		# O carro branco e as árvores tapariam o carro prateado visto de lado.
-		white.visible = v[0] in ["piso_jogo","conjunto"]
+		white.visible = not v[0].begins_with("carro")
 		if w.has_method("press"):
 			w.boxes = boxes if white.visible else boxes.filter(func(b): return not is_same(b,boxes[-1]))
 			w.press()
@@ -74,9 +85,10 @@ func yard() -> void:
 			if n is MultiMeshInstance3D:
 				n.visible = not v[0].begins_with("carro")
 		look(w,w.spot(v[1].x,v[1].y,v[1].z),v[2],v[3],v[4],v[5],v[6])
+		w.glow_indoors()
 		# Telhados e muros saem da frente, iguais nas duas versões.
 		for c in w.covers:
-			c.node.material_override.set_shader_parameter("open",1.0)
+			c.node.material_override.set_shader_parameter("open",0.0 if v[0] in WHOLE else 1.0)
 		await shot(v[0])
 
 func place(id: String) -> void:

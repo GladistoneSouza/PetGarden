@@ -2,7 +2,7 @@
 
 O quinto lugar do jogo: o quintal da casa da família do dono, e a Pandora, uma cachorra de verdade. É uma homenagem. Ela é um animal doméstico, sem nada de fantasia, e **parecer com ela e com o lugar vale mais do que ter muitas funções**.
 
-Estado: **direção artística, com três objetos prontos (carro prateado, sofá e piso cerâmico), esperando o dono aprovar.** A maquete ele achou próxima da proposta, sem responder às dúvidas de medida. Não aparece na galeria nem no save.
+Estado: **cenário inteiro na linguagem do jogo, esperando o dono ver.** Em 2026-12-25 ele aprovou o carro prateado, o sofá e o piso (este com o tom corrigido para cinza-amarronzado) e mandou levar a mesma linguagem ao resto. As dúvidas de medida continuam sem resposta. Não aparece na galeria nem no save.
 
 As fotos de referência ficam só no computador do dono. Este repositório é público: aqui não entram foto, placa, marca nem endereço.
 
@@ -25,7 +25,16 @@ Em metros, em `scripts/yard.gd`. Trocar o número lá muda também colisão, cam
 | Parede da casa, porta, janela | invenção | não aparece em nenhuma imagem |
 | Degrau entre cerâmica e concreto | 5 cm, com mureta de 6 cm | hipótese |
 
-Onde a foto e o desenho aprovado discordam: a poltrona seguiu a foto (redonda, estofada; no desenho é de plástico). A bicicleta seguiu o desenho (embaixo do metal; na foto está encostada na parede, sobre a cerâmica).
+Onde a foto e o desenho aprovado discordam, a regra é: **a foto decide o que a coisa é; o desenho decide onde ela fica e o clima.**
+
+| Peça | Seguiu | O outro mostrava |
+| --- | --- | --- |
+| Poltrona | foto: redonda, de couro claro, com costura | plástico, no desenho |
+| Toalha da mesa | foto: cinza, com ondas turquesa e linha escura | azul com ondas claras |
+| Panela em cima da mesa, rodapé de cerâmica, balde laranja | foto | nada |
+| Cor do piso | foto: cinza-amarronzado, rejunte claro | mais arroxeado |
+| Bicicleta | desenho: embaixo do metal | encostada sobre a cerâmica |
+| Vaso pendurado, trepadeira de flor vermelha, manchas de sol na parede | desenho | não aparecem |
 
 ## O que já existe e serve
 
@@ -73,8 +82,8 @@ Três colunas que não se misturam. Uma observação solta não vira preferênci
 | --- | --- | --- |
 | 0 Diagnóstico | este documento | feito |
 | 1 Maquete | geometria, colisão, câmera, imagens | o dono e a família reconhecem o lugar |
-| 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | o dono aprova os três; só então a linguagem vai para o resto |
-| 2 Cenário | materiais, plantas e objetos esculpidos, dia e noite | o lugar fica no mesmo nível dos outros mundos |
+| 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | aprovado pelo dono em 2026-12-25 |
+| 2 Cenário | materiais, plantas e objetos esculpidos, luz, dia, noite e chuva | feito; falta o dono aprovar |
 | 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora |
 | 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes |
 | 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada |
@@ -84,20 +93,26 @@ O corpo só começa depois que a geometria for aprovada.
 
 ## Depois dos três objetos
 
-Do dono, em 2026-12-25. Critério de aceitação: **aconchego, identidade familiar e coerência com os outros mundos.** Geometria funcional, testes, colisão e navegação ficam como estão.
+Do dono, em 2026-12-25. Critério de aceitação: **aconchego, identidade familiar e coerência com os outros mundos.** Geometria funcional, testes, colisão e navegação ficam como estão: caixas, relevo e caminhos saíram idênticos aos da maquete.
 
-| Elemento | O que ele pediu |
-| --- | --- |
-| Carro branco | a mesma carroceria, com o capô aberto |
-| Muros | textura suave de reboco, com variações discretas |
-| Portão | travessas diagonais, estrutura parecida com a real |
-| Telhado | curvatura das telhas, detalhe nas vigas, acabamento |
-| Luz | sombra de contato (feita), luz indireta, cores mais acolhedoras |
-| Ilha | borda orgânica, como a dos outros mundos |
+| Elemento | O que ele pediu | Como ficou |
+| --- | --- | --- |
+| Piso | cinza-amarronzado, sem excesso de rosa, marmorizado evidente | tom das fotos, rejunte claro, cada peça um pedaço diferente do mármore |
+| Carro branco | a mesma carroceria, com o capô aberto | motor simples à mostra, vareta, avesso do capô |
+| Bicicleta, poltrona, mesa | a mesma linguagem | esculpidas das fotos, dentro das caixas de antes |
+| Muros | textura suave de reboco, com variações discretas | reboco quente, pé mais sujo, telhas em cima, sol entre folhas no da esquerda |
+| Portão | travessas diagonais, estrutura parecida com a real | duas folhas com moldura, grade, diagonais, dobradiça e ferrolho |
+| Telhados | curvatura das telhas, detalhe nas vigas, acabamento | telha de capa e canal, caibro e ripa; chapa ondulada com viga clara |
+| Luz | sombra de contato, luz indireta, contraste entre coberto e aberto | sombra clara e quente embaixo dos telhados; à noite, a janela da casa acende |
+| Ilha | borda orgânica, como a dos outros mundos | feita |
+
+As quatro árvores de fora ficaram mais altas: a copa atravessava o muro.
 
 O aconchego vem de **luz, material, acabamento e forma**, não de objeto a mais (orientação que o dono encaminhou em 2026-12-25). O chão continua limpo, como no desenho aprovado. Planta, só as que estão nele: o vaso pendurado na parede da esquerda e a trepadeira florida no muro. Folha caída, tufo e flor no cimento saíram do plano. A porcentagem de cinza não é meta: concreto é cinza, e a casa tem concreto.
 
-A cerâmica está mais escura que no desenho aprovado porque fica na sombra do telhado; quem resolve é a luz indireta, não a tinta.
+Proporção entre móvel e criatura: os móveis estão na medida real entre si, e 1 metro vale 1,42 unidade do jogo. A Foxy, que é grande, fica maior que a poltrona. A Pandora terá a altura dela na mesma régua; a comparação de verdade só existe com o corpo dela.
+
+O que ainda é invenção: porta, janela e parede da casa, e o desenho exato do portão. Ninguém fotografou.
 
 ## Animal doméstico novo: o caminho
 
@@ -120,8 +135,9 @@ Rascunho, para fechar no Marco 5 com o que a Pandora ensinar.
 ```bash
 ferramentas/ver.sh quintal.gd 1100 825                 # de vários lados
 ferramentas/ver.sh atelie.gd 900 900                   # cada objeto, sempre na mesma câmera e luz
+VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  # o enquadramento do desenho aprovado
 VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
 godot --headless --path . --script res://tests/test_pet.gd -- yard
 ```
 
-Peso: até 96 chamadas de desenho e 550 mil triângulos, contra 160 a 424 e 1,6 a 2 milhões nos quatro mundos. A maquete ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir.
+Peso, na câmera do jogo: até 110 chamadas de desenho e 725 mil triângulos, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir.

@@ -47,6 +47,7 @@ const THINGS = [
 
 var floor_mat: ShaderMaterial
 var cutter: Shader
+var keeper: Shader
 # As caixas de verdade, para o teste conferir que ninguém atravessa nada.
 var boxes: Array = []
 
@@ -102,8 +103,41 @@ func _process(delta: float) -> void:
 	update_sky(delta)
 	for what in ["low","high"]:
 		gloss.set_shader_parameter(what,sky.get_shader_parameter(what))
+	glow_indoors()
 	shade_under()
 	update_camera(delta)
+	# O quintal é comprido: sem isto, a parte coberta do fundo fica no sol quando vista do portão.
+	sun.directional_shadow_max_distance = distance+15.0
+
+func glow_indoors() -> void:
+	# De dia, o cimento ensolarado devolve luz quente para baixo dos telhados. À noite, quem
+	# aquece é a janela da casa.
+	var bright = (1.0-night)*(1.0-rain*0.65)
+	bounce.light_energy = 0.62*bright
+	lamp.light_energy = 1.35*night
+	for mat in coats:
+		mat.set_shader_parameter("day",bright)
+		mat.set_shader_parameter("night",night)
+
+# Luz indireta de mentira: duas luzes redondas, sem sombra, que também pegam na criatura.
+var bounce: OmniLight3D
+var lamp: OmniLight3D
+
+func build_light() -> void:
+	super.build_light()
+	for d in [[spot(3.1,1.25,4.9),8.6,0.75,Color("#ffdcb6")],[spot(1.9,1.65,0.75),7.4,0.9,Color("#ffb060")]]:
+		var light = OmniLight3D.new()
+		light.omni_range = d[1]
+		light.omni_attenuation = d[2]
+		light.light_color = d[3]
+		light.light_specular = 0.0
+		light.light_energy = 0.0
+		add_child(light)
+		light.position = d[0]
+		if bounce==null:
+			bounce = light
+		else:
+			lamp = light
 
 # ---------------------------------------------------------------- relevo
 
@@ -119,7 +153,8 @@ func rim(a: float) -> float:
 		if t*d.x>inner.x:
 			var c = inner.dot(d)
 			t = c+sqrt(maxf(0.0,c*c-inner.length_squared()+bend*bend))
-	return t*(1.0+0.010*sin(a*7.0+1.0)+0.008*sin(a*11.0+2.0))
+	# Borda de terra, como a dos outros mundos: barrigas largas e recortes miúdos.
+	return t*(1.0+0.030*sin(a*3.0+0.6)+0.022*sin(a*5.0+2.1)+0.014*sin(a*9.0+1.0)+0.010*sin(a*17.0+2.0))
 
 # Com folga, "dentro" é dentro dos muros; sem folga (câmera e toque), é a ilha inteira.
 func inside(p: Vector2, margin: float = 0.88) -> bool:
@@ -175,8 +210,11 @@ func build_floor() -> void:
 shader_type spatial;
 render_mode specular_disabled;
 uniform float edge = 0.0;
+uniform float roofed = 0.0;
+uniform float day = 1.0;
 uniform float tile = 0.64;
 uniform sampler2D marble: repeat_enable, filter_linear_mipmap;
+uniform sampler2D cement: repeat_enable, filter_linear_mipmap;
 uniform sampler2D contact: repeat_disable, filter_linear;
 uniform vec4 yard;
 """+UNDER+"""varying vec3 wp;
@@ -188,10 +226,6 @@ float hash(vec2 p){
 	h ^= h>>13u;
 	return float(h&65535u)/65535.0;
 }
-float noise(vec2 p){
-	vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
-	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
-}
 void vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; up = NORMAL; }
 void fragment(){
 	vec3 c;
@@ -200,6 +234,10 @@ void fragment(){
 	vec2 qx = dFdx(q);
 	vec2 qy = dFdy(q);
 	float soft = fwidth(q.x)+fwidth(q.y);
+	// O cimento: manchas de uso em dois tamanhos, para o desenho não se repetir à vista, e rachaduras.
+	vec3 k = texture(cement,wp.xz*0.150).rgb;
+	float wide = texture(cement,vec2(wp.z*0.8+wp.x*0.6,wp.x*0.8-wp.z*0.6)*0.055+0.37).r;
+	float grit = texture(cement,wp.xz*0.62).b;
 	if (wp.z>edge){
 		// Cerâmica marmorizada: cada peça é um pedaço diferente do mesmo mármore, em um de quatro giros.
 		vec2 slab = floor(q);
@@ -207,21 +245,23 @@ void fragment(){
 		float turn = floor(hash(slab)*4.0);
 		vec2 r = mod(turn,2.0)>0.5 ? vec2(-f.y,f.x) : f;
 		r = turn>1.5 ? -r : r;
-		vec3 m = textureGrad(marble,r*0.42+vec2(hash(slab+17.0),hash(slab+31.0)),qx*0.42,qy*0.42).rgb;
-		c = mix(vec3(0.700,0.550,0.548),vec3(0.930,0.785,0.735),m.r);
-		c = mix(c,vec3(0.990,0.880,0.830),m.g*0.35);
+		vec3 m = textureGrad(marble,r*0.62+vec2(hash(slab+17.0),hash(slab+31.0)),qx*0.62,qy*0.62).rgb;
+		c = mix(vec3(0.660,0.598,0.553),vec3(0.775,0.716,0.666),m.r);
+		c = mix(c,vec3(0.925,0.880,0.835),m.g*0.85);
 		c *= (0.95+0.10*m.b)*(0.93+0.13*hash(slab+5.0));
 		// Quina arredondada e rejunte, com borda que não serrilha de longe.
 		float rim = 0.5-max(abs(f.x),abs(f.y));
 		c *= mix(0.84,1.0,smoothstep(0.012,0.055+soft*0.5,rim));
-		c = mix(vec3(0.520,0.375,0.350),c,smoothstep(0.011-soft*0.35,0.015+soft*0.35,rim)*step(0.5,up.y));
+		c = mix(vec3(0.790,0.715,0.650),c,smoothstep(0.011-soft*0.35,0.015+soft*0.35,rim)*step(0.5,up.y));
 		// Esmalte: clareia de raspão, como louça.
-		c = mix(c,vec3(0.96,0.87,0.83),0.30*pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0));
-		c = mix(vec3(0.600,0.450,0.420),c,step(0.5,up.y));
+		c = mix(c,vec3(0.92,0.88,0.84),0.24*pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0));
+		c = mix(vec3(0.480,0.430,0.400),c,step(0.5,up.y));
 	} else {
-		float stain = noise(wp.xz*0.9)*0.6+noise(wp.xz*3.3+5.0)*0.4;
-		c = mix(vec3(0.50,0.475,0.45),vec3(0.63,0.605,0.58),stain);
+		c = mix(vec3(0.520,0.480,0.445),vec3(0.735,0.690,0.640),k.r*0.55+wide*0.45);
+		c = mix(c,c*0.58,k.g*0.70)*(0.93+0.14*grit);
 	}
+	// Embaixo dos telhados a luz bate nos muros e no piso e volta: é sombra clara, não breu.
+	c *= 1.0+vec3(0.22,0.23,0.24)*smoothstep(roofed-0.9,roofed+0.7,wp.z)*day;
 	float near = texture(contact,(wp.xz-yard.xy)/yard.zw).r*step(0.5,up.y);
 	ALBEDO = c*under(wp.xz)*mix(vec3(1.0),vec3(0.42,0.34,0.42),near);
 	ROUGHNESS = 1.0;
@@ -230,13 +270,17 @@ void fragment(){
 	floor_mat = ShaderMaterial.new()
 	floor_mat.shader = shader
 	floor_mat.set_shader_parameter("edge",at(0,TILED).y-0.02)
+	floor_mat.set_shader_parameter("roofed",at(0,METAL).y)
 	floor_mat.set_shader_parameter("tile",0.45*M)
+	coats.append(floor_mat)
 	floor_mat.set_shader_parameter("marble",load("res://texturas/marmore.png"))
+	floor_mat.set_shader_parameter("cement",load("res://texturas/cimento.png"))
 	for d in [[-THICK,TILED-0.14,FLOOR],[TILED-0.14,TILED,CURB],[TILED,DEEP+0.1,CONCRETE]]:
 		var a = at(-THICK,d[1])
 		var b = at(WIDE+THICK,d[0])
 		var slab = MeshInstance3D.new()
-		slab.mesh = box(Vector3(b.x-a.x,d[2]+0.1,b.y-a.y))
+		slab.mesh = BoxMesh.new()
+		slab.mesh.size = Vector3(b.x-a.x,d[2]+0.1,b.y-a.y)
 		slab.material_override = floor_mat
 		add_child(slab)
 		slab.position = Vector3((a.x+b.x)*0.5,(d[2]-0.1)*0.5,(a.y+b.y)*0.5)
@@ -274,31 +318,101 @@ func shade_under() -> void:
 
 # Telhados, muros e portão somem inteiros quando ficam entre a câmera e a criatura, como
 # numa casinha de boneca, e voltam assim que ela sai de trás. Dos muros sobra o rodapé.
-func cut(keep: float) -> ShaderMaterial:
-	if cutter==null:
-		cutter = Shader.new()
-		cutter.code = """
-shader_type spatial;
-render_mode blend_mix, depth_draw_always, cull_disabled;
-uniform float open = 0.0;
-uniform float keep = 0.0;
+# O acabamento de cada peça vai no alfa da cor dela.
+const RAW = 1.0
+const STUCCO = 0.9
+const TILE = 0.8
+const TIMBER = 0.7
+const TIN = 0.6
+const GLASS = 0.5
+var coats: Array = []
+
+const COAT = """
+uniform sampler2D marble: repeat_enable, filter_linear_mipmap;
+uniform sampler2D cement: repeat_enable, filter_linear_mipmap;
+uniform float day = 1.0;
+uniform float night = 0.0;
 varying vec3 wp;
-void vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
-void fragment(){
+varying vec3 wn;
+void vertex(){ wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX)*NORMAL); }
+bool is(float a, float b){ return abs(a-b)<0.04; }
+vec3 coat(vec4 paint, float sway, out vec3 glow){
+	vec3 c = paint.rgb;
+	glow = vec3(0.0);
+	// De volta para os metros da planta: x da esquerda para a direita, z da casa para o portão.
+	vec3 p = vec3(wp.x/UNIT+WIDE*0.5,(wp.y-FLOOR)/UNIT,DEEP*0.5-wp.z/UNIT);
+	vec2 q = abs(wn.x)>0.6 ? p.zy : abs(wn.y)>0.6 ? p.xz : p.xy;
+	vec3 fine = texture(cement,q*0.55).rgb;
+	vec3 large = texture(cement,q*0.17+0.31).rgb;
+	vec3 stone = texture(marble,q*0.93).rgb;
+	float spots = texture(cement,vec2(q.x*0.80+q.y*0.42+sway*0.012,q.y*0.86-q.x*0.40+0.13+sway*0.006)).r;
+	float clump = texture(cement,q*0.23+0.55).r;
+	vec3 grain = texture(cement,p.z<0.2 ? vec2(p.x*2.6,p.y*0.14) : vec2((p.x+p.y)*0.7,p.z*0.45)).rgb;
+	if (is(paint.a,0.9)){
+		// Reboco: nuvens bem leves, grão de desempenadeira e a sujeira que sobe do chão.
+		c *= (0.955+0.07*large.r)*(0.970+0.06*fine.b);
+		c *= mix(vec3(0.86,0.78,0.71),vec3(1.0),smoothstep(-0.05,0.45+0.25*large.r,p.y));
+		// Penumbra encostada no telhado, que é o que faz ele pesar em cima da parede.
+		float top = p.z<4.10 ? mix(3.60,2.78,p.z/4.10) : p.z<6.30 ? mix(2.62,2.28,(p.z-3.90)/2.40) : 99.0;
+		c *= mix(vec3(0.74,0.66,0.65),vec3(1.0),smoothstep(-0.05,0.60,top-p.y));
+		float within = step(-0.02,p.x)*step(p.x,WIDE+0.02)*step(-0.02,p.z);
+		// O rodapé de cerâmica, só na parte coberta de barro.
+		float skirt = within*step(p.z,TILED)*step(p.y,0.14)*step(abs(wn.y),0.5);
+		vec3 base = mix(vec3(0.500,0.445,0.415),vec3(0.640,0.580,0.540),stone.r);
+		base = mix(base,vec3(0.76,0.66,0.58),max(step(0.128,p.y),step(0.978,fract(q.x/0.45))));
+		c = mix(c,base,skirt);
+		// A claridade que o piso devolve para a parede, embaixo dos telhados.
+		c *= 1.0+0.12*within*smoothstep(6.8,5.4,p.z)*day;
+		// Sol filtrado pelas folhas, na parede da esquerda.
+		float leafy = within*step(p.x,0.10)*step(0.5,abs(wn.x))*smoothstep(3.7,4.7,p.z)*smoothstep(8.6,7.0,p.z)*smoothstep(0.45,0.80,p.y)*smoothstep(1.95,1.55,p.y);
+		c += vec3(0.30,0.24,0.15)*leafy*smoothstep(0.50,0.66,spots)*smoothstep(0.34,0.52,clump)*day*day;
+	} else if (is(paint.a,0.8)){
+		c *= (0.86+0.20*large.r)*(0.93+0.14*fine.b);
+	} else if (is(paint.a,0.7)){
+		c *= (0.90+0.14*grain.r)*(0.94+0.12*grain.b);
+	} else if (is(paint.a,0.6)){
+		c *= 0.92+0.14*large.r;
+		c = mix(c,c*vec3(0.92,0.80,0.70),smoothstep(0.62,0.90,fine.r)*0.45);
+	} else if (is(paint.a,0.5)){
+		c *= 0.85+0.30*smoothstep(0.35,0.65,fract(q.x*0.7+q.y*0.9));
+		glow = vec3(1.00,0.66,0.30)*night*0.85;
+	}
+	return c;
+}
+"""
+
+# opens: some quando tapa a criatura. O que não some é opaco, e faz a própria sombra.
+func cut(keep: float, opens: bool = true) -> ShaderMaterial:
+	var mat = ShaderMaterial.new()
+	var shared = cutter if opens else keeper
+	if shared==null:
+		shared = Shader.new()
+		var text = COAT.replace("UNIT",str(M)).replace("WIDE",str(WIDE)).replace("DEEP",str(DEEP)).replace("TILED",str(TILED)).replace("FLOOR",str(FLOOR))
+		shared.code = "shader_type spatial;\n"+("render_mode blend_mix, depth_draw_always, cull_disabled, specular_disabled;\nuniform float open = 0.0;\nuniform float keep = 0.0;\n" if opens else "render_mode specular_disabled;\n")+text+"void fragment(){"+("""
 	// Colado na lente, também some: a câmera pode passar por dentro de uma viga.
 	float near = 1.0-smoothstep(0.9,2.0,length(wp-CAMERA_POSITION_WORLD));
 	float seen = 1.0-max(open,near)*smoothstep(keep,keep+0.04,wp.y);
 	if (seen<0.03) discard;
 	// O avesso de uma parede cortada vira a tampa do corte: parece maciça, e não oca.
 	if (!FRONT_FACING && open>0.0) NORMAL = normalize((VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz);
-	ALBEDO = COLOR.rgb;
-	ROUGHNESS = 0.9;
 	ALPHA = seen;
+""" if opens else "")+"""
+	vec3 glow;
+	ALBEDO = coat(COLOR,sin(TIME*0.5)+0.5*sin(TIME*0.83+1.0),glow);
+	EMISSION = glow;
+	ROUGHNESS = 1.0;
 }
 """
-	var mat = ShaderMaterial.new()
-	mat.shader = cutter
-	mat.set_shader_parameter("keep",keep)
+		if opens:
+			cutter = shared
+		else:
+			keeper = shared
+	mat.shader = shared
+	mat.set_shader_parameter("marble",load("res://texturas/marmore.png"))
+	mat.set_shader_parameter("cement",load("res://texturas/cimento.png"))
+	if opens:
+		mat.set_shader_parameter("keep",keep)
+	coats.append(mat)
 	return mat
 
 # O que se abre: {node, screen (os quatro cantos do que ele tapa), open (0 a 1)}.
@@ -342,7 +456,8 @@ func shade_for(node: GeometryInstance3D) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(twin)
 
-# Várias peças numa malha só: [malha, onde, cor]. screen: os cantos do que ela tapa.
+# Várias peças numa malha só: [malha, onde, cor]; sem cor, vale a da malha. screen: os cantos do
+# que ela tapa; sem ele, a peça nunca some.
 func weld(parts: Array, mat: Material, screen: Array) -> MeshInstance3D:
 	var verts = PackedVector3Array()
 	var norms = PackedVector3Array()
@@ -357,8 +472,11 @@ func weld(parts: Array, mat: Material, screen: Array) -> MeshInstance3D:
 		for v in a[Mesh.ARRAY_NORMAL]:
 			norms.append((spin*v).normalized())
 		var tint = PackedColorArray()
-		tint.resize(count)
-		tint.fill(d[2])
+		if d[2]==null:
+			tint = a[Mesh.ARRAY_COLOR]
+		else:
+			tint.resize(count)
+			tint.fill(d[2])
 		cols.append_array(tint)
 		var order: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		for k in range(order.size()):
@@ -375,29 +493,52 @@ func weld(parts: Array, mat: Material, screen: Array) -> MeshInstance3D:
 	node.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	node.material_override = mat
 	add_child(node)
-	shade_for(node)
-	covers.append({"node":node,"screen":screen,"open":0.0})
+	if not screen.is_empty():
+		shade_for(node)
+		covers.append({"node":node,"screen":screen,"open":0.0})
 	return node
 
-func box(size: Vector3) -> BoxMesh:
-	var mesh = BoxMesh.new()
-	mesh.size = size
-	return mesh
-
-func tube(r: float, tall: float, top: float = -1.0) -> CylinderMesh:
-	var mesh = CylinderMesh.new()
-	mesh.bottom_radius = r
-	mesh.top_radius = r if top<0.0 else top
-	mesh.height = tall
-	mesh.radial_segments = 14
-	mesh.rings = 1
+# Uma peça de seção retangular com a quina quebrada: madeira, ferro e pilar nunca têm fio de faca.
+func beam(size: Vector3) -> ArrayMesh:
+	var h = size*0.5
+	var c = minf(h.x,h.y)*0.42
+	var edge = [Vector2(h.x,h.y-c),Vector2(h.x-c,h.y),Vector2(c-h.x,h.y),Vector2(-h.x,h.y-c),Vector2(-h.x,c-h.y),Vector2(c-h.x,-h.y),Vector2(h.x-c,-h.y),Vector2(h.x,c-h.y)]
+	var out = [Vector3.RIGHT,Vector3.UP,Vector3.UP,Vector3.LEFT,Vector3.LEFT,Vector3.DOWN,Vector3.DOWN,Vector3.RIGHT]
+	var verts = PackedVector3Array()
+	var norms = PackedVector3Array()
+	var index = PackedInt32Array()
+	for z in [-h.z,h.z]:
+		for i in range(8):
+			verts.append(Vector3(edge[i].x,edge[i].y,z))
+			norms.append(out[i])
+	for i in range(8):
+		var j = (i+1)%8
+		index.append_array([i,8+i,j,j,8+i,8+j])
+	for z in [-1.0,1.0]:
+		var first = verts.size()
+		for i in range(8):
+			verts.append(Vector3(edge[i].x,edge[i].y,z*h.z))
+			norms.append(Vector3(0,0,z))
+		for i in range(1,7):
+			index.append_array([first,first+i,first+i+1] if z<0.0 else [first,first+i+1,first+i])
+	var arrays = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_INDEX] = index
+	var mesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh
 
 # Uma barra entre dois pontos.
 func bar(a: Vector3, b: Vector3, thick: Vector2, col: Color) -> Array:
 	var way = (b-a).normalized()
-	var side = way.cross(Vector3.UP if absf(way.y)<0.95 else Vector3.RIGHT).normalized()
-	return [box(Vector3(thick.x,thick.y,a.distance_to(b))),Transform3D(Basis(side,-way.cross(side),way) if side.cross(-way.cross(side)).dot(way)>0.0 else Basis(side,way.cross(side),way),(a+b)*0.5),col]
+	var side = Vector3.UP.cross(way).normalized() if absf(way.y)<0.95 else Vector3.RIGHT
+	return [beam(Vector3(thick.x,thick.y,a.distance_to(b))),Transform3D(Basis(side,way.cross(side),way),(a+b)*0.5),col]
+
+# Um bloco em pé, em metros da planta: centro do pé, tamanho.
+func block(x: float, y: float, z: float, size: Vector3, col: Color) -> Array:
+	return [beam(Vector3(size.x,size.z,size.y)*M),Transform3D(Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP),spot(x,y+size.y*0.5,z)),col]
 
 # Um pano de parede entre dois pontos da planta, com a altura de cada ponta, em metros.
 func panel(a: Vector2, b: Vector2, tall_a: float, tall_b: float, thick: float, low: float = 0.10) -> ArrayMesh:
@@ -425,11 +566,11 @@ func panel(a: Vector2, b: Vector2, tall_a: float, tall_b: float, thick: float, l
 
 # ---------------------------------------------------------------- muros, telhados e portão
 
-const WHITE = Color("#d9d2c6")
-const CLAY_TILE = Color("#b4552c")
-const WOOD = Color("#5a3322")
-const STEEL = Color("#9aa1a8")
-const IRON = Color("#4d342a")
+const WHITE = Color(0.960,0.930,0.880,STUCCO)
+const CREAM = Color(0.930,0.910,0.870,RAW)
+const WOOD = Color(0.470,0.270,0.180,TIMBER)
+const TINNED = Color(0.660,0.700,0.740,TIN)
+const IRON = Color(0.330,0.205,0.165,RAW)
 
 func build_walls() -> void:
 	var here = Transform3D.IDENTITY
@@ -439,46 +580,95 @@ func build_walls() -> void:
 		[panel(Vector2(-off,TALL_WALL),Vector2(-off,DEEP),WALL,WALL,THICK),here,WHITE]]
 	var right = [[panel(Vector2(WIDE+off,0),Vector2(WIDE+off,DEEP),WALL,WALL,THICK),here,WHITE]]
 	# A telha em cima dos muros baixos.
-	for d in [[left,-off,TALL_WALL],[right,WIDE+off,0.0]]:
-		d[0].append(bar(spot(d[1],WALL+0.03,d[2]),spot(d[1],WALL+0.03,DEEP),Vector2((THICK+0.12)*M,0.07*M),CLAY_TILE))
+	left.append([ridge(-off,TALL_WALL,DEEP-0.10),here,null])
+	right.append([ridge(WIDE+off,0.0,DEEP-0.10),here,null])
 	# Os pilares encostados nos muros, que seguram os telhados: os brancos finos, do metal;
 	# e, do lado direito, onde o muro é baixo, dois mais grossos, do barro.
-	for d in [[left,0.05,METAL-0.10,0.09,sheet_at(METAL)-0.12],[right,WIDE-0.05,METAL-0.10,0.09,sheet_at(METAL)-0.12],
-		[right,WIDE+0.08,0.12,0.16,clay_at(0.12)-0.30],[right,WIDE+0.08,TILED-0.04,0.16,clay_at(TILED)-0.30]]:
-		d[0].append([box(Vector3(d[3],d[4],d[3])*M),Transform3D(Basis.IDENTITY,spot(d[1],d[4]*0.5,d[2])),Color("#dedad0")])
-	# O vaso pendurado e a hibisco por cima do muro são do muro: somem e voltam com ele.
-	var pot = spot(0.20,2.0,3.05)
-	left.append([tube(0.16*M,0.24*M,0.21*M),Transform3D(Basis.IDENTITY,pot),Color("#a9583a")])
-	for i in range(13):
-		var a = i*2.4
-		var d = 0.10*M+0.05*(i%3)
-		left.append(leaf(pot+Vector3(sin(a)*d+0.05,0.24-0.07*i,cos(a)*d),Vector3(0.30,0.24,0.28),Color("#5f9c34").lightened(0.06*(i%3))))
-	for i in range(16):
-		var a = i*2.1
-		var p = spot(0.02+0.10*sin(a*1.7),WALL+0.10-0.020*i+0.10*cos(a),7.2+0.030*i*sin(a))
-		left.append(leaf(p,Vector3(0.44,0.38,0.48),Color("#4c8a38").lightened(0.06*(i%3))))
-		if i%3==0:
-			left.append(leaf(p+Vector3(0.19,0.05,0.06),Vector3(0.15,0.17,0.17),Color("#e8604f")))
+	for d in [[left,0.05,METAL-0.10,0.09,sheet_at(METAL)-0.12,CREAM],[right,WIDE-0.05,METAL-0.10,0.09,sheet_at(METAL)-0.12,CREAM],
+		[right,WIDE+0.08,0.12,0.16,clay_at(0.12)-0.30,WHITE],[right,WIDE+0.08,TILED-0.04,0.16,clay_at(TILED)-0.30,WHITE]]:
+		d[0].append(block(d[1],0.0,d[2],Vector3(d[3],d[4],d[3]),d[5]))
+	# O vaso pendurado e o hibisco por cima do muro são do muro: somem e voltam com ele.
+	for d in [["pothos",spot(0.0,1.98,3.05)],["hibiscus",spot(0.0,WALL+0.06,7.2)]]:
+		left.append([load("res://models/"+d[0]+".res"),Transform3D(Basis.from_scale(Vector3.ONE*M),d[1]),null])
 	weld(left,cut(FLOOR+0.16*M),[spot(-off,0,-0.2),spot(-off,3.2,-0.2),spot(-off,2.2,DEEP),spot(-off,0,DEEP)])
 	weld(right,cut(FLOOR+0.16*M),[spot(WIDE+off,0,-0.2),spot(WIDE+off,2.0,-0.2),spot(WIDE+off,2.0,DEEP),spot(WIDE+off,0,DEEP)])
 	# A parede da casa. Sem foto: porta e janela são só para dar a escala.
 	var house = [[panel(Vector2(-THICK,-off),Vector2(WIDE+THICK,-off),clay_at(0),clay_at(0),THICK,FLOOR-0.02),here,WHITE]]
-	house.append([box(Vector3(0.90,2.10,0.06)*M),Transform3D(Basis.IDENTITY,spot(3.9,1.05,0.02)),Color("#7a4a30")])
-	house.append([box(Vector3(1.40,1.00,0.06)*M),Transform3D(Basis.IDENTITY,spot(1.9,1.60,0.02)),Color("#8fb4c4")])
-	house.append([box(Vector3(1.56,0.08,0.12)*M),Transform3D(Basis.IDENTITY,spot(1.9,1.06,0.04)),Color("#d9d2c4")])
+	var door = Color(0.520,0.310,0.200,TIMBER)
+	house.append(block(3.9,0.0,0.02,Vector3(0.90,2.10,0.05),door))
+	for d in [[3.9,1.18,0.62,0.72],[3.9,0.20,0.62,0.80]]:
+		house.append(block(d[0],d[1],0.045,Vector3(d[2],d[3],0.04),door.lightened(0.10)))
+	house.append(block(4.24,1.00,0.075,Vector3(0.05,0.14,0.05),Color("#d8b36a")))
+	for x in [3.41,4.39]:
+		house.append(block(x,0.0,0.03,Vector3(0.09,2.18,0.09),CREAM))
+	house.append(block(3.9,2.10,0.03,Vector3(1.07,0.09,0.09),CREAM))
+	house.append(block(1.9,1.10,0.02,Vector3(1.40,1.00,0.03),Color(0.420,0.560,0.640,GLASS)))
+	for d in [[1.21,1.10,0.08,1.00],[2.59,1.10,0.08,1.00],[1.9,1.10,0.06,1.00],[1.9,2.06,1.46,0.08],[1.9,1.56,1.40,0.045]]:
+		house.append(block(d[0],d[1],0.04,Vector3(d[2],d[3],0.07),CREAM))
+	house.append(block(1.9,1.02,0.06,Vector3(1.62,0.08,0.15),CREAM))
 	weld(house,cut(0.0),[spot(-0.3,0,-off),spot(WIDE+0.3,0,-off),spot(WIDE+0.3,3.8,-off),spot(-0.3,3.8,-off)])
 
-func leaf(p: Vector3, dims: Vector3, col: Color) -> Array:
-	var mesh = SphereMesh.new()
-	mesh.radius = 0.5
-	mesh.height = 1.0
-	mesh.radial_segments = 10
-	mesh.rings = 6
-	return [mesh,Transform3D(Basis.from_scale(dims),p),col]
+# Telhas de verdade, numa malha só. lane: o perfil de uma telha, da esquerda para a direita
+# (onde, altura, sombra). Cada fiada sobe um pouco e cai sobre a de baixo, com a beirada escura.
+func tiled(from: Vector2, to: Vector2, count: Vector2i, lane: Array, lift: float, base: Callable, tones: Array, kind: float) -> ArrayMesh:
+	var verts = PackedVector3Array()
+	var cols = PackedColorArray()
+	var index = PackedInt32Array()
+	var lines = []
+	for row in range(count.y):
+		for d in [[0.0,0.0,0.50],[0.10,0.12,0.80],[0.55,0.60,1.0],[0.93,1.0,1.10]]:
+			lines.append([row,(row+d[0])/count.y,d[1]*lift,d[2]])
+	lines.append([count.y-1,1.0,lift*0.75,0.75])
+	lines.append([count.y-1,1.0,lift*0.75-0.028,0.45])
+	var across = count.x*lane.size()+1
+	for line in lines:
+		for i in range(across):
+			var column = mini(i/lane.size(),count.x-1)
+			var d = lane[i%lane.size()]
+			var q = Vector2(lerpf(from.x,to.x,(i/lane.size()+d[0])/count.x),lerpf(from.y,to.y,line[1]))
+			verts.append(spot(q.x,base.call(q.y)+d[1]+line[2],q.y))
+			# Nenhuma telha sai do forno igual à outra.
+			var luck = fposmod(sin(column*12.9898+line[0]*78.233)*43758.5453,1.0)
+			var c: Color = tones[0].lerp(tones[1],minf(luck*2.0,1.0)).lerp(tones[2],maxf(luck*2.0-1.0,0.0))*(d[2]*line[3])
+			cols.append(Color(minf(c.r,1.0),minf(c.g,1.0),minf(c.b,1.0),kind))
+	for k in range(lines.size()-1):
+		for i in range(across-1):
+			var a = k*across+i
+			index.append_array([a,a+across,a+1,a+1,a+across,a+across+1])
+	var tool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(verts.size()):
+		tool.set_color(cols[i])
+		tool.add_vertex(verts[i])
+	for i in index:
+		tool.add_index(i)
+	tool.generate_normals()
+	return tool.commit()
+
+const CLAY_TONES = [Color("#b85a30"),Color("#cf6d3a"),Color("#e08a50")]
+# Capa e canal: a telha de cima, curva, e o vão escuro entre duas.
+const CLAY_LANE = [[0.0,-0.034,0.55],[0.12,-0.024,0.60],[0.20,0.006,0.74],[0.28,0.038,0.90],[0.38,0.060,1.04],[0.50,0.068,1.10],[0.62,0.060,1.04],[0.72,0.038,0.90],[0.80,0.006,0.74],[0.88,-0.024,0.60]]
+
+func clay_mesh() -> ArrayMesh:
+	return tiled(Vector2(-0.22,-0.25),Vector2(WIDE+0.22,EAVE+0.05),Vector2i(26,10),CLAY_LANE,0.055,func(z): return clay_at(z)+0.045,CLAY_TONES,TILE)
+
+func sheet_mesh() -> ArrayMesh:
+	var lane = []
+	for i in range(6):
+		lane.append([i/6.0,0.024*cos(i*TAU/6.0),0.93+0.09*cos(i*TAU/6.0)])
+	return tiled(Vector2(-0.02,TILED-0.02),Vector2(WIDE+0.02,METAL),Vector2i(46,2),lane,0.008,sheet_at,[TINNED,TINNED.lightened(0.05),TINNED.darkened(0.04)],TIN)
+
+# As telhas que cobrem o muro baixo: uma fila só, de lado a lado dele.
+func ridge(x: float, near: float, far: float) -> ArrayMesh:
+	var lane = []
+	for i in range(8):
+		var a = PI*i/7.0
+		lane.append([(0.5-0.5*cos(a))*0.98,0.085*sin(a)-0.015,0.72+0.40*sin(a)])
+	return tiled(Vector2(x-0.155,near),Vector2(x+0.155,far),Vector2i(1,roundi((far-near)/0.40)),lane,0.020,func(_z): return WALL,CLAY_TONES,TILE)
 
 func build_roofs() -> void:
 	# Telhado de barro: desce da casa até o beiral, com caibros e ripas à mostra por baixo.
-	var clay = [[clay_mesh(),Transform3D.IDENTITY,CLAY_TILE]]
+	var clay = [[clay_mesh(),Transform3D.IDENTITY,null]]
 	var lift = -0.13
 	for i in range(8):
 		var x = 0.05+i*(WIDE-0.10)/7.0
@@ -488,61 +678,56 @@ func build_roofs() -> void:
 		clay.append(bar(spot(-0.1,clay_at(z)-0.045,z),spot(WIDE+0.1,clay_at(z)-0.045,z),Vector2(0.06,0.04)*M,WOOD.lightened(0.10)))
 	# A viga do beiral, que descansa no muro esquerdo e na coluna.
 	clay.append(bar(spot(-0.1,clay_at(TILED)-0.27,TILED-0.04),spot(WIDE+0.1,clay_at(TILED)-0.27,TILED-0.04),Vector2(0.13,0.17)*M,WOOD))
-	weld(clay,cut(0.0),[spot(-0.4,clay_at(-0.3)-0.2,-0.3),spot(WIDE+0.4,clay_at(-0.3)-0.2,-0.3),spot(WIDE+0.4,clay_at(EAVE+0.2)-0.4,EAVE+0.2),spot(-0.4,clay_at(EAVE+0.2)-0.4,EAVE+0.2)])
+	flat_shade(clay_at,-0.20,EAVE+0.03,weld(clay,cut(0.0),[spot(-0.4,clay_at(-0.3)-0.2,-0.3),spot(WIDE+0.4,clay_at(-0.3)-0.2,-0.3),spot(WIDE+0.4,clay_at(EAVE+0.2)-0.4,EAVE+0.2),spot(-0.4,clay_at(EAVE+0.2)-0.4,EAVE+0.2)]))
 	# Puxadinho: de muro a muro, e para antes dos carros.
-	var metal = [[sheet_mesh(),Transform3D.IDENTITY,STEEL]]
+	var metal = [[sheet_mesh(),Transform3D.IDENTITY,null]]
 	for z in [TILED+0.15,(TILED+METAL)*0.5,METAL-0.10]:
-		metal.append(bar(spot(-0.05,sheet_at(z)-0.085,z),spot(WIDE+0.05,sheet_at(z)-0.085,z),Vector2(0.06,0.10)*M,Color("#dedad0")))
+		metal.append(bar(spot(-0.05,sheet_at(z)-0.085,z),spot(WIDE+0.05,sheet_at(z)-0.085,z),Vector2(0.06,0.10)*M,CREAM))
 	for x in [0.05,WIDE-0.05]:
-		metal.append(bar(spot(x,sheet_at(TILED)-0.15,TILED),spot(x,sheet_at(METAL)-0.15,METAL),Vector2(0.06,0.09)*M,Color("#dedad0")))
-	weld(metal,cut(0.0),[spot(-0.2,sheet_at(TILED)-0.1,TILED-0.2),spot(WIDE+0.2,sheet_at(TILED)-0.1,TILED-0.2),spot(WIDE+0.2,sheet_at(METAL)-0.1,METAL+0.3),spot(-0.2,sheet_at(METAL)-0.1,METAL+0.3)])
+		metal.append(bar(spot(x,sheet_at(TILED)-0.15,TILED),spot(x,sheet_at(METAL)-0.15,METAL),Vector2(0.06,0.09)*M,CREAM))
+	flat_shade(sheet_at,TILED,METAL,weld(metal,cut(0.0),[spot(-0.2,sheet_at(TILED)-0.1,TILED-0.2),spot(WIDE+0.2,sheet_at(TILED)-0.1,TILED-0.2),spot(WIDE+0.2,sheet_at(METAL)-0.1,METAL+0.3),spot(-0.2,sheet_at(METAL)-0.1,METAL+0.3)]))
 
-# A coluna solta e os pilares do portão são finos: ficam sempre à vista.
-func pillar(q: Vector2, wide: float, tall: float) -> void:
-	var item = piece(self,box(Vector3(wide,tall,wide)*M),spot(q.x,tall*0.5,q.y),WHITE)
-	item.set_meta("pillar",true)
+# A sombra do telhado sai de uma chapa lisa: a da telha ondulada chegava serrilhada nos carros.
+func flat_shade(roof: Callable, near: float, far: float, node: MeshInstance3D) -> void:
+	var d = bar(spot(WIDE*0.5,roof.call(near),near),spot(WIDE*0.5,roof.call(far),far),Vector2((WIDE+0.4)*M,0.04),Color.WHITE)
+	node.get_child(0).mesh = d[0]
+	node.get_child(0).transform = d[1]
 
-# Um tapete de pontos sobre a planta, com altura própria: vira telha ou chapa.
-func carpet(from: Vector2, to: Vector2, cells: Vector2i, tall: Callable) -> ArrayMesh:
-	var tool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in range(cells.y+1):
-		for i in range(cells.x+1):
-			var q = from+(to-from)*Vector2(float(i)/cells.x,float(k)/cells.y)
-			tool.add_vertex(spot(q.x,tall.call(q,i,k),q.y))
-	for k in range(cells.y):
-		for i in range(cells.x):
-			var a = k*(cells.x+1)+i
-			for v in [a,a+cells.x+1,a+1,a+1,a+cells.x+1,a+cells.x+2]:
-				tool.add_index(v)
-	tool.generate_normals(true)
-	return tool.commit()
+# Um pilar com base e remate. A coluna solta e os do portão são finos: ficam sempre à vista.
+func pillar(q: Vector2, wide: float, tall: float) -> Array:
+	return [block(q.x,0.0,q.y,Vector3(wide,tall,wide),WHITE),block(q.x,-0.08,q.y,Vector3(wide*1.22,0.17,wide*1.22),WHITE.darkened(0.06)),
+		block(q.x,tall-0.13,q.y,Vector3(wide*1.20,0.07,wide*1.20),WHITE),block(q.x,tall-0.07,q.y,Vector3(wide*1.38,0.09,wide*1.38),WHITE)]
 
-func clay_mesh() -> ArrayMesh:
-	# Cada fiada tem três pontos: sobe um pouco e cai sobre a de baixo.
-	var rows = 11
-	return carpet(Vector2(-0.22,-0.25),Vector2(WIDE+0.22,EAVE+0.05),Vector2i(28*6,rows*3),func(q,i,k):
-		return clay_at(q.y)+0.045+0.050*cos(i*TAU/6.0)+0.045*float(k%3)/2.0)
-
-func sheet_mesh() -> ArrayMesh:
-	return carpet(Vector2(-0.02,TILED-0.02),Vector2(WIDE+0.02,METAL),Vector2i(46*4,2),func(q,i,_k):
-		return sheet_at(q.y)+0.022*cos(i*TAU/4.0))
-
+# Duas folhas de ferro: moldura, grade e uma travessa em diagonal em cada uma, da dobradiça
+# de baixo ao meio do portão.
 func build_gate() -> void:
 	var parts = []
-	for x in [0.02,WIDE*0.5,WIDE-0.02]:
-		parts.append(bar(spot(x,-0.05,DEEP),spot(x,GATE,DEEP),Vector2(0.08,0.08)*M,IRON))
-	for y in [0.10,0.62,GATE-0.03]:
-		parts.append(bar(spot(0.0,y,DEEP),spot(WIDE,y,DEEP),Vector2(0.05,0.07)*M,IRON))
-	var bars = 44
-	for i in range(1,bars):
-		var x = WIDE*float(i)/bars
-		parts.append(bar(spot(x,0.05,DEEP),spot(x,GATE-0.03,DEEP),Vector2(0.026,0.026)*M,IRON.lightened(0.05)))
+	var low = 0.08
+	var middle = 0.66
+	var high = GATE-0.04
+	for leaf in [[0.05,WIDE*0.5-0.025],[WIDE-0.05,WIDE*0.5+0.025]]:
+		for x in leaf:
+			parts.append(bar(spot(x,0.03,DEEP),spot(x,GATE,DEEP),Vector2(0.065,0.065)*M,IRON))
+		for y in [low,middle,high]:
+			parts.append(bar(spot(leaf[0],y,DEEP),spot(leaf[1],y,DEEP),Vector2(0.055,0.055)*M,IRON))
+		var bars = 21
+		for i in range(1,bars):
+			var x = lerpf(leaf[0],leaf[1],float(i)/bars)
+			parts.append(bar(spot(x,low,DEEP),spot(x,high,DEEP),Vector2(0.026,0.026)*M,IRON.lightened(0.06)))
+		parts.append(bar(spot(leaf[0],low+0.02,DEEP-0.03),spot(leaf[1],middle-0.02,DEEP-0.03),Vector2(0.030,0.045)*M,IRON.lightened(0.03)))
+		parts.append(bar(spot(leaf[0],middle+0.02,DEEP-0.03),spot(leaf[1],high-0.02,DEEP-0.03),Vector2(0.030,0.045)*M,IRON.lightened(0.03)))
+		for y in [0.30,1.70]:
+			parts.append(block(leaf[0],y,DEEP-0.045,Vector3(0.10,0.12,0.05),IRON.darkened(0.15)))
+	# O ferrolho, no encontro das folhas.
+	parts.append(block(WIDE*0.5,0.94,DEEP-0.05,Vector3(0.20,0.11,0.05),IRON.darkened(0.15)))
+	parts.append(bar(spot(WIDE*0.5-0.20,1.0,DEEP-0.09),spot(WIDE*0.5+0.20,1.0,DEEP-0.09),Vector2(0.026,0.026)*M,Color("#a9a7a5")))
 	weld(parts,cut(0.0),[spot(0,0,DEEP),spot(WIDE,0,DEEP),spot(WIDE,GATE+0.2,DEEP),spot(0,GATE+0.2,DEEP)])
+	var posts = []
 	for x in [-THICK*0.5,WIDE+THICK*0.5]:
-		pillar(Vector2(x,DEEP),0.26,GATE+0.12)
+		posts.append_array(pillar(Vector2(x,DEEP),0.26,GATE+0.12))
+	weld(posts,cut(0.0,false),[])
 
-# ---------------------------------------------------------------- objetos provisórios
+# ---------------------------------------------------------------- objetos
 
 func build_things() -> void:
 	for t in THINGS:
@@ -550,7 +735,7 @@ func build_things() -> void:
 		var root = model.pivot(self,Vector3(p.x,height(p),p.y))
 		root.rotation.y = deg_to_rad(t.turn)
 		root.set_meta("kind",t.kind)
-		call("shape_"+t.kind,root,t.size*M,t)
+		call("shape_"+t.kind,root,t)
 		if t.get("solid",true):
 			boxes.append({"kind":t.kind,"p":p,"turn":root.rotation.y,"half":Vector2(t.size.x,t.size.z)*M*0.5,"tall":t.size.y*M})
 			cover(p,root.rotation.y,Vector2(t.size.x,t.size.z)*M*0.5,t.size.y*M,t.kind=="column")
@@ -575,27 +760,12 @@ func cover(p: Vector2, turn_by: float, half: Vector2, tall: float, thin: bool) -
 			for s in [Vector2(1,1),Vector2(1,-1),Vector2(-1,1),Vector2(-1,-1)]:
 				obstacles.append({"p":p+long*s.x*(b-r)+across*s.y*(a-r),"r":r,"h":tall})
 
-func piece(root: Node3D, mesh: Mesh, pos: Vector3, col: Color, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var item = MeshInstance3D.new()
-	item.mesh = mesh
-	item.material_override = model.material(col)
-	root.add_child(item)
-	item.position = pos
-	item.rotation = rot
-	return item
-
-func rod(root: Node3D, a: Vector3, b: Vector3, r: float, col: Color) -> void:
-	var item = piece(root,tube(r,a.distance_to(b)),(a+b)*0.5,col)
-	var way = (b-a).normalized()
-	var side = way.cross(Vector3.FORWARD if absf(way.z)<0.9 else Vector3.RIGHT).normalized()
-	item.basis = Basis(side,way,side.cross(way))
-
 # Esculpido em sculpt/quintal.py, em metros, dentro da caixa de THINGS. O alfa da cor é o
 # brilho: tecido quase nada, lataria bastante, vidro todo. O reflexo é o céu do jogo, sem
 # captura de ambiente, que o celular não aguenta.
 var gloss := ShaderMaterial.new()
 
-func sculpted(root: Node3D, mesh: String) -> void:
+func sculpted(root: Node3D, mesh: String, mat: Material = gloss) -> void:
 	if gloss.shader==null:
 		gloss.shader = Shader.new()
 		gloss.shader.code = """
@@ -603,188 +773,85 @@ shader_type spatial;
 render_mode specular_disabled;
 uniform vec3 low;
 uniform vec3 high;
+uniform float roofed = 0.0;
+uniform float day = 1.0;
 void fragment(){
 	float g = COLOR.a;
+	float at = (INV_VIEW_MATRIX*vec4(VERTEX,1.0)).z;
+	vec3 paint = COLOR.rgb*(1.0+0.16*smoothstep(roofed-0.9,roofed+0.7,at)*day);
 	vec3 r = (INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.0)).xyz;
 	float edge = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0);
 	vec3 sky = mix(low,high,smoothstep(0.15,0.95,r.y));
 	// Nuvens largas passando no reflexo: é o que faz o vidro parecer vidro.
 	sky = mix(sky,vec3(dot(low,vec3(0.4)))+low*0.3,0.55*smoothstep(0.35,0.85,0.5+0.5*sin(r.x*4.5+r.y*8.0+1.0)));
 	float seen = (0.30*g*g*g+0.50*edge*g*g)*smoothstep(-0.12,0.28,r.y);
-	ALBEDO = COLOR.rgb*(1.0-seen);
+	ALBEDO = paint*(1.0-seen);
 	EMISSION = sky*seen;
 	ROUGHNESS = 1.0;
 }
 """
+		gloss.set_shader_parameter("roofed",at(0,METAL).y)
+		coats.append(gloss)
 	var item = MeshInstance3D.new()
 	item.mesh = load("res://models/"+mesh+".res")
-	item.material_override = gloss
+	item.material_override = mat
 	item.scale = Vector3.ONE*M
 	root.add_child(item)
 
-func shape_sofa(root: Node3D, _s: Vector3, _t: Dictionary) -> void:
+func shape_sofa(root: Node3D, _t: Dictionary) -> void:
 	sculpted(root,"sofa")
 
-func shape_armchair(root: Node3D, s: Vector3, _t: Dictionary) -> void:
-	# Poltrona redonda, como a da foto: assento baixo abraçado pelo encosto.
-	var hide = Color("#d8d0bf")
-	piece(root,tube(s.x*0.36,0.40*M,s.x*0.38),Vector3(0,0.20*M,0.03),hide.darkened(0.08))
-	var tool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var steps = 20
-	for i in range(steps+1):
-		var k = float(i)/steps*2.0-1.0
-		var a = PI+k*2.25
-		var tall = s.y*lerpf(1.0,0.66,smoothstep(0.25,1.0,absf(k)))
-		for d in [[0.45,0.0],[0.50,tall*0.6],[0.50,tall*0.94],[0.45,tall],[0.39,tall*0.96],[0.34,0.30*M]]:
-			tool.add_vertex(Vector3(sin(a)*s.x*d[0],d[1],cos(a)*s.z*d[0]))
-	for i in range(steps):
-		for j in range(5):
-			var q = i*6+j
-			for v in [q,q+1,q+6,q+1,q+7,q+6]:
-				tool.add_index(v)
-	for v in [0,2,1,0,3,2,0,4,3,0,5,4]:
-		tool.add_index(v)
-	for v in [0,1,2,0,2,3,0,3,4,0,4,5]:
-		tool.add_index(steps*6+v)
-	tool.generate_normals()
-	piece(root,tool.commit(),Vector3.ZERO,hide)
+func shape_armchair(root: Node3D, _t: Dictionary) -> void:
+	sculpted(root,"armchair")
 
-func shape_bike(root: Node3D, s: Vector3, _t: Dictionary) -> void:
+func shape_bike(root: Node3D, _t: Dictionary) -> void:
 	root.rotation.z = 0.12
-	var black = Color("#22252b")
-	var blue = Color("#3fa7e0")
-	var r = 0.34*M
-	var back = Vector3(0,r,-0.52*M)
-	var front = Vector3(0,r,0.52*M)
-	for hub in [back,front]:
-		for d in [[r-0.05,r,black],[r-0.085,r-0.05,blue]]:
-			var ring = TorusMesh.new()
-			ring.inner_radius = d[0]
-			ring.outer_radius = d[1]
-			ring.rings = 24
-			ring.ring_segments = 6
-			piece(root,ring,hub,d[2],Vector3(0,0,PI*0.5))
-	var crank = Vector3(0,0.30*M,-0.06*M)
-	var seat = Vector3(0,0.82*M,-0.22*M)
-	var neck = Vector3(0,0.80*M,0.36*M)
-	for d in [[crank,seat,black],[crank,neck,blue],[seat*0.94,neck,black],[back,crank,black],[back,seat*0.92,black],[neck+Vector3(0,0.14*M,-0.03),front,black]]:
-		rod(root,d[0],d[1],0.035,d[2])
-	rod(root,neck+Vector3(-s.x*0.5,0.18*M,0),neck+Vector3(s.x*0.5,0.18*M,0),0.028,black)
-	piece(root,box(Vector3(0.14,0.07,0.36)),seat+Vector3(0,0.05,0),black)
+	sculpted(root,"bike")
 
-func shape_table(root: Node3D, s: Vector3, _t: Dictionary) -> void:
-	for x in [-1.0,1.0]:
-		for z in [-1.0,1.0]:
-			piece(root,box(Vector3(0.10,s.y-0.05,0.10)),Vector3(x*(s.x*0.5-0.10),s.y*0.5-0.03,z*(s.z*0.5-0.10)),Color("#6b4a34"))
-	var cloth = Color("#7f9fb8")
-	piece(root,box(Vector3(s.x,0.05,s.z)),Vector3(0,s.y,0),cloth)
-	piece(root,box(Vector3(s.x+0.02,0.34*M,s.z+0.02)),Vector3(0,s.y-0.17*M,0),cloth.darkened(0.08))
-	for i in range(5):
-		piece(root,box(Vector3(0.07,0.012,s.z*0.92)),Vector3((i-2)*s.x*0.19,s.y+0.028,0),Color("#2f86ab"),Vector3(0,0.35 if i%2==0 else -0.25,0))
+func shape_bucket(root: Node3D, _t: Dictionary) -> void:
+	sculpted(root,"bucket")
 
-func shape_bucket(root: Node3D, s: Vector3, _t: Dictionary) -> void:
-	piece(root,tube(s.x*0.42,s.y*0.88,s.x*0.49),Vector3(0,s.y*0.44,0),Color("#e8752a"))
-	piece(root,tube(s.x*0.53,s.y*0.12),Vector3(0,s.y*0.93,0),Color("#5e3527"))
+func shape_water(root: Node3D, _t: Dictionary) -> void:
+	sculpted(root,"bowl")
 
-func shape_water(root: Node3D, s: Vector3, _t: Dictionary) -> void:
-	piece(root,tube(s.x*0.46,s.y,s.x*0.50),Vector3(0,s.y*0.5,0),Color("#b4b4ae"))
-	piece(root,tube(s.x*0.44,0.02),Vector3(0,s.y+0.002,0),Color("#7fc4de"))
+func shape_hose(root: Node3D, _t: Dictionary) -> void:
+	sculpted(root,"hose")
 
-func shape_column(_root: Node3D, s: Vector3, t: Dictionary) -> void:
-	var tall = clay_at(t.z)-0.34
-	pillar(Vector2(t.x,t.z),s.x/M,tall)
-	piece(self,box(Vector3(s.x*1.35,0.12*M,s.z*1.35)),spot(t.x,tall-0.06,t.z),WHITE)
+func shape_car(root: Node3D, t: Dictionary) -> void:
+	sculpted(root,"car_white" if t.get("open",false) else "car")
 
-func shape_hose(root: Node3D, s: Vector3, _t: Dictionary) -> void:
-	var red = Color("#d23b34")
-	var last = Vector3.ZERO
-	for i in range(41):
-		var k = i/40.0
-		var a = k*TAU*1.6
-		var r = lerpf(0.30,0.52,k)*s.x
-		var p = Vector3(cos(a)*r,0.035+0.02*k,sin(a)*r*1.1)
-		if k>0.86:
-			p += Vector3((k-0.86)*2.6,0,-(k-0.86)*1.2)
-		if i>0:
-			rod(root,last,p,0.035,red)
-		last = p
+func shape_table(root: Node3D, _t: Dictionary) -> void:
+	sculpted(root,"table")
+	# A toalha tem estampa. Aberta na mesa, ela é um plano; o que cai dos lados continua o desenho.
+	var mat = ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = """
+shader_type spatial;
+render_mode specular_disabled;
+uniform sampler2D print: repeat_enable, filter_linear_mipmap;
+varying vec3 at;
+void vertex(){ at = VERTEX; }
+void fragment(){
+	vec2 out_by = max(abs(at.xz)-vec2(0.53,0.267),0.0)*sign(at.xz);
+	vec2 way = out_by/max(length(out_by),0.0001);
+	vec3 k = texture(print,(at.xz+way*max(0.738-at.y,0.0))/0.62).rgb;
+	vec3 c = mix(vec3(0.735,0.735,0.790),vec3(0.130,0.610,0.780),k.r);
+	c = mix(c,vec3(0.170,0.205,0.290),k.g*0.9);
+	ALBEDO = c*COLOR.rgb*(0.96+0.08*k.b);
+	ROUGHNESS = 1.0;
+}
+"""
+	mat.set_shader_parameter("print",load("res://texturas/toalha.png"))
+	sculpted(root,"cloth",mat)
 
-# Carro compacto, sem marca e sem placa: um perfil de lado, mais estreito em cima.
-func shape_car(root: Node3D, s: Vector3, t: Dictionary) -> void:
-	if not t.get("open",false):
-		sculpted(root,"car")
-		return
-	var paint = Color(t.paint)
-	var glass = Color("#33424f")
-	var dark = Color("#2a2c31")
-	var l = s.z*0.5
-	var w = s.x*0.5
-	var h = s.y
-	# Da frente para trás, em volta do carro: z, y, meia largura, cor do trecho até o próximo.
-	var line = [[0.97,0.20,0.93,dark],[1.00,0.30,0.95,paint],[0.98,0.50,0.95,paint],[0.90,0.58,0.92,dark if t.get("open",false) else paint],[0.44,0.66,0.93,glass],
-		[0.14,0.97,0.74,paint],[0.00,1.00,0.72,paint],[-0.55,0.98,0.72,glass],[-0.88,0.66,0.90,paint],[-0.97,0.56,0.94,paint],[-1.00,0.30,0.95,dark],[-0.97,0.20,0.93,dark]]
-	var by_color = {}
-	for i in range(line.size()):
-		var a = line[i]
-		var b = line[(i+1)%line.size()]
-		if not by_color.has(a[3]):
-			by_color[a[3]] = []
-		var q = [Vector3(-a[2]*w,a[1]*h,a[0]*l),Vector3(a[2]*w,a[1]*h,a[0]*l),Vector3(b[2]*w,b[1]*h,b[0]*l),Vector3(-b[2]*w,b[1]*h,b[0]*l)]
-		by_color[a[3]].append_array([q[0],q[2],q[1],q[0],q[3],q[2]])
-	var flat_line = PackedVector2Array()
-	for d in line:
-		flat_line.append(Vector2(d[0]*l,d[1]*h))
-	var faces = Geometry2D.triangulate_polygon(flat_line)
-	for side in [-1.0,1.0]:
-		for k in range(0,faces.size(),3):
-			var tri = []
-			for j in range(3):
-				var d = line[faces[k+j]]
-				tri.append(Vector3(side*d[2]*w,d[1]*h,d[0]*l))
-			if (tri[1]-tri[0]).cross(tri[2]-tri[0]).x*side>0.0:
-				tri.reverse()
-			by_color[paint].append_array(tri)
-		# Vidros laterais, um pouco para fora da lataria.
-		for d in [[[0.36,0.67],[0.13,0.93],[-0.18,0.94],[-0.18,0.67]],[[-0.24,0.67],[-0.24,0.94],[-0.52,0.92],[-0.74,0.67]]]:
-			var pane = []
-			for e in d:
-				pane.append(Vector3(side*(lerpf(0.935,0.745,(e[1]-0.64)/0.34)*w+0.02),e[1]*h,e[0]*l))
-			var tris = [pane[0],pane[1],pane[2],pane[0],pane[2],pane[3]]
-			if (tris[1]-tris[0]).cross(tris[2]-tris[0]).x*side>0.0:
-				tris.reverse()
-			by_color[glass].append_array(tris)
-	for col in by_color:
-		var tool = SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tool.set_smooth_group(-1)
-		for v in by_color[col]:
-			tool.add_vertex(v)
-		tool.generate_normals()
-		tool.index()
-		piece(root,tool.commit(),Vector3.ZERO,col)
-	for x in [-1.0,1.0]:
-		for z in [0.62,-0.64]:
-			piece(root,tube(0.29*M,0.20*M),Vector3(x*(w-0.09*M),0.29*M,z*l),Color("#1f2024"),Vector3(0,0,PI*0.5))
-			piece(root,tube(0.17*M,0.21*M),Vector3(x*(w-0.085*M),0.29*M,z*l),Color("#b9bcc2"),Vector3(0,0,PI*0.5))
-		piece(root,box(Vector3(0.34*M,0.14*M,0.05*M)),Vector3(x*w*0.66,0.46*h,0.985*l),Color("#f6ead0"))
-		piece(root,box(Vector3(0.22*M,0.18*M,0.05*M)),Vector3(x*w*0.74,0.48*h,-0.985*l),Color("#b3262b"))
-		piece(root,box(Vector3(0.16*M,0.11*M,0.08*M)),Vector3(x*(w+0.04*M),0.68*h,0.32*l),dark)
-	for z in [1.0,-1.0]:
-		piece(root,box(Vector3(s.x*0.94,0.17*M,0.10*M)),Vector3(0,0.31*M,z*l*0.985),dark)
-	if t.get("open",false):
-		# Capô aberto, preso perto do vidro, e o motor à mostra.
-		var hood = model.pivot(root,Vector3(0,0.67*h,0.46*l))
-		hood.rotation.x = -0.95
-		piece(hood,box(Vector3(s.x*0.88,0.05,0.50*l)),Vector3(0,0.02,0.25*l),paint)
-		piece(root,box(Vector3(0.70*M,0.12*M,0.42*M)),Vector3(0,0.62*h,0.68*l),Color("#4a4e55"))
-		piece(root,box(Vector3(0.20*M,0.14*M,0.16*M)),Vector3(0.42*M,0.62*h,0.62*l),Color("#c23b2e"))
+func shape_column(_root: Node3D, t: Dictionary) -> void:
+	weld(pillar(Vector2(t.x,t.z),t.size.x,clay_at(t.z)-0.34),cut(0.0,false),[])
 
 # ---------------------------------------------------------------- em volta
 
 func build_outside() -> void:
-	for d in [[-0.62,9.6,1.2],[-0.60,2.4,1.0],[WIDE+0.62,8.2,1.15],[WIDE+0.60,1.0,0.95]]:
-		tree(at(d[0],d[1]),1.5,Color("#8a6242"),Color("#78a844"),d[2])
+	for d in [[-0.62,9.6,1.2],[-0.72,2.4,0.80],[WIDE+0.62,8.2,1.15],[WIDE+0.60,1.0,0.95]]:
+		tree(at(d[0],d[1]),2.35,Color("#8a6242"),Color("#78a844"),d[2])
 
 func build_effects() -> void:
 	build_horizon()

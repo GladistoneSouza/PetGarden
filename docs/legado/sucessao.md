@@ -15,11 +15,11 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | O quê | Estado |
 | --- | --- |
 | Última versão com código | 0.28.1, pré-versão `teste-40` |
-| Testes | 844 passam, 56 deles do quintal |
+| Testes | 863 passam, 75 deles do quintal |
 | Visto pelo dono no celular | a 0.28.0, em 2026-12-25: 18 telas dos quatro mundos, das ações, de "Jeito de ser" e de "Família", sem comentário. Mostram o save antigo aberto, com nomes, pares e três ovos (Musgo 75%, Lagoa 64%, Vulcão 64%). Isso não é confirmação |
-| Ideias no caderno | 207: 56 próximas, 31 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
+| Ideias no caderno | 208: 54 próximas, 32 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
-| Trabalho pela metade | Quintal de Casa, direção artística: carro prateado, sofá e piso refinados em `scripts/yard.gd` e `sculpt/quintal.py`, fora da galeria, esperando o dono aprovar; o resto do lugar ainda é maquete |
+| Trabalho pela metade | Quintal de Casa: cenário inteiro pronto em `scripts/yard.gd` e `sculpt/quintal.py`, fora da galeria, esperando o dono aprovar; ainda sem a Pandora, sem objeto que se usa e com a chuva atravessando o telhado |
 
 **Só o celular do dono responde:** trava ou esquenta com três moradores? A foto aparece na galeria do aparelho? O teclado cobre o campo do nome no livrinho? As letras do aviso dão para ler? Em que momento cinco minutos só olhando ficam chatos?
 
@@ -36,7 +36,7 @@ Livrinho, ações fechadas e avisos com rosto (U01 a U06). Como funciona está n
 
 ## Primeiro trabalho: Quintal de Casa
 
-Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. O dono pediu uma etapa de direção artística antes do resto: três objetos primeiro, com antes e depois ([arte.md](../arte.md), "Linguagem dos lugares" e "Como refinar um objeto"). Aprovados os três, a mesma linguagem vai para a tabela "Depois dos três objetos". Não comece o corpo da Pandora antes de ele aprovar o lugar.
+Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. O dono pediu uma etapa de direção artística antes do resto ([arte.md](../arte.md), "Linguagem dos lugares", "Como refinar um objeto" e "Como compor um lugar"). Ele aprovou os três primeiros objetos, e a mesma linguagem foi para o lugar inteiro. Não comece o corpo da Pandora antes de ele aprovar o lugar.
 
 ## Em seguida: floresta
 

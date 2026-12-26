@@ -77,8 +77,9 @@ Métrica visual ajuda a achar onde olhar. Não substitui o julgamento estético,
 | Vale | 11% | 22 | 76 | `#b6d1f7` `#dff3fd` `#596781` |
 | Quintal, maquete | 74% | 14 | 47 | `#5b4a41` `#8b7c6d` `#b8aa9b` |
 | Quintal, três objetos | 27% | 16 | 55 | `#896a62` `#a59285` `#5a4c49` |
+| Quintal, cenário inteiro | 43% | 16 | 64 | `#9b887a` `#b59f8d` `#7d645c` |
 
-Os 74% ajudaram a achar o problema da maquete: um tom só, sem luz nem acabamento. Os 27% não provam que ficou bonito. Quem diz isso é o olho do dono, na imagem.
+Os 74% ajudaram a achar o problema da maquete: um tom só, sem luz nem acabamento. Depois o cinza subiu de 27% para 43%, porque o piso passou a seguir as fotos, e a imagem melhorou. Por isso não é meta: quem diz se ficou bonito é o olho do dono.
 
 ## Como refinar um objeto
 
@@ -89,9 +90,38 @@ Os 74% ajudaram a achar o problema da maquete: um tom só, sem luz nem acabament
 5. **Rode os testes.** Se a imagem incomodar e você não souber por quê, meça com `cores.py`: serve para entender, não para aprovar.
 6. **Mostre** os dois lados ao dono, com o que ainda não está bom. Ele aprova antes de a linguagem ir para o resto.
 
-Exemplo, à espera do parecer do dono: [carro](legado/imagens/quintal-carro.jpg), [sofá](legado/imagens/quintal-sofa.jpg) e [piso](legado/imagens/quintal-piso.jpg), antes e depois.
+Exemplo aprovado pelo dono em 2026-12-25: [carro](legado/imagens/quintal-carro.jpg), [sofá](legado/imagens/quintal-sofa.jpg) e [piso](legado/imagens/quintal-piso.jpg), antes e depois. O lugar inteiro, à espera do parecer dele: [vistas gerais](legado/imagens/quintal-cenario.jpg) e [câmera do celular](legado/imagens/quintal-cenario-celular.jpg).
 
 Está pronto quando: não sobra placa reta; a peça se reconhece no tamanho do celular; topo claro e base escura; encosta no chão com sombra; de dia e de noite; cabe na caixa e no teto de triângulos; sem marca, placa nem endereço; e, ao lado de um objeto de outro mundo, parece do mesmo jogo.
+
+## Como compor um lugar
+
+O que o quintal ensinou, em 2026-12-25, e serve para a floresta, a lagoa, a montanha, o vale e os próximos. O código está em `scripts/yard.gd`.
+
+O método é um laço: **referência, execução, comparação, avaliação, correção.** Compare sempre nos mesmos ângulos da primeira versão, e uma vez no enquadramento do desenho aprovado (`VISTAS=conceito`). Peça bonita sozinha não garante lugar bonito.
+
+| Problema na imagem | O que resolve | Onde |
+|---|---|---|
+| Sombra marrom e pesada embaixo de telhado | luz redonda, fraca e sem sombra, no meio da área coberta, como o sol que bate no chão e volta; e clarear um pouco as cores ali | `build_light`, `glow_indoors` |
+| Área coberta e aberta parecem a mesma | sol só na aberta; na coberta, sombra clara e quente | idem |
+| Noite fria | uma fonte de luz com motivo (a janela), que pega nos móveis e na criatura | `lamp` |
+| Coisa que parece flutuar | mapa de sombra de contato, calculado uma vez a partir das caixas de colisão | `press` |
+| Parede lisa, de plástico | manchas largas quase invisíveis, grão fino, pé mais sujo, penumbra encostada no telhado | `COAT` |
+| Parede grande e vazia | sol filtrado por folhas: anima sem pôr objeto | `COAT` |
+| Mármore que vira camuflagem | aproximar os dois tons, diminuir o desenho e deixar o contraste para o risco fino | piso |
+| Telhado que parece papelão | perfil de verdade, fiada que cai sobre a outra, cada telha num tom e a beirada escura | `tiled` |
+| Peça reta que parece caixa | quina quebrada em tudo: viga, pilar, moldura, grade | `beam` |
+| Sombra serrilhada de telha ondulada | a sombra sai de uma chapa lisa, à parte | `flat_shade` |
+| Fundo ensolarado onde devia haver sombra | alcance da sombra do sol cobrindo o lugar inteiro | `_process` |
+| Copa que atravessa parede | árvore mais alta ou mais longe | `build_outside` |
+
+Regras que ficaram:
+
+- **Um material para a casa inteira.** O acabamento de cada peça vai no alfa da cor do vértice; o shader escolhe reboco, telha, madeira, metal ou vidro. A casa toda são poucas chamadas de desenho.
+- **Textura é máscara, não pintura.** Um canal por ideia (mancha, risco, grão), e a cor fica no shader. Trocar o tom do piso não exigiu refazer imagem.
+- **Cor aprovada é a da tela.** A luz quente empurra tudo para o rosa. Para sair cinza-amarronzado, a tinta precisa ser mais cinza do que se quer ver. Julgue na foto, de dia e na chuva.
+- **Foto diz o que a coisa é; desenho diz onde fica e o clima.** Anote quando os dois discordarem.
+- **Prove que só a aparência mudou:** caixas, relevo e caminhos iguais, comparados por número, antes e depois.
 
 ## Limites para o celular
 

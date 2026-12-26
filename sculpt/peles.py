@@ -66,12 +66,27 @@ h, tone = escamas(); grava('escama', h, 5.0, .66, tone)
 grava('pelo', pelo(3, 5200, 46, 5.5), 4.0, .80)
 grava('pedra', pedra(), 3.0, .74, junto=False)
 grava('placa', placa(), 3.5, .10)
-# Mármore da cerâmica: nuvens no vermelho, veios finos no verde, grão no azul. A cor é do shader (yard.gd).
+# Do quintal: máscaras, uma por canal. A cor é do shader (yard.gd), para acertar sem refazer a imagem.
+soft = lambda h, a, b: np.clip((h-a)/(b-a), 0, 1)**2*(3-2*np.clip((h-a)/(b-a), 0, 1))
+def torto(h, seed, force, f=6):
+    """Entorta uma imagem que se repete, sem criar emenda."""
+    from scipy.ndimage import map_coordinates
+    y, x = np.mgrid[0:S, 0:S]; return map_coordinates(h, [y+force*ruido(seed, f, f), x+force*ruido(seed+1, f, f)], order=1, mode='grid-wrap')
 def marmore():
-    soft = lambda h, a, b: np.clip((h-a)/(b-a), 0, 1)
-    wx, wy = .55*ruido(41, 5, 5), .55*ruido(42, 5, 5)
-    cloud = ruido(43, 4, 4)+.40*ruido(44, 9, 9)+.10*ruido(45, 24, 24)
-    vein = np.exp(-((ruido(46, 4, 4)+.25*wx+.16*ruido(47, 18, 18))/.075)**2)*soft(ruido(48, 4, 4)+.3*wy, -.2, 1.2)
-    return np.dstack([soft(cloud, -2.6, 2.6), vein, soft(ruido(49, 90, 90), -2.5, 2.5)])
-Image.fromarray(np.uint8(marmore()*255)).save(f'{out}/marmore.png')
+    """Placas irregulares de dois tons (vermelho), com riscos claros que seguem a borda delas (verde)."""
+    h = torto(ruido(43, 6, 6)+.50*ruido(44, 14, 14)+.20*ruido(45, 34, 34), 41, 13, 7)
+    tone = .70*soft(h, -.85, .75)+.30*soft(h+.35*ruido(50, 26, 26), -2.0, 2.2)
+    vein = np.max([k*np.exp(-((h-t+.10*ruido(51, 40, 40))/w)**2) for t, w, k in ((-.55, .085, 1), (.10, .060, .8), (.85, .075, .7))], 0)*soft(ruido(48, 7, 7), -1.0, .8)
+    return np.dstack([tone, vein, soft(ruido(49, 90, 90), -2.5, 2.5)])
+def cimento():
+    """Manchas de uso (vermelho), rachaduras que nascem e somem (verde) e grão (azul)."""
+    P = np.random.RandomState(31).rand(7, 2); wx = X+.030*ruido(61, 6, 6)+.007*ruido(62, 26, 26); wy = Y+.030*ruido(63, 6, 6)+.007*ruido(64, 26, 26)
+    d = np.sort([np.hypot((wx-a+.5) % 1-.5, (wy-b+.5) % 1-.5) for a, b in P], axis=0)
+    crack = np.exp(-((d[1]-d[0])/.0045)**2)*soft(ruido(65, 4, 4), -.1, .9); stain = torto(ruido(66, 3, 3)+.55*ruido(67, 9, 9)+.25*ruido(68, 26, 26), 69, 10)
+    return np.dstack([soft(stain, -2.1, 2.1), crack, soft(.7*ruido(71, 60, 60)+.7*ruido(72, 150, 150), -2.4, 2.4)])
+def toalha():
+    """Ondas largas e tortas (vermelho) com uma linha escura encostada de um lado (verde)."""
+    def wave(x, y): return np.sin(2*np.pi*(3*x+.34*np.sin(2*np.pi*(2*y+.10*np.sin(2*np.pi*x)))+.13*np.sin(2*np.pi*(3*y+x))))-.30*np.sin(2*np.pi*(2*y+x+.2))
+    a, b = wave(X, Y), wave(X-.020, Y-.012); return np.dstack([soft(a, .28, .42), soft(b, .28, .42)*(1-soft(a, .28, .42)), soft(ruido(73, 120, 120), -2.5, 2.5)])
+for nome, f in (('marmore', marmore), ('cimento', cimento), ('toalha', toalha)): Image.fromarray(np.uint8(np.clip(f(), 0, 1)*255)).save(f'{out}/{nome}.png')
 grava('chifre', .5*ruido(11, 5, 46)+.25*ruido(12, 14, 90)+.12*ruido(13, 70, 70), 2.6, .62)
