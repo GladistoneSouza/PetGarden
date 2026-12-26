@@ -10,6 +10,27 @@ As fotos de referência ficam só no computador do dono. Este repositório é p�
 
 Da casa para a rua: cerâmica com telhado de barro, cobertura de metal, área aberta, portão. **O metal vai de um muro ao outro e não chega ao portão.** Foi o ponto que mais mudou até a versão 4 do desenho; `test_yard` guarda.
 
+Em 2026-12-26 a regra mudou no papel: há um cômodo ao lado do metal, então o metal vai **do cômodo ao outro muro**. O jogo e o `test_yard` continuam com a regra antiga até a planta nova fechar.
+
+## Planta nova, em aprovação
+
+Encaminhada pelo dono em 2026-12-26. **Não reconstruir nada antes de a planta fechar:** primeiro a planta baixa, depois um conceito novo em 3D, só então o jogo.
+
+| Parte | Como fica | Origem |
+| --- | --- | --- |
+| Cômodo lateral | ao lado da cobertura de metal, entre o telhado de barro e o canteiro | esboço que o dono confirmou |
+| Passagem | embaixo do metal, entre o cômodo e o outro muro | o mesmo esboço |
+| Canteiro | na frente do cômodo, perto do portão; 80 a 90 cm; cebolinha e vários tipos de planta, algumas caindo para fora | contado pelo dono; a caixa de tijolo é interpretação do conselheiro |
+| Resto da casa | fora por enquanto; não fechar a porta para crescer depois | contado pelo dono |
+
+Falta responder:
+
+1. **De que lado fica o cômodo.** O esboço, com o portão no alto, põe do lado do sofá; "esquerdo, olhando do portão para a casa" seria o lado da mesa.
+2. **Como ficavam os carros.** Lado a lado, como hoje, o canteiro só cabe com o quintal uns 1,4 m mais largo (7,6 m). Um atrás do outro cabe em 6,2 m, com um carro embaixo do metal.
+3. **Os 80 a 90 cm são da caixa ou da ponta das plantas.**
+
+São palpites do agente: tamanho do canteiro, cômodo de 3 m de fundo, lugar da porta dele.
+
 ## Medidas da maquete
 
 Em metros, em `scripts/yard.gd`. Trocar o número lá muda também colisão, caminhos e telhados.

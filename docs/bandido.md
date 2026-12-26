@@ -42,7 +42,7 @@ Uma das imagens parece ser do vídeo: ele sai de dentro de uma folhagem com uma 
 
 ## O que falta saber
 
-- **Em que canto fica o arbusto** da foto, e se é na mesma casa. O quintal de hoje só tem planta pendurada na parede e no alto do muro. O tipo a foto já responde; o lugar não pode ser chute.
+- Se o arbusto da foto é o do canteiro ou outro. O dono contou, em 2026-12-26, que ele se esfregava nas plantas do **canteiro perto do portão, na frente do cômodo lateral**: 80 a 90 cm, cebolinha e plantas que caem para fora. Hoje o jogo não tem canteiro; veja "Planta nova" em [quintal.md](quintal.md).
 - Do que ele não gostava. Na fala ditada há um "mas olha, ele não gosta" que não deu para entender.
 - Se o quintal dele é o mesmo da Pandora. Parece: o piso, a poltrona clara e o sofá vermelho das fotos são muito parecidos com os que já estão no jogo. Falta o dono confirmar.
 - O tamanho dele perto da Pandora.

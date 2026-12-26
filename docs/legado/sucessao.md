@@ -17,7 +17,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | Última versão com código | 0.28.1, pré-versão `teste-40` |
 | Testes | 910 passam, 75 deles do quintal e 47 da Pandora |
 | Visto pelo dono no celular | a 0.28.0, em 2026-12-25: 18 telas dos quatro mundos, das ações, de "Jeito de ser" e de "Família", sem comentário. Mostram o save antigo aberto, com nomes, pares e três ovos (Musgo 75%, Lagoa 64%, Vulcão 64%). Isso não é confirmação |
-| Ideias no caderno | 219: 63 próximas, 33 parciais, 25 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
+| Ideias no caderno | 222: 65 próximas, 33 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
 | Trabalho pela metade | Quintal de Casa: cenário inteiro pronto em `scripts/yard.gd` e `sculpt/quintal.py`, e o corpo da Pandora, parada, em `scripts/pandora.gd` e `sculpt/pandora.py`. Tudo fora da galeria. Falta a família dizer se é ela. Ela ainda não anda, não há objeto que se usa e a chuva atravessa o telhado |
 
@@ -36,7 +36,7 @@ Livrinho, ações fechadas e avisos com rosto (U01 a U06). Como funciona está n
 
 ## Primeiro trabalho: Quintal de Casa
 
-Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. O dono pediu uma etapa de direção artística antes do resto ([arte.md](../arte.md), "Linguagem dos lugares", "Como refinar um objeto" e "Como compor um lugar"). Ele aprovou os três primeiros objetos, e a mesma linguagem foi para o lugar inteiro. Em 2026-12-25 ele pediu o corpo dela, com as palavras "segue o visual dela mesmo", sem ser realista. Está pronto, parado ([quintal.md](../quintal.md), "O corpo"). Não comece a animação antes de a família reconhecer a Pandora. O segundo cachorro, o Bandido, já tem a história registrada em [bandido.md](../bandido.md); faltam as fotos e o vídeo.
+Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. O dono pediu uma etapa de direção artística antes do resto ([arte.md](../arte.md), "Linguagem dos lugares", "Como refinar um objeto" e "Como compor um lugar"). Ele aprovou os três primeiros objetos, e a mesma linguagem foi para o lugar inteiro. Em 2026-12-25 ele pediu o corpo dela, com as palavras "segue o visual dela mesmo", sem ser realista. Está pronto, parado ([quintal.md](../quintal.md), "O corpo"). Não comece a animação antes de a família reconhecer a Pandora. O segundo cachorro, o Bandido, já tem a história e a leitura das fotos em [bandido.md](../bandido.md); falta o vídeo. A planta do quintal vai mudar (cômodo e canteiro): não mexa no cenário antes de ela fechar ([quintal.md](../quintal.md), "Planta nova, em aprovação").
 
 ## Em seguida: floresta
 

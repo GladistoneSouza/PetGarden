@@ -213,6 +213,9 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q34 | Pandora e Bandido no mesmo quintal, cada um com o seu jeito e os seus cantinhos | próxima | familia pandora bandido | encaminhado pelo dono em 2026-12-26 |
 | Q35 | O Bandido aparece como era no dia a dia: sem asa, auréola nem símbolo de despedida | integrado | processo bandido | encaminhado pelo dono em 2026-12-26; regra em `bandido.md` |
 | Q36 | Reconhecer a Pandora e o Bandido só pelo jeito de andar, sem ver as cores | próxima | movimento personalidade pandora bandido | encaminhado pelo dono em 2026-12-26; prova: os dois andando em silhueta, como em `ferramentas/turma.gd` |
+| Q37 | Canteiro na frente do cômodo, perto do portão: 80 a 90 cm, cebolinha, folhas que caem para fora, passagem ao lado para os cachorros | próxima | mundo bandido | contado pelo dono em 2026-12-26; é onde o Bandido se esfregava; espera a planta fechar |
+| Q38 | Cômodo lateral e mais profundidade no quintal | próxima | mundo | encaminhado pelo dono em 2026-12-26; planta nova em `quintal.md` |
+| Q39 | Continuar a casa depois do telhado de barro | adiada | mundo | do dono, em 2026-12-26: "por enquanto deixa baixo" |
 
 ## Comportamento e vida artificial
 
