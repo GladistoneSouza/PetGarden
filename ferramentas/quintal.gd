@@ -63,12 +63,13 @@ func run() -> void:
 		w.all_shown = v[0] in ["planta","ilha","noite","do_portao"]
 		w.model.tilt = 0.22 if which=="conceito" else 0.0
 		w.model.tilt_goal = w.model.tilt
-		w.model.elapsed = 1.0
 		w.model.look_goal = Vector2(0.38,-0.10) if which=="conceito" else Vector2.ZERO
+		w.model.look = w.model.look_goal
+		w.model.elapsed = 1.0
 		for i in range(90):
 			w.touched = 0.0
 			w._process(0.1)
-		for i in range(3):
+		for i in range(12):
 			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(OS.get_environment("SAIDA")+"/quintal_"+v[0]+".png")

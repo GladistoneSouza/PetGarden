@@ -124,11 +124,11 @@ void fragment(){
 	vec4 h = texture(hair,at.xy)*facing.z+texture(hair,at.xz)*facing.y+texture(hair,at.zy*vec2(-1.0,1.0))*facing.x;
 	ALBEDO = COLOR.rgb*mix(mix(1.0,h.a,depth),1.0,bare);
 	EMISSION = ALBEDO*lift*0.10;
-	ALBEDO *= 1.0+lift*0.32;
+	ALBEDO *= 1.0+lift*0.42;
 	NORMAL_MAP = h.rgb;
 	NORMAL_MAP_DEPTH = depth*(1.0-bare);
 	ROUGHNESS = mix(0.88,0.42,bare);
-	RIM = 0.07*(1.0-bare);
+	RIM = 0.04*(1.0-bare);
 	RIM_TINT = 0.6;
 }
 """

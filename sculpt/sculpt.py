@@ -81,6 +81,7 @@ class Sculpt:
         """Primeiro ponto da superfície indo de a até b."""
         t = np.linspace(0, 1, 600)[:, None]; P = np.array(a)*(1-t)+np.array(b)*t
         i = np.argmax(self.eval(P) < 0); return P[i]
+    def air(self, P): return self.eval(P)      # folga em volta, para a sombra das dobras
     def field(self, ax):
         G = np.stack(np.meshgrid(*ax, indexing='ij'), -1); P = G.reshape(-1, 3)
         return np.concatenate([self.eval(P[i:i+200000]) for i in range(0, len(P), 200000)]).reshape(G.shape[:3])
@@ -93,7 +94,7 @@ class Sculpt:
             w = np.clip(m(v, n)*am, 0, 1)[:, None]; c = c*(1-w)+col*w
         ao = np.ones(len(v))
         for h, s in ((.05, .5), (.12, .35), (.24, .2)):
-            ao -= s*np.clip(1-self.eval(v+n*h)/h, 0, 1)
+            ao -= s*np.clip(1-self.air(v+n*h)/h, 0, 1)
         ao = np.clip(ao, .35, 1)[:, None]
         # Sombra levemente quente/arroxeada, em vez de cinza.
         c = c*(1-(1-ao)*np.array(self.ink))

@@ -25,9 +25,16 @@ class Dog(Sculpt):
     def __init__(self): super().__init__(); self.owner, self.now, self.bare = [], 'chest', []
     def of(self, bone): self.tag(); self.now = bone; return self
     def tag(self): self.owner += [self.now]*(len(self.shapes)-len(self.owner)); return self
+    def limb(self, pts, rad, col, k=.06, joint=.010):
+        """Emenda quase seca entre os trechos: somar macio engordava cada junta da perna fina."""
+        for i in range(len(pts)-1): super().limb(pts[i:i+2], rad[i:i+2], col, k if i == 0 else joint)
+        return self
     def skin(self, mask, col, amount=1.0):
         """Pele à mostra: nariz, dentro da orelha, unha. Sem pelo e com mais brilho."""
         self.bare.append((mask, amount)); return self.paint(mask, col, amount)
+    def air(self, P):
+        """Mecha quase não faz sombra: somada em pelo branco, a sombra delas parece sujeira."""
+        full, self.shapes = self.shapes, self.shapes[:self.smooth]; d = self.eval(P); self.shapes = full; return .7*d+.3*self.eval(P)
     def field(self, ax, n=5):
         """Só calcula fino perto da pele; longe dela, vale a conta grossa."""
         big = [np.append(a[::n], a[::n][-1]+n*(a[1]-a[0])) for a in ax]; D = super().field(big)
@@ -77,10 +84,10 @@ def ruff(s):
     out = []; rs = np.random.RandomState(4)
     for row, (y, n) in enumerate([(1.150, 4), (1.085, 5), (1.020, 6), (.955, 5), (.890, 6), (.825, 5)]):
         for i in range(n):
-            a = (i-(n-1)/2)*.44+rs.uniform(-.07, .07); y0 = y+rs.uniform(-.018, .018); l = rs.uniform(.135, .165)
+            a = (i-(n-1)/2)*.44+rs.uniform(-.07, .07); y0 = y+rs.uniform(-.020, .020); l = rs.uniform(.13, .17)
             z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
             b, t = s.surface(*o(a, y0)), s.surface(*o(a*.95, max(y0-l, .66))); f = unit(V(np.sin(a), 0, np.cos(a)))
-            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*((.017 if y > 1 else .012)-.004*abs(a)), rs.uniform(.052, .062), .019, f))
+            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*((.016 if y > 1 else .010)-.004*abs(a)), rs.uniform(.052, .062), .019, f))
     for k, n in ((1, 'L'), (-1, 'R')):
         for y, x, l in ((.80, .075, .16), (.75, .125, .15), (.69, .085, .15), (.66, .130, .14)):
             b, t = s.surface((k*x, y, -1.2), (k*x, y, -.3)), s.surface((k*x, y-l, -1.2), (k*x, y-l, -.1))
@@ -94,6 +101,7 @@ def tail(s, more):
     for j in range(30):
         i = int(4+j*.95); a = j*2.4; o = V(np.sin(a), np.cos(a), 0); e = min(i+10, len(P)-1)
         last = i+10 > e; more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), P[e]+V(0, 0, -.04)*last+o*(.004 if last else R[e]*.97+.016), .058, .020, o))
+    s.smooth = len(s.shapes)
     for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008)
 
 def pandora():
@@ -113,11 +121,11 @@ def pandora():
     # Pernas longas e finas.
     for n, k in (('L', 1), ('R', -1)):
         s.of('arm'+n).limb([(k*.100, .800, .220), (k*.128, .560, .195)], [.092, .066], FUR, .07)
-        s.of('fore'+n).limb([(k*.128, .550, .190), (k*.124, .330, .215), (k*.122, .130, .225)], [.059, .044, .037], FUR, .05)
-        s.of('hand'+n).limb([(k*.122, .115, .225), (k*.122, .060, .245)], [.037, .040], FUR, .03); paw(s, k*.122, .262, k)
+        s.of('fore'+n).limb([(k*.128, .550, .190), (k*.124, .330, .215), (k*.122, .130, .225)], [.063, .046, .037], FUR, .025)
+        s.of('hand'+n).limb([(k*.122, .115, .225), (k*.122, .060, .245)], [.037, .040], FUR, .012); paw(s, k*.122, .262, k)
         s.of('thigh'+n).blob((k*.098, .700, -.420), (.086, .195, .165), FUR, .09, rot(x=-.25)).limb([(k*.120, .640, -.370), (k*.140, .545, -.345)], [.105, .080], FUR, .05)
-        s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.080, .054, .039], FUR, .05)
-        s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.040, .038], FUR, .035); paw(s, k*.128, -.515, k)
+        s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.080, .054, .039], FUR, .025)
+        s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.040, .038], FUR, .012); paw(s, k*.128, -.515, k)
     tail(s, ruff(s))
     # Creme na testa, nas orelhas, na cauda e atrás das pernas.
     s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, 1.53, .50))*V(1, 1.2, .8), axis=1)/.125)**2), CREAM, .34)
