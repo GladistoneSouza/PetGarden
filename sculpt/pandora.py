@@ -4,6 +4,7 @@ O corpo é uma peça só, com ossos, em vez de peças soltas: pelo branco e liso
 qualquer emenda. Um osso é dono das formas criadas depois de of('nome'); perto da
 divisa, a pele é dos dois. Chão em y=0, ela olha para +z, a cernelha fica perto de 1.
 """
+import os
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from sculpt import (V, Sculpt, OUT, around, curve, front, finish, part, patch, rgb, ribbon, rot, sheet, smooth, unit)
@@ -19,6 +20,9 @@ for n, k in (('L', 1), ('R', -1)):
     JOINT |= {'ear'+n: (k*.115, 1.475, .455), 'arm'+n: (k*.115, .74, .235), 'fore'+n: (k*.125, .545, .185), 'hand'+n: (k*.122, .115, .225),
               'thigh'+n: (k*.105, .78, -.43), 'shin'+n: (k*.140, .535, -.335), 'foot'+n: (k*.130, .285, -.590)}
 BONES = list(JOINT)
+# Traço: quanto a cabeça e as patas crescem sobre a proporção das fotos, como no desenho
+# aprovado. 1 é a medida das fotos. Muda o tamanho, nunca a forma do rosto.
+HEAD, PAW = float(os.environ.get('CABECA', 1.18)), float(os.environ.get('PATA', 1.14))
 
 class Dog(Sculpt):
     ink = (.33, .44, .48)          # sombra quente no pelo branco
@@ -105,6 +109,15 @@ def tail(s, more):
     s.smooth = len(s.shapes)
     for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008 if 'tail' in bone else .016)
 
+def style(v, I, w):
+    """Cresce cabeça e patas pelo peso dos ossos: na divisa a mudança é macia."""
+    own = lambda *names: (w*np.isin(I, [BONES.index(n) for n in names])).sum(1)[:, None]
+    h = V(*JOINT['head']); v = v+(v-h)*(HEAD-1)*own('head', 'earL', 'earR')
+    for n, k in (('L', 1), ('R', -1)):
+        for bone, c in (('hand', (k*.122, 0, .250)), ('foot', (k*.128, 0, -.525))):
+            low = smooth(.13, .07, v[:, 1:2]); v = v+(v-V(*c))*V(PAW-1, (PAW-1)*.5, PAW-1)*own(bone+n)*low
+    return v
+
 def pandora():
     s = Dog()
     # Tronco: peito fundo, barriga recolhida, garupa arredondada.
@@ -122,11 +135,11 @@ def pandora():
     # Pernas longas e finas.
     for n, k in (('L', 1), ('R', -1)):
         s.of('arm'+n).limb([(k*.100, .800, .220), (k*.128, .560, .195)], [.092, .066], FUR, .07)
-        s.of('fore'+n).limb([(k*.128, .550, .190), (k*.124, .330, .215), (k*.122, .130, .225)], [.063, .046, .037], FUR, .025)
-        s.of('hand'+n).limb([(k*.122, .115, .225), (k*.122, .060, .245)], [.037, .040], FUR, .012); paw(s, k*.122, .262, k)
+        s.of('fore'+n).limb([(k*.128, .550, .190), (k*.124, .330, .215), (k*.122, .130, .225)], [.066, .051, .043], FUR, .025)
+        s.of('hand'+n).limb([(k*.122, .115, .225), (k*.122, .060, .245)], [.043, .045], FUR, .012); paw(s, k*.122, .262, k)
         s.of('thigh'+n).blob((k*.098, .700, -.420), (.086, .195, .165), FUR, .09, rot(x=-.25)).limb([(k*.120, .640, -.370), (k*.140, .545, -.345)], [.105, .080], FUR, .05)
-        s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.080, .054, .039], FUR, .025)
-        s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.040, .038], FUR, .012); paw(s, k*.128, -.515, k)
+        s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.082, .058, .044], FUR, .025)
+        s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.044, .043], FUR, .012); paw(s, k*.128, -.515, k)
     tail(s, ruff(s))
     # Creme na testa, nas orelhas, na cauda e atrás das pernas.
     s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, 1.53, .50))*V(1, 1.2, .8), axis=1)/.125)**2), CREAM, .34)
@@ -141,14 +154,15 @@ def pandora():
     step = STEP; v, n_, c, f = s.mesh((-.36, -.02, -1.62), (.36, 1.90, 1.00), step)
     bare = np.zeros(len(v))
     for m, am in s.bare: bare = np.maximum(bare, np.clip(m(v, n_)*am, 0, 1))
-    OUT['pandora_body'] = (v, n_, np.c_[c, 1-bare], f, dict(eye=(p-V(*JOINT['head'])).tolist(), eye_normal=n.tolist()), s.bones(v), JOINT)
+    rig = s.bones(v); h = V(*JOINT['head']); joints = {b: (h+(V(*j)-h)*HEAD).tolist() if b.startswith('ear') else j for b, j in JOINT.items()}
+    OUT['pandora_body'] = (style(v, *rig), n_, np.c_[c, 1-bare], f, dict(eye=((p-h)*HEAD).tolist(), eye_normal=n.tolist(), head_size=[HEAD]*3), rig, joints)
     print('pandora_body', len(v), 'v', len(f), 't')
     # Boca e narinas, presas à cabeça.
-    view = around(0, .800, .070); h = V(*JOINT['head'])
+    view = around(0, .800, .070)
     side = [(.000, 1.224), (.022, 1.214), (.050, 1.210), (.080, 1.213), (.105, 1.221), (.126, 1.233)]
     bits = [ribbon(s, view, curve([(k*u, y) for u, y in side]), .0046, LIP, .003) for k in (1, -1)]
     bits += [ribbon(s, front, [(0, 1.250), (0, 1.224)], .0040, LIP, .003, False)]
     for k in (1, -1): bits.append(ribbon(s, front, curve([(k*.020, 1.268), (k*.030, 1.273), (k*.037, 1.283), (k*.045, 1.280)]), .0062, NOSTRIL, .002))
-    sheet('pandora_mouth', [(v-h, n, c, f) for v, n, c, f in bits])
+    sheet('pandora_mouth', [((v-h)*HEAD, n, c, f) for v, n, c, f in bits])
 
 STEP = float(__import__("os").environ.get("PASSO", .012))

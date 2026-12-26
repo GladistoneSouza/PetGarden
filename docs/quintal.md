@@ -100,11 +100,26 @@ Em duas fotos as orelhas são bem maiores em relação à cabeça, como em cacho
 | O quê | Decisão | Por quê |
 | --- | --- | --- |
 | Traço | o do desenho aprovado: olho grande, forma limpa | do dono: a aparência é a dela, mas sem ser 3D realista |
+| Cabeça e patas | 18% e 14% maiores que nas fotos; o rosto e o focinho não mudam de forma | ao lado das quatro ela parecia de outro jogo; o desenho aprovado também aumenta. Volta à medida das fotos com `CABECA=1 PATA=1` antes do `esculpir.sh` |
 | Onde foto e desenho discordam | a foto: focinho mais comprido, pelo do peito curto | mesma regra do lugar |
 | Uma peça só, com 23 ossos | nas outras criaturas o corpo é feito de peças soltas | pelo branco e liso mostra qualquer emenda |
 | Pivôs iguais aos das outras | cabeça, pernas, orelhas e cauda; os ossos copiam os pivôs a cada quadro | os movimentos que já existem servem sem mudar o núcleo |
 | Altura | 55 cm na cernelha, na régua do quintal (`SCALE`) | estimativa; falta medir a de verdade |
-| Peso | 78 mil triângulos, uma malha | sem runa, broto nem casco |
+| Peso | 79 mil triângulos, uma malha | sem runa, broto nem casco |
+
+### Os cinco pontos
+
+Critérios que o dono encaminhou em 2026-12-26 para julgar a Pandora parada. Ela precisa ser reconhecível, não fotorrealista. A coluna da direita é a leitura do agente, não aprovação.
+
+| Ponto | O que olhar | Leitura do agente |
+| --- | --- | --- |
+| Identidade | olhos de cores diferentes, nariz, focinho, orelhas | presentes; quem decide é a família |
+| Silhueta | corpo esguio, pernas compridas, cauda | forte: não se confunde com nenhuma das quatro |
+| Expressividade | olhar e inclinação da cabeça | boa de perto; na câmera do celular o rosto fica pequeno |
+| Integração artística | mesmo universo de Foxy, Brasa, Musgo e Mochi | a mais fraca: mesma luz e acabamento, proporções mais naturais e corpo bem menor |
+| Integração ambiental | tamanho perto dos carros e do sofá | boa, sobre a altura estimada de 55 cm |
+
+![A Pandora ao lado das quatro](legado/imagens/pandora-turma.jpg)
 
 Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutro canto da casa. A mureta do jogo continua hipótese.
 
@@ -168,10 +183,11 @@ Rascunho, para fechar no Marco 5 com o que a Pandora ensinar.
 ferramentas/ver.sh quintal.gd 1100 825                 # de vários lados
 ferramentas/ver.sh atelie.gd 900 900                   # cada objeto, sempre na mesma câmera e luz
 ferramentas/ver.sh pandora.gd 1920 1080                # ela em fundo liso: corpo e rosto
+ferramentas/ver.sh turma.gd 1920 900                   # ela ao lado das quatro, e as cinco em silhueta
 PASSO=.018 ferramentas/esculpir.sh pandora             # rascunho rápido; sem PASSO, o definitivo
 VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  # o enquadramento do desenho aprovado
 VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
 godot --headless --path . --script res://tests/test_pet.gd -- yard pandora
 ```
 
-Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 568 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir. Corpo com ossos é novidade no jogo: falta medir no celular.
+Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 570 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir. Corpo com ossos é novidade no jogo: falta medir no celular.

@@ -138,9 +138,10 @@ O que a Pandora ensinou, com o que falhou.
 | Borda da orelha serrilhada | grossura constante, com a borda redonda | `ear` |
 | Junta engordando a perna fina | curva com emenda quase seca, em vez de soma macia | `Dog.limb` |
 | Pelo escorregando quando o corpo mexe | posição e normal de repouso guardadas na malha | `rig`, em `bake.gd` |
+| Proporção de foto destoando do elenco | crescer cabeça e patas pelo peso dos ossos depois de esculpir: o rosto não muda de forma e a medida volta com um número | `style`, em `sculpt/pandora.py` |
 | Branco cinza na sombra e estourado no sol | tinta menos branca, e o lugar devolve luz a ela na sombra | `lift`, em `pandora.gd` |
 
-- **Julgue em dois lugares:** fundo liso mostra a forma; só o lugar dela mostra se o branco parece branco.
+- **Julgue em três lugares:** fundo liso mostra a forma; só o lugar dela mostra se o branco parece branco; só ao lado do elenco se vê se é do mesmo jogo (`ferramentas/turma.gd`).
 - **Foto de cima engana.** Encurta perna e focinho. Compare de frente, de lado e no ângulo da foto.
 
 ## Limites para o celular

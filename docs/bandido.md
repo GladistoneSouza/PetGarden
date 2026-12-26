@@ -52,7 +52,7 @@ Velocidade, postura e tempo de pausa saem do vídeo.
 
 ## Ordem
 
-1. A família reconhece a Pandora parada, e ela aprende a respirar, andar, sentar e deitar. O Bandido usa os mesmos ossos, então nada se perde.
-2. Chegam as fotos: o corpo dele parado, para a família reconhecer. Isto pode andar junto com o passo 1.
+1. A Pandora fica pronta primeiro: a família a reconhece parada, e ela aprende a respirar, andar, sentar e deitar. Orientação que o dono encaminhou em 2026-12-26. O Bandido usa os mesmos ossos, então nada se perde.
+2. Só então o corpo dele parado, pelas fotos, para a família reconhecer. As fotos e o que se souber do jeito dele podem chegar antes: ficam guardados aqui.
 3. Chega o vídeo: o passo e o esfregar as costas.
-4. Os dois no quintal, cada um no seu ritmo.
+4. Os dois no quintal, cada um no seu ritmo. Prova: só pela silhueta andando, dá para saber quem é quem (Q36).

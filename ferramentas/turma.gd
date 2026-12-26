@@ -27,8 +27,11 @@ func run():
 	root.get_texture().get_image().save_png(OS.get_environment("SAIDA")+"/turma.png")
 	var black=StandardMaterial3D.new(); black.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; black.albedo_color=Color("#1d2526")
 	floor_of.hide()
-	for m in all:
-		m.rotation.y=1.25
+	cam.position.z=21.0; cam.look_at(Vector3(0,.80,0))
+	for i in all.size():
+		var m=all[i]
+		m.rotation.y=1.25; m.position.x=(i-2)*2.95
+		if m.tail_fire: m.tail_fire.hide()   # a chama é um retângulo com desenho; de preto, só o retângulo aparece
 		for n in m.find_children("*","MeshInstance3D",true,false): n.material_override=black
 		m.set_process(false)
 	for f in range(3): await process_frame

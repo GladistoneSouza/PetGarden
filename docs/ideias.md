@@ -194,7 +194,7 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q15 | Sons do quintal e acontecimentos enquanto o jogador não está, sem punir a ausência | adiada | som pandora | volta no fim do Marco 5 |
 | Q16 | Personalizar o quintal | adiada | interface pandora | volta depois do Marco 5 |
 | Q17 | Caminho escrito para criar outros animais domésticos | parcial | processo pandora | rascunho em `quintal.md`; fecha com o que a Pandora ensinar |
-| Q18 | Bandido, outro animal da família: segunda homenagem | próxima | bandido familia | do dono; em 2026-12-26 ele contou como o Bandido era; tudo em `bandido.md`; Q27 a Q35 |
+| Q18 | Bandido, outro animal da família: segunda homenagem | próxima | bandido familia | do dono; em 2026-12-26 ele contou como o Bandido era; tudo em `bandido.md`; Q27 a Q36 |
 | Q19 | Kombi azul de brinquedo que aparece nas fotos | pesquisa | mundos pandora | não está na lista do dono; perguntar se entra |
 | Q20 | Direção artística como disciplina escrita: critérios, referências, comparação antes e depois | integrado | processo arte | pedido do dono em 2026-12-25; em `arte.md`, com `atelie.gd` e `cores.py` |
 | Q21 | Carro prateado, sofá vermelho e piso cerâmico refinados, com antes e depois na mesma luz e câmera | produzido | mundos pandora arte | ele aprovou pelas imagens em 2026-12-25, com o piso mais cinza-amarronzado, já corrigido; sem marca nem placa |
@@ -212,6 +212,7 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q33 | A rotina dele: ir até o portão, voltar e deitar | próxima | comportamento bandido | contado pelo dono; junto com Q10 |
 | Q34 | Pandora e Bandido no mesmo quintal, cada um com o seu jeito e os seus cantinhos | próxima | familia pandora bandido | encaminhado pelo dono em 2026-12-26 |
 | Q35 | O Bandido aparece como era no dia a dia: sem asa, auréola nem símbolo de despedida | integrado | processo bandido | encaminhado pelo dono em 2026-12-26; regra em `bandido.md` |
+| Q36 | Reconhecer a Pandora e o Bandido só pelo jeito de andar, sem ver as cores | próxima | movimento personalidade pandora bandido | encaminhado pelo dono em 2026-12-26; prova: os dois andando em silhueta, como em `ferramentas/turma.gd` |
 
 ## Comportamento e vida artificial
 
