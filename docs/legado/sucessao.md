@@ -17,7 +17,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | Última versão com código | 0.28.1, pré-versão `teste-40` |
 | Testes | 910 passam, 75 deles do quintal e 47 da Pandora |
 | Visto pelo dono no celular | a 0.28.0, em 2026-12-25: 18 telas dos quatro mundos, das ações, de "Jeito de ser" e de "Família", sem comentário. Mostram o save antigo aberto, com nomes, pares e três ovos (Musgo 75%, Lagoa 64%, Vulcão 64%). Isso não é confirmação |
-| Ideias no caderno | 218: 62 próximas, 33 parciais, 25 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
+| Ideias no caderno | 219: 63 próximas, 33 parciais, 25 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
 | Trabalho pela metade | Quintal de Casa: cenário inteiro pronto em `scripts/yard.gd` e `sculpt/quintal.py`, e o corpo da Pandora, parada, em `scripts/pandora.gd` e `sculpt/pandora.py`. Tudo fora da galeria. Falta a família dizer se é ela. Ela ainda não anda, não há objeto que se usa e a chuva atravessa o telhado |
 
