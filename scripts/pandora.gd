@@ -5,18 +5,18 @@ extends "res://scripts/pet_model.gd"
 # 55 cm na cernelha (estimativa), na régua do quintal.
 const SCALE = 0.77
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
-const EYES = {-1:[Color("#b07c42"),Color("#6e4524")],1:[Color("#bfe6f9"),Color("#559bd2")]}
+const EYES = {-1:[Color("#c58a48"),Color("#7d5028")],1:[Color("#bfe6f9"),Color("#559bd2")]}
 const LINE = Color("#4a2f2c")
-const EYE = Vector3(0.132,0.114,-0.006)
+const EYE = Vector3(0.140,0.122,-0.006)
 # alto, baixo, inclinação, curva, traço, tamanho da íris, pupila
-const LOOK = [0.92,0.80,0.10,2.1,0.13,0.84,Vector2(0.46,0.50)]
+const LOOK = [0.92,0.80,0.10,2.1,0.13,0.84,Vector2(0.42,0.47)]
 # Quem segura cada osso. O que não está aqui pende do corpo.
 const UP = {"neck":"","head":"neck","earL":"head","earR":"head","tail1":"tail0","tail2":"tail1","tail3":"tail2","tail4":"tail3",
 	"foreL":"armL","handL":"foreL","foreR":"armR","handR":"foreR","shinL":"thighL","footL":"shinL","shinR":"thighR","footR":"shinR"}
 var joint: Dictionary = {}
 var bones: Skeleton3D
 # Quanto a cauda sobe: -1 caída, 0 esticada, 1 curvada para cima.
-var tail_up: float = 0.85
+var tail_up: float = 1.0
 # Inclina a cabeça para o lado, encarando: jeito dela, das fotos.
 var tilt_goal: float = 0.0
 var tilt: float = 0.0
@@ -123,12 +123,12 @@ void vertex(){
 void fragment(){
 	vec4 h = texture(hair,at.xy)*facing.z+texture(hair,at.xz)*facing.y+texture(hair,at.zy*vec2(-1.0,1.0))*facing.x;
 	ALBEDO = COLOR.rgb*mix(mix(1.0,h.a,depth),1.0,bare);
-	EMISSION = ALBEDO*lift*0.30;
-	ALBEDO *= 1.0+lift*0.5;
+	EMISSION = ALBEDO*lift*0.10;
+	ALBEDO *= 1.0+lift*0.42;
 	NORMAL_MAP = h.rgb;
 	NORMAL_MAP_DEPTH = depth*(1.0-bare);
 	ROUGHNESS = mix(0.88,0.42,bare);
-	RIM = 0.12*(1.0-bare);
+	RIM = 0.07*(1.0-bare);
 	RIM_TINT = 0.6;
 }
 """

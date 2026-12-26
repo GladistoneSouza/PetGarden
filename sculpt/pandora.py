@@ -46,9 +46,9 @@ class Dog(Sculpt):
 
 def ear(s, k):
     """Triângulo grande de ponta redonda, um pouco aberto para fora, com concha."""
-    base, tip = V(k*.112, 1.440, .455), V(k*.200, 1.835, .440)
+    base, tip = V(k*.112, 1.440, .455), V(k*.212, 1.835, .440)
     L = np.linalg.norm(tip-base); y = (tip-base)/L; z = V(k*.38, .05, 1); z = unit(z-y*(z@y)); x = np.cross(y, z)*k
-    T = [-.2, 0, .10, .25, .42, .60, .76, .88, .95, 1.0]; W = np.array([.080, .096, .106, .110, .103, .085, .062, .042, .029, .012])
+    T = [-.2, 0, .10, .25, .42, .60, .76, .88, .95, 1.0]; W = 1.08*np.array([.080, .096, .106, .110, .103, .085, .062, .042, .029, .012])
     def local(P):
         q = P-base; t = (q@y)/L; u = q@x-.012*np.sin(np.clip(t, 0, 1)*3.14)      # a borda de fora é mais curva
         w = np.interp(t, T, W); return u, t, q@z-.42*u*u/.105+.030*np.sin(np.clip(t, 0, 1)*3.14), w
@@ -72,16 +72,19 @@ def paw(s, x, z, k, big=1.0):
         s.skin(lambda P, N, p=p: smooth(.017, .009, np.linalg.norm((P-p)*V(1.5, .9, 1), axis=1)), CLAW, .9)
 
 def ruff(s):
-    """Pelo mais comprido no pescoço e no peito: ondas baixas que descem, sem mecha solta.
-    Mecha esculpida em cima do pelo liso dela virava rachadura."""
-    def f(P):
-        z = np.interp(P[:, 1], [.72, .90, 1.17], [.16, .22, .36]); a = np.arctan2(P[:, 0], P[:, 2]-z); y = P[:, 1]
-        wave = np.sin(a*11+2.2*np.sin(y*9+a*2)+1.1*np.sin(y*21-a*3)); clump = .5+.5*np.sin(y*26+3.0*np.sin(a*4)+a*5)
-        return .0075*(wave*.7+wave*clump*.5)*smooth(2.1, 1.2, np.abs(a))*smooth(.68, .80, y)*smooth(1.22, 1.08, y)
-    s.groove(f)
+    """Pelo mais denso no pescoço e no peito: mechas em telhado, a ponta de cima cobrindo a
+    raiz de baixo. A raiz fica enterrada; raiz para fora vira rachadura no pelo liso."""
+    out = []; rs = np.random.RandomState(4)
+    for row, (y, n) in enumerate([(1.150, 4), (1.085, 5), (1.020, 6), (.955, 5), (.890, 6), (.825, 5)]):
+        for i in range(n):
+            a = (i-(n-1)/2)*.44+rs.uniform(-.07, .07); y0 = y+rs.uniform(-.018, .018); l = rs.uniform(.135, .165)
+            z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
+            b, t = s.surface(*o(a, y0)), s.surface(*o(a*.95, max(y0-l, .66))); f = unit(V(np.sin(a), 0, np.cos(a)))
+            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*(.013-.004*abs(a)), rs.uniform(.052, .062), .019, f))
+    return out
 
-def tail(s):
-    more = []; path = [V(*JOINT['tail%d' % i]) for i in range(5)]+[V(0, .940, -1.440)]; r = [.050, .072, .094, .106, .092, .022]
+def tail(s, more):
+    path = [V(*JOINT['tail%d' % i]) for i in range(5)]+[V(0, .940, -1.440)]; r = [.050, .072, .094, .106, .092, .022]
     P = curve(path, 8); R = np.interp(np.arange(len(P))/8, range(6), r)
     for i in range(5): s.of('tail%d' % i).limb([path[i], path[i+1]], [r[i], r[i+1]], FUR, .05)
     for j in range(30):
@@ -111,10 +114,10 @@ def pandora():
         s.of('thigh'+n).blob((k*.098, .700, -.420), (.086, .195, .165), FUR, .09, rot(x=-.25)).limb([(k*.120, .640, -.370), (k*.140, .545, -.345)], [.105, .080], FUR, .05)
         s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.080, .054, .039], FUR, .05)
         s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.040, .038], FUR, .035); paw(s, k*.128, -.515, k)
-    ruff(s); tail(s)
+    tail(s, ruff(s))
     # Creme na testa, nas orelhas, na cauda e atrás das pernas.
     s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, 1.53, .50))*V(1, 1.2, .8), axis=1)/.125)**2), CREAM, .34)
-    s.paint(lambda P, N: smooth(-.70, -1.25, P[:, 2])*smooth(-.6, .5, N[:, 1]), CREAM, .55)
+    s.paint(lambda P, N: smooth(-.70, -1.25, P[:, 2])*smooth(-.6, .5, N[:, 1]), CREAM, .42)
     s.paint(lambda P, N: smooth(.55, .15, P[:, 1])*smooth(.1, -.8, N[:, 2]), CREAM, .35)
     s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, .60, .0))*V(1, 1, .35), axis=1)/.10)**2), '#eebfae', .30)     # barriga rosada
     # Olhos: amendoados, contorno marrom-rosado. O rosto entre eles e o nariz é liso.
