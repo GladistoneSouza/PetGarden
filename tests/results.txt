@@ -154,7 +154,7 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 PASS: alone, it may bring something home while you are away: Enquanto você estava fora, Foxy achou uma pinha e guardou em casa.
 PASS: newcomers start as strangers
 PASS: your affection and their friendship are separate
-PASS: friendship grows in steps, each told once ["Foxy e Floco agora são amigos!", "Foxy e Floco agora são grandes amigos!"]
+PASS: friendship grows in steps, each told once ["Foxy e Nevasca agora são amigos!", "Foxy e Nevasca agora são grandes amigos!"]
 PASS: both run after the ball
 PASS: they play ball together to the end (7 kicks)
 PASS: one calls the other to play tag
@@ -171,8 +171,8 @@ PASS: they sleep side by side, away from the house
 PASS: snow does not wake Foxy
 PASS: they wake up on their own
 PASS: a short break has no story
-PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Floco voltaram para o cantinho deles, perto dos cristais que cantam.
-PASS: together they also change the garden: Enquanto você estava fora, Foxy e Floco esculpiram mais um pedaço do gelo.
+PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Nevasca voltaram para o cantinho deles, perto dos cristais que cantam.
+PASS: together they also change the garden: Enquanto você estava fora, Foxy e Nevasca esculpiram mais um pedaço do gelo.
 PASS: finds something and thinks of the other
 PASS: called on the way, it does not lose what it carries
 PASS: and leaves it at home
@@ -196,7 +196,7 @@ CHECKS: 41; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 2017 ms
+INFO: spore world built in 1585 ms
 PASS: spore nothing dissolves in dots
 PASS: spore far scenery is whole
 PASS: spore the short list forgets nobody (0)
@@ -322,7 +322,7 @@ CHECKS: 116; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 1735 ms
+INFO: ember world built in 2155 ms
 PASS: ember nothing dissolves in dots
 PASS: ember far scenery is whole
 PASS: ember the short list forgets nobody (0)
@@ -451,7 +451,7 @@ CHECKS: 119; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 1652 ms
+INFO: moss world built in 1676 ms
 PASS: moss nothing dissolves in dots
 PASS: moss far scenery is whole
 PASS: moss the short list forgets nobody (0)
@@ -578,7 +578,7 @@ CHECKS: 117; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 1194 ms
+INFO: frost world built in 970 ms
 PASS: frost nothing dissolves in dots
 PASS: frost far scenery is whole
 PASS: frost the short list forgets nobody (0)
@@ -874,6 +874,13 @@ PASS: the metal roof goes from wall to wall
 PASS: there is open sky between the metal roof and the gate (5.5 m)
 PASS: the clay roof overlaps the metal one, with no gap for the rain
 PASS: both cars stay under the open sky
+PASS: the sculpted car fits its collision box (0.074, -0.009094, -0.008277)
+PASS: the sculpted car fills its box: nobody bumps into thin air
+PASS: the car is light enough for a phone (24902 triangles)
+PASS: the sculpted sofa fits its collision box (-0.015164, -0.001564, -0.005646)
+PASS: the sculpted sofa fills its box: nobody bumps into thin air
+PASS: the sofa is light enough for a phone (19000 triangles)
+PASS: objects darken the floor where they touch it
 PASS: sofa stays inside the walls
 PASS: armchair stays inside the walls
 PASS: bike stays inside the walls
@@ -918,5 +925,5 @@ PASS: the body never enters an object (0.06 at most, car)
 PASS: the body never enters a wall or the gate
 PASS: the curb is a small step (0.07)
 PASS: she is in sight from every side (120 of 120) {  }
-CHECKS: 49; FAILURES: 0
-TOTAL: 837; tudo passou
+CHECKS: 56; FAILURES: 0
+TOTAL: 844; tudo passou

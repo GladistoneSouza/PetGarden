@@ -998,11 +998,13 @@ def brotos():
 
 if __name__ == '__main__':
     out = sys.argv[1]
-    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale, brotos):
+    sys.modules['sculpt'] = sys.modules['__main__']      # quintal.py usa estas mesmas ferramentas
+    import quintal
+    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale, brotos, quintal.carro, quintal.sofa):
         if len(sys.argv) < 3 or fn.__name__ in sys.argv[2:]: fn()
     index = {}
     for name, (v, n, c, f, meta) in OUT.items():
         with open(f'{out}/{name}.bin', 'wb') as fh:
-            for a, t in ((v, '<f4'), (n, '<f4'), (np.c_[c, np.ones(len(c))], '<f4'), (f, '<i4')): fh.write(a.astype(t).tobytes())
+            for a, t in ((v, '<f4'), (n, '<f4'), (c if c.shape[1] == 4 else np.c_[c, np.ones(len(c))], '<f4'), (f, '<i4')): fh.write(a.astype(t).tobytes())
         index[name] = dict(verts=len(v), tris=len(f), meta=meta)
     json.dump(index, open(f'{out}/index.json', 'w'))

@@ -118,7 +118,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 - `scripts/tracks.gd`: **rastros**, pegadas e trilhas que o tempo e a neve apagam. Estudo em [docs/rastros.md](docs/rastros.md).
 - `scripts/invention.gd`: **criatividade**, inventa brincadeiras, avalia, pratica e aprende com o carinho. Estudo e experimento em [docs/criatividade.md](docs/criatividade.md).
 - `scripts/playthings.gd`: **interação**, os objetos vivos. `KINDS` diz a capacidade que cada objeto aceita; `CAN` diz as capacidades de cada criatura; `LAYOUT` diz onde ficam.
-- `scripts/yard.gd`: a maquete do Quintal de Casa, ainda fora da galeria. Plano em [docs/quintal.md](docs/quintal.md).
+- `scripts/yard.gd`: o Quintal de Casa, ainda fora da galeria; carro e sofá saem de `sculpt/quintal.py`, o resto é maquete. Plano em [docs/quintal.md](docs/quintal.md).
 - `scripts/shoal.gd`: os peixinhos. `scripts/forest.gd`: as árvores que nascem, crescem, envelhecem, secam e renascem.
 - `scripts/veil.gd`: o que some quando a câmera chega perto ou quando tapa a criatura.
 - `scripts/home.gd`: a casa de cada criatura (vulcão, gruta e cúpula de bambu), a parede que se abre, os tesouros e o bambuzal.

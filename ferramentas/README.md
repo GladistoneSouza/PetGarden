@@ -5,7 +5,8 @@ O cabeçalho de cada arquivo diz como rodar. Os experimentos não precisam de te
 | Para | Use |
 | --- | --- |
 | ver o jogo | `ver.sh` com `telas.gd`, `icones.gd`, `corpos.gd`, `dormindo.gd`, `noites.gd`, `filme.gd`, `quintal.gd`, `sumico.gd` (o que some perto da câmera) |
-| refazer os corpos | `esculpir.sh` |
+| comparar antes e depois de um objeto, ou estudar um lugar | `ver.sh` com `atelie.gd`; depois `cores.py`, que mede cinza, croma e luz |
+| refazer os corpos e objetos | `esculpir.sh` (`PYTHON=/caminho` se o numpy estiver num ambiente à parte) |
 | fotografar qualquer versão com a mesma câmera | `retrato.gd` |
 | irmãos ficam diferentes? | `jeito.gd` e `jeito.py` |
 | criam ou só sorteiam? | `criatividade.gd` |
