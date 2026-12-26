@@ -205,10 +205,10 @@ def capo(lid, hood, body):
     R = np.array([[1, 0, 0], [0, co, -si], [0, si, co]]); v, n, c, f = lid; out = []
     for off, side in ((0, 1), (.016, -1)):          # chapa com espessura: a de fora e o avesso
         w = (v-n*off-hinge)@R.T+hinge; q = (n*side)@R.T
-        out.append((w, q, c if side > 0 else np.c_[np.tile(rgb('#dcd6cc'), (len(v), 1)), np.full(len(v), .15)], f if side > 0 else f[:, ::-1]))
+        out.append((w, q, c if side > 0 else np.c_[np.tile(rgb('#f6f2ec'), (len(v), 1)), np.full(len(v), .15)], f if side > 0 else f[:, ::-1]))
     # Reforço em X no avesso.
     rib = lambda a, b: pipe([(np.array([x, np.interp(z, [.95, 1.70], [.900, .700]), z])-hinge)@R.T+hinge for x, z in (a, b)], .014, 5)
-    out += [tint(rib(*q), '#c4beb4', .1) for q in (((-.50, 1.05), (.42, 1.58)), ((.50, 1.05), (-.42, 1.58)))]
+    out += [tint(rib(*q), '#dfd9d0', .1) for q in (((-.50, 1.05), (.42, 1.58)), ((.50, 1.05), (-.42, 1.58)))]
     # Cofre: a borda do recorte desce até um fundo escuro.
     q = np.array(hood)[(np.array(hood)[:, 1] >= .93)]; q = np.concatenate([[[q[0][0], .93]], q, [[q[-1][0], .93]]]); lo, hi = np.full(len(q), .5), np.full(len(q), 1.1)
     for _ in range(18): mid = (lo+hi)/2; inside = body(np.c_[q[:, 0], mid, q[:, 1]]) < 0; lo = np.where(inside, mid, lo); hi = np.where(inside, hi, mid)
@@ -345,7 +345,7 @@ def poltrona():
     def cushion(P):
         q, a = polar(P-V(0, 0, .020)); y = P[:, 1]; puff = .030*np.clip(1-(q/.74)**2, 0, 1); return smax((q-.735)*.385, np.abs(y-.375-puff*.5)-.060-puff*.5, .045)
     whole = lambda P: np.minimum(shell(P), cushion(P)); out = []
-    for f, lo, hi, step, low, high in ((shell, (-.47, -.04, -.45), (.47, .80, .45), .034, '#b9a99a', '#f2e8d8'), (cushion, (-.36, .27, -.34), (.36, .50, .36), .032, '#a99a8c', '#e6dac8')):
+    for f, lo, hi, step, low, high in ((shell, (-.47, -.04, -.45), (.47, .80, .45), .034, '#cbbdac', '#fcf6ea'), (cushion, (-.36, .27, -.34), (.36, .50, .36), .032, '#bcae9e', '#f3eadb')):
         v, n, c, t = lump(f, lo, hi, step); ao = np.ones(len(v))
         for h, k in ((.03, .40), (.08, .35), (.16, .30)): ao -= k*np.clip(1-whole(v+n*h)/h, 0, 1)
         m = (v, n, 1-(1-np.clip(ao, .25, 1)[:, None])*np.array((.55, .66, .62)), t)

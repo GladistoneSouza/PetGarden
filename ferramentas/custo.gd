@@ -1,12 +1,13 @@
 extends SceneTree
 # Medida: peso de um, dois e três moradores. Precisa de tela (veja ver.sh); vale para comparar
 # versões no mesmo computador, não para prever o celular.
-#   ferramentas/ver.sh custo.gd 540 1200, com a espécie depois de --
+#   ESPECIE=moss ferramentas/ver.sh custo.gd 540 1200
 const World = preload("res://scripts/world.gd")
 const Collection = preload("res://scripts/collection.gd")
 func _initialize(): call_deferred("run")
 func run():
-	var id=OS.get_cmdline_user_args()[0]; var r=RandomNumberGenerator.new(); r.seed=5
+	var id=OS.get_environment("ESPECIE"); if id=="": id="frost"
+	var r=RandomNumberGenerator.new(); r.seed=5
 	var c=Collection.new(); c.pets[id].age=330.0; var w=World.new(); root.add_child(w); w.setup(id,c.pets[id]); w.immerse(); w.set_process(false)
 	for n in range(3):
 		if n==1: w.join(c.welcome(id,r))

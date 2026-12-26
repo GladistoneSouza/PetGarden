@@ -197,10 +197,11 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q18 | Bandido, outro animal da família: segunda homenagem | adiada | pandora familia | do dono, 2026-12-25: só registrar; volta quando ele pedir, depois da Pandora |
 | Q19 | Kombi azul de brinquedo que aparece nas fotos | pesquisa | mundos pandora | não está na lista do dono; perguntar se entra |
 | Q20 | Direção artística como disciplina escrita: critérios, referências, comparação antes e depois | integrado | processo arte | pedido do dono em 2026-12-25; em `arte.md`, com `atelie.gd` e `cores.py` |
-| Q21 | Carro prateado, sofá vermelho e piso cerâmico refinados, com antes e depois na mesma luz e câmera | produzido | mundos pandora arte | espera ele aprovar; sem marca nem placa |
-| Q22 | Resto do quintal na mesma linguagem: carro branco, muros, portão com diagonais, telhado, luz, borda orgânica | próxima | mundos pandora arte | só depois de ele aprovar os três objetos; tabela em `quintal.md` |
-| Q23 | Plantas do desenho aprovado: vaso pendurado na parede e trepadeira florida no muro | próxima | mundos pandora arte | junto com o resto do cenário; a primeira versão punha também folhas no chão, e saiu: o quintal não copia os outros mundos |
+| Q21 | Carro prateado, sofá vermelho e piso cerâmico refinados, com antes e depois na mesma luz e câmera | produzido | mundos pandora arte | ele aprovou pelas imagens em 2026-12-25, com o piso mais cinza-amarronzado, já corrigido; sem marca nem placa |
+| Q22 | Resto do quintal na mesma linguagem: carro branco, muros, portão com diagonais, telhado, luz, borda orgânica | produzido | mundos pandora arte | espera ele ver; tabela em `quintal.md` |
+| Q23 | Plantas do desenho aprovado: vaso pendurado na parede e trepadeira florida no muro | produzido | mundos pandora arte | espera ele ver; a primeira versão punha também folhas no chão, e saiu: o quintal não copia os outros mundos |
 | Q24 | Coerência artística, não uniformidade ambiental; medida de cor é diagnóstico, não meta | integrado | processo arte | orientação que o dono encaminhou em 2026-12-25; em `arte.md` |
+| Q25 | O que o quintal ensinou de luz, material e composição beneficia os outros mundos e os próximos agentes | parcial | processo arte mundos | pedido do dono em 2026-12-25; o guia está em `arte.md`, "Como compor um lugar"; falta rever os quatro mundos com ele, sem tirar nada do que fazem |
 
 ## Comportamento e vida artificial
 

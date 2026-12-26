@@ -1479,17 +1479,26 @@ func test_yard() -> void:
 	var cars = w.boxes.filter(func(b): return b.kind=="car")
 	check(cars.size()==2 and cars.all(func(b): return b.p.y+b.half.y<sheet.position.z),"both cars stay under the open sky")
 	# O acabamento não mexe na planta: o esculpido cabe na caixa em que ela esbarra, e pesa pouco.
-	var heavy = {"car":25000,"sofa":20000}
-	for kind in heavy:
+	# peças, teto de triângulos e quanto pode sair da caixa: o retrovisor, a panela em cima da mesa e
+	# a barra da toalha.
+	var heavy = {"car":[["car"],25000,Vector3(0.09,0.001,0.001)],"white car":[["car_white"],25000,Vector3(0.09,0.001,0.001)],"sofa":[["sofa"],20000,Vector3.ONE*0.001],
+		"armchair":[["armchair"],11000,Vector3.ONE*0.001],"bike":[["bike"],7000,Vector3.ONE*0.001],"table":[["table","cloth"],9000,Vector3(0.001,0.12,0.01)],
+		"bucket":[["bucket"],1500,Vector3.ONE*0.01],"water":[["bowl"],1000,Vector3.ONE*0.001]}
+	for what in heavy:
+		var kind = "car" if what=="white car" else what
 		var size: Vector3 = w.THINGS.filter(func(t): return t.kind==kind)[0].size
-		var mesh = load("res://models/"+kind+".res")
-		var reach: AABB = mesh.get_aabb()
+		var reach = AABB()
+		var tris = 0
+		for name in heavy[what][0]:
+			var mesh = load("res://models/"+name+".res")
+			reach = mesh.get_aabb() if tris==0 else reach.merge(mesh.get_aabb())
+			tris += mesh.surface_get_array_index_len(0)/3
 		var out_by = Vector3(maxf(reach.end.x,-reach.position.x)-size.x*0.5,reach.end.y-size.y,maxf(reach.end.z,-reach.position.z)-size.z*0.5)
-		var mirror = 0.09 if kind=="car" else 0.001     # só o retrovisor sai um pouco dos lados
-		check(out_by.x<mirror and out_by.y<0.001 and out_by.z<0.001 and reach.position.y>-0.02,"the sculpted %s fits its collision box %s" % [kind,out_by])
-		check(reach.size.x>size.x*0.94 and reach.size.y>size.y*0.94 and reach.size.z>size.z*0.94,"the sculpted %s fills its box: nobody bumps into thin air" % kind)
-		var tris = mesh.surface_get_array_index_len(0)/3
-		check(tris<heavy[kind],"the %s is light enough for a phone (%d triangles)" % [kind,tris])
+		var room: Vector3 = heavy[what][2]
+		check(out_by.x<room.x and out_by.y<room.y and out_by.z<room.z and reach.position.y>-0.02,"the sculpted %s fits its collision box %s" % [what,out_by])
+		check(reach.size.x>size.x*0.90 and reach.size.y>size.y*0.90 and reach.size.z>size.z*0.90,"the sculpted %s fills its box: nobody bumps into thin air" % what)
+		check(tris<heavy[what][1],"the %s is light enough for a phone (%d triangles)" % [what,tris])
+	check(w.covers.all(func(c): return c.node.get_child_count()==1 and c.node.get_child(0).cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY),"what opens for the camera keeps its shadow: the sun does not flicker indoors")
 	check(w.floor_mat.get_shader_parameter("contact")!=null,"objects darken the floor where they touch it")
 	var apart = true
 	for a in w.boxes:

@@ -154,7 +154,7 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 PASS: alone, it may bring something home while you are away: Enquanto você estava fora, Foxy achou uma pinha e guardou em casa.
 PASS: newcomers start as strangers
 PASS: your affection and their friendship are separate
-PASS: friendship grows in steps, each told once ["Foxy e Nevasca agora são amigos!", "Foxy e Nevasca agora são grandes amigos!"]
+PASS: friendship grows in steps, each told once ["Foxy e Aurora agora são amigos!", "Foxy e Aurora agora são grandes amigos!"]
 PASS: both run after the ball
 PASS: they play ball together to the end (7 kicks)
 PASS: one calls the other to play tag
@@ -171,8 +171,8 @@ PASS: they sleep side by side, away from the house
 PASS: snow does not wake Foxy
 PASS: they wake up on their own
 PASS: a short break has no story
-PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Nevasca voltaram para o cantinho deles, perto dos cristais que cantam.
-PASS: together they also change the garden: Enquanto você estava fora, Foxy e Nevasca esculpiram mais um pedaço do gelo.
+PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Aurora voltaram para o cantinho deles, perto dos cristais que cantam.
+PASS: together they also change the garden: Enquanto você estava fora, Foxy e Aurora esculpiram mais um pedaço do gelo.
 PASS: finds something and thinks of the other
 PASS: called on the way, it does not lose what it carries
 PASS: and leaves it at home
@@ -196,7 +196,7 @@ CHECKS: 41; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 1585 ms
+INFO: spore world built in 5165 ms
 PASS: spore nothing dissolves in dots
 PASS: spore far scenery is whole
 PASS: spore the short list forgets nobody (0)
@@ -322,7 +322,7 @@ CHECKS: 116; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 2155 ms
+INFO: ember world built in 1431 ms
 PASS: ember nothing dissolves in dots
 PASS: ember far scenery is whole
 PASS: ember the short list forgets nobody (0)
@@ -451,7 +451,7 @@ CHECKS: 119; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 1676 ms
+INFO: moss world built in 1390 ms
 PASS: moss nothing dissolves in dots
 PASS: moss far scenery is whole
 PASS: moss the short list forgets nobody (0)
@@ -578,7 +578,7 @@ CHECKS: 117; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 970 ms
+INFO: frost world built in 2380 ms
 PASS: frost nothing dissolves in dots
 PASS: frost far scenery is whole
 PASS: frost the short list forgets nobody (0)
@@ -786,6 +786,10 @@ PASS: the gallery lists the family
 PASS: a family from 0.27.0 shows up whole, without invented dates
 PASS: the past of an old save is not made up
 CHECKS: 74; FAILURES: 0
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
 == family_spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
@@ -877,9 +881,28 @@ PASS: both cars stay under the open sky
 PASS: the sculpted car fits its collision box (0.074, -0.009094, -0.008277)
 PASS: the sculpted car fills its box: nobody bumps into thin air
 PASS: the car is light enough for a phone (24902 triangles)
+PASS: the sculpted white car fits its collision box (0.074, -0.009097, -0.00845)
+PASS: the sculpted white car fills its box: nobody bumps into thin air
+PASS: the white car is light enough for a phone (24096 triangles)
 PASS: the sculpted sofa fits its collision box (-0.015164, -0.001564, -0.005646)
 PASS: the sculpted sofa fills its box: nobody bumps into thin air
 PASS: the sofa is light enough for a phone (19000 triangles)
+PASS: the sculpted armchair fits its collision box (-0.006659, -0.011877, -0.006263)
+PASS: the sculpted armchair fills its box: nobody bumps into thin air
+PASS: the armchair is light enough for a phone (10294 triangles)
+PASS: the sculpted bike fits its collision box (-0.003563, -0.097291, -0.0055)
+PASS: the sculpted bike fills its box: nobody bumps into thin air
+PASS: the bike is light enough for a phone (6102 triangles)
+PASS: the sculpted table fits its collision box (-0.001132, 0.114, 0.006848)
+PASS: the sculpted table fills its box: nobody bumps into thin air
+PASS: the table is light enough for a phone (8524 triangles)
+PASS: the sculpted bucket fits its collision box (-0.004317, -0.016, -0.006)
+PASS: the sculpted bucket fills its box: nobody bumps into thin air
+PASS: the bucket is light enough for a phone (1200 triangles)
+PASS: the sculpted water fits its collision box (-0.004909, -0.004, -0.004)
+PASS: the sculpted water fills its box: nobody bumps into thin air
+PASS: the water is light enough for a phone (600 triangles)
+PASS: what opens for the camera keeps its shadow: the sun does not flicker indoors
 PASS: objects darken the floor where they touch it
 PASS: sofa stays inside the walls
 PASS: armchair stays inside the walls
@@ -925,5 +948,5 @@ PASS: the body never enters an object (0.06 at most, car)
 PASS: the body never enters a wall or the gate
 PASS: the curb is a small step (0.07)
 PASS: she is in sight from every side (120 of 120) {  }
-CHECKS: 56; FAILURES: 0
-TOTAL: 844; tudo passou
+CHECKS: 75; FAILURES: 0
+TOTAL: 863; tudo passou

@@ -103,6 +103,13 @@ func _process(delta: float) -> void:
 	update_sky(delta)
 	for what in ["low","high"]:
 		gloss.set_shader_parameter(what,sky.get_shader_parameter(what))
+	glow_indoors()
+	shade_under()
+	update_camera(delta)
+	# O quintal é comprido: sem isto, a parte coberta do fundo fica no sol quando vista do portão.
+	sun.directional_shadow_max_distance = distance+15.0
+
+func glow_indoors() -> void:
 	# De dia, o cimento ensolarado devolve luz quente para baixo dos telhados. À noite, quem
 	# aquece é a janela da casa.
 	var bright = (1.0-night)*(1.0-rain*0.65)
@@ -111,10 +118,6 @@ func _process(delta: float) -> void:
 	for mat in coats:
 		mat.set_shader_parameter("day",bright)
 		mat.set_shader_parameter("night",night)
-	shade_under()
-	update_camera(delta)
-	# O quintal é comprido: sem isto, a parte coberta do fundo fica no sol quando vista do portão.
-	sun.directional_shadow_max_distance = distance+15.0
 
 # Luz indireta de mentira: duas luzes redondas, sem sombra, que também pegam na criatura.
 var bounce: OmniLight3D
@@ -243,8 +246,8 @@ void fragment(){
 		vec2 r = mod(turn,2.0)>0.5 ? vec2(-f.y,f.x) : f;
 		r = turn>1.5 ? -r : r;
 		vec3 m = textureGrad(marble,r*0.62+vec2(hash(slab+17.0),hash(slab+31.0)),qx*0.62,qy*0.62).rgb;
-		c = mix(vec3(0.625,0.562,0.518),vec3(0.788,0.730,0.680),m.r);
-		c = mix(c,vec3(0.905,0.862,0.820),m.g*0.55);
+		c = mix(vec3(0.660,0.598,0.553),vec3(0.775,0.716,0.666),m.r);
+		c = mix(c,vec3(0.925,0.880,0.835),m.g*0.85);
 		c *= (0.95+0.10*m.b)*(0.93+0.13*hash(slab+5.0));
 		// Quina arredondada e rejunte, com borda que não serrilha de longe.
 		float rim = 0.5-max(abs(f.x),abs(f.y));
@@ -770,19 +773,25 @@ shader_type spatial;
 render_mode specular_disabled;
 uniform vec3 low;
 uniform vec3 high;
+uniform float roofed = 0.0;
+uniform float day = 1.0;
 void fragment(){
 	float g = COLOR.a;
+	float at = (INV_VIEW_MATRIX*vec4(VERTEX,1.0)).z;
+	vec3 paint = COLOR.rgb*(1.0+0.16*smoothstep(roofed-0.9,roofed+0.7,at)*day);
 	vec3 r = (INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.0)).xyz;
 	float edge = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0);
 	vec3 sky = mix(low,high,smoothstep(0.15,0.95,r.y));
 	// Nuvens largas passando no reflexo: é o que faz o vidro parecer vidro.
 	sky = mix(sky,vec3(dot(low,vec3(0.4)))+low*0.3,0.55*smoothstep(0.35,0.85,0.5+0.5*sin(r.x*4.5+r.y*8.0+1.0)));
 	float seen = (0.30*g*g*g+0.50*edge*g*g)*smoothstep(-0.12,0.28,r.y);
-	ALBEDO = COLOR.rgb*(1.0-seen);
+	ALBEDO = paint*(1.0-seen);
 	EMISSION = sky*seen;
 	ROUGHNESS = 1.0;
 }
 """
+		gloss.set_shader_parameter("roofed",at(0,METAL).y)
+		coats.append(gloss)
 	var item = MeshInstance3D.new()
 	item.mesh = load("res://models/"+mesh+".res")
 	item.material_override = mat
