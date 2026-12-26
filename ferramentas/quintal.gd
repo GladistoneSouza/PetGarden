@@ -28,7 +28,10 @@ const PHONE = [
 	["cel_chuva",Vector2(3.0,5.1),0.4,0.35,0.46,8.6,"rain"],
 ]
 # O enquadramento do desenho aprovado, para comparar.
-const DRAWING = [["conceito",Vector2(3.0,1.55),0.35,-0.06,0.27,8.4,"day"]]
+const DRAWING = [
+	["conceito",Vector2(3.0,1.55),-0.5,-0.06,0.27,8.4,"day"],
+	["conceito_perto",Vector2(3.0,1.9),-0.5,-0.06,0.27,4.0,"day"],
+]
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -58,7 +61,9 @@ func run() -> void:
 		w.pitch = v[4]
 		w.distance = v[5]
 		w.all_shown = v[0] in ["planta","ilha","noite","do_portao"]
-		w.model.tilt_goal = 0.22 if which=="conceito" else 0.0
+		w.model.tilt = 0.22 if which=="conceito" else 0.0
+		w.model.tilt_goal = w.model.tilt
+		w.model.elapsed = 1.0
 		w.model.look_goal = Vector2(0.0,-0.10 if which=="conceito" else 0.0)
 		for i in range(90):
 			w.touched = 0.0

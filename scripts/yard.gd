@@ -121,6 +121,8 @@ func glow_indoors() -> void:
 	for mat in coats:
 		mat.set_shader_parameter("day",bright)
 		mat.set_shader_parameter("night",night)
+	# O mesmo clareado que parede e piso cobertos já têm, para ela não ficar cinza na sombra.
+	model.fur().set_shader_parameter("lift",smoothstep(6.8,5.4,DEEP*0.5-model.position.z/M)*bright)
 
 # Luz indireta de mentira: duas luzes redondas, sem sombra, que também pegam na criatura.
 var bounce: OmniLight3D

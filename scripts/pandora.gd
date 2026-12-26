@@ -108,6 +108,8 @@ shader_type spatial;
 uniform sampler2D hair : filter_linear_mipmap, repeat_enable;
 uniform float often = 2.3;
 uniform float depth = 0.34;
+// Luz que o lugar devolve: pelo branco na sombra continua branco.
+uniform float lift = 0.0;
 varying vec3 at;
 varying vec3 facing;
 varying float bare;
@@ -121,6 +123,8 @@ void vertex(){
 void fragment(){
 	vec4 h = texture(hair,at.xy)*facing.z+texture(hair,at.xz)*facing.y+texture(hair,at.zy*vec2(-1.0,1.0))*facing.x;
 	ALBEDO = COLOR.rgb*mix(mix(1.0,h.a,depth),1.0,bare);
+	EMISSION = ALBEDO*lift*0.30;
+	ALBEDO *= 1.0+lift*0.5;
 	NORMAL_MAP = h.rgb;
 	NORMAL_MAP_DEPTH = depth*(1.0-bare);
 	ROUGHNESS = mix(0.88,0.42,bare);

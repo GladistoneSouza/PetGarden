@@ -71,23 +71,22 @@ def paw(s, x, z, k, big=1.0):
         p = c+V(dx*.10, -.010, .040)
         s.skin(lambda P, N, p=p: smooth(.017, .009, np.linalg.norm((P-p)*V(1.5, .9, 1), axis=1)), CLAW, .9)
 
-def locks(s):
-    out = []; rs = np.random.RandomState(4)
-    for y, n in ((1.120, 3), (1.030, 4), (.940, 3), (.850, 4)):
-        for i in range(n):
-            a = (i-(n-1)/2)*.66+rs.uniform(-.08, .08); y0 = y+rs.uniform(-.025, .025); l = rs.uniform(.17, .21)
-            z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
-            b, t = s.surface(*o(a, y0)), s.surface(*o(a*.94, max(y0-l, .645))); f = unit(V(np.sin(a), 0, np.cos(a)))
-            out.append(('neck' if y > 1.0 else 'chest', b-f*.004, t+f*.014, rs.uniform(.072, .086), .017, f))
-    return out
+def ruff(s):
+    """Pelo mais comprido no pescoço e no peito: ondas baixas que descem, sem mecha solta.
+    Mecha esculpida em cima do pelo liso dela virava rachadura."""
+    def f(P):
+        z = np.interp(P[:, 1], [.72, .90, 1.17], [.16, .22, .36]); a = np.arctan2(P[:, 0], P[:, 2]-z); y = P[:, 1]
+        wave = np.sin(a*11+2.2*np.sin(y*9+a*2)+1.1*np.sin(y*21-a*3)); clump = .5+.5*np.sin(y*26+3.0*np.sin(a*4)+a*5)
+        return .0075*(wave*.7+wave*clump*.5)*smooth(2.1, 1.2, np.abs(a))*smooth(.68, .80, y)*smooth(1.22, 1.08, y)
+    s.groove(f)
 
-def tail(s, more):
-    path = [V(*JOINT['tail%d' % i]) for i in range(5)]+[V(0, .940, -1.440)]; r = [.050, .072, .094, .106, .092, .022]
+def tail(s):
+    more = []; path = [V(*JOINT['tail%d' % i]) for i in range(5)]+[V(0, .940, -1.440)]; r = [.050, .072, .094, .106, .092, .022]
     P = curve(path, 8); R = np.interp(np.arange(len(P))/8, range(6), r)
     for i in range(5): s.of('tail%d' % i).limb([path[i], path[i+1]], [r[i], r[i+1]], FUR, .05)
     for j in range(30):
         i = int(4+j*.95); a = j*2.4; o = V(np.sin(a), np.cos(a), 0); e = min(i+10, len(P)-1)
-        more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), P[e]+V(0, 0, -.05*(i+10 > e))+o*(R[e]*.97+.016), .058, .020, o))
+        last = i+10 > e; more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), P[e]+V(0, 0, -.04)*last+o*(.004 if last else R[e]*.97+.016), .058, .020, o))
     for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008)
 
 def pandora():
@@ -112,9 +111,7 @@ def pandora():
         s.of('thigh'+n).blob((k*.098, .700, -.420), (.086, .195, .165), FUR, .09, rot(x=-.25)).limb([(k*.120, .640, -.370), (k*.140, .545, -.345)], [.105, .080], FUR, .05)
         s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.080, .054, .039], FUR, .05)
         s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.040, .038], FUR, .035); paw(s, k*.128, -.515, k)
-    # Pelo mais comprido no pescoço, no peito e na cauda: mechas baixas, coladas no corpo e
-    # desencontradas. Em fileiras viravam babado.
-    tail(s, locks(s))
+    ruff(s); tail(s)
     # Creme na testa, nas orelhas, na cauda e atrás das pernas.
     s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, 1.53, .50))*V(1, 1.2, .8), axis=1)/.125)**2), CREAM, .34)
     s.paint(lambda P, N: smooth(-.70, -1.25, P[:, 2])*smooth(-.6, .5, N[:, 1]), CREAM, .55)
