@@ -19,6 +19,8 @@ var bones: Skeleton3D
 var tail_up: float = 1.0
 var tail_now: float = 99.0
 var wag: float = 0.0
+var glee: float = 0.0          # contentamento, com começo e fim macios
+var paws_busy: float = 0.0     # cavando
 # Inclina a cabeça para o lado, encarando: jeito dela, das fotos.
 var tilt_goal: float = 0.0
 var tilt: float = 0.0
@@ -194,6 +196,7 @@ func choose_pose(delta: float) -> void:
 		goal_rear = 1.0
 	rear = move_toward(rear,goal_rear,delta*(1.25 if goal_rear>rear else 1.7))
 	fore = move_toward(fore,goal_fore,delta*(1.05 if goal_fore>fore else 1.5))
+	paws_busy = move_toward(paws_busy,1.0 if digging else 0.0,delta*4.0)
 	drowse = move_toward(drowse,1.0 if sleeping and fore>0.9 else 0.0,delta*(0.55 if sleeping else 1.6))
 
 # O passo acompanha o chão que passou de verdade: a pata não patina.
@@ -206,7 +209,7 @@ func pace(delta: float) -> void:
 	if gone>0.6:
 		gone = 0.0
 	speed_now = lerpf(speed_now,gone/maxf(delta,0.001),minf(delta*8.0,1.0))
-	stroll = move_toward(stroll,clampf(gait*1.3,0.0,1.0)*(1.0-maxf(rear,fore)),delta*4.0)
+	stroll = move_toward(stroll,clampf(gait*1.3,0.0,1.0)*(1.0-maxf(rear,fore)),delta*3.0)
 	trot = lerpf(trot,smoothstep(1.75,2.5,speed_now),minf(delta*3.0,1.0))
 	if stroll>0.0:
 		var length = stride()
@@ -245,7 +248,7 @@ func stand() -> void:
 	var hip: Vector3 = limbs[2].root*Vector3(0,1,1)
 	var high = lerpf(shoulder.y,lerpf(0.42,lerpf(0.300,0.262,soft(drowse)),r),f)-0.02*r*(1.0-f)
 	var low = lerpf(hip.y,lerpf(0.245,0.250,f),r)
-	high += gone*(0.012*cos(turn*2.0+0.6)-0.012)*lerpf(1.0,1.6,trot)+0.004*breath
+	high += gone*(0.012*cos(turn*2.0+0.6)-0.022)*lerpf(1.0,1.6,trot)+0.004*breath
 	low += gone*(0.014*cos(turn*2.0-0.9)-0.014)*lerpf(1.0,1.5,trot)
 	var back = lerpf(0.0,lerpf(-0.17,-0.07,f),r)-0.10*f*(1.0-r)
 	# A lombar dobra: garupa por baixo ao sentar, e um balanço de leve ao andar.
@@ -274,7 +277,7 @@ func plant(limb: Dictionary, r: float, f: float, back: float) -> void:
 		fold = -1.45*f
 	else:
 		# Sentada ou deitada, o pé inteiro encosta no chão e o joelho sobe para a frente.
-		spot.z += r*lerpf(0.530,0.355,f)
+		spot.z += r*lerpf(0.530,0.355,f)+0.125*stroll      # andando, pisa mais debaixo da barriga
 		spot.y += 0.05*sin(PI*r)*(1.0 if limb.side>0 else 0.6)
 		spot.x *= lerpf(1.0,1.25,r)
 		fold = -1.47*r
@@ -286,21 +289,22 @@ func plant(limb: Dictionary, r: float, f: float, back: float) -> void:
 		if t<down:
 			var u = t/down
 			spot.z += stroll*span*(0.5-u)
-			fold += stroll*0.30*smoothstep(0.72,1.0,u)      # o calcanhar sai antes dos dedos
+			# Chega com o pulso atrás dos dedos, passa por cima e sai com ele à frente.
+			fold += stroll*((lerpf(-0.26,0.10,u) if front else 0.0)+0.30*smoothstep(0.62,1.0,u))
 		else:
 			var u = (t-down)/(1.0-down)
 			var glide = u*u*(3.0-2.0*u)
 			spot.z += stroll*span*(glide-0.5)
 			spot.y += stroll*(lerpf(0.085,0.125,trot) if front else lerpf(0.065,0.105,trot))*sin(PI*pow(u,0.85))
-			tip = stroll*(0.95*sin(PI*pow(u,0.62))*(1.0-0.5*u)-0.18*smoothstep(0.7,0.9,u)*(1.0-smoothstep(0.9,1.0,u)))
-			fold += stroll*((1.05 if front else 0.62)*sin(PI*pow(u,0.75))+0.30*(1.0-smoothstep(0.0,0.35,u))-0.16*smoothstep(0.65,1.0,u)*(1.0-smoothstep(0.9,1.0,u)))
+			tip = stroll*(0.85*sin(PI*pow(u,0.75))*(1.0-0.4*u)-0.18*smoothstep(0.7,0.9,u)*(1.0-smoothstep(0.9,1.0,u)))
+			fold += stroll*((1.05 if front else 0.62)*sin(PI*pow(u,0.75))+(0.40 if front else 0.30)*(1.0-smoothstep(0.0,0.35,u))-(0.26 if front else 0.0)*smoothstep(0.55,1.0,u))
 	if trick_left>0.0 and trick=="beg" and front and limb.side>0:
 		spot += Vector3(0,0.42+0.05*sin(elapsed*9.0),0.16)*soft(clampf(rear*1.5-0.5,0.0,1.0))
 		fold += 0.7*rear
 		tip = 0.9*rear
-	if digging and front:
+	if paws_busy>0.0 and front:
 		var dig = sin(elapsed*22.0+(0.0 if limb.side>0 else PI))
-		spot += Vector3(0,0.05+0.05*dig,0.10*dig)
+		spot += Vector3(0,0.05+0.05*dig,0.10*dig)*paws_busy
 	if twitch>0.0 and front==(limb.side>0):
 		spot += Vector3(0,0.012,0.03)*sin(elapsed*19.0)*sin(twitch*PI)
 	var upper: Node3D = joint[limb.up]
@@ -313,6 +317,12 @@ func plant(limb: Dictionary, r: float, f: float, back: float) -> void:
 	upper.position = home
 	upper.scale = Vector3.ONE
 	var line = Vector2(goal.y,goal.z)
+	# A pata da frente alcança mais longe porque a escápula desliza sobre as costelas.
+	var extra = line.length()-(limb.l1+limb.l2-0.004)
+	if front and extra>0.0:
+		var slide = line.normalized()*minf(extra,0.10)
+		upper.position += Vector3(0,slide.x,slide.y)
+		line -= slide
 	var far = clampf(Vector2(line.length(),goal.x-(limb.shift)).length(),absf(limb.l1-limb.l2)+0.01,limb.l1+limb.l2-0.0005)
 	var open = acos(clampf((limb.l1*limb.l1+far*far-limb.l2*limb.l2)/(2.0*limb.l1*far),-1.0,1.0))
 	var aim = atan2(line.y,line.x)+limb.bend*open
@@ -376,7 +386,8 @@ func move_ears(delta: float) -> void:
 func move_tail(delta: float) -> void:
 	var r = soft(rear)
 	var f = soft(fore)
-	var glad = reaction/1.5
+	glee = lerpf(glee,reaction/1.5,minf(delta*6.0,1.0))
+	var glad = glee
 	var goal = tail_up*(1.0-0.35*stroll*(1.0-glad))
 	if goal>0.0:
 		goal *= 1.0-r
