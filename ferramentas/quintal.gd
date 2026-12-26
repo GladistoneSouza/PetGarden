@@ -1,5 +1,5 @@
 extends SceneTree
-# A maquete do Quintal de Casa vista de vários lados, com a Foxy de visita para dar a escala.
+# A maquete do Quintal de Casa vista de vários lados, com a Pandora parada nele.
 #   ferramentas/ver.sh quintal.gd 1100 825                vistas gerais
 #   VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  a câmera do jogo, na tela do celular
 #   VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  o enquadramento do desenho aprovado
@@ -28,7 +28,10 @@ const PHONE = [
 	["cel_chuva",Vector2(3.0,5.1),0.4,0.35,0.46,8.6,"rain"],
 ]
 # O enquadramento do desenho aprovado, para comparar.
-const DRAWING = [["conceito",Vector2(3.0,1.55),0.35,-0.06,0.27,8.4,"day"]]
+const DRAWING = [
+	["conceito",Vector2(3.0,1.55),-0.5,-0.06,0.27,8.4,"day"],
+	["conceito_perto",Vector2(3.0,1.9),-0.42,-0.06,0.27,3.4,"day"],
+]
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -39,7 +42,6 @@ func run() -> void:
 	root.add_child(w)
 	w.setup("yard",s)
 	w.set_process(false)
-	w.model.build("frost",1,1.0)
 	w.model.scale = Vector3.ONE*w.traits.scale*w.model.stature()
 	var which = OS.get_environment("VISTAS")
 	var phone = which=="celular"
@@ -59,10 +61,15 @@ func run() -> void:
 		w.pitch = v[4]
 		w.distance = v[5]
 		w.all_shown = v[0] in ["planta","ilha","noite","do_portao"]
+		w.model.tilt = 0.22 if which=="conceito" else 0.0
+		w.model.tilt_goal = w.model.tilt
+		w.model.look_goal = Vector2(0.14,-0.10) if which=="conceito" else Vector2.ZERO
+		w.model.look = w.model.look_goal
+		w.model.elapsed = 1.0
 		for i in range(90):
 			w.touched = 0.0
 			w._process(0.1)
-		for i in range(3):
+		for i in range(12):
 			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(OS.get_environment("SAIDA")+"/quintal_"+v[0]+".png")

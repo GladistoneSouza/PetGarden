@@ -1,6 +1,6 @@
 extends "res://scripts/world.gd"
-# Quintal de Casa: a ilha da Pandora. MAQUETE (Marco 1): só o lugar, sem a Pandora, sem
-# comportamento e fora da galeria. Serve para conferir medidas, telhados, passagens e câmera.
+# Quintal de Casa: a ilha da Pandora. O lugar inteiro, com ela parada nele. Ainda sem
+# comportamento e fora da galeria.
 #
 # Tudo é medido em metros, como numa planta: x a partir do muro esquerdo (de quem sai da
 # casa e olha para o portão), z a partir da parede da casa até o portão. Para corrigir uma
@@ -8,6 +8,8 @@ extends "res://scripts/world.gd"
 #
 # As medidas são estimadas pelo desenho aprovado e pelo tamanho comum das coisas. Não há
 # foto do quintal inteiro.
+
+const Pandora = preload("res://scripts/pandora.gd")
 
 # Um metro da casa em unidades do jogo: com isto um cachorro médio fica do tamanho dos outros.
 const M = 1.42
@@ -78,15 +80,16 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	state = pet_state
 	elder = pet_state
 	cycles.world = self
-	traits = {"title":"Quintal de Casa","about":"","speed":1.3,"rest":1.0,"scale":0.84,"body":0.40,"front":0.80,"water":-9.0,"bed":at(0.5,1.95)}
+	traits = {"title":"Quintal de Casa","about":"","speed":1.3,"rest":1.0,"scale":1.0,"body":0.40,"front":0.80,"water":-9.0,"bed":at(0.5,1.95)}
 	rng.seed = hash(id)
 	noise.seed = 7
 	noise.frequency = 0.45
 	var steps: Array = [func():
 		veil = Veil.new()
 		add_child(veil)
-		model = Model.new()
+		model = Pandora.new()
 		add_child(model)
+		model.build()
 		build_light()]
 	for part in range(6):
 		steps.append(build_field.bind(part,6))
@@ -118,6 +121,8 @@ func glow_indoors() -> void:
 	for mat in coats:
 		mat.set_shader_parameter("day",bright)
 		mat.set_shader_parameter("night",night)
+	# O mesmo clareado que parede e piso cobertos já têm, para ela não ficar cinza na sombra.
+	model.fur().set_shader_parameter("lift",smoothstep(6.8,5.4,DEEP*0.5-model.position.z/M)*bright)
 
 # Luz indireta de mentira: duas luzes redondas, sem sombra, que também pegam na criatura.
 var bounce: OmniLight3D

@@ -81,10 +81,12 @@ class Sculpt:
         """Primeiro ponto da superfície indo de a até b."""
         t = np.linspace(0, 1, 600)[:, None]; P = np.array(a)*(1-t)+np.array(b)*t
         i = np.argmax(self.eval(P) < 0); return P[i]
-    def mesh(self, lo, hi, step):
-        ax = [np.arange(l, h+step, step) for l, h in zip(lo, hi)]
+    def air(self, P): return self.eval(P)      # folga em volta, para a sombra das dobras
+    def field(self, ax):
         G = np.stack(np.meshgrid(*ax, indexing='ij'), -1); P = G.reshape(-1, 3)
-        d = np.concatenate([self.eval(P[i:i+200000]) for i in range(0, len(P), 200000)]).reshape(G.shape[:3])
+        return np.concatenate([self.eval(P[i:i+200000]) for i in range(0, len(P), 200000)]).reshape(G.shape[:3])
+    def mesh(self, lo, hi, step):
+        d = self.field([np.arange(l, h+step, step) for l, h in zip(lo, hi)])
         v, f, _, _ = marching_cubes(d, 0, spacing=(step,)*3); v = v+np.array(lo)
         n = self.normal(v); v = v-n*np.clip(self.eval(v), -step, step)[:, None]
         n = self.normal(v); _, c = self.eval(v, True)
@@ -92,7 +94,7 @@ class Sculpt:
             w = np.clip(m(v, n)*am, 0, 1)[:, None]; c = c*(1-w)+col*w
         ao = np.ones(len(v))
         for h, s in ((.05, .5), (.12, .35), (.24, .2)):
-            ao -= s*np.clip(1-self.eval(v+n*h)/h, 0, 1)
+            ao -= s*np.clip(1-self.air(v+n*h)/h, 0, 1)
         ao = np.clip(ao, .35, 1)[:, None]
         # Sombra levemente quente/arroxeada, em vez de cinza.
         c = c*(1-(1-ao)*np.array(self.ink))
@@ -999,12 +1001,14 @@ def brotos():
 if __name__ == '__main__':
     out = sys.argv[1]
     sys.modules['sculpt'] = sys.modules['__main__']      # quintal.py usa estas mesmas ferramentas
-    import quintal
-    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale, brotos, quintal.carro, quintal.carro_branco, quintal.sofa, quintal.bicicleta, quintal.poltrona, quintal.mesa, quintal.miudezas, quintal.plantas):
+    import pandora, quintal
+    for fn in (filhote_mochi, filhote_brasa, filhote_musgo, filhote_foxy, mochi, brasa, musgo, foxy, guardiao, cenario, moradas, vale, brotos, quintal.carro, quintal.carro_branco, quintal.sofa, quintal.bicicleta, quintal.poltrona, quintal.mesa, quintal.miudezas, quintal.plantas, pandora.pandora):
         if len(sys.argv) < 3 or fn.__name__ in sys.argv[2:]: fn()
     index = {}
-    for name, (v, n, c, f, meta) in OUT.items():
+    for name, (v, n, c, f, meta, *rig) in OUT.items():
         with open(f'{out}/{name}.bin', 'wb') as fh:
             for a, t in ((v, '<f4'), (n, '<f4'), (c if c.shape[1] == 4 else np.c_[c, np.ones(len(c))], '<f4'), (f, '<i4')): fh.write(a.astype(t).tobytes())
+            if rig: fh.write(rig[0][0].astype('<i4').tobytes()); fh.write(rig[0][1].astype('<f4').tobytes())
         index[name] = dict(verts=len(v), tris=len(f), meta=meta)
+        if rig: index[name]['joints'] = rig[1]
     json.dump(index, open(f'{out}/index.json', 'w'))

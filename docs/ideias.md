@@ -177,13 +177,13 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 
 | Código | Ideia | Estado | Etiquetas | Nota |
 |---|---|---|---|---|
-| Q01 | Quinto lugar: Quintal de Casa, com a Pandora, uma cachorra de verdade; homenagem, sem fantasia | parcial | mundos pandora | pedido do dono em 2026-12-25, que abre exceção à regra X11; plano em `quintal.md`; maquete pronta, falta ele conferir |
+| Q01 | Quinto lugar: Quintal de Casa, com a Pandora, uma cachorra de verdade; homenagem, sem fantasia | parcial | mundos pandora | pedido do dono em 2026-12-25, que abre exceção à regra X11; plano em `quintal.md`; cenário e corpo dela prontos, fora da galeria |
 | Q02 | Da casa para a rua: cerâmica com telhado de barro e vigas à mostra, cobertura de metal, área aberta de concreto, portão | parcial | mundos pandora cenario | na maquete; o metal vai de muro a muro e não chega ao portão, com teste |
 | Q03 | Sofá vermelho, poltrona branca, bicicleta preta e azul, mesa com toalha azul, água, balde laranja, mangueira vermelha | parcial | mundos pandora cenario | formas provisórias, com lugar, tamanho e colisão; o acabamento é do Marco 2 |
 | Q04 | Dois carros compactos, prata e branco, o branco de capô aberto, sem placa e sem marca | parcial | mundos pandora cenario | formas provisórias na área aberta |
 | Q05 | Telhado, muros e portão somem quando tapam a criatura e voltam depois | parcial | camera pandora | na maquete; a criatura ficou à vista em 120 de 120 ângulos medidos |
-| Q06 | Corpo da Pandora: branca, magra, pernas longas, focinho comprido, orelhas grandes rosadas, cauda flexível, um olho azul e um castanho | próxima | corpo pandora | Marco 3; só depois de a geometria do lugar ser aprovada |
-| Q07 | Animações dela: respirar, andar, correr, sentar, deitar, dormir enrolada, inclinar a cabeça, mexer orelhas e cauda, receber carinho | próxima | animacao pandora | Marco 3 |
+| Q06 | Corpo da Pandora: branca, magra, pernas longas, focinho comprido, orelhas grandes rosadas, cauda flexível, um olho azul e um castanho | produzido | corpo pandora | dono, 2026-12-25: "segue o visual dela mesmo", sem ser realista; parada, adulta por escolha do agente; falta a família dizer se é ela |
+| Q07 | Animações dela: respirar, andar, correr, sentar, deitar, dormir enrolada, inclinar a cabeça, mexer orelhas e cauda, receber carinho | parcial | animacao pandora | Marco 3; inclinar a cabeça, piscar, orelhas e cauda (para cima e caída) prontos; o corpo já tem ossos para o resto; andar, sentar e deitar vêm depois de ela ser reconhecida |
 | Q08 | Subir, descansar, dormir e descer do sofá | próxima | comportamento pandora | Marco 5; o jogo ainda não sabe pôr uma criatura em cima de um objeto |
 | Q09 | Beber água no quintal | próxima | comportamento pandora | Marco 5; beber não existe hoje |
 | Q10 | Observar a rua pelo portão e reagir ao que passa | próxima | comportamento pandora | Marco 5 |
@@ -198,10 +198,11 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q19 | Kombi azul de brinquedo que aparece nas fotos | pesquisa | mundos pandora | não está na lista do dono; perguntar se entra |
 | Q20 | Direção artística como disciplina escrita: critérios, referências, comparação antes e depois | integrado | processo arte | pedido do dono em 2026-12-25; em `arte.md`, com `atelie.gd` e `cores.py` |
 | Q21 | Carro prateado, sofá vermelho e piso cerâmico refinados, com antes e depois na mesma luz e câmera | produzido | mundos pandora arte | ele aprovou pelas imagens em 2026-12-25, com o piso mais cinza-amarronzado, já corrigido; sem marca nem placa |
-| Q22 | Resto do quintal na mesma linguagem: carro branco, muros, portão com diagonais, telhado, luz, borda orgânica | produzido | mundos pandora arte | ele viu e pediu a parte coberta mais clara, como no desenho; feito, espera ele rever; tabela em `quintal.md` |
+| Q22 | Resto do quintal na mesma linguagem: carro branco, muros, portão com diagonais, telhado, luz, borda orgânica | produzido | mundos pandora arte | ele viu e pediu a parte coberta mais clara, como no desenho; feito; ele viu e passou ao corpo dela, sem comentar; tabela em `quintal.md` |
 | Q23 | Plantas do desenho aprovado: vaso pendurado na parede e trepadeira florida no muro | produzido | mundos pandora arte | espera ele ver; a primeira versão punha também folhas no chão, e saiu: o quintal não copia os outros mundos |
 | Q24 | Coerência artística, não uniformidade ambiental; medida de cor é diagnóstico, não meta | integrado | processo arte | orientação que o dono encaminhou em 2026-12-25; em `arte.md` |
 | Q25 | O que o quintal ensinou de luz, material e composição beneficia os outros mundos e os próximos agentes | parcial | processo arte mundos | pedido do dono em 2026-12-25; o guia está em `arte.md`, "Como compor um lugar"; falta rever os quatro mundos com ele, sem tirar nada do que fazem |
+| Q26 | Câmera mais perto no quintal: no tamanho certo ao lado do sofá, a Pandora fica pequena na tela do celular | próxima | camera pandora | visto pelo agente em 2026-12-26; junto com o Marco 4 |
 
 ## Comportamento e vida artificial
 

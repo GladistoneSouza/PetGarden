@@ -718,22 +718,26 @@ func add_face(inner: Color, outer: Color, line: Color, wide: float, tall: float)
 	var at: Vector3 = skull.mesh.get_meta("eye")
 	var out: Vector3 = skull.mesh.get_meta("eye_normal")
 	for side in [-1,1]:
-		var socket = pivot(head,Vector3(at.x*side,at.y,at.z))
-		var facing = Vector3(out.x*side*0.85,out.y*0.5,out.z).normalized()
-		socket.basis = Basis.looking_at(-facing,Vector3.UP)
-		var eye = ellipsoid(socket,Vector3(0,0,-0.022 if phase_now==1 and kind!="spore" else -0.012),Vector3(wide,tall,0.15),Color.BLACK)
-		var mat = iris_material(inner,outer,line)
-		mat.set_shader_parameter("side",float(side))
-		eye.material_override = mat
-		eye.set_meta("dims",eye.scale)
-		eyes.append(eye)
-		var lid = pivot(socket,Vector3(0,0,0.035))
-		for i in range(9):
-			var x = (float(i)-4.0)/4.0
-			var bead = ellipsoid(lid,Vector3(x*wide*0.46,0.075*x*x-0.03,-0.05*x*x),Vector3(0.062,0.032,0.03),line,Vector3(0,0,atan(0.7*x)))
-			bead.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		lid.hide()
-		lids.append(lid)
+		add_eye(at,out,side,Vector3(wide,tall,-0.022 if phase_now==1 and kind!="spore" else -0.012),inner,outer,line)
+
+# Um olho e a pálpebra dele. dims: largura, altura e quanto afunda na cabeça.
+func add_eye(at: Vector3, out: Vector3, side: int, dims: Vector3, inner: Color, outer: Color, line: Color, deep: float = 0.15, bead_size: float = 1.0) -> void:
+	var socket = pivot(head,Vector3(at.x*side,at.y,at.z))
+	var facing = Vector3(out.x*side*0.85,out.y*0.5,out.z).normalized()
+	socket.basis = Basis.looking_at(-facing,Vector3.UP)
+	var eye = ellipsoid(socket,Vector3(0,0,dims.z),Vector3(dims.x,dims.y,deep),Color.BLACK)
+	var mat = iris_material(inner,outer,line)
+	mat.set_shader_parameter("side",float(side))
+	eye.material_override = mat
+	eye.set_meta("dims",eye.scale)
+	eyes.append(eye)
+	var lid = pivot(socket,Vector3(0,0,0.035*bead_size))
+	for i in range(9):
+		var x = (float(i)-4.0)/4.0
+		var bead = ellipsoid(lid,Vector3(x*dims.x*0.46,(0.075*x*x-0.03)*bead_size,-0.05*x*x*bead_size),Vector3(0.062,0.032,0.03)*bead_size,line,Vector3(0,0,atan(0.7*x)))
+		bead.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lid.hide()
+	lids.append(lid)
 
 # Tartaruga dracônica das águas: galhada de coral, casco de placas e nadadeiras.
 func build_spore() -> void:

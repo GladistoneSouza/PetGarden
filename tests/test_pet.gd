@@ -26,7 +26,7 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 			return true
 	return false
 
-const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost","yard"]
+const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost","yard","pandora"]
 
 func run() -> void:
 	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, frost, app), só elas:
@@ -59,6 +59,8 @@ func run() -> void:
 			await test_app()
 		elif part=="yard":
 			test_yard()
+		elif part=="pandora":
+			await test_pandora()
 		elif part.begins_with("family_"):
 			await test_family(part.trim_prefix("family_"))
 		elif part in PARTS:
@@ -1972,3 +1974,90 @@ func test_family(id: String) -> void:
 	check(all_in and least>w.traits.body*1.2,id+" family sleeps side by side (%.2f)" % least)
 	w.queue_free()
 	await process_frame
+
+# A Pandora parada: o corpo é o dela, e nada de fantasia. Ela não entra no núcleo do jogo.
+func test_pandora() -> void:
+	for file in DirAccess.get_files_at("res://scripts"):
+		if file.ends_with(".gd") and not file in ["pandora.gd","yard.gd"]:
+			check(not "pandora" in FileAccess.get_file_as_string("res://scripts/"+file).to_lower(),"the core does not know Pandora: "+file)
+	var dog = load("res://scripts/pandora.gd").new()
+	root.add_child(dog)
+	dog.build()
+	var body: MeshInstance3D = dog.bones.get_child(0)
+	var mesh: ArrayMesh = body.mesh
+	var arrays = mesh.surface_get_arrays(0)
+	check(arrays[Mesh.ARRAY_INDEX].size()/3<85000,"her body is light: %d triangles" % [arrays[Mesh.ARRAY_INDEX].size()/3])
+	# Tamanho de verdade, na régua do quintal: a cernelha perto de 55 cm, patas no chão.
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var withers = 0.0
+	var low = 9.0
+	for v in verts:
+		low = minf(low,v.y)
+		if absf(v.x)<0.03 and absf(v.z-0.08)<0.03:
+			withers = maxf(withers,v.y)
+	var tall = withers*dog.stature()/load("res://scripts/yard.gd").M
+	check(tall>0.50 and tall<0.60,"she is as tall as the real one: %.2f m" % tall)
+	check(absf(low)<0.02,"her paws touch the floor")
+	# Um olho de cada cor: o esquerdo dela, em x positivo, é o azul.
+	check(dog.eyes.size()==2 and dog.lids.size()==2,"two eyes that can close")
+	for eye in dog.eyes:
+		var tone: Color = eye.material_override.get_shader_parameter("inner")
+		var left = eye.get_parent().position.x>0.0
+		check((tone.b>tone.r) if left else (tone.r>tone.b),"%s eye has its own colour" % ["left" if left else "right"])
+	# Nada de fantasia: sem runa, chifre, asa, broto, luz própria nem fase.
+	check(dog.runes.is_empty() and dog.horns.is_empty() and dog.wings.is_empty() and dog.sprouts.is_empty() and dog.glow_light==null and dog.find_children("*","Light3D",true,false).is_empty(),"she is an ordinary dog")
+	check(not "_rune" in str(mesh.resource_path) and not dog.phase_now in [0,1],"she has no dragon phases")
+	# Os ossos: cada ponto da pele tem dono, e os pesos somam um.
+	var names: Array = mesh.get_meta("bones")
+	var owners: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var whole = true
+	var used = {}
+	for i in range(verts.size()):
+		var sum = 0.0
+		for k in range(4):
+			sum += weights[i*4+k]
+			if weights[i*4+k]>0.5:
+				used[owners[i*4+k]] = true
+		whole = whole and absf(sum-1.0)<0.01
+	check(whole and used.size()==names.size(),"every bone holds skin: %d of %d" % [used.size(),names.size()])
+	var crossed = false
+	for i in range(verts.size()):
+		var n: String = names[owners[i*4]]
+		if n.ends_with("L") or n.ends_with("R"):
+			crossed = crossed or (verts[i].x<-0.03 if n.ends_with("L") else verts[i].x>0.03)
+	check(not crossed,"no leg or ear pulls skin from the other side")
+	# Parada, a pele fica onde foi esculpida; os ossos seguem os pivôs.
+	var still = true
+	for i in range(names.size()):
+		still = still and dog.bones.get_bone_pose(i).is_equal_approx(dog.bones.get_bone_rest(i))
+	check(still,"standing still, she is as sculpted")
+	dog.tilt = 0.3
+	dog.tilt_goal = 0.3
+	dog.legs[0].rotation.x = 0.4
+	for i in range(3):
+		dog._process(0.03)
+	var skull = dog.bones.get_bone_pose(names.find("head"))
+	check(absf(skull.basis.get_euler().z)>0.2,"she tilts her head")
+	check(dog.eyes[0].global_position.distance_to(dog.head.global_position)<0.5 and dog.muzzle.global_position.z>dog.eyes[0].global_position.z,"eyes and mouth ride on the head")
+	check(dog.bones.get_bone_pose(names.find("tail4")).origin.y>dog.bones.get_bone_rest(names.find("tail4")).origin.y+0.15,"a happy tail curls up")
+	# Os movimentos que já existem não quebram nela.
+	for pose in ["sit","stretch","shake","sniff","look","roll","beg","hop"]:
+		dog.trick = pose
+		dog.trick_time = 0.3
+		dog.trick_left = 0.3
+		for i in range(4):
+			dog._process(0.05)
+	dog.sleeping = true
+	for i in range(30):
+		dog._process(0.1)
+	check(not dog.eyes[0].visible and dog.lids[0].visible,"she closes her eyes to sleep")
+	dog.build()
+	check(dog.eyes.size()==2 and dog.legs.size()==4,"building again starts clean")
+	dog.free()
+	var w = load("res://scripts/yard.gd").new()
+	root.add_child(w)
+	w.set_process(false)
+	w.setup("yard",State.new())
+	check(w.model.get_script()==load("res://scripts/pandora.gd"),"the yard is hers")
+	w.free()

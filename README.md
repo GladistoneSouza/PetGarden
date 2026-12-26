@@ -123,6 +123,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 - `scripts/veil.gd`: o que some quando a câmera chega perto ou quando tapa a criatura.
 - `scripts/home.gd`: a casa de cada criatura (vulcão, gruta e cúpula de bambu), a parede que se abre, os tesouros e o bambuzal.
 - `scripts/pet_model.gd`: montagem, rosto e animações das criaturas.
+- `scripts/pandora.gd`: a Pandora, em cima do `pet_model.gd`: corpo de uma peça com ossos, olhos de duas cores, pelo curto, cauda. Escultura em `sculpt/pandora.py`. Ainda fora da galeria.
 - `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura. `peles.py` gera as texturas de escama, pelo, pedra e chifre (`texturas/`). Direção visual em [docs/arte.md](docs/arte.md).
 - `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas, a família de cada mundo, o ovo e o save.
 - `scripts/looks.gd`: a aparência de cada indivíduo e o sorteio do raro. `scripts/nest.gd`: o ninho, o ovo e o nascimento. `scripts/company.gd`: o que os moradores fazem uns com os outros, e o laço entre eles.
