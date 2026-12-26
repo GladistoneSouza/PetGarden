@@ -125,6 +125,24 @@ Regras que ficaram:
 - **Foto diz o que a coisa é; desenho diz onde fica e o clima.** Anote quando os dois discordarem.
 - **Prove que só a aparência mudou:** caixas, relevo e caminhos iguais, comparados por número, antes e depois.
 
+## Como esculpir pelo claro
+
+O que a Pandora ensinou, com o que falhou.
+
+| Problema | O que resolveu | Onde está |
+| --- | --- | --- |
+| Emenda entre peças no pelo branco | corpo numa peça só, com ossos; o peso de cada osso sai da distância até as formas dele | `Dog.bones`, em `sculpt/pandora.py` |
+| Sombra das dobras parecendo sujeira | calcular a sombra quase sem contar as mechas | `Dog.air` |
+| Fileira de mechas vira babado; mecha com a raiz para fora vira rachadura | raiz enterrada, só a ponta sai, posição sorteada, relevo baixo | `ruff` |
+| Tufo dentro da orelha parecendo espinho | pintar os pelos em pontas, sem relevo | `ear` |
+| Borda da orelha serrilhada | grossura constante, com a borda redonda | `ear` |
+| Junta engordando a perna fina | curva com emenda quase seca, em vez de soma macia | `Dog.limb` |
+| Pelo escorregando quando o corpo mexe | posição e normal de repouso guardadas na malha | `rig`, em `bake.gd` |
+| Branco cinza na sombra e estourado no sol | tinta menos branca, e o lugar devolve luz a ela na sombra | `lift`, em `pandora.gd` |
+
+- **Julgue em dois lugares:** fundo liso mostra a forma; só o lugar dela mostra se o branco parece branco.
+- **Foto de cima engana.** Encurta perna e focinho. Compare de frente, de lado e no ângulo da foto.
+
 ## Limites para o celular
 
 - Relevo fino é textura, não geometria. Sem pelo fio a fio.

@@ -16,10 +16,11 @@ func run():
 	for k in range(4):
 		var m=Pandora.new(); root.add_child(m); m.build(); m.position=Vector3((k-1.5)*1.75,0,0); dogs.append(m)
 	# corpo: de lado, de frente, três quartos, de costas
-	for shot in [["corpo",[PI/2,0.0,0.55,2.7],[.9,.9,.9,-.9],[0,0,.22,0],Vector3(0,2.2,11.6),Vector3(0,.90,0),1.35],["rosto",[1.45,0.0,0.6,-0.5],[.9,.9,.9,.9],[0,0,.25,0],Vector3(0,1.6,6.2),Vector3(0,1.18,.3),.74]]:
+	for shot in [["corpo",[PI/2,0.0,0.55,2.7],[-1.0,.9,.9,-1.0],[0,0,.22,0],Vector3(0,2.2,11.6),Vector3(0,.90,0),1.35],["rosto",[1.45,0.0,0.6,-0.5],[.9,.9,.9,.9],[0,0,.25,0],Vector3(0,1.6,6.2),Vector3(0,1.18,.3),.74]]:
 		for k in range(4):
 			dogs[k].rotation.y=shot[1][k]; dogs[k].tail_up=shot[2][k]; dogs[k].tilt_goal=shot[3][k]; dogs[k].position.x=(k-1.5)*shot[6]
 			if shot[0]=="rosto": dogs[k].position.z=0.0; dogs[k].position-=Vector3(sin(shot[1][k]),0,cos(shot[1][k]))*.55; dogs[k].position.z+=.55
+		cam.fov=18.0 if shot[0]=="corpo" else 16.0
 		cam.position=shot[4]; cam.look_at(shot[5])
 		if shot[0]=="rosto": dogs[3].react("pet"); dogs[3].reaction=9.0      # recebendo carinho
 		for f in range(40): await process_frame

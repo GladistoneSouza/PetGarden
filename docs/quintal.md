@@ -2,7 +2,7 @@
 
 O quinto lugar do jogo: o quintal da casa da família do dono, e a Pandora, uma cachorra de verdade. É uma homenagem. Ela é um animal doméstico, sem nada de fantasia, e **parecer com ela e com o lugar vale mais do que ter muitas funções**.
 
-Estado: **cenário inteiro na linguagem do jogo, esperando o dono ver.** Em 2026-12-25 ele aprovou o carro prateado, o sofá e o piso (este com o tom corrigido para cinza-amarronzado) e mandou levar a mesma linguagem ao resto. As dúvidas de medida continuam sem resposta. Não aparece na galeria nem no save.
+Estado: **cenário inteiro pronto e a Pandora parada nele, esperando a família dizer se é ela.** Em 2026-12-25 ele aprovou o carro prateado, o sofá e o piso (este com o tom corrigido para cinza-amarronzado) e mandou levar a mesma linguagem ao resto. As dúvidas de medida continuam sem resposta. Não aparece na galeria nem no save.
 
 As fotos de referência ficam só no computador do dono. Este repositório é público: aqui não entram foto, placa, marca nem endereço.
 
@@ -50,7 +50,7 @@ Onde a foto e o desenho aprovado discordam, a regra é: **a foto decide o que a 
 | Beber | **não existe** | uma ação nova, no mesmo caminho das outras |
 | Dormir | em parte | hoje é dentro de uma casa oca com porta; o dela é o sofá |
 | Chuva | em parte | hoje cai em volta da criatura e **atravessaria o telhado** |
-| Corpo (`pet_model.gd`) | em parte | esqueleto e animações servem; runas, chifres e troca de fase não se aplicam |
+| Corpo (`pet_model.gd`) | sim | `pandora.gd` estende e troca só a montagem; falta dobrar joelho e cotovelo ao andar, sentar e deitar |
 | Par, ovo, filhote | não se aplica | poder desligar num mundo, sem `if` espalhado |
 | Plantio, despensa, tesouros, bichos | a decidir | hoje cada um exige uma linha por mundo |
 | Save | sim, a confirmar com teste | `reset()` cria todas as espécies, então um save antigo ganha a Pandora. Um APK antigo que abrir o save novo perde ela |
@@ -60,7 +60,7 @@ Os quatro mundos são citados pelo nome em 257 linhas de 23 arquivos, quase semp
 ## Como ela entra sem mexer nos outros
 
 1. **O lugar responde por função.** `yard.gd` estende `world.gd` e troca só o que é do lugar: `rim`, `inside`, `raw_height`, `ground_color`, `soil`, `tones`, piso, muros. Nenhum `if` com o nome do quintal no núcleo.
-2. **A Pandora é dado.** Um arquivo só dela, com temperamento, manias, nomes, frases, cores e sons. O núcleo consulta; não conhece a Pandora.
+2. **A Pandora mora num arquivo só dela,** `pandora.gd`: hoje corpo, olhos e pelo; depois temperamento, manias, frases e sons. O núcleo não conhece o nome dela, e `test_pandora` procura por ele em cada arquivo.
 3. **Uma tabela por vez.** Cada tabela do núcleo que precisar aceitar um mundo novo muda sozinha, num commit, com prova de que os quatro continuam iguais. A primeira já foi: céu e barranco, com malhas e cores idênticas antes e depois.
 
 ## O que sabemos dela
@@ -91,7 +91,20 @@ Tirado das oito fotos dela que o dono mandou até 2026-12-25 (três são novas).
 | Pelo | curto e liso no rosto e nas pernas, mais denso no pescoço; branco, com creme na testa, nas orelhas e na cauda |
 | Jeito | inclina a cabeça para o lado e encara; senta com as patas da frente juntas |
 
-Em duas fotos as orelhas são bem maiores em relação à cabeça, como em cachorro mais novo. Falta o dono dizer qual idade o jogo homenageia.
+Em duas fotos as orelhas são bem maiores em relação à cabeça, como em cachorro mais novo. O dono não disse qual idade o jogo homenageia; o agente fez adulta.
+
+### O corpo
+
+![A Pandora de quatro lados](legado/imagens/pandora-corpo.jpg)
+
+| O quê | Decisão | Por quê |
+| --- | --- | --- |
+| Traço | o do desenho aprovado: olho grande, forma limpa | do dono: a aparência é a dela, mas sem ser 3D realista |
+| Onde foto e desenho discordam | a foto: focinho mais comprido, pelo do peito curto | mesma regra do lugar |
+| Uma peça só, com 23 ossos | nas outras criaturas o corpo é feito de peças soltas | pelo branco e liso mostra qualquer emenda |
+| Pivôs iguais aos das outras | cabeça, pernas, orelhas e cauda; os ossos copiam os pivôs a cada quadro | os movimentos que já existem servem sem mudar o núcleo |
+| Altura | 55 cm na cernelha, na régua do quintal (`SCALE`) | estimativa; falta medir a de verdade |
+| Peso | 78 mil triângulos, uma malha | sem runa, broto nem casco |
 
 Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutro canto da casa. A mureta do jogo continua hipótese.
 
@@ -102,13 +115,13 @@ Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutr
 | 0 Diagnóstico | este documento | feito |
 | 1 Maquete | geometria, colisão, câmera, imagens | o dono e a família reconhecem o lugar |
 | 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | aprovado pelo dono em 2026-12-25 |
-| 2 Cenário | materiais, plantas e objetos esculpidos, luz, dia, noite e chuva | feito; falta o dono aprovar |
-| 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora |
+| 2 Cenário | materiais, plantas e objetos esculpidos, luz, dia, noite e chuva | feito; o dono viu, pediu a parte coberta mais clara e passou ao corpo dela |
+| 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora; corpo parado feito em 2026-12-26 |
 | 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes |
 | 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada |
 | 6 Celular | desempenho e APK | o dono confirma no aparelho |
 
-O corpo só começa depois que a geometria for aprovada.
+A animação só começa depois que a família reconhecer a Pandora parada.
 
 ## Depois dos três objetos
 
@@ -138,7 +151,7 @@ O que ainda é invenção: porta, janela e parede da casa, e o desenho exato do 
 Rascunho, para fechar no Marco 5 com o que a Pandora ensinar.
 
 1. Fotos fora do repositório. Uma lista do que se vê, do que contam e do que é palpite.
-2. O corpo sai das fotos, sem elemento, runa nem fase, com a proporção real e o tamanho dos outros.
+2. O corpo sai das fotos, sem elemento, runa nem fase, com a proporção real e na régua do lugar. Copie `sculpt/pandora.py` e `scripts/pandora.gd`: ossos, pivôs e pelo curto já estão resolvidos.
 3. Um arquivo de dados do animal. Nada dele no núcleo.
 4. Um lugar próprio ou um que já existe.
 5. Quem conhece o animal aprova parado, antes de qualquer animação.
@@ -154,9 +167,11 @@ Rascunho, para fechar no Marco 5 com o que a Pandora ensinar.
 ```bash
 ferramentas/ver.sh quintal.gd 1100 825                 # de vários lados
 ferramentas/ver.sh atelie.gd 900 900                   # cada objeto, sempre na mesma câmera e luz
+ferramentas/ver.sh pandora.gd 1920 1080                # ela em fundo liso: corpo e rosto
+PASSO=.018 ferramentas/esculpir.sh pandora             # rascunho rápido; sem PASSO, o definitivo
 VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  # o enquadramento do desenho aprovado
 VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
-godot --headless --path . --script res://tests/test_pet.gd -- yard
+godot --headless --path . --script res://tests/test_pet.gd -- yard pandora
 ```
 
-Peso, na câmera do jogo: até 110 chamadas de desenho e 725 mil triângulos, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir.
+Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 568 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir. Corpo com ossos é novidade no jogo: falta medir no celular.
