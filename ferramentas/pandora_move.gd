@@ -1,11 +1,13 @@
 extends SceneTree
 # Os movimentos da Pandora, em fundo liso. Em imagem (uma folha de quadros por movimento):
 #   ferramentas/ver.sh pandora_move.gd 1920 1080
-# Em filme (converta com ffmpeg):   FILME=andar ferramentas/ver.sh pandora_move.gd 960 640 andar.avi
+# Em filme:   FILME=andar ferramentas/ver.sh pandora_move.gd 540 960 andar.avi
+# O filme sai deitado, porque o gravador usa sempre a tela do celular; desvire ao converter:
+#   ffmpeg -ss 2.2 -i saida/andar.avi -vf transpose=2 -c:v libx264 -crf 24 -pix_fmt yuv420p andar.mp4
 # Movimentos: andar trotar sentar deitar dormir parada convite. OSSO=1 pinta de cinza.
 const Pandora = preload("res://scripts/pandora.gd")
 const ALL = {"andar":[1.35,1.5],"trotar":[2.7,1.1],"sentar":[0.0,1.6],"deitar":[0.0,2.6],"dormir":[0.0,5.0],"parada":[0.0,6.0],"convite":[0.0,2.4]}
-var dog; var cam; var going=0.0
+var dog; var cam; var going=0.0; var filming=false
 func _initialize(): call_deferred("run")
 func stage():
 	var env = WorldEnvironment.new(); env.environment=Environment.new()
@@ -21,8 +23,9 @@ func stage():
 	dog=Pandora.new(); root.add_child(dog); dog.build()
 	if OS.has_environment("OSSO"):
 		var clay=StandardMaterial3D.new(); clay.albedo_color=Color("#8c8c8c"); dog.bones.get_child(0).material_override=clay
-func follow(turn,far=8.4):
-	var c=dog.position; cam.position=c+Vector3(sin(turn)*far,1.25,cos(turn)*far); cam.look_at(c+Vector3(0,.62,0))
+func follow(turn,far=7.6):
+	var c=dog.position; cam.position=c+Vector3(sin(turn)*far,1.25,cos(turn)*far); cam.look_at(c+Vector3(0,.72 if filming else .62,0))
+	if filming: cam.rotate_object_local(Vector3.BACK,PI/2)
 func frame(turn):
 	dog.position.x+=going/30.0; dog.gait=lerpf(dog.gait,1.0 if going>0 else 0.0,.2); follow(turn); await process_frame
 func begin(what):
@@ -37,6 +40,7 @@ func run():
 	stage()
 	var film=OS.get_environment("FILME")
 	if film!="":
+		filming=true; cam.keep_aspect=Camera3D.KEEP_WIDTH; cam.fov=15
 		var turn={"parada":.85}.get(film,0.0)
 		for what in film.split("+"):
 			await begin(what)
