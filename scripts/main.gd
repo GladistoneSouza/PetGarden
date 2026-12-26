@@ -996,7 +996,7 @@ func show_members() -> void:
 		var b = member_button(Color(1,1,1,0),func(): world.nest.tend(); refresh())
 		b.custom_minimum_size.x = 76
 		var row = b.get_child(0)
-		row.add_child(Glyph.new("egg",0.95))
+		row.add_child(Glyph.new("egg "+open_id,0.95))
 		var part = label("%d%%" % state[3],16,INK)
 		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(part)
@@ -1039,7 +1039,7 @@ func lay_egg(id: String) -> void:
 		return
 	worlds[id].set_egg(collection.lay(id,luck))
 	write(id,Storybook.event("ovo","Um ovo apareceu no ninho","",null))
-	on_happened(id,"Um ovo apareceu no ninho!",4.0,"egg")
+	on_happened(id,"Um ovo apareceu no ninho!",4.0,"egg "+id)
 	sounds.play("sparkle")
 	show_hint("Faça carinho no ovo para ele nascer antes")
 	persist()

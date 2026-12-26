@@ -82,6 +82,8 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	noise.seed = 7
 	noise.frequency = 0.45
 	var steps: Array = [func():
+		veil = Veil.new()
+		add_child(veil)
 		model = Model.new()
 		add_child(model)
 		build_light()]
@@ -276,6 +278,23 @@ func update_camera(delta: float) -> void:
 
 # Para fotografar o lugar inteiro, com tudo no lugar.
 var all_shown: bool = false
+
+var shade_mat := ShaderMaterial.new()
+
+# Material translúcido não faz sombra; um dublê invisível faz por ele.
+func shade_for(node: GeometryInstance3D) -> void:
+	if shade_mat.shader==null:
+		shade_mat.shader = Shader.new()
+		shade_mat.shader.code = "shader_type spatial;"
+	var twin = MultiMeshInstance3D.new() if node is MultiMeshInstance3D else MeshInstance3D.new()
+	if node is MultiMeshInstance3D:
+		twin.multimesh = node.multimesh
+	else:
+		twin.mesh = node.mesh
+	twin.material_override = shade_mat
+	twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(twin)
 
 # Várias peças numa malha só: [malha, onde, cor]. screen: os cantos do que ela tapa.
 func weld(parts: Array, mat: Material, screen: Array) -> MeshInstance3D:

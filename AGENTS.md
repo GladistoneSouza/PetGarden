@@ -18,7 +18,7 @@ O resto, quando o assunto pedir: `docs/ideias.md` (toda ideia recebida, com esta
 - Em 2026-12-24 o dono liberou iniciativa e criatividade neste projeto, com escrita direta na `main`. Continuam valendo os testes antes de publicar e o `validado` só dele.
 - Evolução sem regressão (dono, 2026-12-25): mexer no visual não tira, troca nem simplifica nada do que as criaturas já fazem. Veja `docs/patrimonio.md`.
 - As referências de brinquedos e artes de terceiros são inspiração, nunca cópia.
-- Próximos passos: o **Quintal de Casa**, com a Pandora, pedido por ele em 2026-12-25 ([docs/quintal.md](docs/quintal.md)). A maquete espera ele conferir a geometria; o corpo dela só vem depois. Ainda falta ele ver no celular a 0.28.0 e o que veio da 0.22.0 à 0.27.0, com o desempenho de três moradores. Depois a floresta e os outros mundos, na ordem de `docs/legado/sucessao.md`. Fora a Pandora, nada de espécie nova; PetWorld só mais tarde.
+- Próximos passos: o **Quintal de Casa**, com a Pandora, pedido por ele em 2026-12-25 ([docs/quintal.md](docs/quintal.md)). A maquete espera ele conferir a geometria; o corpo dela só vem depois. Ele mandou 18 telas da 0.28.0 no celular, sem comentar; ainda falta ele dizer o que achou, e o desempenho com três moradores. Depois a floresta e os outros mundos, na ordem de `docs/legado/sucessao.md`. Fora a Pandora, nada de espécie nova; PetWorld só mais tarde.
 - O repositório é público: foto da casa ou da Pandora, placa, marca e endereço nunca entram aqui.
 
 ## Antes de publicar
@@ -36,7 +36,8 @@ Um agente por vez na `main`: faça `git pull` antes de começar.
 ## Armadilhas já encontradas
 
 - Ruído nos shaders usa hash de inteiros; com `sin`, aparecem quadrados no celular.
-- No modo Compatibility, material transparente não faz sombra: árvores têm um gêmeo só de sombra.
+- No modo Compatibility, material transparente não faz sombra: enquanto algo some, a peça original fica só com a sombra (`veil.gd`).
+- Peça solta do cenário que pode ficar na frente da câmera passa por `clear_view`; nunca `distance_fade`, que vira pontinhos no celular.
 - `vertex_color_is_srgb` não tem efeito aqui.
 - Use sempre um `XDG_DATA_HOME` novo nos testes, senão o save anterior interfere.
 - `assinatura/teste.keystore` é pública e serve só para teste. A chave da loja nunca entra aqui.

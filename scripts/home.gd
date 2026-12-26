@@ -138,9 +138,10 @@ void fragment(){
 	float side = dot(wp.xz-centre.xz,toward)/radius;
 	float up = (wp.y-centre.y)/tall;
 	float cut = bite*open*smoothstep(-0.20,0.12,side+up*0.55-0.08)*smoothstep(0.02,0.09,up);
-	float grain = fract(52.9829189*fract(dot(floor(FRAGCOORD.xy),vec2(0.06711056,0.00583715))));
-	// Borda quase limpa: só um fiapo de grão para não serrilhar.
-	if (cut>0.44+0.12*grain) discard;
+	// Corte limpo, com um filete claro na beirada, como casca de barro partida.
+	float left = (0.48-cut)/max(fwidth(cut),0.0001);
+	if (left<0.0) discard;
+	float lip = step(0.001,cut)*(1.0-smoothstep(1.5,3.0,left));
 	vec3 c = pow(paint,vec3(depth))*tint.rgb;
 	if (!FRONT_FACING) c *= 0.45;
 	ALBEDO = c;
@@ -159,6 +160,7 @@ void fragment(){
 		ALBEDO = c;
 		EMISSION = vec3(1.0,0.38,0.06)*hot*(0.78+0.34*sin(TIME*1.1-wp.y*1.6+0.6*sin(wp.x+wp.z)));
 	}
+	ALBEDO = mix(ALBEDO,clamp(paint*tint.rgb*0.55+0.42,0.0,1.0),lip*0.75);
 	EMISSION += c*glow*smoothstep(0.42,0.75,paint.r-paint.b);
 }
 """

@@ -31,6 +31,7 @@ Escolhas de quem cuidou do código. Mude quando tiver motivo e medida.
 | Vários moradores trocando a vez, em vez de reescrever `world.gd` em classes | com um só, nada muda, e os testes antigos provam isso; reescrever 4 mil linhas não tinha essa prova | `15159fc` |
 | Mundo novo estende `world.gd` e responde por função (`rim`, `inside`, `soil`, `tones`) | mais um nome em cada tabela do núcleo espalharia o quintal por 23 arquivos | `yard.gd` |
 | Telhado e muro somem inteiros ao tapar a criatura | abrir só um buraco em volta dela deixava bordas borradas em cima dos carros | `yard.gd` |
+| O que some vira um fantasma em duas demãos só enquanto some; inteiro, é opaco e comum | tudo translúcido o tempo todo mostrava as peças de dentro e não faz sombra; a passagem não muda um ponto de cor | `veil.gd` |
 | Vontade por sorteio com pesos, e não por regra fixa ou IA generativa | roda no celular, dá para explicar cada escolha e para medir | `behavior.gd` |
 | A experiência mexe muito no humor e só um décimo na personalidade | na primeira versão, 30 minutos levaram a coragem de 0,45 a 0,83 | [plasticidade](../../experimentos/2026-12-23-plasticidade.md) |
 | O hábito vai de um terço a três vezes, nunca a zero | gosto não pode apagar repertório | `fondness()` |
@@ -50,4 +51,5 @@ Escolhas de quem cuidou do código. Mude quando tiver motivo e medida.
 | Seguir o próprio rastro (V19) | não deu para mostrar efeito; volta com várias criaturas |
 | Textura igual no corpo todo | tirou a fofura da Mochi; o rosto ficou liso |
 | Colisão rígida entre moradores | prendia um de frente para o outro; agora cedem passagem |
-| Árvores pontilhadas ao sumir da câmera | viravam ruído no celular; hoje somem inteiras |
+| Coisas pontilhadas ao sumir da câmera | viravam ruído no celular; as árvores mudaram antes, e pedras, cristais e arcos na 0.28.1 |
+| Tronco e copa sumindo cada um pela sua conta | nas telas do dono sobravam troncos sem copa, com as peças de dentro aparecendo |

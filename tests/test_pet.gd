@@ -281,6 +281,63 @@ func test_collection() -> void:
 	check(not d.load_save(path),"broken file rejected")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
+# O que a câmera atravessa some inteiro: nada de tronco sem copa, nem de pontinhos.
+func test_veil(w: Node3D) -> void:
+	var v = w.veil
+	var away = Vector3(0,200,0)
+	var dots = 0
+	for item in w.find_children("*","GeometryInstance3D",true,false):
+		var mat = item.material_override
+		if mat is BaseMaterial3D and mat.distance_fade_mode!=BaseMaterial3D.DISTANCE_FADE_DISABLED:
+			dots += 1
+	check(dots==0,w.id+" nothing dissolves in dots")
+	v.wait = 0.0
+	v.step(9.0,away,away)
+	check(v.things.size()>10 and v.things.all(func(t): return t.seen==1.0 and t.parts.all(func(p): return not p.has("ghost"))),w.id+" far scenery is whole")
+	# A triagem de cinco vezes por segundo não esquece ninguém, nem com a câmera andando.
+	var missed = 0
+	for i in range(160):
+		var on = Vector2.from_angle(i*0.7)*(1.0+i%9)
+		var to = Vector3(on.x,w.height(on)+0.55,on.y)
+		var from = to+w.aim(i*1.3,0.3+0.1*(i%6))*(5.0+i%7)
+		v.eye = from
+		v.pet = to
+		v.gather()
+		v.eye += Vector3(sin(i),0,cos(i))*1.2
+		for t in v.things:
+			missed += int(not v.close.has(t) and v.measure(t)<0.9)
+	check(missed==0,w.id+" the short list forgets nobody ("+str(missed)+")")
+	v.wait = 0.0
+	v.step(9.0,away,away)
+	var pairs = v.things.filter(func(t): return t.parts.size()>1)
+	check(pairs.is_empty()==(w.id in ["ember","frost"]),w.id+" trees fade as one thing")
+	var kinds = {}
+	for t in v.things:
+		kinds[str(t.parts.size())+t.parts[0].kind] = t
+	for key in kinds:
+		var t = kinds[key]
+		if t.parts.any(func(p): return p.has("node") and not p.node.is_visible_in_tree()):
+			continue
+		var at: Vector3 = v.place_of(t.parts[0])*t.parts[0].spots[-1][0]
+		var size: float = v.place_of(t.parts[0]).basis.x.length()*t.parts[0].spots[-1][1]
+		# Sobe a lente até a coisa estar no meio do caminho.
+		var up = size+1.6
+		var half = 0.0
+		while half<0.05 and up<12.0:
+			up += 0.2
+			v.wait = 0.0
+			v.step(9.0,at+Vector3(0,up,0),at+Vector3(0,up+1.0,0))
+			half = t.seen
+		check(half>0.0 and half<0.7 and t.parts.all(func(p): return p.has("ghost") and is_equal_approx(p.paint.albedo_color.a,half)),w.id+" "+key+" fades all together")
+		check(t.parts.all(func(p): return (p.stand if p.has("stand") else p.node).cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY),w.id+" "+key+" keeps its shadow while it fades")
+		v.step(9.0,at,at+Vector3(0,3,0))
+		check(t.seen==0.0 and t.parts.all(func(p): return not p.ghost.visible),w.id+" "+key+" is gone at the lens")
+		v.wait = 0.0
+		v.step(9.0,away,away)
+		var back = t.parts.all(func(p):
+			return not p.has("ghost") and (p.node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_ON if p.has("node") else not p.has("stand")))
+		check(t.seen==1.0 and back,w.id+" "+key+" comes back whole")
+
 func test_world(id: String) -> void:
 	var s = State.new()
 	s.species = id
@@ -295,6 +352,7 @@ func test_world(id: String) -> void:
 	w.wildlife.ahead = 99999.0
 	print("INFO: %s world built in %d ms" % [id,Time.get_ticks_msec()-started])
 	await process_frame
+	test_veil(w)
 	w.wait = 999
 	check(w.call_to(Vector2(1.2,2.6)) and until(w,40,func(): return w.mode=="idle"),id+" walks where it is called")
 	w.wait = 999
@@ -1034,7 +1092,7 @@ func test_app() -> void:
 		check(snow.chosen==0 and app.name_edit.text=="Lua","tapping someone chooses them")
 	app.lay_egg("frost")
 	check(app.members.get_child_count()==3 and snow.nest.waiting(),"the egg shows up on the screen")
-	check(app.toast_face.who==null and app.toast_face.glyph.shape=="egg" and app.collection.books.frost[-1].kind=="ovo" and app.collection.books.frost[-1].who=="","an egg has no author")
+	check(app.toast_face.who==null and app.toast_face.glyph.shape=="egg frost" and app.collection.books.frost[-1].kind=="ovo" and app.collection.books.frost[-1].who=="","an egg has no author, and wears its own shell")
 	app.show_diary("family")
 	var tree = texts(app.diary)
 	check("Geração 1" in tree and "Geração 2" in tree and "Ovo" in tree and "Lua" in tree and "Chegou de fora" in tree,"the tree shows the couple and the egg")

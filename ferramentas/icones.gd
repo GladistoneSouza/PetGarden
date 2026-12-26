@@ -1,7 +1,7 @@
 extends SceneTree
 # Todos os desenhos pequenos da interface (glyph.gd), no tamanho grande e no de verdade.
 const Glyph = preload("res://scripts/glyph.gd")
-const ALL = ["food","ball","sleep","wake","day","night","rain","snow","heart","dice","eye","camera","back","book","close","up","down","egg","home","star","idea","leaf","paw","all","effects","mute"]
+const ALL = ["food","ball","sleep","wake","day","night","rain","snow","heart","dice","eye","camera","back","book","close","up","down","egg moss","egg spore","egg ember","egg frost","home","star","idea","leaf","paw","all","effects","mute"]
 func _initialize(): call_deferred("run")
 func run():
 	var back = ColorRect.new()

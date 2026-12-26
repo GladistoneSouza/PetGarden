@@ -1,6 +1,9 @@
 extends Control
 # Ícones desenhados em código: não dependem de emoji nem de imagens.
 
+# A cor da casca de cada espécie: vale para o ovo do ninho e para o desenho pequeno.
+const SHELL = {"ember":Color("#e8693f"),"spore":Color("#b99cf2"),"moss":Color("#79b85c"),"frost":Color("#e6f0ff")}
+
 var shape: String = "food"
 var ink := Color("#4a4366")
 var zoom: float = 1.0
@@ -18,7 +21,8 @@ func change(which: String) -> void:
 func _draw() -> void:
 	draw_set_transform(size*0.5,0.0,Vector2.ONE*zoom)
 	var c = Vector2.ZERO
-	match shape:
+	# "egg frost": o ovo com a casca de quem vai nascer.
+	match shape.get_slice(" ",0):
 		"food":
 			# Maçã: dois lombos, brilho, cabinho e folha.
 			for x in [-4.2,4.2]:
@@ -130,8 +134,11 @@ func _draw() -> void:
 			for i in range(32):
 				var a = i*TAU/32.0
 				shell.append(c+Vector2(sin(a)*(8.6+1.5*cos(a+PI)),-cos(a)*11.5))
-			draw_colored_polygon(shell,Color("#8fbf6a"))
-			draw_polyline(PackedVector2Array([c+Vector2(-8.6,1),c+Vector2(-5,-2),c+Vector2(-1.7,1),c+Vector2(1.7,-2),c+Vector2(5,1),c+Vector2(8.6,-2)]),Color("#fff6c8"),2.0,true)
+			var col: Color = SHELL.get(shape.get_slice(" ",1),SHELL.moss)
+			draw_colored_polygon(shell,col)
+			shell.append(shell[0])
+			draw_polyline(shell,col.darkened(0.28),1.2,true)
+			draw_polyline(PackedVector2Array([c+Vector2(-8.6,1),c+Vector2(-5,-2),c+Vector2(-1.7,1),c+Vector2(1.7,-2),c+Vector2(5,1),c+Vector2(8.6,-2)]),Color("#fff6c8") if col.get_luminance()<0.8 else Color("#7fb4ea"),2.0,true)
 		"leaf":
 			leaf(c+Vector2(-8,8),-PI/4,22.0,Color("#6fb35e"))
 			draw_line(c+Vector2(-9,9),c+Vector2(4,-4),Color("#4c8a45"),1.8,true)

@@ -139,8 +139,8 @@ func show_tree(o: Dictionary) -> void:
 	o.crown.visible = leafy>0.04 and o.tip<0.5
 	o.crown.scale = Vector3.ONE*maxf(leafy,0.05)*(1.0+0.02*sin(world.clock*1.3+o.lean))
 	var tone: Color = o.green.lightened(0.18*(1.0-g)).lerp(Color("#f2ae3e"),o.gold)
-	o.crown.material_override.set_shader_parameter("albedo",tone)
-	o.trunk.material_override.set_shader_parameter("albedo",Color("#8f6a55").lerp(Color("#a59a90"),o.bare))
+	o.crown.material_override.albedo_color = tone
+	o.trunk.material_override.albedo_color = Color("#8f6a55").lerp(Color("#a59a90"),o.bare)
 	o.sprig.visible = o.phase==SEED or o.phase==SAPLING and g<0.14
 	o.sprig.scale = Vector3.ONE*(0.35+0.9*minf(o.age/LASTS[0],1.0) if o.phase==SEED else 1.3)
 	o.stub.visible = o.phase==STUMP and o.tip>0.35 or o.phase==SEED and o.age<8.0

@@ -1,4 +1,4 @@
-# Pet Garden — v0.28.0
+# Pet Garden — v0.28.1
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -120,6 +120,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 - `scripts/playthings.gd`: **interação**, os objetos vivos. `KINDS` diz a capacidade que cada objeto aceita; `CAN` diz as capacidades de cada criatura; `LAYOUT` diz onde ficam.
 - `scripts/yard.gd`: a maquete do Quintal de Casa, ainda fora da galeria. Plano em [docs/quintal.md](docs/quintal.md).
 - `scripts/shoal.gd`: os peixinhos. `scripts/forest.gd`: as árvores que nascem, crescem, envelhecem, secam e renascem.
+- `scripts/veil.gd`: o que some quando a câmera chega perto ou quando tapa a criatura.
 - `scripts/home.gd`: a casa de cada criatura (vulcão, gruta e cúpula de bambu), a parede que se abre, os tesouros e o bambuzal.
 - `scripts/pet_model.gd`: montagem, rosto e animações das criaturas.
 - `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura. `peles.py` gera as texturas de escama, pelo, pedra e chifre (`texturas/`). Direção visual em [docs/arte.md](docs/arte.md).
@@ -144,7 +145,9 @@ O Musgo constrói a dele: escolhe um bambu, corta, carrega na boca e trança, em
 
 `NIGHTS` (`world.gd`) guarda a paleta de cada mundo: violeta e turquesa na lagoa, âmbar e vermelho na montanha, esmeralda e dourado na floresta. O que brilha não usa luz de verdade, que é cara no celular: cogumelos (`shroom_material`), cristais, peixes e água têm emissão ligada a `night`, com discos de clarão no chão (`build_halos`). As flores fecham as pétalas no próprio shader do capim.
 
-Árvores entre a câmera e a criatura somem inteiras e aos poucos (`leafy`), sem pontilhado.
+### O que a câmera atravessa
+
+Árvore na frente da criatura, e qualquer coisa colada na lente, some inteira e aos poucos (`veil.gd`), sem pontilhado: tronco, galhos e copa são uma coisa só. A sombra continua no chão. `ferramentas/ver.sh sumico.gd 540 900` fotografa isso nos quatro mundos.
 
 ### Som
 

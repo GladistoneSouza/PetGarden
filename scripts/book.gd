@@ -241,6 +241,11 @@ func write_history() -> void:
 		more.set_meta("more",true)
 		page.add_child(more)
 
+# O desenho pequeno de cada tipo de história. O ovo leva a cor da casca deste lugar.
+func drawing(kind: String) -> String:
+	var shape: String = Storybook.KINDS[kind]
+	return "egg "+id if shape=="egg" else shape
+
 func write_event(e: Dictionary, now: float) -> void:
 	var proud = e.kind in Storybook.PROUD
 	var p = PanelContainer.new()
@@ -255,7 +260,7 @@ func write_event(e: Dictionary, now: float) -> void:
 	row.add_theme_constant_override("separation",10)
 	p.add_child(row)
 	var who = app.worlds[id].resident(e.who) if e.who!="" else null
-	row.add_child(Face.new(app.portraits,42,who,Storybook.KINDS[e.kind]))
+	row.add_child(Face.new(app.portraits,42,who,drawing(e.kind)))
 	var stack = VBoxContainer.new()
 	stack.mouse_filter = Control.MOUSE_FILTER_PASS
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -268,7 +273,7 @@ func write_event(e: Dictionary, now: float) -> void:
 		stack.add_child(words(more,15,MUTED))
 	# O desenho pequeno diz o tipo antes de ler.
 	if who:
-		var mark = Glyph.new(Storybook.KINDS[e.kind],0.6)
+		var mark = Glyph.new(drawing(e.kind),0.6)
 		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(mark)
 	var hour = app.label(Storybook.clock(e.when,now),14,MUTED)
@@ -322,7 +327,7 @@ func write_family() -> void:
 		for s in levels[g]:
 			row.add_child(person(Face.new(app.portraits,88,s),s.pet_name,sexed(s),s.soul))
 		if g==2 and not egg.is_empty():
-			row.add_child(person(Face.new(app.portraits,88,null,"egg"),"Ovo","No ninho, %d%%" % floori(app.collection.ready_part(egg)*100.0),""))
+			row.add_child(person(Face.new(app.portraits,88,null,drawing("ovo")),"Ovo","No ninho, %d%%" % floori(app.collection.ready_part(egg)*100.0),""))
 	for s in family():
 		if s.soul==shown:
 			write_sheet(s)

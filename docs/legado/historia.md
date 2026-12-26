@@ -26,8 +26,9 @@ Datas do `git log`, de 21 a 25 de dezembro de 2026. As imagens estão no [atlas]
 | 0.26.0 | sons que chamam e modo de observar | `ef62145` |
 | 0.27.0 | ciclos de plantio, bichinhos de passagem, estátuas que respondem | `632b5fd` |
 | 0.28.0 | livrinho com histórico, família e jeito de ser; ações fechadas; avisos com rosto e lugar fixo | `0e493ff` |
+| 0.28.1 | correções vindas das telas do celular do dono: árvore some inteira, fim do pontilhado, casa aberta com beirada limpa, ovo com a casca da espécie; maquete do quintal no código, fora da galeria | `git log` |
 
-Até a 0.10.1, os commits são de outra sessão do Claude, no aplicativo. Da 0.10.2 (`728d5de`) à 0.27.0, do agente `69bc71c4`, com ideias, direção e aprovação do dono. A 0.28.0 é de `cda89ebe`, com os pedidos do dono, que ainda não a viu. Dois experimentos nasceram de crítica de outros agentes: `3e0f9907` pediu para tentar derrubar o resultado do calor e `9c787cfb` desenhou a segunda revisão.
+Até a 0.10.1, os commits são de outra sessão do Claude, no aplicativo. Da 0.10.2 (`728d5de`) à 0.27.0, do agente `69bc71c4`, com ideias, direção e aprovação do dono. A 0.28.0 é de `cda89ebe`, com os pedidos do dono, que a abriu no celular no mesmo dia. Dois experimentos nasceram de crítica de outros agentes: `3e0f9907` pediu para tentar derrubar o resultado do calor e `9c787cfb` desenhou a segunda revisão.
 
 ## Registro de quem sai: `69bc71c4`
 

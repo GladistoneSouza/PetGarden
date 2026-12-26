@@ -4,9 +4,9 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 
 ## Primeira hora
 
-1. `git pull` e `git log --oneline -5`. Se houver versão depois da 0.28.0, este texto já envelheceu: siga o `git log`.
+1. `git pull` e `git log --oneline -5`. Se houver versão depois da 0.28.1, este texto já envelheceu: siga o `git log`.
 2. Leia, nesta ordem: `AGENTS.md`, `README.md`, [arquitetura.md](arquitetura.md), [decisoes.md](decisoes.md). O resto, só quando precisar.
-3. `tests/rodar.sh` (cerca de 2 minutos). Esperado: `TOTAL: 713; tudo passou`.
+3. `tests/rodar.sh` (cerca de 2 minutos). Esperado: `TOTAL: 837; tudo passou`.
 4. `ferramentas/ver.sh telas.gd 540 1200` e olhe as imagens em `saida/`. Com placa de vídeo leva meio minuto; sem ela, passa de 5 minutos, e aí rode sozinho.
 5. Responda à prova no fim desta página.
 
@@ -14,14 +14,14 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 
 | O quê | Estado |
 | --- | --- |
-| Última versão com código | 0.28.0, `0e493ff`, pré-versão `teste-39` |
-| Testes | 713 passam (664 da 0.28.0 e 49 do quintal); na 0.28.0, o APK instalou e abriu no Android emulado |
-| Visto pelo dono no celular | versões até a 0.18.0, e depois, já com família, o ovo do Musgo com a Oliva em 4%. Nada disso virou confirmação |
-| Ideias no caderno | 200: 54 próximas, 31 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
+| Última versão com código | 0.28.1, pré-versão `teste-40` |
+| Testes | 837 passam, 49 deles do quintal |
+| Visto pelo dono no celular | a 0.28.0, em 2026-12-25: 18 telas dos quatro mundos, das ações, de "Jeito de ser" e de "Família", sem comentário. Mostram o save antigo aberto, com nomes, pares e três ovos (Musgo 75%, Lagoa 64%, Vulcão 64%). Isso não é confirmação |
+| Ideias no caderno | 202: 54 próximas, 31 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
 | Trabalho pela metade | Quintal de Casa, Marco 1: maquete pronta em `scripts/yard.gd`, fora da galeria, esperando o dono conferir |
 
-**Só o celular do dono responde:** trava ou esquenta com três moradores? Saves, nomes e ovo sobreviveram à atualização? A foto aparece na galeria do aparelho? O teclado cobre o campo do nome no livrinho? As letras do aviso dão para ler? Em que momento cinco minutos só olhando ficam chatos?
+**Só o celular do dono responde:** trava ou esquenta com três moradores? A foto aparece na galeria do aparelho? O teclado cobre o campo do nome no livrinho? As letras do aviso dão para ler? Em que momento cinco minutos só olhando ficam chatos?
 
 ## O que a 0.28.0 deixou
 
@@ -30,7 +30,7 @@ Livrinho, ações fechadas e avisos com rosto (U01 a U06). Como funciona está n
 - **Só parte das falas vira história.** Entram as que valem ser lembradas. Se faltar alguma, troque `say()` por `tell()` naquele lugar; não registre tudo.
 - **Origem de quem já existia.** `trace()`, em `collection.gd`, refaz os pais só quando o filhote é o terceiro, tem dois nomes em `parents` e os dois primeiros não têm nenhum. Fora disso, "origem desconhecida". Não invente linhagem.
 - **Datas antigas não existem.** Idade não serve para calcular, porque o par copia a do primeiro. A ficha diz "Sem registro do dia".
-- **O aviso saiu do lugar do desenho,** de propósito: embaixo, o painel aberto o cobriria. O dono ainda não viu.
+- **O aviso saiu do lugar do desenho,** de propósito: embaixo, o painel aberto o cobriria. Nas telas do dono, a caixa ficou igual e as frases couberam em duas linhas.
 - **O retrato** é tirado com a cortina fechada, ao abrir o mundo. No computador não somou espera: 9,49 s com ele e 9,46 s sem, na primeira abertura sem cache, uma medida de cada. Os materiais só compilam antes. No celular ninguém mediu.
 - **O histórico ainda não procura sequências.** Achar "plantou, regou, floriu, a borboleta veio" é V27.
 

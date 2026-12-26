@@ -242,6 +242,8 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | U06 | O diário de hoje vira a página "Jeito de ser" do livrinho, sem perder nada | testado | interface personalidade | 0.28.0; nome, dado e vínculo saíram da barra de cima e moram nessa página; o dado e o nome continuam no cartão de nascimento |
 | U07 | Modo laboratório escondido: ação atual, próximo objetivo, eventos, quadros por segundo e objetos ativos | próxima | interface processo | da proposta de 2026-12-25; depois do livrinho; o contador de quadros ajuda a medir o celular |
 | U08 | Câmera livre no modo de observar | próxima | interface camera | da proposta de 2026-12-25; o modo sem interface já existe (0.26.0) |
+| U09 | O que fica na frente da câmera some inteiro e liso: árvore com a copa, pedra, cristal e arco; casa aberta com beirada limpa | testado | interface camera grafico | 0.28.1; visto nas telas do dono de 2026-12-25: troncos sem copa, pedras e arco pontilhados, borda serrilhada no vulcão; `veil.gd`; a beirada da casa foi conferida só em imagem |
+| U10 | Ovo desenhado com a cor da casca da espécie, e não sempre verde | testado | interface familia | 0.28.1; das mesmas telas; vale na barra de cima, no aviso, no histórico e na árvore da família |
 
 ## Processo
 

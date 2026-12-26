@@ -36,6 +36,7 @@ const Nest = preload("res://scripts/nest.gd")
 const Company = preload("res://scripts/company.gd")
 const Looks = preload("res://scripts/looks.gd")
 const Storybook = preload("res://scripts/storybook.gd")
+const Veil = preload("res://scripts/veil.gd")
 const RADIUS = 12.0
 const RINGS = 92
 const SECTORS = 208
@@ -297,8 +298,7 @@ var route: Array = []
 var fallen_fruit = null
 var perches: Array = []
 var geysers: Array = []
-var veil: Shader
-var shade_mat := ShaderMaterial.new()
+var veil: Node3D
 var water_mat: ShaderMaterial
 var shroom_mat: ShaderMaterial
 var halo_mat: ShaderMaterial
@@ -310,10 +310,8 @@ var drip_left: float = 0.0
 var snore: CPUParticles3D
 var visitors: Array = []
 var breath_ring: float = 0.0
-var veils: Array = []
 var burst: CPUParticles3D
 var inks: Array = []
-const LEAFY = {"crown":[0.0,1.0],"trunk":[1.9,0.40],"pine":[1.5,0.50],"snowpine":[1.5,0.50],"palm":[2.2,0.85],"bamboo":[2.2,0.60]}
 var roar_left: float = 0.0
 var climb: float = -99.0
 var ready_now: bool = false
@@ -470,6 +468,8 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	noise.seed = 7
 	noise.frequency = 0.45
 	var steps: Array = [func():
+		veil = Veil.new()
+		add_child(veil)
 		model = Model.new()
 		add_child(model)
 		model.sleeping = state.sleeping
@@ -1067,11 +1067,12 @@ func scatter(count: int, low: float, high: float, gap: float, max_steep: float =
 	return found
 
 # Pedras, árvores e cristais: uma malha esculpida por tipo, muitas cópias.
-func add_prop(mesh: String, at: Vector3, size: Vector3, turn: Vector3, col: Color, shine: Color = Color.BLACK) -> void:
+# whole: a coisa de que faz parte, para sumirem juntas (a copa some com o tronco dela).
+func add_prop(mesh: String, at: Vector3, size: Vector3, turn: Vector3, col: Color, shine: Color = Color.BLACK, whole: Dictionary = {}) -> void:
 	var key = mesh+shine.to_html()
 	if not props.has(key):
 		props[key] = {"mesh":mesh,"shine":shine,"list":[]}
-	props[key].list.append([Transform3D(Basis.from_euler(turn).scaled_local(size),at),col])
+	props[key].list.append([Transform3D(Basis.from_euler(turn).scaled_local(size),at),col,whole])
 
 func build_props() -> void:
 	for key in props:
@@ -1081,12 +1082,15 @@ func build_props() -> void:
 		multi.use_colors = true
 		multi.mesh = load("res://models/"+d.mesh+".res")
 		multi.instance_count = d.list.size()
+		var node = MultiMeshInstance3D.new()
+		node.multimesh = multi
+		node.material_override = model.painted()
 		for i in range(d.list.size()):
 			multi.set_instance_transform(i,d.list[i][0])
 			multi.set_instance_color(i,d.list[i][1])
-		var node = MultiMeshInstance3D.new()
-		node.multimesh = multi
-		node.material_override = leafy(Color.WHITE,LEAFY[d.mesh][0],LEAFY[d.mesh][1]) if LEAFY.has(d.mesh) else clear_view(model.painted())
+			# O que está todo debaixo d'água não some: a lente nunca mergulha.
+			if (d.list[i][0]*multi.mesh.get_aabb()).end.y>traits.water:
+				veil.add_copy(d.list[i][2] if not d.list[i][2].is_empty() else veil.thing(veil.TALL.has(d.mesh)),node,i,d.list[i][0],d.list[i][1],d.mesh)
 		if d.shine!=Color.BLACK:
 			node.material_override.emission_enabled = true
 			node.material_override.emission = d.shine
@@ -1096,83 +1100,19 @@ func build_props() -> void:
 			for e in d.list:
 				halos.append([e[0].origin+Vector3(0,0.05,0),e[0].basis.x.length()*1.5,d.shine.lightened(0.25)])
 		add_child(node)
-		if LEAFY.has(d.mesh):
-			shade_for(node)
 
-# Árvores e pinheiros se desfazem quando ficam entre a câmera e a criatura.
-func leafy(col: Color, tall: float = 0.0, girth: float = 1.0) -> ShaderMaterial:
-	if veil==null:
-		veil = Shader.new()
-		shade_mat.shader = Shader.new()
-		shade_mat.shader.code = "shader_type spatial;"
-		veil.code = """
-shader_type spatial;
-render_mode blend_mix, depth_draw_always, cull_back;
-uniform vec4 albedo : source_color = vec4(1.0);
-uniform vec3 eye = vec3(0.0,50.0,0.0);
-uniform vec3 pet = vec3(0.0);
-uniform float tall = 0.0;
-uniform float girth = 1.0;
-varying float seen;
-// A planta some inteira e aos poucos, sem pontilhado: mede quanto o tronco e a
-// copa se aproximam da linha entre a câmera e a criatura.
-void vertex(){
-	vec3 line = pet-eye;
-	float size = length(MODEL_MATRIX[0].xyz)*girth;
-	seen = 1.0;
-	for (int i=0;i<4;i++){
-		vec3 at = (MODEL_MATRIX*vec4(0.0,tall*float(i)/3.0,0.0,1.0)).xyz;
-		float t = dot(at-eye,line)/dot(line,line);
-		float off = length(at-(eye+line*clamp(t,0.0,1.0)));
-		float hides = (1.0-smoothstep(size+0.25,size+1.15,off))*(1.0-smoothstep(0.86,0.96,t));
-		hides = max(hides,1.0-smoothstep(size+1.4,size+3.4,length(at-eye)));
-		seen = min(seen,1.0-hides);
-	}
-}
-void fragment(){
-	if (seen<0.02) discard;
-	ALBEDO = COLOR.rgb*albedo.rgb;
-	ROUGHNESS = 0.85;
-	ALPHA = seen;
-}
-"""
-	var mat = ShaderMaterial.new()
-	mat.shader = veil
-	mat.set_shader_parameter("albedo",col)
-	mat.set_shader_parameter("tall",tall)
-	mat.set_shader_parameter("girth",girth)
-	veils.append(mat)
-	return mat
-
-# Material translúcido não faz sombra; um dublê invisível faz por ele.
-func shade_for(node: GeometryInstance3D) -> void:
-	var twin = MultiMeshInstance3D.new() if node is MultiMeshInstance3D else MeshInstance3D.new()
-	if node is MultiMeshInstance3D:
-		twin.multimesh = node.multimesh
-	else:
-		twin.mesh = node.mesh
-	twin.material_override = shade_mat
-	twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.add_child(twin)
-
-func clear_view(mat: StandardMaterial3D) -> StandardMaterial3D:
-	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-	mat.distance_fade_min_distance = 2.6
-	mat.distance_fade_max_distance = 5.0
-	return mat
+# Avisa que isto some quando a câmera chega perto (veil.gd). whole: a coisa de que faz parte.
+func clear_view(node: MeshInstance3D, kind: String = "", whole: Node = null, line: bool = false) -> MeshInstance3D:
+	veil.add(node,kind,whole,line)
+	return node
 
 func prop_node(parent: Node3D, mesh: String, col: Color) -> MeshInstance3D:
 	var item = MeshInstance3D.new()
 	item.mesh = load("res://models/"+mesh+".res")
-	if LEAFY.has(mesh):
-		item.material_override = leafy(col,LEAFY[mesh][0],LEAFY[mesh][1])
-		shade_for(item)
-	else:
-		item.material_override = clear_view(model.painted())
-		item.material_override.albedo_color = col
+	item.material_override = model.painted()
+	item.material_override.albedo_color = col
 	parent.add_child(item)
-	return item
+	return clear_view(item,mesh,parent if mesh in ["trunk","crown"] else null)
 
 func many(mesh: Mesh, mat: Material, points: Array, tints: Array, low: float, high: float, lift: float = 0.0) -> void:
 	var tiles = {}
@@ -1329,8 +1269,9 @@ func tree(p: Vector2, tall: float, bark: Color, leaves: Color, crown: float) -> 
 	# Copa alta o bastante para o bichinho passar por baixo.
 	tall = maxf(tall*1.5,1.40+0.5*crown)
 	var turn = Vector3(0,rng.randf()*TAU,0)
-	add_prop("trunk",on_ground(p,-0.03),Vector3(crown,tall/1.72,crown),turn,bark.lightened(0.12))
-	add_prop("crown",on_ground(p,tall+0.28*crown),Vector3(1.0,0.92,1.0)*crown*1.02,turn,leaves)
+	var whole = veil.thing(true)
+	add_prop("trunk",on_ground(p,-0.03),Vector3(crown,tall/1.72,crown),turn,bark.lightened(0.12),Color.BLACK,whole)
+	add_prop("crown",on_ground(p,tall+0.28*crown),Vector3(1.0,0.92,1.0)*crown*1.02,turn,leaves,Color.BLACK,whole)
 	obstacles.append({"p":p,"r":0.24*crown,"h":tall+1.1*crown,"veil":true})
 
 func pine(p: Vector2, size: float, col: Color) -> void:
@@ -1499,16 +1440,13 @@ func decorate_moss() -> void:
 	var old = Vector2(-1.7,-2.3)
 	var root = model.pivot(self,on_ground(old,-0.05))
 	var bole = model.lumpy(root,Vector3(0,0.85,0),Vector3(0.95,2.3,0.9),Color("#8a6650"),Color("#6d4c42"),Vector3.ZERO,0.10,3.0)
-	bole.material_override = leafy(Color.WHITE,1.0,0.50)
-	shade_for(bole)
+	clear_view(bole,"",root,true)
 	for i in range(6):
 		var a = float(i)*TAU/6.0+0.3
-		model.lumpy(root,Vector3(cos(a)*0.55,0.08,sin(a)*0.55),Vector3(0.8,0.30,0.30),Color("#8a6650"),Color("#6d4c42"),Vector3(0,-a,-0.35),0.04,5.0)
+		clear_view(model.lumpy(root,Vector3(cos(a)*0.55,0.08,sin(a)*0.55),Vector3(0.8,0.30,0.30),Color("#8a6650"),Color("#6d4c42"),Vector3(0,-a,-0.35),0.04,5.0),"",root)
 	for d in [[Vector3(0,2.55,0),1.9],[Vector3(0.85,2.15,0.35),1.35],[Vector3(-0.85,2.2,0.25),1.4],[Vector3(0.1,2.1,0.85),1.25],[Vector3(0,2.2,-0.8),1.4]]:
 		var c = Color("#5fa257").lightened(0.06*(d[0].y-2.1)*3.0)
-		var top = model.lumpy(root,d[0],Vector3(1,0.72,1)*d[1],c,Color("#3f7d52"),Vector3.ZERO,0.15,3.2)
-		top.material_override = leafy(Color.WHITE,0.0,0.8*d[1])
-		shade_for(top)
+		clear_view(model.lumpy(root,d[0],Vector3(1,0.72,1)*d[1],c,Color("#3f7d52"),Vector3.ZERO,0.15,3.2),"",root)
 	obstacles.append({"p":old,"r":0.85,"h":3.2})
 	# Círculo de pedras na clareira.
 	for i in range(7):
@@ -1633,7 +1571,7 @@ func bake_group(shroom: bool) -> void:
 		if child is MeshInstance3D:
 			parts.append(child)
 		for item in parts:
-			if item.has_meta("shroom")!=shroom:
+			if item.has_meta("shroom")!=shroom or item.has_meta("fades"):
 				continue
 			var mat = item.material_override
 			if not mat is StandardMaterial3D or mat.emission_enabled or mat.shading_mode==BaseMaterial3D.SHADING_MODE_UNSHADED:
@@ -3899,9 +3837,7 @@ func update_camera(delta: float) -> void:
 	camera.position = focus+aim(yaw,pitch+tilt_up)*distance*come_near
 	camera.look_at(focus)
 	var chest = Vector3(place.x,height_now+0.55,place.y)
-	for mat in veils:
-		mat.set_shader_parameter("eye",camera.position)
-		mat.set_shader_parameter("pet",chest)
+	veil.step(delta,camera.position,chest)
 	sun.directional_shadow_max_distance = distance+7.0
 
 func aim(a: float, b: float) -> Vector3:

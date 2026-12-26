@@ -181,6 +181,6 @@ func build() -> MeshInstance3D:
 		shapes[world.id] = shape(world.id)
 	var item = MeshInstance3D.new()
 	item.mesh = shapes[world.id]
-	item.material_override = world.clear_view(world.model.painted())
+	item.material_override = world.model.painted()
 	item.scale = Vector3.ONE*1.15
-	return item
+	return world.clear_view(item)

@@ -9,7 +9,7 @@ const TALL = 0.40
 const WIDE = 0.31
 # Quanto falta para outro carinho no ovo valer.
 const REST = 20.0
-const SHELL = {"ember":Color("#e8693f"),"spore":Color("#b99cf2"),"moss":Color("#79b85c"),"frost":Color("#e6f0ff")}
+const SHELL = preload("res://scripts/glyph.gd").SHELL
 const RING = {"ember":["rockshard",Color("#6a4a48"),0.26],"spore":["shroom_a",Color("#d9c08a"),0.26],"moss":["sprig",Color("#8a6a44"),0.42],"frost":["crystal",Color("#dbe9f8"),0.24]}
 var world: Node3D
 var at := Vector2.ZERO

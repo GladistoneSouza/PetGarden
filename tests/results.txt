@@ -196,7 +196,43 @@ CHECKS: 41; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 2995 ms
+INFO: spore world built in 2017 ms
+PASS: spore nothing dissolves in dots
+PASS: spore far scenery is whole
+PASS: spore the short list forgets nobody (0)
+PASS: spore trees fade as one thing
+PASS: spore 1coral fades all together
+PASS: spore 1coral keeps its shadow while it fades
+PASS: spore 1coral is gone at the lens
+PASS: spore 1coral comes back whole
+PASS: spore 2trunk fades all together
+PASS: spore 2trunk keeps its shadow while it fades
+PASS: spore 2trunk is gone at the lens
+PASS: spore 2trunk comes back whole
+PASS: spore 1palm fades all together
+PASS: spore 1palm keeps its shadow while it fades
+PASS: spore 1palm is gone at the lens
+PASS: spore 1palm comes back whole
+PASS: spore 1star fades all together
+PASS: spore 1star keeps its shadow while it fades
+PASS: spore 1star is gone at the lens
+PASS: spore 1star comes back whole
+PASS: spore 1rock_b fades all together
+PASS: spore 1rock_b keeps its shadow while it fades
+PASS: spore 1rock_b is gone at the lens
+PASS: spore 1rock_b comes back whole
+PASS: spore 1rock_c fades all together
+PASS: spore 1rock_c keeps its shadow while it fades
+PASS: spore 1rock_c is gone at the lens
+PASS: spore 1rock_c comes back whole
+PASS: spore 1rock_a fades all together
+PASS: spore 1rock_a keeps its shadow while it fades
+PASS: spore 1rock_a is gone at the lens
+PASS: spore 1rock_a comes back whole
+PASS: spore 1 fades all together
+PASS: spore 1 keeps its shadow while it fades
+PASS: spore 1 is gone at the lens
+PASS: spore 1 comes back whole
 PASS: spore walks where it is called
 PASS: spore fetches and eats food
 PASS: spore chases the ball
@@ -282,11 +318,43 @@ PASS: spore naps when tired
 PASS: spore wakes from a nap by itself
 PASS: spore keeps its feet on the ground on slopes (0.13)
 PASS: spore is not hidden behind rocks or walls (0 of 150)
-CHECKS: 80; FAILURES: 0
+CHECKS: 116; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 2987 ms
+INFO: ember world built in 1735 ms
+PASS: ember nothing dissolves in dots
+PASS: ember far scenery is whole
+PASS: ember the short list forgets nobody (0)
+PASS: ember trees fade as one thing
+PASS: ember 1crystal fades all together
+PASS: ember 1crystal keeps its shadow while it fades
+PASS: ember 1crystal is gone at the lens
+PASS: ember 1crystal comes back whole
+PASS: ember 1hoop fades all together
+PASS: ember 1hoop keeps its shadow while it fades
+PASS: ember 1hoop is gone at the lens
+PASS: ember 1hoop comes back whole
+PASS: ember 1pine fades all together
+PASS: ember 1pine keeps its shadow while it fades
+PASS: ember 1pine is gone at the lens
+PASS: ember 1pine comes back whole
+PASS: ember 1rock_b fades all together
+PASS: ember 1rock_b keeps its shadow while it fades
+PASS: ember 1rock_b is gone at the lens
+PASS: ember 1rock_b comes back whole
+PASS: ember 1rock_c fades all together
+PASS: ember 1rock_c keeps its shadow while it fades
+PASS: ember 1rock_c is gone at the lens
+PASS: ember 1rock_c comes back whole
+PASS: ember 1rock_a fades all together
+PASS: ember 1rock_a keeps its shadow while it fades
+PASS: ember 1rock_a is gone at the lens
+PASS: ember 1rock_a comes back whole
+PASS: ember 1 fades all together
+PASS: ember 1 keeps its shadow while it fades
+PASS: ember 1 is gone at the lens
+PASS: ember 1 comes back whole
 PASS: ember walks where it is called
 PASS: ember fetches and eats food
 PASS: ember chases the ball
@@ -379,11 +447,43 @@ PASS: ember naps when tired
 PASS: ember wakes from a nap by itself
 PASS: ember keeps its feet on the ground on slopes (0.02)
 PASS: ember is not hidden behind rocks or walls (0 of 150)
-CHECKS: 87; FAILURES: 0
+CHECKS: 119; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 2652 ms
+INFO: moss world built in 1652 ms
+PASS: moss nothing dissolves in dots
+PASS: moss far scenery is whole
+PASS: moss the short list forgets nobody (0)
+PASS: moss trees fade as one thing
+PASS: moss 2trunk fades all together
+PASS: moss 2trunk keeps its shadow while it fades
+PASS: moss 2trunk is gone at the lens
+PASS: moss 2trunk comes back whole
+PASS: moss 12 fades all together
+PASS: moss 12 keeps its shadow while it fades
+PASS: moss 12 is gone at the lens
+PASS: moss 12 comes back whole
+PASS: moss 1bamboo fades all together
+PASS: moss 1bamboo keeps its shadow while it fades
+PASS: moss 1bamboo is gone at the lens
+PASS: moss 1bamboo comes back whole
+PASS: moss 1rock_b fades all together
+PASS: moss 1rock_b keeps its shadow while it fades
+PASS: moss 1rock_b is gone at the lens
+PASS: moss 1rock_b comes back whole
+PASS: moss 1rock_c fades all together
+PASS: moss 1rock_c keeps its shadow while it fades
+PASS: moss 1rock_c is gone at the lens
+PASS: moss 1rock_c comes back whole
+PASS: moss 1rock_a fades all together
+PASS: moss 1rock_a keeps its shadow while it fades
+PASS: moss 1rock_a is gone at the lens
+PASS: moss 1rock_a comes back whole
+PASS: moss 1 fades all together
+PASS: moss 1 keeps its shadow while it fades
+PASS: moss 1 is gone at the lens
+PASS: moss 1 comes back whole
 PASS: moss walks where it is called
 PASS: moss fetches and eats food
 PASS: moss chases the ball
@@ -474,11 +574,35 @@ PASS: moss naps when tired
 PASS: moss wakes from a nap by itself
 PASS: moss keeps its feet on the ground on slopes (0.14)
 PASS: moss is not hidden behind rocks or walls (0 of 150)
-CHECKS: 85; FAILURES: 0
+CHECKS: 117; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 2183 ms
+INFO: frost world built in 1194 ms
+PASS: frost nothing dissolves in dots
+PASS: frost far scenery is whole
+PASS: frost the short list forgets nobody (0)
+PASS: frost trees fade as one thing
+PASS: frost 1crystal fades all together
+PASS: frost 1crystal keeps its shadow while it fades
+PASS: frost 1crystal is gone at the lens
+PASS: frost 1crystal comes back whole
+PASS: frost 1snowpine fades all together
+PASS: frost 1snowpine keeps its shadow while it fades
+PASS: frost 1snowpine is gone at the lens
+PASS: frost 1snowpine comes back whole
+PASS: frost 1rock_a fades all together
+PASS: frost 1rock_a keeps its shadow while it fades
+PASS: frost 1rock_a is gone at the lens
+PASS: frost 1rock_a comes back whole
+PASS: frost 1winterbush fades all together
+PASS: frost 1winterbush keeps its shadow while it fades
+PASS: frost 1winterbush is gone at the lens
+PASS: frost 1winterbush comes back whole
+PASS: frost 1 fades all together
+PASS: frost 1 keeps its shadow while it fades
+PASS: frost 1 is gone at the lens
+PASS: frost 1 comes back whole
 PASS: frost walks where it is called
 PASS: frost fetches and eats food
 PASS: frost chases the ball
@@ -578,7 +702,7 @@ PASS: frost naps when tired
 PASS: frost wakes from a nap by itself
 PASS: frost keeps its feet on the ground on slopes (0.04)
 PASS: frost is not hidden behind rocks or walls (0 of 150)
-CHECKS: 94; FAILURES: 0
+CHECKS: 118; FAILURES: 0
 == app
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
@@ -631,7 +755,7 @@ ERROR: Parameter "t" is null.
    at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
    GDScript backtrace (most recent call first):
        [0] photo (res://scripts/main.gd:834)
-       [1] test_app (res://tests/test_pet.gd:989)
+       [1] test_app (res://tests/test_pet.gd:1049)
 PASS: a photo that cannot be saved says so
 PASS: the camera leaves with the watching mode
 PASS: weather button cycles
@@ -645,7 +769,7 @@ PASS: changing who you care for keeps both names
 PASS: the dice renames only the chosen one
 PASS: tapping someone chooses them
 PASS: the egg shows up on the screen
-PASS: an egg has no author
+PASS: an egg has no author, and wears its own shell
 PASS: the tree shows the couple and the egg
 PASS: a birth is celebrated
 PASS: the cub gets the name you choose
@@ -662,10 +786,6 @@ PASS: the gallery lists the family
 PASS: a family from 0.27.0 shows up whole, without invented dates
 PASS: the past of an old save is not made up
 CHECKS: 74; FAILURES: 0
-WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
-ERROR: 5 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)
 == family_spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
@@ -746,4 +866,57 @@ PASS: frost family: news always arrive with the chosen one in place
 PASS: frost cub lives its own story
 PASS: frost family sleeps side by side (1.02)
 CHECKS: 15; FAILURES: 0
-TOTAL: 664; tudo passou
+== yard
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: the yard stays out of the gallery and of the save until it is approved
+PASS: the metal roof goes from wall to wall
+PASS: there is open sky between the metal roof and the gate (5.5 m)
+PASS: the clay roof overlaps the metal one, with no gap for the rain
+PASS: both cars stay under the open sky
+PASS: sofa stays inside the walls
+PASS: armchair stays inside the walls
+PASS: bike stays inside the walls
+PASS: table stays inside the walls
+PASS: bucket stays inside the walls
+PASS: water stays inside the walls
+PASS: column stays inside the walls
+PASS: car stays inside the walls
+PASS: car stays inside the walls
+PASS: no object stands inside another
+PASS: there is room to stand: sofa
+PASS: the body gets there: sofa (2 s)
+PASS: there is room to stand: water
+PASS: the body gets there: water (1 s)
+PASS: there is room to stand: table
+PASS: the body gets there: table (4 s)
+PASS: there is room to stand: bucket
+PASS: the body gets there: bucket (1 s)
+PASS: there is room to stand: behind the column
+PASS: the body gets there: behind the column (3 s)
+PASS: there is room to stand: hose
+PASS: the body gets there: hose (2 s)
+PASS: there is room to stand: bicycle
+PASS: the body gets there: bicycle (5 s)
+PASS: there is room to stand: left aisle
+PASS: the body gets there: left aisle (4 s)
+PASS: there is room to stand: left corner of the gate
+PASS: the body gets there: left corner of the gate (2 s)
+PASS: there is room to stand: between the cars, at the gate
+PASS: the body gets there: between the cars, at the gate (3 s)
+PASS: there is room to stand: between the cars
+PASS: the body gets there: between the cars (2 s)
+PASS: there is room to stand: right aisle
+PASS: the body gets there: right aisle (7 s)
+PASS: there is room to stand: right corner of the gate
+PASS: the body gets there: right corner of the gate (2 s)
+PASS: there is room to stand: white car, open hood
+PASS: the body gets there: white car, open hood (6 s)
+PASS: there is room to stand: armchair
+PASS: the body gets there: armchair (5 s)
+PASS: the body never enters an object (0.06 at most, car)
+PASS: the body never enters a wall or the gate
+PASS: the curb is a small step (0.07)
+PASS: she is in sight from every side (120 of 120) {  }
+CHECKS: 49; FAILURES: 0
+TOTAL: 837; tudo passou

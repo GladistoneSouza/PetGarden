@@ -289,11 +289,11 @@ static func build(world: Node3D, k: Dictionary) -> MeshInstance3D:
 	var how = shapes[k.kind]
 	var item = MeshInstance3D.new()
 	item.mesh = how[0]
-	var mat = world.clear_view(world.model.painted())
+	var mat = world.model.painted()
 	var tint: Color = Color("#4a3f5c") if k.kind=="glass" and world.id=="ember" else HUES[world.id][k.hue]
 	mat.albedo_color = Color.WHITE.lerp(tint,how[2])
 	if how[3]>0.0:
 		mat.roughness = 0.18
 	item.material_override = mat
 	item.scale = Vector3.ONE*how[1]*1.25
-	return item
+	return world.clear_view(item)

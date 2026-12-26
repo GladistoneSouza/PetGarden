@@ -88,7 +88,8 @@ func appear() -> void:
 func send(way: Array, size: float, late: float, rests: Array) -> Dictionary:
 	var node = MeshInstance3D.new()
 	node.mesh = animal(world.id)
-	node.material_override = world.clear_view(world.model.painted())
+	node.material_override = world.model.painted()
+	world.clear_view(node)
 	if world.id=="ember":
 		node.material_override.emission_enabled = true
 		node.material_override.emission = Color("#ff5a18")
@@ -233,7 +234,8 @@ func lay_eggs(p: Vector2) -> void:
 	for d in [[0.05,0.06],[-0.08,0.03],[0.0,-0.07]]:
 		parts.append(Keepsakes.ball(Vector3(0.11,0.13,0.11),Vector3(d[0],0.07,d[1]),Vector3.ZERO,Color("#fffaf0")))
 	eggs.mesh = Keepsakes.fuse(parts)
-	eggs.material_override = world.clear_view(world.model.painted())
+	eggs.material_override = world.model.painted()
+	world.clear_view(eggs)
 	world.add_child(eggs)
 	eggs.position = world.on_ground(p)
 	world.elder.grown["ninhada"] = 1

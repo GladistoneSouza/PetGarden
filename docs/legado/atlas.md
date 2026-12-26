@@ -74,7 +74,7 @@ O mesmo ciclo com quatro caras: flores, corais, esculturas de gelo e cristais de
 
 ![Telas da 0.28.0: mundo com as ações fechadas, ações abertas, histórico, família, jeito de ser e nascimento](imagens/telas-0.28.jpg)
 
-As telas da 0.28.0, tiradas do jogo. Abaixo, o desenho que guiou. O dono ainda não viu as de verdade. A diferença de propósito é o aviso: no desenho ele fica embaixo e encolhe com o texto; no jogo, no alto e sempre do mesmo tamanho.
+As telas da 0.28.0, tiradas do jogo. Abaixo, o desenho que guiou. O dono mandou 18 telas do celular dele em 2026-12-25, sem comentar. A diferença de propósito é o aviso: no desenho ele fica embaixo e encolhe com o texto; no jogo, no alto e sempre do mesmo tamanho.
 
 | Ações fechadas | Ações abertas | Histórico | Família | Nascimento |
 | --- | --- | --- | --- | --- |

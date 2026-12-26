@@ -444,7 +444,8 @@ func show(e: Dictionary) -> void:
 	world.add_child(node)
 	node.position = world.on_ground(at(e))
 	node.rotation.y = fposmod(e.x*7.3+e.z*3.1,1.2)-0.6
-	node.material_override = world.clear_view(world.model.painted())
+	node.material_override = world.model.painted()
+	world.clear_view(node)
 	var plot = {"e":e,"node":node,"stage":-9,"pop":0.0,"size":1.0}
 	plots.append(plot)
 	dress(plot)
@@ -489,7 +490,8 @@ func push(p: Vector2, body: float) -> Vector2:
 func build(stage: int, form: int) -> MeshInstance3D:
 	var item = MeshInstance3D.new()
 	item.mesh = mesh(world.id,stage,form)
-	item.material_override = world.clear_view(world.model.painted())
+	item.material_override = world.model.painted()
+	world.clear_view(item)
 	glow(item.material_override,stage,form)
 	item.scale = Vector3.ONE*1.5
 	return item
