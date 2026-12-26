@@ -7,9 +7,9 @@ const SCALE = 0.77
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
 const EYES = {-1:[Color("#c58a48"),Color("#7d5028")],1:[Color("#bfe6f9"),Color("#559bd2")]}
 const LINE = Color("#4a2f2c")
-const EYE = Vector3(0.130,0.108,-0.001)
+const EYE = Vector3(0.112,0.086,-0.001)
 # alto, baixo, inclinação, curva, traço, tamanho da íris, pupila
-const LOOK = [0.88,0.78,0.10,2.1,0.13,0.84,Vector2(0.42,0.47)]
+const LOOK = [0.90,0.80,0.10,2.1,0.16,0.94,Vector2(0.42,0.47)]
 # Quem segura cada osso. O que não está aqui pende do corpo.
 const UP = {"neck":"","head":"neck","earL":"head","earR":"head","tail1":"tail0","tail2":"tail1","tail3":"tail2","tail4":"tail3",
 	"foreL":"armL","handL":"foreL","foreR":"armR","handR":"foreR","shinL":"thighL","footL":"shinL","shinR":"thighR","footR":"shinR"}
@@ -68,11 +68,16 @@ func build(_id: String = "pandora", _phase_of: int = 1, _grown_up: float = 1.0) 
 	muzzle = pivot(head,Vector3(0,edge.position.y,edge.end.z))
 	var size: float = body.mesh.get_meta("head_size").x
 	for side in [-1,1]:
-		add_eye(body.mesh.get_meta("eye"),body.mesh.get_meta("eye_normal")*Vector3(0.95,1,1),side,EYE*size,EYES[side][0],EYES[side][1],LINE,0.05*size,0.42*size)
-		# O rosto dela é mais curvo: sem isto as pontas da pálpebra fechada somem na pele.
-		lids[-1].position.z = 0.022*size
+		add_eye(body.mesh.get_meta("eye"),body.mesh.get_meta("eye_normal")*Vector3(1.0/0.85,2.0,1.0),side,EYE*size,EYES[side][0],EYES[side][1],LINE,0.05*size,0.42*size)
+		# Olho fechado: um risco esculpido sobre a pele, no lugar das contas das outras criaturas.
 		for bead in lids[-1].get_children():
-			bead.scale *= Vector3(1.9,1.0,1.0)
+			bead.free()
+		var shut = MeshInstance3D.new()
+		shut.mesh = load("res://models/pandora_shut.res")
+		shut.material_override = lips.material_override
+		shut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lids[-1].add_child(shut)
+		shut.transform = (lids[-1].get_parent().transform*lids[-1].transform).affine_inverse()*Transform3D(Basis.from_scale(Vector3(side,1,1)),Vector3.ZERO)
 		for i in range(7):
 			eyes[-1].material_override.set_shader_parameter(["high","low","tilt","arch","lash","size","pupil"][i],LOOK[i])
 	remember_pose()
@@ -86,7 +91,7 @@ func _process(delta: float) -> void:
 	head.rotation.z += tilt
 	# A cauda é uma corrente: cada osso passa a curva ao próximo.
 	for i in range(5):
-		var bend = tail_up*[0.52,0.50,0.50,0.44,0.38][i] if tail_up>=0.0 else -tail_up*[-1.02,-0.26,-0.06,0.12,0.22][i]
+		var bend = tail_up*[0.18,0.50,0.52,0.55,0.70][i] if tail_up>=0.0 else -tail_up*[-1.10,-0.22,-0.04,0.10,0.20][i]
 		joint["tail%d"%i].rotation.x = bend
 		if i>0:
 			joint["tail%d"%i].rotation.y = tail.rotation.y*0.55
