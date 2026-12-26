@@ -14,26 +14,33 @@ NOSE, NOSTRIL, LIP, RIM, CLAW = '#6b3b35', '#2f1817', '#5a3a37', '#7a544e', '#9a
 
 # Onde cada osso gira. L é o lado esquerdo dela, o do olho azul: x positivo.
 JOINT = {
-    'hips': (0, .84, -.40), 'chest': (0, .84, .02), 'neck': (0, .93, .27), 'head': (0, 1.29, .46),
-    'tail0': (0, .93, -.60), 'tail1': (0, .945, -.77), 'tail2': (0, .955, -.94), 'tail3': (0, .960, -1.11), 'tail4': (0, .955, -1.27)}
+    'hips': (0, .80, -.40), 'chest': (0, .80, .02), 'neck': (0, .88, .26), 'head': (0, 1.095, .455),
+    'tail0': (0, .885, -.565), 'tail1': (0, .885, -.72), 'tail2': (0, .880, -.88), 'tail3': (0, .875, -1.03), 'tail4': (0, .870, -1.17)}
 for n, k in (('L', 1), ('R', -1)):
-    JOINT |= {'ear'+n: (k*.115, 1.475, .455), 'arm'+n: (k*.115, .74, .235), 'fore'+n: (k*.125, .545, .185), 'hand'+n: (k*.122, .115, .225),
-              'thigh'+n: (k*.105, .78, -.43), 'shin'+n: (k*.140, .535, -.335), 'foot'+n: (k*.130, .285, -.590)}
+    JOINT |= {'ear'+n: (k*.128, 1.245, .450), 'arm'+n: (k*.120, .72, .225), 'fore'+n: (k*.128, .505, .185), 'hand'+n: (k*.124, .115, .225),
+              'thigh'+n: (k*.112, .74, -.43), 'shin'+n: (k*.138, .500, -.360), 'foot'+n: (k*.130, .285, -.600)}
 BONES = list(JOINT)
+O = V(*JOINT['head'])
+def at(x, y, z): return V(x, y, z)+O          # a cabeça é medida a partir do pivô dela
 # Traço: quanto a cabeça e as patas crescem sobre a proporção das fotos, como no desenho
 # aprovado. 1 é a medida das fotos. Muda o tamanho, nunca a forma do rosto.
-HEAD, PAW = float(os.environ.get('CABECA', 1.18)), float(os.environ.get('PATA', 1.14))
+HEAD, PAW = float(os.environ.get('CABECA', 1.08)), float(os.environ.get('PATA', 1.06))
 
 class Dog(Sculpt):
     ink = (.33, .44, .48)          # sombra quente no pelo branco
     def __init__(self): super().__init__(); self.owner, self.now, self.bare = [], 'chest', []
     def of(self, bone): self.tag(); self.now = bone; return self
     def tag(self): self.owner += [self.now]*(len(self.shapes)-len(self.owner)); return self
-    def limb(self, pts, rad, col, k=.06, joint=.001):
-        """Curva em vez de quinas, com emenda quase seca: somar macio engordava cada junta da perna fina."""
-        if len(pts) > 2: n = len(pts); pts = curve(pts, 5); rad = np.interp(np.arange(len(pts))/5, range(n), rad)
-        for i in range(len(pts)-1): super().limb(pts[i:i+2], rad[i:i+2], col, k if i == 0 else joint)
-        return self
+    def limb(self, pts, rad, col, k=.06):
+        """Um tubo curvo só, que se junta de uma vez ao resto: somado aos pedaços, cada emenda virava anel."""
+        if len(pts) > 2: n = len(pts); q = 16 if STEP <= .012 else 5; pts = curve(pts, q); rad = np.interp(np.arange(len(pts))/q, range(n), rad)      # com 5, só no rascunho: deixa anéis na luz de raspão
+        P0, R0 = np.array(pts, float), np.array(rad, float)
+        def f(P):
+            d = np.full(len(P), 9.0)
+            for a, b, r1, r2 in zip(P0, P0[1:], R0, R0[1:]):
+                ab = b-a; t = np.clip(((P-a)@ab)/(ab@ab), 0, 1); d = np.minimum(d, np.linalg.norm(P-(a+t[:, None]*ab), axis=1)-(r1+(r2-r1)*t))
+            return d
+        self.shapes.append((f, rgb(col), k)); return self
     def skin(self, mask, col, amount=1.0):
         """Pele à mostra: nariz, dentro da orelha, unha. Sem pelo e com mais brilho."""
         self.bare.append((mask, amount)); return self.paint(mask, col, amount)
@@ -56,11 +63,13 @@ class Dog(Sculpt):
         W = np.exp(-(D-D.min(1, keepdims=True))/soft); W[W < .05] = 0
         I = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, I, 1); return I, w/w.sum(1, keepdims=True)
 
+EYE = (.065, .054)          # meia largura e meia altura do olho; em pandora.gd, a mesma medida inteira
+
 def ear(s, k):
     """Triângulo grande de ponta redonda, um pouco aberto para fora, com concha."""
-    base, tip = V(k*.112, 1.440, .455), V(k*.212, 1.835, .440)
+    base, tip = at(k*.128, .150, -.005), at(k*.205, .438, -.018)
     L = np.linalg.norm(tip-base); y = (tip-base)/L; z = V(k*.38, .05, 1); z = unit(z-y*(z@y)); x = np.cross(y, z)*k
-    T = [-.12, 0, .10, .25, .42, .60, .76, .88, .95, 1.0]; W = 1.08*np.array([.040, .090, .106, .110, .103, .085, .062, .042, .029, .012])
+    T = [-.12, 0, .10, .25, .42, .60, .76, .88, .95, 1.0]; W = 1.06*np.array([.040, .090, .106, .110, .103, .085, .062, .042, .029, .012])
     def local(P):
         q = P-base; t = (q@y)/L; u = q@x-.012*np.sin(np.clip(t, 0, 1)*3.14)      # a borda de fora é mais curva
         w = np.interp(t, T, W); return u, t, q@z-.42*u*u/.105+.030*np.sin(np.clip(t, 0, 1)*3.14), w
@@ -72,8 +81,8 @@ def ear(s, k):
     def inside(P, N):
         u, t, h, w = local(P); return smooth(.84, .62, np.abs(u)/w)*smooth(.95, .84, t)*smooth(.05, .35, N@z)*smooth(-.03, .03, t-.20-.30*smooth(.0, -1, u/w)**2-.13*np.abs(((u/w*2.6+.3) % 1)*2-1))      # embaixo, pelos brancos em pontas*(np.linalg.norm(P-base, axis=1) < .6)
     def edge(P, N):
-        u, t, h, w = local(P); return smooth(.02, .30, t)*(np.linalg.norm(P-base-y*.2, axis=1) < .30)*(P[:, 1] > 1.44)
-    s.paint(edge, CREAM, .60); s.skin(inside, PINK, .90)
+        u, t, h, w = local(P); return smooth(.02, .30, t)*(np.linalg.norm(P-base-y*.16, axis=1) < .26)*(P[:, 1] > base[1])
+    s.paint(edge, CREAM, .30); s.skin(inside, PINK, .90)
     s.paint(lambda P, N: inside(P, N)*smooth(.55, .05, local(P)[1])*smooth(.55, 0, np.abs(local(P)[0])/local(P)[3]), ROSE, .55)
 
 def paw(s, x, z, k, big=1.0):
@@ -83,86 +92,83 @@ def paw(s, x, z, k, big=1.0):
         p = c+V(dx*.10, -.010, .040)
         s.skin(lambda P, N, p=p: smooth(.017, .009, np.linalg.norm((P-p)*V(1.5, .9, 1), axis=1)), CLAW, .9)
 
-def ruff(s):
-    """Pelo mais denso no pescoço e no peito: mechas em telhado, a ponta de cima cobrindo a
-    raiz de baixo. A raiz fica enterrada; raiz para fora vira rachadura no pelo liso."""
-    out = []; rs = np.random.RandomState(4)
-    for row, (y, n) in enumerate([(1.150, 7), (1.085, 8), (1.020, 9), (.955, 8), (.890, 9), (.825, 8)]):
-        for i in range(n):
-            a = (i-(n-1)/2)*.285+rs.uniform(-.06, .06); y0 = y+rs.uniform(-.030, .030); l = rs.uniform(.14, .19)
-            z = np.interp(y, [.72, .9, 1.17], [.16, .22, .36]); o = lambda a, h: (V(0, h, z)+2*V(np.sin(a), 0, np.cos(a)), V(0, h, z))
-            b, t = s.surface(*o(a, y0)), s.surface(*o(a*.95+rs.uniform(-.06, .06), max(y0-l, .66))); f = unit(V(np.sin(a), 0, np.cos(a)))
-            out.append(('neck' if y > 1.0 else 'chest', b-f*.022, t+f*((.011 if y > 1 else .006)-.004*abs(a)), rs.uniform(.032, .042), .019, f))
-    for k, n in ((1, 'L'), (-1, 'R')):
-        for y, x, l in ((.80, .075, .16), (.75, .125, .15), (.69, .085, .15), (.66, .130, .14)):
-            b, t = s.surface((k*x, y, -1.2), (k*x, y, -.3)), s.surface((k*x, y-l, -1.2), (k*x, y-l, -.1))
-            out.append(('thigh'+n, b+V(0, 0, .022), V(k*x, y-l, max(t[2], b[2]-.02))+V(0, 0, -.016), .046, .019, V(k*.25, 0, -1)))
-    return out
-
-def tail(s, more):
-    path = [V(*JOINT['tail%d' % i]) for i in range(5)]+[V(0, .940, -1.440)]; r = [.050, .072, .094, .106, .092, .022]
-    P = curve(path, 8); R = np.interp(np.arange(len(P))/8, range(6), r)
-    for i in range(5): s.of('tail%d' % i).limb([path[i], path[i+1]], [r[i], r[i+1]], FUR, .05)
-    for j in range(30):
-        i = int(4+j*.95); a = j*2.4; o = V(np.sin(a), np.cos(a), 0); e = min(i+10, len(P)-1)
-        last = i+13 > len(P); more.append(('tail%d' % min(4, i//8), P[i]+o*(R[i]-.008), (P[-1]+V(0, 0, -.05+.012*(j % 3)) if last else P[e])+o*(.003 if last else R[e]*.97+.016), .058, .020, o))
+def tail(s):
+    """Cheia e macia: engorda depois da base e fecha em pincel. O pelo é risco comprido e raso;
+    mecha por mecha virava pena, depois lagarta."""
+    path = [V(*JOINT['tail%d' % i]) for i in range(5)]+[V(0, .866, -1.350)]; r = [.062, .086, .110, .116, .088, .012]
+    for i in range(5): s.of('tail%d' % i).limb([path[i], path[i+1]], [r[i], r[i+1]], FUR, .06)
     s.smooth = len(s.shapes)
-    for bone, b, t, w, th, f in more: s.of(bone).leaf(b, t, w, th, f, FUR, .008 if 'tail' in bone else .016)
+    for j in range(6): a = j*1.05+.3; o = V(np.sin(a), np.cos(a), 0); s.of('tail4').leaf(path[4]+o*.050, path[5]+o*.014-V(0, 0, .030*(j % 3)), .050, .024, o, FUR, .030)
+    def hair(P):
+        a = np.arctan2(P[:, 0], P[:, 1]-.875); z = P[:, 2]
+        return .0055*(np.sin(6*a+7*z)+.6*np.sin(11*a-5*z+1))*smooth(-.64, -.86, z)*smooth(-1.36, -1.18, z)
+    s.groove(hair)
+
+def lids(s, p, n):
+    """A pálpebra de cima cobre a beira do olho, que fica encaixado, e não pousado na pele."""
+    z = unit(n*V(.95, 1, 1)*V(.85, .5, 1)); x = unit(np.cross(V(0, 1, 0), z)); y = np.cross(z, x); a, b = EYE
+    fold = []
+    for u in np.linspace(-.62, .96, 9):      # no meio cobre o olho; nas pontas some dentro da pele
+        q = p+x*u*a*.92+y*b*.90*np.sqrt(1-u*u); near = s.surface(q+z*.12, q-z*.12)-z*.006; fold.append(near+(q+z*.010-near)*max(1-((u-.24)/.80)**2, 0))
+    s.of('head')
+    for k in (1, -1): s.limb([q*V(k, 1, 1) for q in fold], np.interp(np.linspace(0, 4, 9), range(5), [.001, .006, .011, .010, .003]), FUR, .020)
 
 def style(v, I, w):
     """Cresce cabeça e patas pelo peso dos ossos: na divisa a mudança é macia."""
     own = lambda *names: (w*np.isin(I, [BONES.index(n) for n in names])).sum(1)[:, None]
     h = V(*JOINT['head']); v = v+(v-h)*(HEAD-1)*own('head', 'earL', 'earR')
     for n, k in (('L', 1), ('R', -1)):
-        for bone, c in (('hand', (k*.122, 0, .250)), ('foot', (k*.128, 0, -.525))):
+        for bone, c in (('hand', (k*.122, 0, .250)), ('foot', (k*.128, 0, -.545))):
             low = smooth(.13, .07, v[:, 1:2]); v = v+(v-V(*c))*V(PAW-1, (PAW-1)*.5, PAW-1)*own(bone+n)*low
     return v
 
 def pandora():
     s = Dog()
-    # Tronco: peito fundo, barriga recolhida, garupa arredondada.
-    s.of('chest').blob((0, .800, .130), (.158, .205, .285), FUR, .1).blob((0, .860, .190), (.150, .150, .190), FUR, .10)
-    for k in (-1, 1): s.blob((k*.060, .720, .335), (.088, .115, .085), FUR, .05)       # os dois músculos do peito
-    s.of('hips').blob((0, .868, -.190), (.124, .126, .290), FUR, .12).blob((0, .862, -.440), (.142, .142, .190), FUR, .10)
-    s.of('neck').limb([(0, .900, .220), (0, 1.080, .335), (0, 1.250, .430)], [.168, .142, .128], FUR, .12)
-    # Cabeça: testa larga e lisa, focinho longo que afina pouco, bochecha discreta.
-    s.of('head').blob((0, 1.375, .490), (.180, .158, .190), FUR, .06).blob((0, 1.420, .545), (.140, .100, .130), FUR, .06)
-    s.limb([(0, 1.312, .600), (0, 1.274, .760), (0, 1.256, .870)], [.106, .085, .070], FUR, .070)
-    s.limb([(0, 1.250, .580), (0, 1.210, .820)], [.080, .046], FUR, .045)               # queixo
-    for k in (-1, 1): s.blob((k*.092, 1.305, .505), (.076, .090, .120), FUR, .06).blob((k*.032, 1.236, .866), (.038, .036, .044), FUR, .025)
-    s.blob((0, 1.286, .926), (.053, .038, .034), NOSE, .010).blob((0, 1.262, .930), (.032, .030, .026), NOSE, .012)
+    # Tronco: costela funda e larga, cintura que sobe pouco, garupa redonda. Medido na foto de corpo inteiro.
+    s.of('chest').blob((0, .755, .120), (.188, .240, .295), FUR, .1).blob((0, .850, .150), (.165, .155, .210), FUR, .10).blob((0, .770, -.060), (.176, .202, .240), FUR, .10)
+    for k in (-1, 1): s.blob((k*.070, .720, .325), (.100, .150, .100), FUR, .08)       # os dois músculos do peito
+    s.of('hips').blob((0, .806, -.190), (.158, .176, .290), FUR, .12).blob((0, .805, -.420), (.170, .178, .200), FUR, .10)
+    s.of('neck').limb([(0, .830, .210), (0, .955, .330), (0, 1.070, .415)], [.216, .200, .180], FUR, .12)
+    # Cabeça: crânio largo, bochecha cheia, focinho que nasce largo e afina em cunha.
+    s.of('head').blob(at(0, .080, .010), (.200, .158, .190), FUR, .07).blob(at(0, .112, .085), (.150, .098, .125), FUR, .06)
+    s.blob(at(0, .012, .185), (.100, .080, .150), FUR, .08)                              # a testa desce macia até o focinho
+    s.limb([at(0, .004, .200), at(0, -.017, .300), at(0, -.028, .370)], [.098, .089, .078], FUR, .06)
+    s.limb([at(0, -.045, .110), at(0, -.078, .322)], [.096, .055], FUR, .06)              # queixo
+    for k in (-1, 1): s.blob(at(k*.108, .000, .050), (.092, .108, .135), FUR, .08).blob(at(k*.036, -.052, .366), (.045, .041, .050), FUR, .030)
+    s.blob(at(0, -.002, .430), (.055, .039, .034), NOSE, .010).blob(at(0, -.026, .434), (.033, .030, .026), NOSE, .012)
     for n, k in (('L', 1), ('R', -1)): s.of('ear'+n); ear(s, k)
-    # Pernas longas e finas.
+    # Pernas compridas, mas de cachorro forte: ombro e coxa têm músculo, a canela tem osso.
     for n, k in (('L', 1), ('R', -1)):
-        s.of('arm'+n).limb([(k*.100, .800, .220), (k*.128, .560, .195)], [.092, .066], FUR, .07)
-        s.of('fore'+n).limb([(k*.128, .550, .190), (k*.124, .330, .215), (k*.122, .130, .225)], [.066, .051, .043], FUR, .025)
-        s.of('hand'+n).limb([(k*.122, .115, .225), (k*.122, .060, .245)], [.043, .045], FUR, .012); paw(s, k*.122, .262, k)
-        s.of('thigh'+n).blob((k*.098, .700, -.420), (.086, .195, .165), FUR, .09, rot(x=-.25)).limb([(k*.120, .640, -.370), (k*.140, .545, -.345)], [.105, .080], FUR, .05)
-        s.of('shin'+n).limb([(k*.140, .535, -.345), (k*.135, .400, -.480), (k*.130, .295, -.580)], [.082, .058, .044], FUR, .025)
-        s.of('foot'+n).limb([(k*.130, .285, -.588), (k*.128, .070, -.545)], [.044, .043], FUR, .012); paw(s, k*.128, -.515, k)
-    tail(s, ruff(s))
+        s.of('arm'+n).blob((k*.122, .735, .190), (.086, .190, .130), FUR, .08, rot(x=.25)).limb([(k*.120, .700, .215), (k*.128, .510, .190)], [.104, .082], FUR, .06)
+        s.of('fore'+n).limb([(k*.128, .510, .188), (k*.127, .400, .203), (k*.126, .270, .216), (k*.125, .195, .222), (k*.124, .125, .226)], [.082, .070, .057, .058, .059], FUR, .03)
+        s.of('hand'+n).limb([(k*.124, .115, .226), (k*.124, .062, .245)], [.057, .055], FUR, .012); paw(s, k*.124, .262, k, 1.14)
+        s.of('thigh'+n).blob((k*.110, .665, -.455), (.104, .225, .178), FUR, .09, rot(x=-.12)).limb([(k*.126, .600, -.405), (k*.138, .510, -.370)], [.122, .092], FUR, .05)
+        s.of('shin'+n).limb([(k*.138, .505, -.370), (k*.135, .390, -.490), (k*.130, .290, -.590)], [.094, .068, .054], FUR, .03)
+        s.of('foot'+n).limb([(k*.130, .285, -.596), (k*.128, .070, -.560)], [.055, .051], FUR, .012).blob((k*.130, .315, -.622), (.034, .046, .034), FUR, .03); paw(s, k*.128, -.532, k, 1.14)
+    tail(s)
     # Creme na testa, nas orelhas, na cauda e atrás das pernas.
-    s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, 1.53, .50))*V(1, 1.2, .8), axis=1)/.125)**2), CREAM, .34)
-    s.paint(lambda P, N: smooth(-.70, -1.25, P[:, 2])*smooth(-.6, .5, N[:, 1]), CREAM, .42)
-    s.paint(lambda P, N: smooth(.55, .15, P[:, 1])*smooth(.1, -.8, N[:, 2]), CREAM, .35)
-    s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, .60, .0))*V(1, 1, .35), axis=1)/.10)**2), '#eebfae', .30)     # barriga rosada
+    s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-at(0, .24, .04))*V(1, 1.2, .8), axis=1)/.125)**2), CREAM, .12)
+    s.paint(lambda P, N: smooth(-.70, -1.25, P[:, 2])*smooth(-.6, .5, N[:, 1]), CREAM, .14)
+    s.paint(lambda P, N: smooth(.55, .15, P[:, 1])*smooth(.1, -.8, N[:, 2]), CREAM, .14)
+    s.paint(lambda P, N: np.exp(-(np.linalg.norm((P-V(0, .57, -.10))*V(1, 1, .35), axis=1)/.10)**2), '#eebfae', .22)     # barriga rosada
     # Olhos: amendoados, contorno marrom-rosado. O rosto entre eles e o nariz é liso.
-    p = s.surface((.086, 1.398, 1.2), (.086, 1.398, .3)); n = s.normal(p[None])[0]
-    for k in (1, -1): s.paint(lambda P, N, e=p*V(k, 1, 1): np.exp(-(np.linalg.norm((P-e)*V(1, 1.15, .7), axis=1)/.080)**4), RIM, .42)
-    s.skin(lambda P, N: smooth(.060, .050, np.linalg.norm((P-V(0, 1.282, .915))*V(1, 1.25, 1), axis=1))*smooth(.872, .886, P[:, 2]), NOSE, 1.0)
-    s.paint(lambda P, N: smooth(.060, .050, np.linalg.norm((P-V(0, 1.282, .915))*V(1, 1.25, 1), axis=1))*smooth(.882, .895, P[:, 2])*smooth(.35, .95, N[:, 1]), '#94635a', .55)
-    step = STEP; v, n_, c, f = s.mesh((-.36, -.02, -1.62), (.36, 1.90, 1.00), step)
+    p = s.surface(at(.104, .100, .8), at(.104, .100, -.1)); n = s.normal(p[None])[0]
+    lids(s, p, n)
+    for k in (1, -1): s.paint(lambda P, N, e=p*V(k, 1, 1): np.exp(-(np.linalg.norm((P-e)*V(1, 1.15, .7), axis=1)/.066)**4), RIM, .26)
+    s.skin(lambda P, N: smooth(.060, .050, np.linalg.norm((P-at(0, -.008, .421))*V(1, 1.25, 1), axis=1))*smooth(.378, .392, P[:, 2]-O[2]), NOSE, 1.0)
+    s.paint(lambda P, N: smooth(.060, .050, np.linalg.norm((P-at(0, -.008, .421))*V(1, 1.25, 1), axis=1))*smooth(.388, .401, P[:, 2]-O[2])*smooth(.35, .95, N[:, 1]), '#94635a', .55)
+    step = STEP; v, n_, c, f = s.mesh((-.36, -.02, -1.52), (.36, 1.72, 1.00), step)
     bare = np.zeros(len(v))
     for m, am in s.bare: bare = np.maximum(bare, np.clip(m(v, n_)*am, 0, 1))
     rig = s.bones(v); h = V(*JOINT['head']); joints = {b: (h+(V(*j)-h)*HEAD).tolist() if b.startswith('ear') else j for b, j in JOINT.items()}
     OUT['pandora_body'] = (style(v, *rig), n_, np.c_[c, 1-bare], f, dict(eye=((p-h)*HEAD).tolist(), eye_normal=n.tolist(), head_size=[HEAD]*3), rig, joints)
     print('pandora_body', len(v), 'v', len(f), 't')
     # Boca e narinas, presas à cabeça.
-    view = around(0, .800, .070)
-    side = [(.000, 1.224), (.022, 1.214), (.050, 1.210), (.080, 1.213), (.105, 1.221), (.126, 1.233)]
-    bits = [ribbon(s, view, curve([(k*u, y) for u, y in side]), .0046, LIP, .003) for k in (1, -1)]
-    bits += [ribbon(s, front, [(0, 1.250), (0, 1.224)], .0040, LIP, .003, False)]
-    for k in (1, -1): bits.append(ribbon(s, front, curve([(k*.020, 1.268), (k*.030, 1.273), (k*.037, 1.283), (k*.045, 1.280)]), .0062, NOSTRIL, .002))
+    view = around(0, .770, .075)
+    side = [(u, y+O[1]) for u, y in ((.000, -.067), (.024, -.078), (.054, -.082), (.086, -.079), (.110, -.073), (.128, -.065))]
+    bits = [ribbon(s, view, curve([(k*u, y) for u, y in side]), .0046, LIP, .0018) for k in (1, -1)]
+    bits += [ribbon(s, front, [(0, O[1]-.041), (0, O[1]-.067)], .0040, LIP, .003, False)]
+    for k in (1, -1): bits.append(ribbon(s, front, curve([(k*x, O[1]+y) for x, y in ((.021, -.022), (.032, -.017), (.040, -.007), (.048, -.010))]), .0062, NOSTRIL, .002))
     sheet('pandora_mouth', [((v-h)*HEAD, n, c, f) for v, n, c, f in bits])
 
 STEP = float(__import__("os").environ.get("PASSO", .012))

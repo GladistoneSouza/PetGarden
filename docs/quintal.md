@@ -99,13 +99,13 @@ Três colunas que não se misturam. Uma observação solta não vira preferênci
 
 ### Para esculpir
 
-Tirado das oito fotos dela que o dono mandou até 2026-12-25 (três são novas). É leitura de imagem, não medida: todas foram feitas de cima, o que encurta as pernas.
+Tirado das oito fotos dela que o dono mandou até 2026-12-25 (três são novas). Todas foram feitas de cima, o que encurta as pernas. A primeira leitura exagerou a palavra "esguia" e deu um corpo de raposa com pescoço de girafa; a tabela já traz a correção, medida na foto de corpo inteiro.
 
 | Parte | O que se vê |
 | --- | --- |
-| Silhueta | esguia: corpo mais comprido que alto, barriga recolhida, pernas longas e finas, peito marcado entre elas |
-| Cabeça | testa larga e lisa, focinho longo que afina pouco, bochecha discreta |
-| Orelhas | grandes, em pé, triângulo de ponta arredondada, um pouco abertas para fora; rosa por dentro, com pelos brancos na base; borda creme |
+| Silhueta | cachorro médio e forte: corpo mais comprido que alto, costela funda, barriga que sobe só um pouco, garupa e coxa cheias, pernas longas com osso largo. Pescoço curto e grosso, que nasce do peito |
+| Cabeça | crânio largo, testa lisa, bochecha cheia, focinho longo que nasce largo e afina pouco |
+| Orelhas | grandes, em pé, triângulo de base larga e ponta arredondada, um pouco abertas para fora; rosa por dentro, com pelos brancos na base; borda creme |
 | Nariz e boca | nariz grande, marrom-avermelhado; lábio marrom fino, que às vezes parece um sorriso |
 | Cauda | cheia, mais peluda que o corpo, até perto do calcanhar; ora caída, ora esticada, ora para cima |
 | Patas | dedos bem separados, unhas marrom-rosadas |
@@ -121,12 +121,15 @@ Em duas fotos as orelhas são bem maiores em relação à cabeça, como em cacho
 | O quê | Decisão | Por quê |
 | --- | --- | --- |
 | Traço | o do desenho aprovado: olho grande, forma limpa | do dono: a aparência é a dela, mas sem ser 3D realista |
-| Cabeça e patas | 18% e 14% maiores que nas fotos; o rosto e o focinho não mudam de forma | ao lado das quatro ela parecia de outro jogo; o desenho aprovado também aumenta. Volta à medida das fotos com `CABECA=1 PATA=1` antes do `esculpir.sh` |
+| Anatomia | refeita em 2026-12-26: pescoço 42% mais grosso e cabeça 18% mais perto das costas, peito 13% mais fundo, barriga 49% mais cheia no ponto mais fino, coxa e pernas uns 20% mais grossas, orelha 38% mais baixa | correção que o dono encaminhou: a primeira parecia "uma mistura de cachorro, raposa e girafa". O estilo estava aprovado, a anatomia não. **Espera aprovação** |
+| Cabeça e patas | 8% e 6% maiores que o esculpido; o rosto e o focinho não mudam de forma | com o corpo cheio, os 18% e 14% de antes deixaram de ser necessários. `CABECA=1 PATA=1` antes do `esculpir.sh` desliga |
+| Contra a foto | na mesma câmera, o que falta do contorno dela caiu de 17% para 8%; o que sobra foi de 23% para 27% | sobra na cabeça, orelhas e patas, que são o traço, e um pouco no pescoço e na barriga |
+| Olho | a pálpebra de cima é esculpida e cobre a beira do olho | o olho parecia pousado na pele |
 | Onde foto e desenho discordam | a foto: focinho mais comprido, pelo do peito curto | mesma regra do lugar |
 | Uma peça só, com 23 ossos | nas outras criaturas o corpo é feito de peças soltas | pelo branco e liso mostra qualquer emenda |
 | Pivôs iguais aos das outras | cabeça, pernas, orelhas e cauda; os ossos copiam os pivôs a cada quadro | os movimentos que já existem servem sem mudar o núcleo |
 | Altura | 55 cm na cernelha, na régua do quintal (`SCALE`) | estimativa; falta medir a de verdade |
-| Peso | 79 mil triângulos, uma malha | sem runa, broto nem casco |
+| Peso | 82 mil triângulos, uma malha | sem runa, broto nem casco |
 
 ### Os cinco pontos
 
@@ -135,7 +138,7 @@ Critérios que o dono encaminhou em 2026-12-26 para julgar a Pandora parada. Ela
 | Ponto | O que olhar | Leitura do agente |
 | --- | --- | --- |
 | Identidade | olhos de cores diferentes, nariz, focinho, orelhas | presentes; quem decide é a família |
-| Silhueta | corpo esguio, pernas compridas, cauda | forte: não se confunde com nenhuma das quatro |
+| Silhueta | corpo de cachorro, pernas compridas, cauda | a primeira foi reprovada pela anatomia; a corrigida espera o dono |
 | Expressividade | olhar e inclinação da cabeça | boa de perto; na câmera do celular o rosto fica pequeno |
 | Integração artística | mesmo universo de Foxy, Brasa, Musgo e Mochi | a mais fraca: mesma luz e acabamento, proporções mais naturais e corpo bem menor |
 | Integração ambiental | tamanho perto dos carros e do sofá | boa, sobre a altura estimada de 55 cm |
@@ -152,7 +155,7 @@ Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutr
 | 1 Maquete | geometria, colisão, câmera, imagens | o dono e a família reconhecem o lugar |
 | 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | aprovado pelo dono em 2026-12-25 |
 | 2 Cenário | materiais, plantas e objetos esculpidos, luz, dia, noite e chuva | feito; o dono viu, pediu a parte coberta mais clara e passou ao corpo dela |
-| 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora; corpo parado feito em 2026-12-26 |
+| 3 Pandora parada | corpo, olhos, focinho, orelhas, cauda; depois respirar, andar, sentar, deitar | a família reconhece a Pandora; corpo parado feito em 2026-12-26 e com a anatomia corrigida no mesmo dia |
 | 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes; jeito e velocidade lidos do morador, e não do mundo, por causa do [Bandido](bandido.md) |
 | 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada |
 | 6 Celular | desempenho e APK | o dono confirma no aparelho |
