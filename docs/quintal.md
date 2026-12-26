@@ -69,12 +69,31 @@ Três colunas que não se misturam. Uma observação solta não vira preferênci
 
 | Visto ou contado da Pandora real | Proposto para o jogo | Hipótese, sem confirmação |
 | --- | --- | --- |
-| olho esquerdo azul-claro, direito castanho-acinzentado (fotos) | começar com vontade de circular e de observar | gosta mais do sofá do que do chão |
+| olho esquerdo azul-claro com aro escuro, direito castanho; os dois amendoados, com contorno marrom-rosado (fotos) | começar com vontade de circular e de observar | gosta mais do sofá do que do chão |
 | pelo branco e curto, creme na cabeça e nas pernas (fotos) | ir ao portão quando algo passa na rua | late ou se agita no portão |
 | orelhas grandes em pé, rosadas; focinho longo, nariz marrom-rosado (fotos) | água, sofá e portão como objetos | brinca com a mangueira |
 | cauda ora caída, ora curvada para cima (fotos) | cauda para cima ligada ao humor | o que cada posição quer dizer nela |
 | descansa com as patas da frente esticadas; inclina a cabeça olhando alguém (fotos) | as duas como poses próprias | |
 | circula pelo quintal, fica fora na chuva, observa em volta, dorme enrolada no sofá vermelho (contado) | na chuva, escolher entre ficar e se abrigar | gosta da chuva, ou só não se incomoda |
+
+### Para esculpir
+
+Tirado das nove fotos dela que o dono mandou até 2026-12-25 (três são novas). É leitura de imagem, não medida: todas foram feitas de cima, o que encurta as pernas.
+
+| Parte | O que se vê |
+| --- | --- |
+| Silhueta | esguia: corpo mais comprido que alto, barriga recolhida, pernas longas e finas, peito marcado entre elas |
+| Cabeça | testa larga e lisa, focinho longo que afina pouco, bochecha discreta |
+| Orelhas | grandes, em pé, triângulo de ponta arredondada, um pouco abertas para fora; rosa por dentro, com pelos brancos na base; borda creme |
+| Nariz e boca | nariz grande, marrom-avermelhado; lábio marrom fino, que às vezes parece um sorriso |
+| Cauda | cheia, mais peluda que o corpo, até perto do calcanhar; ora caída, ora esticada, ora para cima |
+| Patas | dedos bem separados, unhas marrom-rosadas |
+| Pelo | curto e liso no rosto e nas pernas, mais denso no pescoço; branco, com creme na testa, nas orelhas e na cauda |
+| Jeito | inclina a cabeça para o lado e encara; senta com as patas da frente juntas |
+
+Em duas fotos as orelhas são bem maiores em relação à cabeça, como em cachorro mais novo. Falta o dono dizer qual idade o jogo homenageia.
+
+Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutro canto da casa. A mureta do jogo continua hipótese.
 
 ## Marcos
 
