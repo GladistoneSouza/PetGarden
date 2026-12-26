@@ -77,9 +77,9 @@ Métrica visual ajuda a achar onde olhar. Não substitui o julgamento estético,
 | Vale | 11% | 22 | 76 | `#b6d1f7` `#dff3fd` `#596781` |
 | Quintal, maquete | 74% | 14 | 47 | `#5b4a41` `#8b7c6d` `#b8aa9b` |
 | Quintal, três objetos | 27% | 16 | 55 | `#896a62` `#a59285` `#5a4c49` |
-@@CORES@@
+| Quintal, cenário inteiro | 43% | 16 | 64 | `#9b887a` `#b59f8d` `#7d645c` |
 
-Os 74% ajudaram a achar o problema da maquete: um tom só, sem luz nem acabamento. Os 27% não provam que ficou bonito. Quem diz isso é o olho do dono, na imagem.
+Os 74% ajudaram a achar o problema da maquete: um tom só, sem luz nem acabamento. Depois o cinza subiu de 27% para 43%, porque o piso passou a seguir as fotos, e a imagem melhorou. Por isso não é meta: quem diz se ficou bonito é o olho do dono.
 
 ## Como refinar um objeto
 
@@ -90,7 +90,7 @@ Os 74% ajudaram a achar o problema da maquete: um tom só, sem luz nem acabament
 5. **Rode os testes.** Se a imagem incomodar e você não souber por quê, meça com `cores.py`: serve para entender, não para aprovar.
 6. **Mostre** os dois lados ao dono, com o que ainda não está bom. Ele aprova antes de a linguagem ir para o resto.
 
-Exemplo aprovado pelo dono em 2026-12-25: [carro](legado/imagens/quintal-carro.jpg), [sofá](legado/imagens/quintal-sofa.jpg) e [piso](legado/imagens/quintal-piso.jpg), antes e depois.
+Exemplo aprovado pelo dono em 2026-12-25: [carro](legado/imagens/quintal-carro.jpg), [sofá](legado/imagens/quintal-sofa.jpg) e [piso](legado/imagens/quintal-piso.jpg), antes e depois. O lugar inteiro, à espera do parecer dele: [vistas gerais](legado/imagens/quintal-cenario.jpg) e [câmera do celular](legado/imagens/quintal-cenario-celular.jpg).
 
 Está pronto quando: não sobra placa reta; a peça se reconhece no tamanho do celular; topo claro e base escura; encosta no chão com sombra; de dia e de noite; cabe na caixa e no teto de triângulos; sem marca, placa nem endereço; e, ao lado de um objeto de outro mundo, parece do mesmo jogo.
 
