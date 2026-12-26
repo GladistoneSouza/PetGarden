@@ -1,0 +1,64 @@
+extends SceneTree
+# A maquete do Quintal de Casa vista de vários lados, com a Foxy de visita para dar a escala.
+#   ferramentas/ver.sh quintal.gd 1100 825                vistas gerais
+#   VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  a câmera do jogo, na tela do celular
+# x e z em metros, como em scripts/yard.gd. As imagens saem em saida/quintal_<nome>.png.
+const Yard = preload("res://scripts/yard.gd")
+const State = preload("res://scripts/pet_state.gd")
+
+# nome, onde está a visita, para onde ela olha, ângulo, altura e distância da câmera, clima
+const WIDE = [
+	["planta",Vector2(3.1,5.0),0.0,0.0,1.55,42.0,"day"],
+	["da_casa",Vector2(3.1,2.6),0.3,0.0,0.20,9.5,"day"],
+	["do_portao",Vector2(3.1,6.9),3.0,PI,0.42,13.0,"day"],
+	["da_direita",Vector2(3.1,5.0),1.2,1.25,0.50,17.0,"day"],
+	["da_esquerda",Vector2(3.1,5.0),-1.2,-1.25,0.50,17.0,"day"],
+	["ilha",Vector2(3.1,6.7),0.4,2.50,0.62,35.0,"day"],
+	["noite",Vector2(3.1,6.7),0.4,2.50,0.62,35.0,"night"],
+]
+const PHONE = [
+	["cel_sofa",Vector2(1.6,1.9),0.5,0.35,0.46,8.6,"day"],
+	["cel_ceramica",Vector2(3.1,2.9),0.2,0.0,0.26,8.6,"day"],
+	["cel_puxadinho",Vector2(3.0,5.1),0.4,0.35,0.46,8.6,"day"],
+	["cel_carros",Vector2(3.1,9.0),0.2,0.35,0.60,8.6,"day"],
+	["cel_portao",Vector2(3.1,11.1),2.8,2.6,0.46,8.6,"day"],
+	["cel_muro",Vector2(0.55,8.0),1.4,-1.4,0.46,8.6,"day"],
+]
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var s = State.new()
+	var w = Yard.new()
+	root.add_child(w)
+	w.setup("yard",s)
+	w.set_process(false)
+	w.model.build("frost",1,1.0)
+	w.model.scale = Vector3.ONE*w.traits.scale*w.model.stature()
+	var phone = OS.get_environment("VISTAS")=="celular"
+	if phone:
+		w.immerse()
+	else:
+		w.follow = 1.0
+		w.camera.fov = 34
+	for v in PHONE if phone else WIDE:
+		w.place = w.nav.free_spot(w.at(v[1].x,v[1].y))
+		w.height_now = w.surface(w.place)
+		w.heading = v[2]
+		w.model.position = Vector3(w.place.x,w.height_now,w.place.y)
+		w.model.rotation.y = v[2]
+		w.weather = v[6]
+		w.yaw = v[3]
+		w.pitch = v[4]
+		w.distance = v[5]
+		w.all_shown = v[0] in ["planta","ilha","noite","do_portao"]
+		for i in range(90):
+			w.touched = 0.0
+			w._process(0.1)
+		for i in range(3):
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(OS.get_environment("SAIDA")+"/quintal_"+v[0]+".png")
+		print("ok %s: %d chamadas de desenho, %d mil triângulos" % [v[0],Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)/1000])
+	quit()

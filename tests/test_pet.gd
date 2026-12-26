@@ -26,7 +26,7 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 			return true
 	return false
 
-const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost"]
+const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost","yard"]
 
 func run() -> void:
 	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, frost, app), só elas:
@@ -57,6 +57,8 @@ func run() -> void:
 			await test_company()
 		elif part=="app":
 			await test_app()
+		elif part=="yard":
+			test_yard()
 		elif part.begins_with("family_"):
 			await test_family(part.trim_prefix("family_"))
 		elif part in PARTS:
@@ -1393,6 +1395,104 @@ func test_keepsakes() -> void:
 	check(apart.gosto>apart.sorteio*1.5 and kinds>=3.0,"homes that start the same end up with a face of their own (%.2f, by chance %.2f)" % [apart.gosto,apart.sorteio])
 
 # O laço entre eles: nasce do que vivem juntos, não depende de você e nunca se perde.
+# Quanto o corpo entra numa caixa de verdade (0: só encosta).
+func bite(b: Dictionary, p: Vector2, body: float) -> float:
+	var d = (p-b.p).rotated(b.turn)
+	var out = Vector2(maxf(absf(d.x)-b.half.x,0.0),maxf(absf(d.y)-b.half.y,0.0))
+	var deep = minf(b.half.x-absf(d.x),b.half.y-absf(d.y))
+	return body+deep if deep>0.0 else body-out.length()
+
+# A maquete do Quintal de Casa: medidas que não podem mudar sem querer, passagens e câmera.
+func test_yard() -> void:
+	var Yard = load("res://scripts/yard.gd")
+	check(not "yard" in State.SPECIES and not "yard" in load("res://scripts/main.gd").ORDER,"the yard stays out of the gallery and of the save until it is approved")
+	var w = Yard.new()
+	root.add_child(w)
+	w.set_process(false)
+	w.setup("yard",State.new())
+	# A regra do telhado: o metal vai de muro a muro e não chega ao portão.
+	var sheet = w.sheet_mesh().get_aabb()
+	var left = w.at(0,0).x
+	var right = w.at(w.WIDE,0).x
+	check(sheet.position.x<=left and sheet.end.x>=right,"the metal roof goes from wall to wall")
+	var open_air = (sheet.position.z-w.at(0,w.DEEP).y)/w.M
+	check(open_air>4.0,"there is open sky between the metal roof and the gate (%.1f m)" % open_air)
+	check(w.clay_mesh().get_aabb().position.z<sheet.end.z,"the clay roof overlaps the metal one, with no gap for the rain")
+	var cars = w.boxes.filter(func(b): return b.kind=="car")
+	check(cars.size()==2 and cars.all(func(b): return b.p.y+b.half.y<sheet.position.z),"both cars stay under the open sky")
+	var apart = true
+	for a in w.boxes:
+		check(Rect2(w.at(0,w.DEEP),Vector2(w.WIDE,w.DEEP)*w.M).grow(0.02).encloses(Rect2(a.p,Vector2.ZERO).expand(a.p+a.half.rotated(-a.turn)).expand(a.p-a.half.rotated(-a.turn))),"%s stays inside the walls" % a.kind)
+		for b in w.boxes:
+			apart = apart and (is_same(a,b) or a.p.distance_to(b.p)>minf(a.half.x,a.half.y)+minf(b.half.x,b.half.y))
+	check(apart,"no object stands inside another")
+	# Um corpo do tamanho da Foxy dá a volta em tudo, pelo mesmo caminho e com a mesma
+	# colisão do jogo.
+	var tour = {"sofa":Vector2(1.45,1.95),"water":Vector2(1.10,0.75),"table":Vector2(4.85,2.15),"bucket":Vector2(5.35,1.00),
+		"behind the column":Vector2(5.65,3.90),"hose":Vector2(5.50,5.30),"bicycle":Vector2(1.10,5.05),"left aisle":Vector2(0.55,9.2),"left corner of the gate":Vector2(0.6,11.3),
+		"between the cars, at the gate":Vector2(3.1,11.35),"between the cars":Vector2(3.1,9.2),"right aisle":Vector2(5.65,9.2),"right corner of the gate":Vector2(5.6,11.3),"white car, open hood":Vector2(4.36,6.7),"armchair":Vector2(1.35,3.35)}
+	w.place = w.nav.free_spot(w.at(3.1,2.6))
+	w.height_now = w.surface(w.place)
+	var body: float = w.traits.body
+	var deepest = 0.0
+	var hit = ""
+	var steepest = 0.0
+	var out = false
+	for spot in tour:
+		var goal: Vector2 = w.nav.free_spot(w.at(tour[spot].x,tour[spot].y))
+		check(goal.distance_to(w.at(tour[spot].x,tour[spot].y))<0.40,"there is room to stand: "+spot)
+		var time = 0.0
+		while w.place.distance_to(goal)>0.12 and time<40.0:
+			var way: Vector2 = w.nav.next_point(w.place,goal,0.05)
+			var before: float = w.height_now
+			w.place = w.keep_out(w.keep_out(w.place+(way-w.place).limit_length(w.traits.speed*0.05)))
+			w.height_now = w.surface(w.place)
+			steepest = maxf(steepest,absf(w.height_now-before))
+			time += 0.05
+			out = out or not Rect2(w.at(0,w.DEEP),Vector2(w.WIDE,w.DEEP)*w.M).grow(-body*0.85).has_point(w.place)
+			for b in w.boxes:
+				var how = bite(b,w.place,body)
+				if how>deepest:
+					deepest = how
+					hit = b.kind
+		check(time<40.0,"the body gets there: %s (%.0f s)" % [spot,time])
+	check(deepest<0.12,"the body never enters an object (%.2f at most, %s)" % [deepest,hit])
+	check(not out,"the body never enters a wall or the gate")
+	check(steepest<0.10,"the curb is a small step (%.2f)" % steepest)
+	# A câmera: de qualquer lado, nada que não tenha sumido fica na frente dela.
+	root.size = Vector2i(540,1200)
+	w.immerse()
+	var views = 0
+	var seen = 0
+	var blind = {}
+	for spot in tour:
+		w.place = w.nav.free_spot(w.at(tour[spot].x,tour[spot].y))
+		w.height_now = w.surface(w.place)
+		w.model.position = Vector3(w.place.x,w.height_now,w.place.y)
+		for k in range(8):
+			w.yaw = k*TAU/8.0
+			w.pitch = 0.46
+			w.distance = 8.6
+			w.tilt_up = 0.0
+			for i in range(30):
+				w.touched = 0.0
+				w.update_camera(0.1)
+			views += 1
+			var chest = Vector3(w.place.x,w.height_now+0.55,w.place.y)
+			var clear = true
+			for c in w.covers:
+				for f in [[0,1,2],[0,2,3]]:
+					clear = clear and (c.open>0.95 or Geometry3D.segment_intersects_triangle(w.camera.position,chest,c.screen[f[0]],c.screen[f[1]],c.screen[f[2]])==null)
+			for t in range(1,40):
+				var q = chest.lerp(w.camera.position,t/40.0)
+				for b in w.boxes:
+					if b.kind!="column" and bite(b,Vector2(q.x,q.z),0.0)>0.05 and q.y<w.FLOOR+b.tall*0.9:
+						clear = false
+						blind[spot+" / "+b.kind] = blind.get(spot+" / "+b.kind,0)+1
+			seen += int(clear)
+	check(seen>=views*0.97,"she is in sight from every side (%d of %d) %s" % [seen,views,blind])
+	w.free()
+
 func test_company() -> void:
 	var dice = RandomNumberGenerator.new()
 	dice.seed = 8

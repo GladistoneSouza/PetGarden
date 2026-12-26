@@ -2,12 +2,12 @@
 # Roda todos os testes, uma parte por processo, e soma o resultado.
 #   tests/rodar.sh > tests/results.txt     na raiz do projeto; precisa de godot 4.8 (ou GODOT_BIN=/caminho)
 # Cada parte usa um save novo. Termina com erro se algo falhar ou não chegar ao fim.
-# Seis partes por vez, para não encher a memória; JUNTOS=11 roda todas de uma vez.
+# Seis partes por vez, para não encher a memória; JUNTOS=12 roda todas de uma vez.
 cd "$(dirname "$0")/.." || exit 1
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-parts=(base company spore ember moss frost app family_spore family_ember family_moss family_frost)
+parts=(base company spore ember moss frost app family_spore family_ember family_moss family_frost yard)
 # As mais demoradas começam primeiro.
-order=(moss spore family_moss family_spore ember frost family_ember family_frost company app base)
+order=(moss spore family_moss family_spore ember frost family_ember family_frost company app base yard)
 export tmp
 printf '%s\n' "${order[@]}" | xargs -P "${JUNTOS:-6}" -I{} bash -c '
   mkdir "$tmp/{}"
