@@ -2052,6 +2052,8 @@ func test_pandora() -> void:
 	for i in range(30):
 		dog._process(0.1)
 	check(not dog.eyes[0].visible and dog.lids[0].visible,"she closes her eyes to sleep")
+	check(dog.head.global_position.y<0.45*dog.scale.y+0.05 and skin_floor(dog,arrays,names)>-0.04,"she sleeps with her head on the floor, not in it (%.3f)" % skin_floor(dog,arrays,names))
+	dog_moves(arrays,names)
 	dog.build()
 	check(dog.eyes.size()==2 and dog.legs.size()==4,"building again starts clean")
 	dog.free()
@@ -2061,3 +2063,114 @@ func test_pandora() -> void:
 	w.setup("yard",State.new())
 	check(w.model.get_script()==load("res://scripts/pandora.gd"),"the yard is hers")
 	w.free()
+
+# O ponto mais baixo da pele, com os ossos onde estão agora.
+func skin_floor(dog, arrays: Array, names: Array) -> float:
+	var pose = []
+	for i in range(names.size()):
+		pose.append(dog.bones.get_bone_pose(i)*dog.bones.get_bone_rest(i).affine_inverse())
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var low = 9.0
+	for i in range(0,verts.size(),3):
+		var at = Vector3.ZERO
+		for k in range(4):
+			var w: float = arrays[Mesh.ARRAY_WEIGHTS][i*4+k]
+			if w>0.0:
+				at += pose[arrays[Mesh.ARRAY_BONES][i*4+k]]*verts[i]*w
+		low = minf(low,at.y)
+	return low
+
+func dog_moves(arrays: Array, names: Array) -> void:
+	var dog = load("res://scripts/pandora.gd").new()
+	root.add_child(dog)
+	dog.build()
+	var spot = func(n: String) -> Vector3: return dog.global_transform*dog.creature.transform*dog.bones.get_bone_pose(names.find(n)).origin
+	var paws = ["padL","toeL","padR","toeR"]
+	var flat: float = spot.call("toeL").y
+	# Parada: respira, e as patas não saem do lugar.
+	var start = {}
+	for n in paws:
+		start[n] = spot.call(n)
+	var ribs = [9.0,0.0]
+	var drift = 0.0
+	var ears = 0.0
+	var tilted = 0.0
+	for i in range(700):
+		dog._process(0.033)
+		var wide = dog.bones.get_bone_pose(names.find("chest")).basis.get_scale().x
+		ribs = [minf(ribs[0],wide),maxf(ribs[1],wide)]
+		ears = maxf(ears,absf(dog.joint.earL.rotation.y+dog.joint.earR.rotation.y))
+		tilted = maxf(tilted,absf(dog.head.rotation.z))
+		for n in paws:
+			drift = maxf(drift,start[n].distance_to(spot.call(n)))
+	check(ribs[1]-ribs[0]>0.015,"her ribs move as she breathes")
+	check(drift<0.01,"breathing does not move her paws (%.3f)" % drift)
+	check(ears>0.25,"each ear listens on its own (%.2f)" % ears)
+	check(tilted>0.15 and dog.tilt_goal==0.0,"now and then she tilts her head by herself (%.2f)" % tilted)
+	# Andando e trotando: a pata que está no chão não patina, e cada uma tem a sua vez.
+	var size: float = dog.global_transform.basis.get_scale().x
+	for way in [["walks",1.2],["trots",2.8]]:
+		var slip = 0.0
+		var least = 4
+		var hover = 0.0
+		var turns = {}
+		var was = {}
+		var up = {}
+		for i in range(260):
+			dog.gait = 1.0
+			dog.position.z += way[1]*size*0.02
+			dog._process(0.02)
+			if i<110:
+				continue
+			var down = 0
+			for n in paws:
+				var at: Vector3 = spot.call(n)
+				var on = at.y<0.075*size
+				down += int(on)
+				if on and up.get(n,0)>1 and was.has(n):
+					slip = maxf(slip,Vector2(at.x-was[n].x,at.z-was[n].z).length())
+				var limb = dog.limbs.filter(func(l): return l.toe==n)[0]
+				if fposmod(dog.step+lerpf(limb.walk,limb.trot,dog.trot),1.0)<lerpf(0.64,0.48,dog.trot):
+					hover = maxf(hover,absf(at.y-flat))
+				if on and up.get(n,0)==0:
+					turns[n] = snappedf(dog.step,0.05)
+				up[n] = up.get(n,0)+1 if on else 0
+				was[n] = at
+			least = mini(least,down)
+		check(hover<0.012,"the foot that carries her is on the floor when she %s (%.3f)" % [way[0],hover])
+		check(slip<0.012,"she %s without sliding (%.4f a frame)" % [way[0],slip])
+		check(turns.size()==4 and (least>=2 if way[0]=="walks" else true),"she %s on her own four feet: %s" % [way[0],turns])
+		if way[0]=="walks":
+			check(turns.values().max()-turns.values().min()>0.6,"walking, one foot lands at a time")
+		else:
+			check(absf(wrapf(turns.padL-turns.toeR,-0.5,0.5))<0.11 and absf(wrapf(turns.padL-turns.padR,-0.5,0.5))>0.35,"trotting, opposite feet land together")
+	dog.gait = 0.0
+	for i in range(60):
+		dog._process(0.033)
+	# Senta, deita e levanta, sem afundar.
+	var chest = names.find("armL")
+	var rump = names.find("thighL")
+	var height = func(i: int) -> float: return (dog.bones.get_bone_pose(i)).origin.y
+	var tall = [height.call(chest),height.call(rump)]
+	for pose in ["sit","lie",""]:
+		dog.rest_as = pose
+		var deep = 0.0
+		for i in range(90):
+			dog._process(0.033)
+			if i%9==0:
+				deep = minf(deep,skin_floor(dog,arrays,names))
+		var now = [height.call(chest),height.call(rump)]
+		check(deep>-0.05,"%s: she does not sink into the floor (%.3f)" % [pose if pose!="" else "stand",deep])
+		match pose:
+			"sit": check(now[1]<tall[1]*0.45 and now[0]>tall[0]*0.9,"sitting, only her rump goes down")
+			"lie": check(now[1]<tall[1]*0.45 and now[0]<tall[0]*0.5,"lying, all of her goes down")
+			"": check(absf(now[0]-tall[0])<0.02 and absf(now[1]-tall[1])<0.02,"she stands up again")
+	# Chamada a andar enquanto está sentada, ela levanta.
+	dog.rest_as = "lie"
+	for i in range(80):
+		dog._process(0.033)
+	dog.gait = 1.0
+	for i in range(80):
+		dog._process(0.033)
+	check(dog.rear<0.01 and dog.fore<0.01,"she gets up to walk")
+	dog.free()

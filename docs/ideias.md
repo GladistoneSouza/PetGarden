@@ -182,8 +182,8 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q03 | Sofá vermelho, poltrona branca, bicicleta preta e azul, mesa com toalha azul, água, balde laranja, mangueira vermelha | parcial | mundos pandora cenario | formas provisórias, com lugar, tamanho e colisão; o acabamento é do Marco 2 |
 | Q04 | Dois carros compactos, prata e branco, o branco de capô aberto, sem placa e sem marca | parcial | mundos pandora cenario | formas provisórias na área aberta |
 | Q05 | Telhado, muros e portão somem quando tapam a criatura e voltam depois | parcial | camera pandora | na maquete; a criatura ficou à vista em 120 de 120 ângulos medidos |
-| Q06 | Corpo da Pandora: branca, forte sem ser gorda, pernas longas, focinho comprido, orelhas grandes rosadas, cauda flexível, um olho azul e um castanho | produzido | corpo pandora | dono, 2026-12-25: "segue o visual dela mesmo", sem ser realista; parada, adulta por escolha do agente; falta a família dizer se é ela; em 2026-12-26 o estilo foi aprovado e a anatomia reprovada; corrigida, esperando ele |
-| Q07 | Animações dela: respirar, andar, correr, sentar, deitar, dormir enrolada, inclinar a cabeça, mexer orelhas e cauda, receber carinho | parcial | animacao pandora | Marco 3; inclinar a cabeça, piscar, orelhas e cauda (para cima e caída) prontos; o corpo já tem ossos para o resto; andar, sentar e deitar vêm depois de ela ser reconhecida |
+| Q06 | Corpo da Pandora: branca, forte sem ser gorda, pernas longas, focinho comprido, orelhas grandes rosadas, cauda flexível, um olho azul e um castanho | produzido | corpo pandora | dono, 2026-12-25: "segue o visual dela mesmo", sem ser realista; parada, adulta por escolha do agente; falta a família dizer se é ela; em 2026-12-26 o estilo foi aprovado e a anatomia reprovada; a segunda versão virou "base aceitável", ainda "com um pescoço de pelúcia"; a terceira, de volumes contínuos, espera ele |
+| Q07 | Animações dela: respirar, andar, correr, sentar, deitar, dormir enrolada, inclinar a cabeça, mexer orelhas e cauda, receber carinho | parcial | animacao pandora | o dono liberou em 2026-12-26, junto com a escultura; prontos: respirar, andar, trotar, sentar, deitar, dormir, inclinar a cabeça, orelhas independentes, cauda, carinho; faltam galope e dormir enrolada |
 | Q08 | Subir, descansar, dormir e descer do sofá | próxima | comportamento pandora | Marco 5; o jogo ainda não sabe pôr uma criatura em cima de um objeto |
 | Q09 | Beber água no quintal | próxima | comportamento pandora | Marco 5; beber não existe hoje |
 | Q10 | Observar a rua pelo portão e reagir ao que passa | próxima | comportamento pandora | Marco 5 |
@@ -216,6 +216,8 @@ Conferido linha por linha no código em 2026-12-23, versão 0.13.1; família e v
 | Q37 | Canteiro na frente do cômodo, perto do portão: 80 a 90 cm, cebolinha, folhas que caem para fora, passagem ao lado para os cachorros | próxima | mundo bandido | contado pelo dono em 2026-12-26; é onde o Bandido se esfregava; espera a planta fechar |
 | Q38 | Cômodo lateral e mais profundidade no quintal | próxima | mundo | encaminhado pelo dono em 2026-12-26; planta nova em `quintal.md` |
 | Q39 | Continuar a casa depois do telhado de barro | adiada | mundo | do dono, em 2026-12-26: "por enquanto deixa baixo" |
+| Q40 | Anterior e nova lado a lado, com a mesma câmera, escala, pose e luz, em cor e em cinza neutro | integrado | processo arte pandora | encaminhado pelo dono em 2026-12-26; `CINZA=1 ferramentas/ver.sh pandora.gd` |
+| Q41 | Refinar a aparência e animar ao mesmo tempo, sem esperar a escultura perfeita | integrado | processo pandora | encaminhado pelo dono em 2026-12-26: a expressão dela também depende de como se move |
 
 ## Comportamento e vida artificial
 

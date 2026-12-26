@@ -15,11 +15,11 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | O quê | Estado |
 | --- | --- |
 | Última versão com código | 0.28.1, pré-versão `teste-40` |
-| Testes | 910 passam, 75 deles do quintal e 47 da Pandora |
+| Testes | 930 passam, 75 deles do quintal e 67 da Pandora |
 | Visto pelo dono no celular | a 0.28.0, em 2026-12-25: 18 telas dos quatro mundos, das ações, de "Jeito de ser" e de "Família", sem comentário. Mostram o save antigo aberto, com nomes, pares e três ovos (Musgo 75%, Lagoa 64%, Vulcão 64%). Isso não é confirmação |
-| Ideias no caderno | 222: 65 próximas, 33 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
+| Ideias no caderno | 224: 65 próximas, 33 parciais, 26 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
-| Trabalho pela metade | Quintal de Casa: cenário inteiro pronto em `scripts/yard.gd` e `sculpt/quintal.py`, e o corpo da Pandora, parada, em `scripts/pandora.gd` e `sculpt/pandora.py`. Tudo fora da galeria. Em 2026-12-26 o dono aprovou o estilo e reprovou a anatomia dela; o corpo corrigido espera a aprovação dele e da família. Ela ainda não anda, não há objeto que se usa e a chuva atravessa o telhado |
+| Trabalho pela metade | Quintal de Casa: cenário inteiro em `scripts/yard.gd` e `sculpt/quintal.py`; corpo e movimentos da Pandora em `scripts/pandora.gd` e `sculpt/pandora.py`. Tudo fora da galeria. O dono viu a segunda versão dela em 2026-12-26 e a chamou de base aceitável, ainda sem a identidade do conceito; pediu escultura contínua e animações básicas juntas. A terceira espera ele e a família. Ela já anda, senta, deita e dorme, mas só por roteiro: quem decide por ela é o Marco 4. Não há objeto que se usa, e a chuva atravessa o telhado. A planta nova do quintal espera três respostas dele |
 
 **Só o celular do dono responde:** trava ou esquenta com três moradores? A foto aparece na galeria do aparelho? O teclado cobre o campo do nome no livrinho? As letras do aviso dão para ler? Em que momento cinco minutos só olhando ficam chatos?
 
@@ -36,7 +36,7 @@ Livrinho, ações fechadas e avisos com rosto (U01 a U06). Como funciona está n
 
 ## Primeiro trabalho: Quintal de Casa
 
-Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. O dono pediu uma etapa de direção artística antes do resto ([arte.md](../arte.md), "Linguagem dos lugares", "Como refinar um objeto" e "Como compor um lugar"). Ele aprovou os três primeiros objetos, e a mesma linguagem foi para o lugar inteiro. Em 2026-12-25 ele pediu o corpo dela, com as palavras "segue o visual dela mesmo", sem ser realista. Está parado e com a anatomia corrigida ([quintal.md](../quintal.md), "O corpo"). Não comece a animação antes de ele aprovar a identidade física. O segundo cachorro, o Bandido, já tem a história e a leitura das fotos em [bandido.md](../bandido.md); falta o vídeo. A planta do quintal vai mudar (cômodo e canteiro): não mexa no cenário antes de ela fechar ([quintal.md](../quintal.md), "Planta nova, em aprovação").
+Pedido do dono em 2026-12-25, e passa na frente da floresta. Leia [quintal.md](../quintal.md): plano, medidas, o que falta no núcleo e o que é hipótese. O dono pediu uma etapa de direção artística antes do resto ([arte.md](../arte.md), "Linguagem dos lugares", "Como refinar um objeto" e "Como compor um lugar"). Ele aprovou os três primeiros objetos, e a mesma linguagem foi para o lugar inteiro. Em 2026-12-25 ele pediu o corpo dela, com as palavras "segue o visual dela mesmo", sem ser realista. Está na terceira versão e já anda, senta, deita e dorme ([quintal.md](../quintal.md), "O corpo" e "O movimento"); escultura e animação seguem juntas, por pedido dele. O passo seguinte é ela decidir sozinha: jeito e velocidade lidos do morador (Marco 4). Os testes dela caíram uma vez, ao liberar a memória no fim, e não voltaram a cair em mais de vinte rodadas; se cair de novo, comece por `dog.free()` em `dog_moves`. O segundo cachorro, o Bandido, já tem a história e a leitura das fotos em [bandido.md](../bandido.md); falta o vídeo. A planta do quintal vai mudar (cômodo e canteiro): não mexa no cenário antes de ela fechar ([quintal.md](../quintal.md), "Planta nova, em aprovação").
 
 ## Em seguida: floresta
 

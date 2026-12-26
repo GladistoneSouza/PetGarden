@@ -154,7 +154,7 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 PASS: alone, it may bring something home while you are away: Enquanto você estava fora, Foxy achou uma pinha e guardou em casa.
 PASS: newcomers start as strangers
 PASS: your affection and their friendship are separate
-PASS: friendship grows in steps, each told once ["Foxy e Aurora agora são amigos!", "Foxy e Aurora agora são grandes amigos!"]
+PASS: friendship grows in steps, each told once ["Foxy e Cristal agora são amigos!", "Foxy e Cristal agora são grandes amigos!"]
 PASS: both run after the ball
 PASS: they play ball together to the end (7 kicks)
 PASS: one calls the other to play tag
@@ -171,8 +171,8 @@ PASS: they sleep side by side, away from the house
 PASS: snow does not wake Foxy
 PASS: they wake up on their own
 PASS: a short break has no story
-PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Aurora voltaram para o cantinho deles, perto dos cristais que cantam.
-PASS: together they also change the garden: Enquanto você estava fora, Foxy e Aurora esculpiram mais um pedaço do gelo.
+PASS: what is told is there to be seen: Enquanto você estava fora, Foxy e Cristal voltaram para o cantinho deles, perto dos cristais que cantam.
+PASS: together they also change the garden: Enquanto você estava fora, Foxy e Cristal esculpiram mais um pedaço do gelo.
 PASS: finds something and thinks of the other
 PASS: called on the way, it does not lose what it carries
 PASS: and leaves it at home
@@ -196,7 +196,7 @@ CHECKS: 41; FAILURES: 0
 == spore
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: spore world built in 5165 ms
+INFO: spore world built in 9548 ms
 PASS: spore nothing dissolves in dots
 PASS: spore far scenery is whole
 PASS: spore the short list forgets nobody (0)
@@ -322,7 +322,7 @@ CHECKS: 116; FAILURES: 0
 == ember
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: ember world built in 1431 ms
+INFO: ember world built in 8853 ms
 PASS: ember nothing dissolves in dots
 PASS: ember far scenery is whole
 PASS: ember the short list forgets nobody (0)
@@ -451,7 +451,7 @@ CHECKS: 119; FAILURES: 0
 == moss
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: moss world built in 1390 ms
+INFO: moss world built in 7867 ms
 PASS: moss nothing dissolves in dots
 PASS: moss far scenery is whole
 PASS: moss the short list forgets nobody (0)
@@ -578,7 +578,7 @@ CHECKS: 117; FAILURES: 0
 == frost
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-INFO: frost world built in 2380 ms
+INFO: frost world built in 4315 ms
 PASS: frost nothing dissolves in dots
 PASS: frost far scenery is whole
 PASS: frost the short list forgets nobody (0)
@@ -755,7 +755,7 @@ ERROR: Parameter "t" is null.
    at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
    GDScript backtrace (most recent call first):
        [0] photo (res://scripts/main.gd:834)
-       [1] test_app (res://tests/test_pet.gd:1049)
+       [1] test_app (res://tests/test_pet.gd:1051)
 PASS: a photo that cannot be saved says so
 PASS: the camera leaves with the watching mode
 PASS: weather button cycles
@@ -949,4 +949,75 @@ PASS: the body never enters a wall or the gate
 PASS: the curb is a small step (0.07)
 PASS: she is in sight from every side (120 of 120) {  }
 CHECKS: 75; FAILURES: 0
-TOTAL: 863; tudo passou
+== pandora
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: the core does not know Pandora: behavior.gd
+PASS: the core does not know Pandora: book.gd
+PASS: the core does not know Pandora: climate.gd
+PASS: the core does not know Pandora: collection.gd
+PASS: the core does not know Pandora: company.gd
+PASS: the core does not know Pandora: cycles.gd
+PASS: the core does not know Pandora: discovery.gd
+PASS: the core does not know Pandora: face.gd
+PASS: the core does not know Pandora: forest.gd
+PASS: the core does not know Pandora: glyph.gd
+PASS: the core does not know Pandora: home.gd
+PASS: the core does not know Pandora: invention.gd
+PASS: the core does not know Pandora: keepsakes.gd
+PASS: the core does not know Pandora: looks.gd
+PASS: the core does not know Pandora: main.gd
+PASS: the core does not know Pandora: navigation.gd
+PASS: the core does not know Pandora: nest.gd
+PASS: the core does not know Pandora: pantry.gd
+PASS: the core does not know Pandora: pet_model.gd
+PASS: the core does not know Pandora: pet_state.gd
+PASS: the core does not know Pandora: playthings.gd
+PASS: the core does not know Pandora: portraits.gd
+PASS: the core does not know Pandora: senses.gd
+PASS: the core does not know Pandora: shoal.gd
+PASS: the core does not know Pandora: sounds.gd
+PASS: the core does not know Pandora: storybook.gd
+PASS: the core does not know Pandora: tracks.gd
+PASS: the core does not know Pandora: veil.gd
+PASS: the core does not know Pandora: wildlife.gd
+PASS: the core does not know Pandora: world.gd
+PASS: her body is light: 73696 triangles
+PASS: she is as tall as the real one: 0.58 m
+PASS: her paws touch the floor
+PASS: two eyes that can close
+PASS: right eye has its own colour
+PASS: left eye has its own colour
+PASS: she is an ordinary dog
+PASS: she has no dragon phases
+PASS: every bone holds skin: 27 of 27
+PASS: no leg or ear pulls skin from the other side
+PASS: standing still, she is as sculpted
+PASS: she tilts her head
+PASS: eyes and mouth ride on the head
+PASS: a happy tail curls up
+PASS: she closes her eyes to sleep
+PASS: she sleeps with her head on the floor, not in it (0.001)
+PASS: her ribs move as she breathes
+PASS: breathing does not move her paws (0.000)
+PASS: each ear listens on its own (0.90)
+PASS: now and then she tilts her head by herself (0.31)
+PASS: the foot that carries her is on the floor when she walks (0.000)
+PASS: she walks without sliding (0.0090 a frame)
+PASS: she walks on her own four feet: { "padL": 1.0, "toeL": 0.75, "toeR": 0.25, "padR": 0.5 }
+PASS: walking, one foot lands at a time
+PASS: the foot that carries her is on the floor when she trots (0.000)
+PASS: she trots without sliding (0.0048 a frame)
+PASS: she trots on her own four feet: { "padL": 1.0, "toeR": 1.0, "toeL": 0.5, "padR": 0.5 }
+PASS: trotting, opposite feet land together
+PASS: sit: she does not sink into the floor (-0.006)
+PASS: sitting, only her rump goes down
+PASS: lie: she does not sink into the floor (0.000)
+PASS: lying, all of her goes down
+PASS: stand: she does not sink into the floor (0.000)
+PASS: she stands up again
+PASS: she gets up to walk
+PASS: building again starts clean
+PASS: the yard is hers
+CHECKS: 67; FAILURES: 0
+TOTAL: 930; tudo passou
