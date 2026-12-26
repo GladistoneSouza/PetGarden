@@ -78,7 +78,7 @@ Três colunas que não se misturam. Uma observação solta não vira preferênci
 
 ### Para esculpir
 
-Tirado das nove fotos dela que o dono mandou até 2026-12-25 (três são novas). É leitura de imagem, não medida: todas foram feitas de cima, o que encurta as pernas.
+Tirado das oito fotos dela que o dono mandou até 2026-12-25 (três são novas). É leitura de imagem, não medida: todas foram feitas de cima, o que encurta as pernas.
 
 | Parte | O que se vê |
 | --- | --- |
