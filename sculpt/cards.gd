@@ -67,7 +67,7 @@ func real_place(id: String) -> void:
 		w.model.rotation.y = w.heading
 		w.pitch = 0.17
 		w.distance = 5.6
-		w.camera.v_offset = 0.24
+		w.camera.v_offset = 0.08
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://cards/"+id+".png")

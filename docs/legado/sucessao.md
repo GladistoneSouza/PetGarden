@@ -6,7 +6,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 
 1. `git pull` e `git log --oneline -5`. Se houver versão depois da 0.29.0, este texto já envelheceu: siga o `git log`.
 2. Leia, nesta ordem: `AGENTS.md`, `README.md`, [arquitetura.md](arquitetura.md), [decisoes.md](decisoes.md). O resto, só quando precisar.
-3. `tests/rodar.sh` (cerca de 3 minutos). Esperado: `TOTAL: 967; tudo passou`.
+3. `tests/rodar.sh` (cerca de 3 minutos). Esperado: `TOTAL: 1017; tudo passou`.
 4. `ferramentas/ver.sh telas.gd 540 1200` e olhe as imagens em `saida/`. Com placa de vídeo leva meio minuto; sem ela, passa de 5 minutos, e aí rode sozinho.
 5. Responda à prova no fim desta página.
 
@@ -15,7 +15,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | O quê | Estado |
 | --- | --- |
 | Última versão com código | 0.29.0, primeira com a Pandora na galeria; a pré-versão é a mais nova em Releases |
-| Testes | 967 passam, 75 deles do quintal, 71 da Pandora e 33 da vida dela |
+| Testes | 1017 passam, 75 deles do quintal, 72 da Pandora, 33 da vida dela e 43 da entrada dela no jogo |
 | Visto pelo dono no celular | a 0.28.0, em 2026-12-25: 18 telas dos quatro mundos, das ações, de "Jeito de ser" e de "Família", sem comentário. Mostram o save antigo aberto, com nomes, pares e três ovos (Musgo 75%, Lagoa 64%, Vulcão 64%). Isso não é confirmação |
 | Ideias no caderno | 229: 62 próximas, 31 parciais, 25 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
