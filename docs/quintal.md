@@ -272,4 +272,12 @@ VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
 godot --headless --path . --script res://tests/test_pet.gd -- yard pandora companion domestic
 ```
 
-Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 560 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. Corpo com ossos é novidade no jogo: falta medir no celular.
+Peso, na câmera do jogo, um morador, no mesmo computador, em 2026-12-27. A coluna do quadro só serve para comparar; o celular ninguém mediu, e corpo com ossos é novidade no jogo.
+
+| Mundo | Quadro | Desenhos | Triângulos |
+| --- | --- | --- | --- |
+| Quintal | 7 ms | 40 | 0,5 milhão |
+| Vale | 11 ms | 161 | 1,6 milhão |
+| Vulcão | 23 ms | 248 | 1,7 milhão |
+| Lagoa | 27 ms | 451 | 2,0 milhões |
+| Floresta | 39 ms | 529 | 2,2 milhões |
