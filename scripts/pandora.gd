@@ -4,6 +4,12 @@ extends "res://scripts/pet_model.gd"
 # cachorro faz isso. O corpo é uma peça só: a cada quadro os ossos copiam os pivôs.
 # 55 cm na cernelha (estimativa), na régua do quintal.
 const SCALE = 0.77
+# O jeito dela, lido pela mente (companion.gd). Passo em unidades do jogo por segundo.
+# Os pesos dizem só o que a família contou: circula, observa e descansa. Nenhum gosto vem
+# pronto: sofá, portão e mangueira ela descobre.
+const WAYS = {"speed":0.95,"amble":0.62,"trot":1.85,"rest":1.0,"scale":1.0,"body":0.40,"front":0.64,"back":0.60,
+	"temper":{"tour":1.5,"explore":1.7,"watch":1.6,"home":1.3,"seek":1.0,"wander":0.9,"quirk":0.6},
+	"quirks":[["stretch",2.4,"se espreguiçou."],["shake",1.1,"se sacudiu."],["look",2.4,"escutou alguma coisa."]]}
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
 const EYES = {-1:[Color("#c58a48"),Color("#7d5028")],1:[Color("#bfe6f9"),Color("#559bd2")]}
 const LINE = Color("#4a2f2c")
@@ -134,6 +140,10 @@ var speed_now: float = 0.0
 var paw_speed: float = 0.0     # girar no lugar também custa passo
 var twist: float = 0.0         # o giro do corpo, em radianos por segundo
 var course := Vector3(0,0,1)   # para onde o corpo vai, visto dele
+var went := Vector3.ZERO       # quanto andou e girou neste quadro
+var swung: float = 0.0
+var cadence: float = 1.0       # passos completos por segundo
+var reach: float = 0.0         # quanto a pata pousa à frente do lugar de parada
 var nose_goal: float = 0.0     # 1: focinho no chão, farejando
 var nose_low: float = 0.0
 var bend: float = 0.0
@@ -159,7 +169,7 @@ func prepare_legs(mesh: Mesh, names: Array, spots: Array) -> void:
 		var front = one[3]=="front_paw"
 		# Antes de andar e trotar, cada pata tem a sua vez. Andar: trás e frente do mesmo lado, uma por vez.
 		limbs.append({"up":one[0],"mid":one[1],"end":one[2],"front":front,"side":one[4],"toe":one[5],"root":a,"paw":paw,"heel":spot.call(one[5])-paw,"ankle":c-spot.call(one[5]),
-			"shift":c.x-a.x,
+			"shift":c.x-a.x,"off":Vector3.ZERO,"from":Vector3.ZERO,
 			"l1":flat(b-a).length(),"l2":flat(c-b).length(),"r1":swing(b-a),"r2":swing(c-b),"bend":1.0 if front else -1.0,
 			"walk":(0.25 if front else 0.0)+(0.0 if one[4]>0 else 0.5),"trot":(0.5 if front else 0.0)+(0.0 if one[4]>0 else 0.5)})
 
@@ -211,8 +221,8 @@ func choose_pose(delta: float) -> void:
 # O passo acompanha o chão que passou de verdade: a pata não patina.
 func pace(delta: float) -> void:
 	var size = global_transform.basis.get_scale().x if is_inside_tree() else 1.0
-	var went = Vector3.ZERO
-	var swung = 0.0
+	went = Vector3.ZERO
+	swung = 0.0
 	if last_spot!=Vector3.INF:
 		went = ((global_position-last_spot)*Vector3(1,0,1)).rotated(Vector3.UP,-global_rotation.y)/maxf(size,0.01)
 		swung = wrapf(global_rotation.y-last_way,-PI,PI)
@@ -229,23 +239,40 @@ func pace(delta: float) -> void:
 	if gone>0.0005:
 		course = course.lerp(went/gone,minf(delta*12.0,1.0))
 		spin = lerpf(spin,swung/gone,minf(delta*12.0,1.0))
-	stroll = move_toward(stroll,clampf(gait*1.3,0.0,1.0)*(1.0-maxf(rear,fore)),delta*3.0)
+	# Parou com uma pata longe do lugar: dá mais um passinho e a recolhe, em vez de arrastar.
+	var astray = 0.0
+	for limb in limbs:
+		astray = maxf(astray,limb.off.length())
+		if stroll==0.0 or maxf(rear,fore)>0.0:
+			limb.off *= maxf(0.0,1.0-delta*7.0)
+			limb.from = limb.off
+	if stroll==0.0 and gait>0.0:
+		# Arranca pela pata de trás do lado para onde a garupa vai: nenhuma fica esperando demais.
+		step = 0.14 if swung>=0.0 else 0.64
+	stroll = move_toward(stroll,maxf(clampf(gait*1.3,0.0,1.0),0.8 if astray>0.03 and stroll>0.0 else 0.0)*(1.0-maxf(rear,fore)),delta*3.0)
 	trot = lerpf(trot,smoothstep(1.75,2.5,speed_now),minf(delta*3.0,1.0))
+	# Uma pata ficou para trás, na arrancada ou no giro: apressa o passo em vez de abrir a perna.
+	var beat = maxf(paw_speed/stride(),0.95)
+	reach = paw_speed/beat*lerpf(0.64,0.48,trot)*0.5
+	cadence = beat*(1.0+0.7*smoothstep(0.06,0.20,astray-reach)*(1.0-trot))
 	if stroll>0.0:
-		var length = stride()
-		step = fposmod(step+(gone/length if gone>0.0005 else 1.15*delta),1.0)
+		step = fposmod(step+cadence*delta,1.0)
 	wind = clampf(wind+delta*(0.05+0.10*trot if stroll>0.5 else -0.07),0.0,1.0)
 
 func stride() -> float:
 	# Girando, o passo é curto: a perna abre pouco para o lado.
-	return lerpf(clampf(0.46+0.34*paw_speed,0.55,1.0),1.35,trot)*(1.0-0.45*clampf(absf(spin)*PIVOT,0.0,1.0))
+	return lerpf(clampf(0.46+0.34*paw_speed,0.55,1.0),1.35,trot)*(1.0-0.35*clampf(absf(spin)*PIVOT,0.0,1.0))
 
 # Distância média do meio do corpo às patas: quanto elas andam quando ele gira.
 const PIVOT = 0.42
 var spin: float = 0.0          # quanto do passo é giro, em radianos por unidade andada
 
-# Para onde o chão passa debaixo de uma pata. Em linha reta é igual para as quatro; no giro,
-# as da frente vão para um lado e as de trás para o outro. É o que as deixa pisar e ficar.
+# Um ponto do chão, visto do corpo, depois do que ele andou e girou neste quadro.
+func left_behind(paw: Vector3, off: Vector3) -> Vector3:
+	return ((paw+off-went).rotated(Vector3.UP,-swung)-paw).limit_length(0.50)
+
+# Para onde a pata precisa ir para o corpo passar por cima dela. Em linha reta é igual para as
+# quatro; no giro, as da frente vão para um lado e as de trás para o outro.
 func under_paw(paw: Vector3, far: float) -> Vector3:
 	return course*far+paw.rotated(Vector3.UP,spin*far)-paw
 
@@ -317,16 +344,22 @@ func plant(limb: Dictionary, r: float, f: float, back: float) -> void:
 	if stroll>0.0:
 		var t = fposmod(step+lerpf(limb.walk,limb.trot,trot),1.0)
 		var down = lerpf(0.64,0.48,trot)      # parte do passo com a pata no chão
-		var span = stride()*down
 		if t<down:
 			var u = t/down
-			spot += under_paw(spot,span*(0.5-u))*stroll
+			# Pisou, ficou: o corpo passa por cima e a pata não sai do ponto.
+			limb.off = left_behind(spot,limb.off)
+			limb.from = limb.off
+			spot += limb.off
 			# Chega com o pulso atrás dos dedos, passa por cima e sai com ele à frente.
 			fold += stroll*((lerpf(-0.26,0.10,u) if front else 0.0)+0.30*smoothstep(0.62,1.0,u))
 		else:
 			var u = (t-down)/(1.0-down)
 			var glide = u*u*(3.0-2.0*u)
-			spot += under_paw(spot,span*(glide-0.5))*stroll
+			# Enquanto não descola do chão, continua no ponto; depois balança até onde o corpo vai
+			# passar no meio do próximo apoio.
+			limb.from = limb.from.lerp(left_behind(spot,limb.from),maxf(0.0,1.0-u*8.0))
+			limb.off = limb.from.lerp(under_paw(spot,reach),glide)
+			spot += limb.off
 			spot.y += stroll*(lerpf(0.085,0.125,trot) if front else lerpf(0.065,0.105,trot))*sin(PI*pow(u,0.85))
 			tip = stroll*(0.85*sin(PI*pow(u,0.75))*(1.0-0.4*u)-0.18*smoothstep(0.7,0.9,u)*(1.0-smoothstep(0.9,1.0,u)))
 			fold += stroll*((1.05 if front else 0.62)*sin(PI*pow(u,0.75))+(0.40 if front else 0.30)*(1.0-smoothstep(0.0,0.35,u))-(0.26 if front else 0.0)*smoothstep(0.55,1.0,u))

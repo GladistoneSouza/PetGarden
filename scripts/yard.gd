@@ -10,6 +10,7 @@ extends "res://scripts/world.gd"
 # foto do quintal inteiro.
 
 const Pandora = preload("res://scripts/pandora.gd")
+const Companion = preload("res://scripts/companion.gd")
 
 # Um metro da casa em unidades do jogo: com isto um cachorro médio fica do tamanho dos outros.
 const M = 1.42
@@ -53,6 +54,83 @@ var keeper: Shader
 # As caixas de verdade, para o teste conferir que ninguém atravessa nada.
 var boxes: Array = []
 
+# ---------------------------------------------------------------- o que o lugar oferece
+# Em metros, na mesma planta de THINGS: se a planta mudar, isto muda junto.
+
+# Onde dá para deitar: como se diz, ponto e para onde fica virada (graus, como em THINGS).
+const CORNERS = [["ao lado do sofá",1.40,1.90,180],["embaixo do telhado",3.10,2.30,180],["perto da mesa",4.70,2.00,250],["na beirada do piso",2.30,3.30,180],
+	["no cimento",3.40,5.30,0],["perto da mangueira",4.40,5.70,270],["entre os carros",3.10,8.70,0],["perto do portão",3.10,11.30,90]]
+# O que dá para observar: como se diz, onde está (com altura) e de onde se vê.
+const SIGHTS = [["o portão",Vector3(3.10,0.90,12.4),Vector2(3.10,6.70)],["a porta de casa",Vector3(3.90,0.70,-0.1),Vector2(3.90,2.10)],["o muro",Vector3(-0.1,2.0,6.60),Vector2(2.20,5.90)],
+	["o outro lado do muro",Vector3(6.3,2.0,5.0),Vector2(4.30,4.60)],["a rua",Vector3(2.2,0.8,12.6),Vector2(3.10,10.9)]]
+# As voltas que dá para fazer.
+const ROUNDS = [[[2.0,6.3],[0.55,7.4],[0.55,9.2],[0.62,11.3],[3.10,11.35],[3.10,9.2],[3.10,6.6]],
+	[[4.2,6.4],[5.65,7.4],[5.65,9.2],[5.6,11.3],[3.10,11.35],[3.10,9.2],[3.10,6.6]],
+	[[1.6,3.2],[1.5,1.2],[3.1,0.9],[4.6,1.2],[4.3,3.2],[3.2,4.6]],
+	[[2.6,3.2],[1.4,5.0],[2.6,6.4],[4.6,5.6],[4.2,3.6]]]
+const NAMES = {"sofa":"o sofá","armchair":"a poltrona","bike":"a bicicleta","table":"o pé da mesa","bucket":"o balde","water":"a vasilha de água","column":"a coluna","car":"a roda do carro","hose":"a mangueira"}
+var corners: Array = []
+var sights: Array = []
+var rounds: Array = []
+
+func offer() -> void:
+	corners = CORNERS.map(func(c): return {"say":c[0],"p":at(c[1],c[2]),"turn":deg_to_rad(c[3]+180.0)})
+	sights = SIGHTS.map(func(s): return {"say":s[0],"at":spot(s[1].x,s[1].y,s[1].z),"from":at(s[2].x,s[2].y)})
+	rounds = ROUNDS.map(func(r): return r.map(func(q): return at(q[0],q[1])))
+
+# De onde o focinho alcança cada coisa sem encostar.
+func smells() -> Array:
+	var list = []
+	for b in boxes:
+		for i in range(16):
+			var way = Vector2.from_angle(i*TAU/16.0)
+			var d = way.rotated(b.turn).abs()
+			var edge = minf(b.half.x/maxf(d.x,0.001),b.half.y/maxf(d.y,0.001))
+			var p: Vector2 = b.p+way*(edge+traits.front+0.06)
+			if nav.free_spot(p)==p and push_out(p+way*traits.back,0.06)==Vector2.ZERO:
+				list.append({"name":NAMES[b.kind],"p":p,"at":b.p})
+	for t in THINGS.filter(func(t): return not t.get("solid",true)):
+		var q = at(t.x,t.z)
+		for i in range(8):
+			var p = q+Vector2.from_angle(i*TAU/8.0)*traits.front
+			if nav.free_spot(p)==p:
+				list.append({"name":NAMES[t.kind],"p":p,"at":q})
+	return list
+
+# Quanto falta para um ponto do corpo sair de dentro de muro ou objeto. Zero: está livre.
+func push_out(q: Vector2, r: float) -> Vector2:
+	var room = Rect2(at(0,DEEP),Vector2(WIDE,DEEP)*M).grow(-r)
+	var out = q.clamp(room.position,room.end)-q
+	for b in boxes:
+		var d = (q-b.p).rotated(b.turn)
+		var over = b.half+Vector2(r,r)-d.abs()
+		if over.x>0.0 and over.y>0.0:
+			var way = Vector2(signf(d.x)*over.x,0) if over.x<over.y else Vector2(0,signf(d.y)*over.y)
+			out += way.rotated(-b.turn)
+	return out
+
+# ---------------------------------------------------------------- o que vem de você
+
+func call_to(p: Vector2) -> bool:
+	if mode=="sleep":
+		say(state.pet_name+" está dormindo...")
+		return false
+	mind.called(self,p)
+	return true
+
+func caress() -> bool:
+	if not super.caress():
+		return false
+	mind.petted()
+	return true
+
+func toggle_sleep() -> void:
+	if mode=="sleep":
+		mind.wake(self)
+	else:
+		mind.attend(mind.bed(self,0.0))
+	tell_changed()
+
 # ---------------------------------------------------------------- medidas
 
 func at(x: float, z: float) -> Vector2:
@@ -80,7 +158,10 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	state = pet_state
 	elder = pet_state
 	cycles.world = self
-	traits = {"title":"Quintal de Casa","about":"","speed":1.3,"rest":1.0,"scale":1.0,"body":0.40,"front":0.80,"water":-9.0,"bed":at(0.5,1.95)}
+	# Do lugar, só o título e a água; passo, tamanho e jeito são do morador.
+	traits = {"title":"Quintal de Casa","about":"","water":-9.0,"bed":at(0.5,1.95)}.merged(Pandora.WAYS)
+	mind = Companion.new()
+	offer()
 	rng.seed = hash(id)
 	noise.seed = 7
 	noise.frequency = 0.45
@@ -95,14 +176,21 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 		steps.append(build_field.bind(part,6))
 	steps.append_array([build_ground,build_skirt,build_floor,build_walls,build_roofs,build_gate,build_things,build_outside,
 		build_props,bake_static,func(): nav.setup(self),build_effects,func():
+			model.scale = Vector3.ONE*traits.scale*model.stature()
 			place = at(3.1,2.0)
 			height_now = surface(place)
 			night = 1.0 if is_dark() else 0.0
 			ready_now = true])
 	return steps
 
+# Solta, ela decide sozinha. Presa, fica onde a puserem: serve para fotografar.
+var loose: bool = true
+
 func _process(delta: float) -> void:
 	clock += delta
+	if loose:
+		mind.live(self,minf(delta,0.1))
+	show_notice(1.15)
 	update_sky(delta)
 	for what in ["low","high"]:
 		gloss.set_shader_parameter(what,sky.get_shader_parameter(what))
@@ -867,6 +955,7 @@ func build_outside() -> void:
 
 func build_effects() -> void:
 	build_horizon()
+	build_notice()
 	grass = meadow()
 	rain_drops = CPUParticles3D.new()
 	rain_drops.mesh = BoxMesh.new()

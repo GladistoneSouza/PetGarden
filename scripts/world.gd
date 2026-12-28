@@ -1902,6 +1902,16 @@ func night_details(delta: float) -> void:
 		v.node.material_override.albedo_color = Color("#fff3a0").lerp(Color("#5f7a2a"),0.5+0.5*sin(clock*1.6+i*1.3))
 
 # O que sai de cada corpo: sopro, pó, poeira dos passos, bolhas e balão.
+func build_notice() -> void:
+	notice = Sprite3D.new()
+	notice.pixel_size = 0.0052
+	notice.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	notice.no_depth_test = true
+	notice.render_priority = 3
+	notice.offset = Vector2(0,56)
+	notice.hide()
+	add_child(notice)
+
 func build_body_effects() -> void:
 	drips = spray([Color("#eafcff"),Color("#a9e6f5"),Color("#8fd6ee")],26,0.55,0.035)
 	drips.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -1984,14 +1994,7 @@ func build_body_effects() -> void:
 	bubbles.initial_velocity_max = 0.35
 	bubbles.emitting = false
 	add_child(bubbles)
-	notice = Sprite3D.new()
-	notice.pixel_size = 0.0052
-	notice.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	notice.no_depth_test = true
-	notice.render_priority = 3
-	notice.offset = Vector2(0,56)
-	notice.hide()
-	add_child(notice)
+	build_notice()
 	var fire = Looks.breed(id,state.looks)
 	if fire.has("fire"):
 		# Quem nasceu com fogo de outra cor também cospe dessa cor.
@@ -2868,6 +2871,13 @@ func do_quirk(q: Array) -> void:
 func alert() -> void:
 	feel("bang",1.5)
 
+# O balão, em cima da cabeça.
+func show_notice(tall: float) -> void:
+	notice.visible = notice_left>0.0
+	notice.position = Vector3(place.x,height_now+tall+0.03*sin(clock*5.0),place.y)
+	var pop = clampf(notice_left*6.0,0.0,1.0)
+	notice.scale = Vector3.ONE*maxf(pop,0.01)
+
 # A ponta da boca neste instante, com um pouco de folga para a frente.
 func mouth(ahead: float = 0.0) -> Vector3:
 	var at = Transform3D.IDENTITY
@@ -2906,6 +2916,10 @@ func pay_attention() -> void:
 	if at==null:
 		model.look_goal = Vector2.ZERO
 		return
+	look_toward(at)
+
+# Vira a cabeça para um ponto, até onde o pescoço deixa.
+func look_toward(at: Vector3) -> void:
 	var gap: Vector3 = at-(model.position+Vector3(0,0.75,0))
 	var side = wrapf(atan2(gap.x,gap.z)-heading,-PI,PI)
 	if absf(side)>2.0:
@@ -3508,10 +3522,7 @@ func live(delta: float) -> void:
 		model.snow = snowy
 		burst.position = model.position+Vector3(0,0.75,0)
 	roar_left = maxf(0.0,roar_left-delta)
-	notice.visible = notice_left>0.0
-	notice.position = Vector3(place.x,height_now+1.55+0.03*sin(clock*5.0),place.y)
-	var pop = clampf(notice_left*6.0,0.0,1.0)
-	notice.scale = Vector3.ONE*maxf(pop,0.01)
+	show_notice(1.55)
 	if mode=="sleep" and fmod(clock,5.0)<delta:
 		feel("sleepy",2.6)
 	if spin_left>0.0:
