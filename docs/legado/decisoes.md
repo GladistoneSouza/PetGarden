@@ -42,6 +42,7 @@ Escolhas de quem cuidou do código. Mude quando tiver motivo e medida.
 | Relevo por textura, não por geometria | o ar de massinha vinha do material liso, e triângulo custa caro no celular | [arte.md](../arte.md) |
 | Critério numérico escrito antes de rodar o experimento | duas melhorias "óbvias" não passaram | [experimentos.md](experimentos.md) |
 | Origem na árvore da família: "chegou de fora", "cria de", "origem desconhecida" | não inventar linhagem para save antigo | U05 |
+| Animal doméstico tem mente própria (`companion.gd`), que não cita nome de ninguém; o jeito é do morador e o que há para fazer é do lugar | o Bandido precisa de outro ritmo no mesmo quintal, e o núcleo dos quatro mundos não muda: mesma vida, conta por conta, antes e depois | Q32, Q42 |
 
 ## Recusadas ou desfeitas
 

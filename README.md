@@ -118,6 +118,7 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 - `scripts/tracks.gd`: **rastros**, pegadas e trilhas que o tempo e a neve apagam. Estudo em [docs/rastros.md](docs/rastros.md).
 - `scripts/invention.gd`: **criatividade**, inventa brincadeiras, avalia, pratica e aprende com o carinho. Estudo e experimento em [docs/criatividade.md](docs/criatividade.md).
 - `scripts/playthings.gd`: **interação**, os objetos vivos. `KINDS` diz a capacidade que cada objeto aceita; `CAN` diz as capacidades de cada criatura; `LAYOUT` diz onde ficam.
+- `scripts/companion.gd`: a **mente de um animal doméstico**, em cima de `behavior.gd`: escolhe o que fazer, em que ordem, e leva o corpo andando como bicho. Passo e jeito vêm do morador; cantos, cheiros e vistas, do lugar.
 - `scripts/yard.gd`: o Quintal de Casa, ainda fora da galeria: muros, telhados, portão e piso são feitos aqui; carros, móveis e plantas saem de `sculpt/quintal.py`, e as texturas, de `sculpt/peles.py`. Plano em [docs/quintal.md](docs/quintal.md).
 - `scripts/shoal.gd`: os peixinhos. `scripts/forest.gd`: as árvores que nascem, crescem, envelhecem, secam e renascem.
 - `scripts/veil.gd`: o que some quando a câmera chega perto ou quando tapa a criatura.
@@ -200,4 +201,4 @@ Plantas e cogumelos crescidos murcham depois de alguns minutos com o mundo abert
 tests/rodar.sh > tests/results.txt
 ```
 
-Roda doze partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura e quase 12 de cada família. O script só escreve na tela; o `>` guarda o resultado em `tests/results.txt`, que vai no commit da versão.
+Roda quatorze partes em paralelo, cada uma com um save novo, e soma o resultado. Inclui 30 minutos simulados de vida própria por criatura e quase 12 de cada família. O script só escreve na tela; o `>` guarda o resultado em `tests/results.txt`, que vai no commit da versão.

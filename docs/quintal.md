@@ -61,7 +61,7 @@ Onde a foto e o desenho aprovado discordam, a regra é: **a foto decide o que a 
 
 | Sistema | Serve? | O que falta para a Pandora |
 | --- | --- | --- |
-| Vontades (`behavior.gd`) | sim | uma linha em `TEMPER` e `QUIRKS` |
+| Vontades (`behavior.gd`) | em parte | feito: animal doméstico tem mente própria, `companion.gd`, em cima dela |
 | Personalidade, humor, hábito, gosto, memória do lugar (`pet_state.gd`) | sim, sem mudança | valores de nascença neutros |
 | Livrinho | sim | o título |
 | Caminhos e colisão | sim: a volta inteira no quintal passou no teste | nada |
@@ -118,7 +118,7 @@ Em duas fotos as orelhas são bem maiores em relação à cabeça, como em cacho
 
 ![Anterior e refinada, na mesma câmera, escala, pose e luz](legado/imagens/pandora-antes-depois.jpg)
 
-Terceira versão, de 2026-12-26. A primeira era "cachorro, raposa e girafa"; a segunda acertou as proporções, mas ficou "com um pescoço de pelúcia". O dono aceitou a segunda como base, sem ser a definitiva, e pediu para seguir com escultura e animação juntas. **A terceira espera ele.**
+Terceira versão, de 2026-12-26. A primeira era "cachorro, raposa e girafa"; a segunda acertou as proporções, mas ficou "com um pescoço de pelúcia". O dono aceitou a segunda como base, sem ser a definitiva, e pediu para seguir com escultura e animação juntas. Da terceira, em 2026-12-27, ele disse "gostei", do corpo e dos movimentos. Falta a família dizer se é ela, e ver no celular.
 
 | O quê | Decisão | Por quê |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ Terceira versão, de 2026-12-26. A primeira era "cachorro, raposa e girafa"; a s
 
 ![Seis movimentos, quadro a quadro](legado/imagens/pandora-movimentos.jpg)
 
-Filme dela no quintal: [pandora-viva.mp4](legado/imagens/pandora-viva.mp4). O roteiro do filme é escrito; dentro do jogo ela ainda não decide nada sozinha (Marco 4).
+Filme com roteiro: [pandora-viva.mp4](legado/imagens/pandora-viva.mp4). Sem roteiro, ela decidindo: [pandora-solta.mp4](legado/imagens/pandora-solta.mp4), explicado em "A vida dela".
 
 O `pet_model.gd` continua decidindo **o que** ela faz. O **como** é dela, em `scripts/pandora.gd`:
 
@@ -147,13 +147,37 @@ O `pet_model.gd` continua decidindo **o que** ela faz. O **como** é dela, em `s
 | Respirar | a costela abre e a barriga acompanha; mais depressa depois de andar, mais fundo e devagar dormindo |
 | Andar | quatro tempos, uma pata por vez: trás, frente do mesmo lado, e o outro lado. O passo é contado pelo chão que passou, então a pata não patina |
 | Trotar | acima de certa velocidade, patas opostas juntas |
+| Girar | cruza as patas e pisa, sem rodar feito pião; cabeça e garupa se dobram para o lado de dentro da curva |
+| Farejar | o ombro desce, o focinho chega a uns 10 cm do chão e varre de um lado para o outro, parada ou andando |
+| Pisar | a pata apoiada fica presa ao ponto do chão até levantar. Ao parar, dá um passinho a mais e recolhe as patas |
 | Sentar e deitar | duas alturas, `fore` e `rear`, de 0 em pé a 1 no chão. Só atrás, senta; as duas, deita; só na frente, é o convite para brincar. Deita sentando antes e levanta pela frente |
 | Pernas | cada pata tem um lugar no chão, e ombro, cotovelo, coxa, joelho e jarrete se dobram até lá; a escápula desliza para a pata da frente alcançar mais longe |
 | Orelhas | cada uma escuta por si; juntas, para a frente na atenção, para trás no carinho e no sono |
 | Cabeça | de vez em quando inclina e encara. O pescoço desfaz a inclinação do corpo, e o olhar fica no horizonte |
 | Cauda | cada osso segue o anterior com atraso; no chão, desce até encostar e se deita para o lado |
 
-Falta: galope, dormir enrolada (contado dela), farejar com o corpo todo e o jeito dela de andar, que depende do vídeo e da família.
+Falta: galope, dormir enrolada (contado dela) e o jeito dela de andar, que depende do vídeo e da família.
+
+### A vida dela
+
+![Seis momentos de duas vidas sem roteiro](legado/imagens/pandora-solta.jpg)
+
+Desde 2026-12-27 ela decide sozinha no quintal, fora da galeria. Três partes que não se misturam:
+
+| Parte | Onde | O que tem |
+| --- | --- | --- |
+| A mente | `scripts/companion.gd` | o que dá vontade, em que ordem faz e como leva o corpo até lá. Vale para qualquer animal em qualquer lugar: não cita nome de ninguém, com teste |
+| O jeito | `WAYS`, em `scripts/pandora.gd` | passo, peso de cada vontade, manias |
+| O que o lugar oferece | `scripts/yard.gd`, junto da planta | `CORNERS` (onde deitar), `SIGHTS` (o que olhar), `ROUNDS` (voltas) e `smells()` (de onde o focinho alcança cada coisa) |
+
+O que ela faz: dá voltas, cheira uma coisa de perto, observa o portão, a porta ou o muro, descansa num canto depois de girar em torno de si, vem para perto de você, passeia, se espreguiça e se sacode. Com sono, dorme deitada; ao acordar, estica o corpo.
+
+- **De nascença, só o que a família contou:** circula e observa. Nenhum canto nem coisa é preferido. Cada descanso num canto pesa um pouco mais na próxima escolha. Leva tempo: em dez minutos ela usa de dois a cinco cantos, e nenhum virou preferido ainda.
+- **O que você faz:** carinho a faz parar e aproveitar, e deitada ela continua deitada; chamada, vem trotando, senta e encara; mandada dormir, espera você acordá-la. As funções existem e passam nos testes; os botões só chegam com a galeria.
+- **Medido em doze vidas de dez minutos:** nenhuma desistência no caminho. Em seis delas, de 37 a 57 quadrados de 1 m visitados, andando de 36% a 60% do tempo. O que ainda encosta: o focinho entra até 6 cm num móvel ao girar (10 cm uma vez), e a ponta da cauda, até 15 cm, por instantes.
+- **Se a planta mudar,** mudam `THINGS`, `CORNERS`, `SIGHTS` e `ROUNDS`, no mesmo arquivo. A mente não.
+
+Ainda não: subir no sofá, beber, reagir a quem passa na rua, se abrigar da chuva (Marco 5).
 
 ### Os cinco pontos
 
@@ -162,7 +186,7 @@ Critérios que o dono encaminhou em 2026-12-26 para julgar a Pandora. Ela precis
 | Ponto | O que olhar | Leitura do agente |
 | --- | --- | --- |
 | Identidade | olhos de cores diferentes, nariz, focinho, orelhas | presentes; quem decide é a família |
-| Silhueta | corpo de cachorro, pernas compridas, cauda | a primeira foi reprovada, a segunda virou base aceitável; a terceira espera o dono |
+| Silhueta | corpo de cachorro, pernas compridas, cauda | a primeira foi reprovada, a segunda virou base aceitável; da terceira, o dono gostou |
 | Expressividade | olhar e inclinação da cabeça | boa de perto; na câmera do celular o rosto fica pequeno |
 | Integração artística | mesmo universo de Foxy, Brasa, Musgo e Mochi | a mais fraca: mesma luz e acabamento, proporções mais naturais e corpo bem menor |
 | Integração ambiental | tamanho perto dos carros e do sofá | boa, sobre a altura estimada de 55 cm |
@@ -179,8 +203,8 @@ Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutr
 | 1 Maquete | geometria, colisão, câmera, imagens | o dono e a família reconhecem o lugar |
 | 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | aprovado pelo dono em 2026-12-25 |
 | 2 Cenário | materiais, plantas e objetos esculpidos, luz, dia, noite e chuva | feito; o dono viu, pediu a parte coberta mais clara e passou ao corpo dela |
-| 3 Pandora | corpo, olhos, focinho, orelhas, cauda; respirar, andar, sentar, deitar | a família reconhece a Pandora; corpo na terceira versão e movimentos básicos feitos em 2026-12-26 |
-| 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes; jeito e velocidade lidos do morador, e não do mundo, por causa do [Bandido](bandido.md) |
+| 3 Pandora | corpo, olhos, focinho, orelhas, cauda; respirar, andar, sentar, deitar | a família reconhece a Pandora; o dono gostou da terceira versão e dos movimentos em 2026-12-27; falta a família |
+| 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes; jeito e velocidade lidos do morador, e não do mundo, por causa do [Bandido](bandido.md). Feito em 2026-12-27: ela vive sozinha, com jeito e passo próprios ("A vida dela"). Falta galeria, comida e save |
 | 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada |
 | 6 Celular | desempenho e APK | o dono confirma no aparelho |
 
@@ -233,11 +257,12 @@ ferramentas/ver.sh atelie.gd 900 900                   # cada objeto, sempre na 
 ferramentas/ver.sh pandora.gd 1920 1080                # ela em fundo liso: corpo e rosto; CINZA=1 mostra só a escultura
 ferramentas/ver.sh pandora_move.gd 960 720             # cada movimento em doze quadros; FILME=andar grava
 ferramentas/ver.sh pandora_filme.gd 540 960 pandora.avi  # ela viva no quintal, 20 s
+SORTE=4 ferramentas/ver.sh pandora_vive.gd 540 960 vive.avi   # sem roteiro: ela decide; outra SORTE, outra vida
 ferramentas/ver.sh turma.gd 1920 900                   # ela ao lado das quatro, e as cinco em silhueta
 PASSO=.0121 ferramentas/esculpir.sh pandora            # rascunho em 10 s; sem PASSO, o definitivo, em 40 s
 VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  # o enquadramento do desenho aprovado
 VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
-godot --headless --path . --script res://tests/test_pet.gd -- yard pandora
+godot --headless --path . --script res://tests/test_pet.gd -- yard pandora companion
 ```
 
 Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 560 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir. Corpo com ossos é novidade no jogo: falta medir no celular.
