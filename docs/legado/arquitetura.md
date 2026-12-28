@@ -55,7 +55,7 @@ Depois há um sorteio. `mind.chances` guarda as chances da última escolha sorte
 | uma comida, um achado, um cultivo | `pantry.gd`, `keepsakes.gd`, `cycles.gd` | uma linha por mundo: os quatro ou nenhum |
 | um campo salvo | `snapshot()` e `restore()` em `pet_state.gd` ou `collection.gd` | valor padrão, limite e um teste com save antigo |
 | um lugar novo | um arquivo que estende `world.gd` e troca as funções do lugar, como `yard.gd` | tabela do núcleo que ainda usa o nome do mundo vira função, com prova de que os outros não mudaram |
-| um animal doméstico | um corpo que estende `pet_model.gd` e traz `WAYS` (passo, pesos, manias); a mente já existe, `companion.gd` | o lugar oferece `corners`, `sights`, `rounds`, `smells()` e `push_out()`; nada dele no núcleo |
+| um animal doméstico | um corpo que estende `pet_model.gd` e traz `WAYS` (passo, pesos, manias); a mente já existe, `companion.gd` | duas linhas em `domestic.gd`, a única porta com o núcleo; `WHO` no corpo (nome, petisco, retrato, desejos); o lugar oferece `corners`, `sights`, `rounds`, `smells()` e `push_out()` |
 | um corpo | `sculpt/`, `pet_model.gd` | refazer as fotos da galeria |
 | a tela | `main.gd`; o livrinho, `book.gd` | `ferramentas/ver.sh telas.gd 540 1200`; o desenho que guiou está em [docs/telas](../telas) |
 | uma história no livrinho | `tell()` ou `note()` no lugar em que acontece; tipo novo em `KINDS`, de `storybook.gd` | quem fez; `FOREVER`, se nunca pode sair |

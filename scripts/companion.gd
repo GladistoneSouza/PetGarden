@@ -11,7 +11,8 @@ extends "res://scripts/behavior.gd"
 
 # O que vai fazer, passo a passo, e o passo de agora:
 #   {"go":ponto}  {"face":ponto}  {"circle":ângulo}  {"stay":segundos}  {"sleep":segundos}
-# com "pose", "nose", "look", "trick", "alert", "say" e "learn" por cima.
+#   {"catch":true}, atrás do que jogaram, e {"do":função}, num instante só
+# com "pose", "nose", "look", "trick", "alert", "say", "note" e "learn" por cima.
 var todo: Array = []
 var doing: Dictionary = {}
 var left: float = 0.0
@@ -45,9 +46,10 @@ func live(w: Node3D, delta: float) -> void:
 			gave_up += int(doing.has("go") and stuck>patience)
 			if doing.has("learn"):
 				w.state.live_through(doing.learn[0],doing.learn[1],doing.learn[2])
+			if doing.has("note"):
+				w.note(doing.note[0],doing.note[1],doing.note[2])
 			if doing.has("corner"):
-				# Descansou bem aqui: da próxima vez este canto chama um pouco mais.
-				w.state.enjoy("canto:"+doing.corner,1)
+				rested(w,doing.corner)
 			doing = {}
 	if w.mode!="sleep":
 		w.mode = "walk" if going>0.05 else "idle"
@@ -59,7 +61,7 @@ func live(w: Node3D, delta: float) -> void:
 # Um passo de cada vez. Verdadeiro quando terminou.
 func act(w: Node3D, delta: float) -> bool:
 	var body = w.model
-	if doing.has("sleep"):
+	if doing.has("sleep") or doing.has("do"):
 		return true
 	if doing.has("stay"):
 		halt(w,delta)
@@ -71,6 +73,8 @@ func act(w: Node3D, delta: float) -> bool:
 		return false
 	if doing.has("go"):
 		return steer(w,delta,doing.go,w.traits[doing.get("pace","speed")])
+	if doing.has("catch"):
+		return chase(w,delta)
 	if doing.has("face"):
 		var to: Vector2 = doing.face-w.place
 		return pivot(w,delta,wrapf(atan2(to.x,to.y)-w.heading,-PI,PI),0.14)
@@ -87,6 +91,10 @@ func begin(w: Node3D, what: Dictionary) -> void:
 	var body = w.model
 	body.rest_as = what.get("pose","")
 	body.nose_goal = float(what.get("nose",false))
+	if what.has("catch"):
+		patience = 16.0
+	if what.has("do"):
+		what.do.call()
 	if what.has("trick"):
 		body.do_trick(what.trick,left)
 	if what.has("say"):
@@ -128,6 +136,22 @@ func pivot(w: Node3D, delta: float, off: float, enough: float) -> bool:
 	advance(w,delta,0.16,clampf(off*3.6,-TURN,TURN))
 	stuck += delta
 	return absf(off)<enough or stuck>8.0
+
+# Atrás do que jogaram, que ainda pode estar rolando, até ficar com o focinho em cima.
+func chase(w: Node3D, delta: float) -> bool:
+	if w.item.is_empty():
+		return true
+	var at = Vector2(w.item.node.position.x,w.item.node.position.z)
+	var way: Vector2 = at-w.place
+	var off = wrapf(atan2(way.x,way.y)-w.heading,-PI,PI)
+	if way.length()<w.traits.front+0.12:
+		if absf(off)<0.32:
+			halt(w,delta)
+			return going<0.12
+		pivot(w,delta,off,0.0)
+	else:
+		steer(w,delta,at-way.normalized()*(w.traits.front-0.04),w.traits[doing.pace])
+	return stuck>patience
 
 func halt(w: Node3D, delta: float) -> void:
 	advance(w,delta,0.0,0.0)
@@ -180,6 +204,12 @@ func choose(w: Node3D) -> Array:
 	var rng: RandomNumberGenerator = w.rng
 	if s.energy<=SLEEPY:
 		return bed(w,rng.randf_range(90.0,180.0))
+	# Com fome, vem pedir. Nunca passa disso: a sua ausência não é castigo.
+	if s.fullness<HUNGRY and fresh("beg") and rng.randf()<0.5:
+		remember("beg",{})
+		var ask = seek(w)
+		ask[-1].merge({"say":"está com fome.","feel":"food"},true)
+		return ask
 	var pull: Dictionary = w.traits.temper.duplicate()
 	for key in pull:
 		if LEANING.has(key):
@@ -228,7 +258,14 @@ func explore(w: Node3D) -> Array:
 	var weight = func(s): return (1.0 if fresh(s.name) else 0.12)/(1.0+0.25*w.place.distance_to(s.p))
 	var first = lot(rng,all,weight)
 	remember(first.name,{})
+	return smell(w,first,all)
+
+# De perto: chega, cheira, e às vezes dá a volta e cheira do outro lado.
+func smell(w: Node3D, first: Dictionary, all: Array) -> Array:
+	var rng: RandomNumberGenerator = w.rng
 	var plan = sniff(rng,first)
+	# A primeira vez de cada coisa vai para o livrinho; as outras, não.
+	plan[-1].note = ["descoberta","cheirou "+first.name+" pela primeira vez",first.name]
 	plan[-1].say = "está cheirando "+first.name+"."
 	var again = all.filter(func(s): return s.name==first.name and s.p.distance_to(first.p)>0.4 and s.p.distance_to(first.p)<1.6)
 	if not again.is_empty() and rng.randf()<0.5:
@@ -258,7 +295,7 @@ func watch(w: Node3D) -> Array:
 func rest(w: Node3D) -> Array:
 	var rng: RandomNumberGenerator = w.rng
 	var plan = lie_down(w)
-	plan.append({"stay":rng.randf_range(18.0,42.0)*w.traits.rest,"pose":"lie","corner":plan[0].corner_name,"say":"se deitou "+plan[0].corner_name+"."})
+	plan.append({"stay":rng.randf_range(18.0,42.0)*w.traits.rest,"pose":"lie","corner":plan[0].corner_name,"say":"se deitou "+plan[0].corner_name+".","note":["casa","descansou "+plan[0].corner_name,"canto"]})
 	if rng.randf()<0.45:
 		plan.append({"stay":2.4,"trick":"stretch"})
 	return plan
@@ -266,15 +303,39 @@ func rest(w: Node3D) -> Array:
 func bed(w: Node3D, seconds: float) -> Array:
 	var plan = lie_down(w)
 	plan.append({"stay":3.0,"pose":"lie","corner":plan[0].corner_name})
-	plan.append({"sleep":seconds,"pose":"lie","say":"dormiu "+plan[0].corner_name+"."})
+	plan.append({"sleep":seconds,"pose":"lie","say":"dormiu "+plan[0].corner_name+".","note":["casa","dormiu "+plan[0].corner_name,"soneca"]})
 	return plan
 
 func lie_down(w: Node3D) -> Array:
 	var rng: RandomNumberGenerator = w.rng
-	var corner: Dictionary = lot(rng,w.corners,func(c): return (1.0+0.15*minf(w.state.likes.get("canto:"+c.say,0),12.0))*(1.0 if fresh(c.say) else 0.4))
-	remember(corner.say,{})
+	var corner = pick_corner(w)
 	var way = corner.turn+rng.randf_range(-0.35,0.35)
 	return [{"go":w.nav.free_spot(corner.p),"corner_name":corner.say},{"circle":rng.randf_range(4.2,6.2)*(1.0 if rng.randf()<0.5 else -1.0)},{"face":corner.p+Vector2(sin(way),cos(way))*9.0}]
+
+func pick_corner(w: Node3D) -> Dictionary:
+	var corner: Dictionary = lot(w.rng,w.corners,func(c): return (1.0+0.15*minf(w.state.likes.get("canto:"+c.say,0),12.0))*(1.0 if fresh(c.say) else 0.4))
+	remember(corner.say,{})
+	return corner
+
+# Descansou bem aqui: da próxima vez este canto chama um pouco mais. Quando um deles se destaca
+# de vez, é um marco na vida.
+func rested(w: Node3D, corner: String) -> void:
+	var before: String = w.state.favorite_corner()
+	w.state.enjoy("canto:"+corner,1)
+	var now: String = w.state.favorite_corner()
+	if now!="" and now!=before:
+		w.teller = w.state
+		w.milestone.emit(w.state.pet_name+" já tem um canto preferido: "+now+".")
+		w.note("marco","escolheu um canto preferido: "+now,"canto")
+
+# Já deitado num canto, sem ter andado até lá: ao abrir o jogo.
+func lying(w: Node3D, corner: Dictionary, seconds: float) -> void:
+	w.place = w.nav.free_spot(corner.p)
+	w.heading = corner.turn
+	attend([{"stay":seconds,"pose":"lie"}])
+	w.model.rest_as = "lie"
+	w.model.rear = 1.0
+	w.model.fore = 1.0
 
 # Vem para perto de você, senta e encara.
 func seek(w: Node3D) -> Array:
@@ -321,10 +382,46 @@ func attend(plan: Array) -> void:
 func called(w: Node3D, p: Vector2) -> void:
 	attend([{"go":w.nav.free_spot(p),"pace":"trot"},face_you(w),{"stay":3.5,"pose":"sit","look":"you","alert":true}])
 
-# Ganhou carinho: para o que estava fazendo e aproveita. Deitado, continua deitado.
-func petted() -> void:
+# Você apontou uma coisa: vai ver de perto. Falso se não há por onde chegar.
+func sent(w: Node3D, name_of: String, at: Vector2) -> bool:
+	var all: Array = w.smells()
+	var near = all.filter(func(s): return s.at==at and w.nav.walkable(w.place,s.p))
+	if near.is_empty():
+		return false
+	near.sort_custom(func(a,b): return w.place.distance_to(a.p)<w.place.distance_to(b.p))
+	attend(smell(w,near[0],all))
+	todo[0].say = "foi ver "+name_of+"."
+	return true
+
+# Jogaram alguma coisa: corre até ela. O de comer, come ali mesmo. A bola, traz de volta quando
+# dá vontade, e a vontade vem do jeito e do que já viveu com ela.
+func fetch(w: Node3D) -> void:
+	var keen = clampf((0.5+0.6*w.state.now_feels("playful"))*sqrt(w.state.fondness("play")),0.25,0.97)
+	var brings: bool = w.rng.randf()<keen
+	attend([{"catch":true,"pace":"trot"},{"stay":0.8,"nose":true},{"do":func(): reached(w,brings)}])
+
+func reached(w: Node3D, brings: bool) -> void:
+	if not w.at_nose():
+		todo = [{"stay":2.4,"alert":true,"say":"não alcançou, e desistiu."}]
+	elif w.item.kind=="food":
+		todo = [{"do":w.bite},{"stay":1.0,"nose":true},{"do":w.finish_snack},{"stay":1.6,"look":"you"}]
+	elif brings:
+		w.item.held = true
+		todo = [{"stay":0.4},{"go":w.nav.free_spot(w.toward_you(w.rng.randf_range(1.2,2.4))),"pace":"trot"},face_you(w),{"do":w.give_back},
+			{"stay":5.0,"pose":"sit","look":"you","alert":true}]
+	else:
+		w.state.impress("play",-0.3)
+		todo = [{"stay":1.4,"nose":true,"say":"cheirou a bola e a deixou ali."},{"stay":3.0,"pose":"sit","look":"you"}]
+
+# Ganhou carinho: para o que estava fazendo e aproveita. Deitado, continua deitado. Se ia atrás
+# de alguma coisa, depois continua.
+func petted(w: Node3D) -> void:
 	if doing.has("stay"):
 		left = maxf(left,3.0)
+	elif not w.item.is_empty() and not doing.is_empty():
+		todo.push_front(doing)
+		todo.push_front({"stay":2.0,"look":"you"})
+		doing = {}
 	else:
 		attend([{"stay":3.0,"look":"you"}])
 

@@ -189,7 +189,36 @@ def frost():
     S['amb_snow'] = band(n, 180, 800, -.6, 170)*slow(n, 7, 171, .5, 1.)*.8+band(n, 1500, 5000, -.8, 172)*slow(n, 5, 173, .1, .4)*.35
     piece('music_frost', 66, 466.16, [0, 2, 4, 7, 9], [(-3, 0, 4), (5, 9, 12), (0, 4, 7), (-5, -1, 2)], 23, lambda f: bell(f, 2.2, .8), (.75, .25, .55, .30))
 
-voices(); effects(); ambients(); music(); frost()
+# ------------------------------------------------------------ Quintal de Casa
+# Um cachorro de verdade: arfa, funga, gane baixinho e suspira. Nada da fala cantada das
+# criaturas. Também por último, e só com semente própria.
+def yard():
+    D = dict(formants=[((700, 1000, 800), 420, 1.), ((1900, 2400, 2000), 600, .35)], tilt=1.9, breath=.06, vib=(9, .010), a=.03, r=.09)
+    w = lambda pts, d, **k: voice(pts, d, **{**D, **k})
+    def air(d, lo, hi, seed, a=.35):                                                              # um sopro: sobe depressa, solta devagar
+        n = int(d*SR); return band(n, lo, hi, -.4, seed)*env(n, d*a, d*(1-a))
+    def pant(k, seed): return join(*[y for i in range(k) for y in (air(.11, 900, 4200, seed+i)*.9, air(.13, 500, 2600, seed+40+i)*.7)], gap=.012)
+    def bark(f, d, seed):                                                                          # "au": curto, aberto e um pouco rouco
+        return voice([(0, f*.8), (.22, f*1.35), (1, f*.72)], d, [((620, 1050, 560), 330, 1.), ((1500, 1900, 1300), 520, .55)], tilt=.95, breath=.10, rasp=.28, vib=(1, 0), a=.008, r=d*.55, seed=seed)
+    S['yard_happy'] = pant(3, 200)
+    S['yard_happy2'] = join(w([(0, 620), (.5, 980), (1, 760)], .22)*.8, pant(2, 210), gap=.04)
+    S['yard_excited'] = join(bark(400, .15, 220), bark(440, .17, 221), gap=.11)
+    S['yard_curious'] = join(air(.07, 1200, 5200, 230), air(.07, 1200, 5200, 231), w([(0, 560), (1, 900)], .24)*.55, gap=.04)
+    S['yard_ask'] = join(w([(0, 760), (.3, 1020), (1, 700)], .42), w([(0, 700), (.35, 940), (1, 640)], .36)*.8, gap=.12)
+    S['yard_yawn'] = join(w([(0, 520), (.45, 1150), (1, 430)], .85, breath=.22, a=.16, r=.35), air(.34, 300, 1800, 240, .2)*.5, gap=.01)
+    S['yard_hum'] = air(.75, 260, 1500, 250, .18)+.12*voice([(0, 230), (1, 150)], .75, [((420, 380, 340), 200, 1.)], tilt=1.8, a=.05, r=.5)
+    S['yard_grumble'] = voice([(0, 170), (.5, 150), (1, 125)], .46, [((420, 480, 380), 210, 1.), ((1100, 1200, 1000), 300, .2)], tilt=1.3, breath=.12, rasp=.2, a=.05, r=.2, seed=260)
+    S['yard_snore'] = join(air(1.0, 180, 900, 270, .55)*(1+.35*np.sin(2*np.pi*27*T(1.0))), air(1.1, 240, 1300, 271, .15)*.6, gap=.18)
+    S['yard_sniff'] = join(*[air(.075+.01*(i % 2), 1100, 5600, 280+i, .45)*(1-.12*i) for i in range(5)], gap=.055)
+    n = int(24*SR); r = np.random.RandomState(290)                                                 # manhã de bairro: brisa, pardais e rolinhas ao longe
+    x = band(n, 260, 1200, -.6, 291)*slow(n, 6, 292, .15, .6)*.40+band(n, 900, 3000, -.8, 293)*slow(n, 4.2, 294, .02, .22)*.4
+    birds(x, 295, 15, 2400, 4300, .30)
+    for at in (3.2, 11.8, 19.4):
+        for k, (f, d) in enumerate(((505, .16), (540, .30), (500, .34))): put(x, sweep(f, f*.985, d, a=.05, r=.12)*.24, at+(0, .22, .60)[k])
+    S['amb_yard'] = x
+    piece('music_yard', 68, 440.0, [0, 2, 4, 7, 9], [(0, 4, 7), (5, 9, 12), (-3, 0, 4), (7, 11, 14)], 31, lambda f: pluck(f*.5, 1.8)+.35*pluck(f, 1.8), (.85, .30, .60, .35))
+
+voices(); effects(); ambients(); music(); frost(); yard()
 out = sys.argv[1]
 for k, x in S.items():
     if len(sys.argv) > 2 and not any(w in k for w in sys.argv[2:]): continue

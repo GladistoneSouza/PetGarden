@@ -5,9 +5,21 @@ const Discovery = preload("res://scripts/discovery.gd")
 const Looks = preload("res://scripts/looks.gd")
 const Keepsakes = preload("res://scripts/keepsakes.gd")
 const Cycles = preload("res://scripts/cycles.gd")
+const Domestic = preload("res://scripts/domestic.gd")
 
 const SPECIES = ["spore", "ember", "moss", "frost"]
 const DEFAULT_NAMES = ["Mochi", "Brasa", "Musgo", "Foxy"]
+
+# As espécies daqui e, depois, os animais domésticos (domestic.gd), que respondem por si.
+static func everyone() -> Array:
+	return SPECIES+Domestic.PETS.keys()
+
+static func born_as(id: String) -> Dictionary:
+	return Domestic.who(id).born if Domestic.is_pet(id) else BORN[id]
+
+static func sex_as(id: String) -> String:
+	return Domestic.who(id).sex if Domestic.is_pet(id) else SEXES[id]
+
 var species: String = "spore"
 var pet_name: String = "Mochi"
 # O indivíduo dentro da espécie: aparência (looks.gd), sexo, jeito de nascença e pais.
@@ -105,8 +117,12 @@ func grow_older(now: float) -> void:
 func maturity() -> float:
 	return maxf(ripe,age+minf(LESSON*diary.size(),age*PRECOCIOUS))
 
+# Animal doméstico não tem fase: chega adulto e fica assim.
 func life_phase() -> int:
-	return 1 if maturity()>=TEEN else 0
+	return 1 if maturity()>=TEEN or Domestic.is_pet(species) else 0
+
+func phase_name() -> String:
+	return ("Adulta" if sex=="f" else "Adulto") if Domestic.is_pet(species) else PHASES[life_phase()]
 
 func growth() -> float:
 	var m = maturity()
@@ -119,14 +135,15 @@ const NAMES = {
 	"frost": ["Foxy","Neve","Aurora","Floco","Geada","Cristal","Nevasca","Luna","Boreal","Opala","Safira","Bruma"]}
 
 func random_name(taken: Array = []) -> String:
-	var others = NAMES[species].filter(func(n): return n!=pet_name and not taken.has(n))
+	var all: Array = Domestic.who(species).names if Domestic.is_pet(species) else NAMES[species]
+	var others = all.filter(func(n): return n!=pet_name and not taken.has(n))
 	if others.is_empty():
-		others = NAMES[species]
+		others = all
 	return others[randi()%others.size()]
 
 # Como nasceu cada traço. Quem veio antes da família nasceu com o jeito da espécie.
 func born(trait_name: String) -> float:
-	return cradle.get(trait_name,BORN[species][trait_name])
+	return cradle.get(trait_name,born_as(species)[trait_name])
 
 # Alguém novo da mesma espécie, com jeito próprio desde o berço.
 func newcomer(rng: RandomNumberGenerator, his_sex: String, look: Dictionary, taken: Array) -> RefCounted:
@@ -220,13 +237,13 @@ func tick() -> void:
 		happiness = maxi(40, happiness - 1) if happiness > 40 else happiness
 
 func choose_species(id: String) -> bool:
-	if not SPECIES.has(id):
+	if not id in everyone():
 		return false
 	species = id
 	return true
 
 func default_name() -> String:
-	return DEFAULT_NAMES[SPECIES.find(species)]
+	return Domestic.who(species).name if Domestic.is_pet(species) else DEFAULT_NAMES[SPECIES.find(species)]
 
 func rename(value: String) -> void:
 	pet_name = value.strip_edges().left(20)
@@ -240,10 +257,10 @@ func restore(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version") != 1:
 		return false
 	var id: Variant = data.get("species", "spore")
-	species = id if id is String and SPECIES.has(id) else "spore"
-	looks = Looks.safe(species,data.get("looks"))
-	sex = data.get("sex") if data.get("sex") in ["f","m"] else SEXES[species]
-	cradle = safe_traits(data.get("cradle"),BORN[species],0.05,0.95) if data.get("cradle") is Dictionary and not data["cradle"].is_empty() else {}
+	species = id if id is String and id in everyone() else "spore"
+	looks = {} if Domestic.is_pet(species) else Looks.safe(species,data.get("looks"))
+	sex = data.get("sex") if data.get("sex") in ["f","m"] else sex_as(species)
+	cradle = safe_traits(data.get("cradle"),born_as(species),0.05,0.95) if data.get("cradle") is Dictionary and not data["cradle"].is_empty() else {}
 	parents = data["parents"].filter(func(n): return n is String and n.length()<=20).slice(0,2) if data.get("parents") is Array else []
 	origin = safe_origin(data.get("origin"))
 	if data.get("soul") is String and data["soul"].length() in range(4,33):
@@ -278,9 +295,9 @@ func restore(data: Variant) -> bool:
 	seen = maxf(0.0,float(last)) if last is float or last is int else 0.0
 	likes = safe_counts(data.get("likes"), 50)
 	grown = safe_counts(data.get("grown"), 10)
-	keepsakes = Keepsakes.safe(species,data.get("keepsakes"),grown.get("tesouros",0))
+	keepsakes = [] if Domestic.is_pet(species) else Keepsakes.safe(species,data.get("keepsakes"),grown.get("tesouros",0))
 	garden = Cycles.safe(data.get("garden"))
-	nature = safe_traits(data.get("nature"),BORN[species],0.05,0.95)
+	nature = safe_traits(data.get("nature"),born_as(species),0.05,0.95)
 	mood = safe_traits(data.get("mood"),{"curious":0.0,"brave":0.0,"social":0.0,"playful":0.0},-MOOD_LIMIT,MOOD_LIMIT)
 	effects = Discovery.safe_effects(data.get("effects"))
 	places = Discovery.safe_places(data.get("places"))
@@ -307,6 +324,19 @@ func restore(data: Variant) -> bool:
 	var before = data.get("ripe",age+LESSON*diary.size())
 	ripe = clampf(float(before),0.0,1000000.0) if before is float or before is int else 0.0
 	return true
+
+# Onde mais gosta de deitar, quando a diferença já é clara (companion.gd). Vazio: nenhum ainda.
+func favorite_corner() -> String:
+	var best = ""
+	var next = 0
+	for key in likes:
+		if key.begins_with("canto:"):
+			if likes[key]>int(likes.get(best,0)):
+				next = int(likes.get(best,0))
+				best = key
+			else:
+				next = maxi(next,likes[key])
+	return best.trim_prefix("canto:") if best!="" and likes[best]>=6 and likes[best]>=next+3 else ""
 
 func enjoy(key: String, amount: int) -> void:
 	likes[key] = mini(50, int(likes.get(key, 0)) + amount)

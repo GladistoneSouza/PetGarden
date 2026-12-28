@@ -10,11 +10,12 @@ const Storybook = preload("res://scripts/storybook.gd")
 const Portraits = preload("res://scripts/portraits.gd")
 const Face = preload("res://scripts/face.gd")
 const Book = preload("res://scripts/book.gd")
+const Domestic = preload("res://scripts/domestic.gd")
 const INK = Color("#3b3654")
 const MUTED = Color("#766f8f")
 const CREAM = Color("#f6f1ea")
 const LILAC = Color("#d9c8f0")
-const ORDER = ["spore","ember","moss","frost"]
+const ORDER = ["yard","spore","ember","moss","frost"]
 const SOUND_NAMES = {"all":"Som e música","effects":"Só sons","mute":"Mudo"}
 const WEATHER_NAMES = {"day":"Dia","night":"Noite","rain":"Chuva"}
 
@@ -254,7 +255,7 @@ func make_card(id: String) -> Control:
 	row.add_child(words)
 	var pet_name = label("",20,INK)
 	words.add_child(pet_name)
-	words.add_child(label(World.TRAITS[id].title,14,MUTED))
+	words.add_child(label(World.title_of(id),14,MUTED))
 	row.add_child(Glyph.new("heart"))
 	var bond = label("",17,INK)
 	bond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -514,17 +515,26 @@ const METERS = [["fullness","Saciedade",Color("#e2925f")],["happiness","Alegria"
 const TRAIT_NAMES = {"curious":"Curiosidade","brave":"Coragem","social":"Carinho","playful":"Brincadeira"}
 const WISHES = {"play":"brincar com um objeto","explore":"visitar um lugar","tour":"dar um passeio longo","hunt":"caçar peixinhos","chase":"correr atrás da borboleta","perch":"pousar no alto","quirk":"fazer graça","wander":"andar por aí","seek":"procurar você","home":"ficar em casa","build":"construir a casinha","invent":"inventar uma brincadeira","game":"repetir uma invenção","nest":"cuidar do ovo","watch":"ver o que o outro faz","company":"fazer companhia","tag":"brincar de pega-pega","call":"chamar os outros","grow":"plantar e cuidar do que cresce"}
 
+func wish(id: String, what: String) -> String:
+	return Domestic.who(id).wishes.get(what,WISHES[what]) if Domestic.is_pet(id) else WISHES[what]
+
+# O que se joga para comer: nome do botão, desenho e como se diz.
+func snack(id: String) -> Array:
+	return Domestic.who(id).snack if Domestic.is_pet(id) else ["Fruta","food","a fruta"]
+
 # O jeito que a vida deu a ele, em uma ou duas frases.
 func tastes(pet: RefCounted) -> String:
 	var lean = pet.leanings()
 	var text = ""
 	if not lean.loves.is_empty():
-		text = "Adora "+" e ".join(lean.loves.map(func(k): return WISHES[k]))+"."
+		text = "Adora "+" e ".join(lean.loves.map(func(k): return wish(pet.species,k)))+"."
 	if not lean.shrugs.is_empty():
-		text += (" " if text!="" else "")+"Não liga muito para "+WISHES[lean.shrugs[0]]+"."
+		text += (" " if text!="" else "")+"Não liga muito para "+wish(pet.species,lean.shrugs[0])+"."
 	var fond = World.Keepsakes.favorite(collection.pets[pet.species].keepsakes,pet.soul)
 	if fond!="":
 		text += (" " if text!="" else "")+"Coleciona "+World.Keepsakes.plural(pet.species,fond)+"."
+	if pet.favorite_corner()!="":
+		text += (" " if text!="" else "")+"O canto preferido é "+pet.favorite_corner()+"."
 	return text
 
 func roll_name() -> void:
@@ -643,7 +653,7 @@ func enter(id: String) -> void:
 	if opening!="" or open_id!="":
 		return
 	sounds.play("open")
-	var news = World.TRAITS[id].title
+	var news = World.title_of(id)
 	var who: Variant = "home"
 	var fresh = collection.pets[id].origin.when>0 and collection.books[id].is_empty()
 	if not worlds.has(id):
@@ -654,7 +664,7 @@ func enter(id: String) -> void:
 		curtain.show()
 		await get_tree().process_frame
 		await get_tree().process_frame
-		var world = World.new()
+		var world = Domestic.place(id) if Domestic.is_pet(id) else World.new()
 		views[id].add_child(world)
 		world.process_mode = Node.PROCESS_MODE_DISABLED
 		await world.setup_slowly(id,collection.pets[id],func(k): curtain_bar.value = k)
@@ -688,7 +698,7 @@ func enter(id: String) -> void:
 			await get_tree().process_frame
 		opening = ""
 		if fresh:
-			write(id,Storybook.event("chegou","chegou","",collection.pets[id],null,collection.pets[id].origin.when,World.TRAITS[id].title))
+			write(id,Storybook.event("chegou","chegou","",collection.pets[id],null,collection.pets[id].origin.when,World.title_of(id)))
 		if arrived:
 			write(id,Storybook.event("chegou","chegou para morar com {com}","",arrived,collection.pets[id]))
 			persist()
@@ -725,7 +735,7 @@ func use_tool(key: String) -> void:
 				disarm()
 				armed = key
 				tint(key,0.14)
-				show_hint("Toque onde quer jogar "+("a fruta" if key=="food" else "a bola"))
+				show_hint("Toque onde quer jogar "+(snack(open_id)[2] if key=="food" else "a bola"))
 	refresh()
 
 func drag_drop(key: String) -> void:
@@ -804,11 +814,7 @@ func press(pos: Vector2) -> void:
 func catch_up(id: String) -> String:
 	var now = Time.get_unix_time_from_system()
 	var gone: float = collection.away(id,now)
-	var bloom: String = worlds[id].cycles.away(gone) if gone>=1.0 else ""
-	worlds[id].teller = null
-	var tale: String = worlds[id].company.while_away(gone)
-	if tale=="":
-		tale = bloom
+	var tale: String = worlds[id].while_away(gone)
 	collection.visited[id] = now
 	if tale!="":
 		persist()
@@ -860,12 +866,17 @@ func tap(pos: Vector2) -> void:
 		world.nest.tend()
 		refresh()
 		return
-	var kept = world.home.keepsake_hit(at) if armed=="" else {}
+	if armed=="" and world.touch_thing(at):
+		sounds.play("tap")
+		hint.text = ""
+		return
+	# Casa, despensa e brinquedos só existem nos mundos das criaturas.
+	var kept = world.home.keepsake_hit(at) if armed=="" and world.home else {}
 	if not kept.is_empty():
 		sounds.play("sparkle")
 		on_happened(open_id,World.Keepsakes.story(open_id,kept,world.family(),Time.get_unix_time_from_system()),6.0,world.resident(kept.by) if world.resident(kept.by) else "home")
 		return
-	if armed=="" and world.home.pantry_hit(at):
+	if armed=="" and world.home and world.home.pantry_hit(at):
 		sounds.play("tap")
 		on_happened(open_id,world.pantry.story(),4.0,"food")
 		return
@@ -874,7 +885,7 @@ func tap(pos: Vector2) -> void:
 		sounds.play("tap")
 		on_happened(open_id,world.cycles.story(plant),6.0,world.resident(plant.by) if world.resident(plant.by) else "leaf")
 		return
-	if armed=="" and world.home_hit(at):
+	if armed=="" and world.home and world.home_hit(at):
 		world.visit_home()
 		hint.text = ""
 		return
@@ -887,7 +898,7 @@ func tap(pos: Vector2) -> void:
 	elif world.shoal and not world.shoal.near(spot,0.75).is_empty():
 		world.hunt(world.shoal.near(spot,0.75))
 		hint.text = ""
-	elif not world.playthings.near(spot,0.42).is_empty():
+	elif world.playthings and not world.playthings.near(spot,0.42).is_empty():
 		world.visit(world.playthings.near(spot,0.42))
 		hint.text = ""
 	else:
@@ -959,6 +970,8 @@ func refresh() -> void:
 	var asleep = world.mode=="sleep" or world.mode=="bed"
 	tools.sleep.label.text = "Acordar" if asleep else "Dormir"
 	tools.sleep.glyph.change("wake" if asleep else "sleep")
+	tools.food.label.text = snack(open_id)[0]
+	tools.food.glyph.change(snack(open_id)[1])
 	var snowing = world.weather=="rain" and world.id=="frost"
 	tools.weather.label.text = "Neve" if snowing else WEATHER_NAMES[world.weather]
 	tools.weather.glyph.change("snow" if snowing else world.weather)

@@ -51,7 +51,7 @@ Uma das imagens parece ser do vídeo: ele sai de dentro de uma folhagem com uma 
 
 | Preciso de | Existe? | O que falta |
 | --- | --- | --- |
-| Dois moradores no mesmo lugar | sim, até três (`bodies` e `OWN`, em `world.gd`) | desligar par e ovo num lugar de animais domésticos |
+| Dois moradores no mesmo lugar | sim, até três (`bodies` e `OWN`, em `world.gd`) | nada: desde a 0.29.0, par e ovo não valem para animal doméstico |
 | Passo lento só dele | sim, no quintal: `traits` recebe `WAYS`, do corpo de cada um | os números dele, que o vídeo dirá |
 | Jeito só dele | sim, no quintal: `companion.gd` lê pesos e manias do morador; um teste põe um morador lento lá e ele anda menos da metade | os pesos dele; `join()`, em `world.gd`, ainda dá ao segundo morador os `traits` do mundo |
 | Gosto que se forma | sim (`impress` e `fondness`, em `pet_state.gd`) | hoje cada vez é boa ou ruim por sorteio; aqui a sensação é que diz (V28) |

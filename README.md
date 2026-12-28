@@ -1,4 +1,4 @@
-# Pet Garden — v0.28.1
+# Pet Garden — v0.29.0
 
 Galeria de mundinhos vivos em 3D para Godot 4, em português e na vertical. Funciona offline, sem coleta de dados.
 
@@ -19,6 +19,7 @@ Push em branch roda só os testes. Push na `main` roda os testes, gera dois APKs
 | Mochi | Lagoa dos Cogumelos | nada no lago e no rio, mergulha, caça peixinhos, espalha esporos, abre conchas, liga o chafariz, pula em cogumelos, cava tesouros |
 | Brasa | Montanha das Brasas | voa, pousa nas montanhas e ruge, atravessa arcos, sopra fogo em estátuas e tochas, esquenta a fonte termal, abre geodos, toca o sino, cava |
 | Musgo | Floresta Ancestral | cuida da floresta viva, de flores, horta e trepadeira, pula nas folhas, dança no toco, toca o sino |
+| Pandora | Quintal de Casa | cachorra de verdade, sem fantasia: circula, cheira, observa, descansa em cantos, vem quando chamada, busca a bola, come petisco |
 | Foxy | Vale Congelado | desliza no lago congelado (às vezes escorrega), caça de focinho nos montes de neve, cava tesouros, toca os cristais, esculpe blocos de gelo com o sopro, sacode a neve do pelo |
 
 Cada um tem nome, necessidades, vínculo, gostos e jardim próprios.
@@ -119,12 +120,13 @@ O elemento decide o que a criatura consegue fazer; a personalidade vem do que el
 - `scripts/invention.gd`: **criatividade**, inventa brincadeiras, avalia, pratica e aprende com o carinho. Estudo e experimento em [docs/criatividade.md](docs/criatividade.md).
 - `scripts/playthings.gd`: **interação**, os objetos vivos. `KINDS` diz a capacidade que cada objeto aceita; `CAN` diz as capacidades de cada criatura; `LAYOUT` diz onde ficam.
 - `scripts/companion.gd`: a **mente de um animal doméstico**, em cima de `behavior.gd`: escolhe o que fazer, em que ordem, e leva o corpo andando como bicho. Passo e jeito vêm do morador; cantos, cheiros e vistas, do lugar.
-- `scripts/yard.gd`: o Quintal de Casa, ainda fora da galeria: muros, telhados, portão e piso são feitos aqui; carros, móveis e plantas saem de `sculpt/quintal.py`, e as texturas, de `sculpt/peles.py`. Plano em [docs/quintal.md](docs/quintal.md).
+- `scripts/yard.gd`: o Quintal de Casa: muros, telhados, portão e piso são feitos aqui; carros, móveis e plantas saem de `sculpt/quintal.py`, e as texturas, de `sculpt/peles.py`. Plano em [docs/quintal.md](docs/quintal.md).
 - `scripts/shoal.gd`: os peixinhos. `scripts/forest.gd`: as árvores que nascem, crescem, envelhecem, secam e renascem.
 - `scripts/veil.gd`: o que some quando a câmera chega perto ou quando tapa a criatura.
 - `scripts/home.gd`: a casa de cada criatura (vulcão, gruta e cúpula de bambu), a parede que se abre, os tesouros e o bambuzal.
 - `scripts/pet_model.gd`: montagem, rosto e animações das criaturas.
-- `scripts/pandora.gd`: a Pandora, em cima do `pet_model.gd`: corpo de uma peça com ossos, olhos de duas cores, pelo curto e os movimentos de cachorro (andar, trotar, sentar, deitar, dormir). Escultura em `sculpt/pandora.py`. Ainda fora da galeria.
+- `scripts/pandora.gd`: a Pandora, em cima do `pet_model.gd`: corpo de uma peça com ossos, olhos de duas cores, pelo curto e os movimentos de cachorro (andar, trotar, sentar, deitar, dormir). Escultura em `sculpt/pandora.py`. `WHO` traz nome, petisco, retrato e desejos.
+- `scripts/domestic.gd`: quais são os **animais domésticos** e onde moram. O núcleo só conhece este arquivo; par, ovo, fases e elemento não valem para eles.
 - `sculpt/`: o escultor. `sculpt.py` define as formas e pinturas, `bake.gd` gera `models/*.res`. Só é preciso rodar para mudar o corpo de uma criatura. `peles.py` gera as texturas de escama, pelo, pedra e chifre (`texturas/`). Direção visual em [docs/arte.md](docs/arte.md).
 - `scripts/pet_state.gd`: estado de uma criatura. `scripts/collection.gd`: todas elas, a família de cada mundo, o ovo e o save.
 - `scripts/looks.gd`: a aparência de cada indivíduo e o sorteio do raro. `scripts/nest.gd`: o ninho, o ovo e o nascimento. `scripts/company.gd`: o que os moradores fazem uns com os outros, e o laço entre eles.
