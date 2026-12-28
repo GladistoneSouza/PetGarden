@@ -17,7 +17,7 @@ Escrito em 2026-12-25. O estado muda; antes de confiar, confira com os comandos 
 | Última versão com código | 0.29.0, primeira com a Pandora na galeria; a pré-versão é a mais nova em Releases |
 | Testes | 1017 passam, 75 deles do quintal, 72 da Pandora, 33 da vida dela e 43 da entrada dela no jogo |
 | Visto pelo dono no celular | a 0.28.0, em 2026-12-25: 18 telas dos quatro mundos, das ações, de "Jeito de ser" e de "Família", sem comentário. Mostram o save antigo aberto, com nomes, pares e três ovos (Musgo 75%, Lagoa 64%, Vulcão 64%). Isso não é confirmação |
-| Ideias no caderno | 229: 62 próximas, 31 parciais, 25 adiadas, 9 em pesquisa, 1 recusada; o resto está no jogo |
+| Ideias no caderno | 240: 65 próximas, 31 parciais, 30 adiadas, 12 em pesquisa, 1 recusada; o resto está no jogo |
 | `validado` | nenhuma: falta o dono confirmar |
 | Trabalho pela metade | Quintal de Casa: cenário inteiro em `scripts/yard.gd` e `sculpt/quintal.py`; corpo e movimentos da Pandora em `scripts/pandora.gd` e `sculpt/pandora.py`. Na galeria desde a 0.29.0, com petisco, bola, toque, chuva que para no telhado, sons próprios e save. O dono viu a segunda versão dela em 2026-12-26 e a chamou de base aceitável, ainda sem a identidade do conceito; pediu escultura contínua e animações básicas juntas. Da terceira ele disse "gostei", em 2026-12-27; falta a família e o celular. Ela vive sozinha no quintal, com mente própria (`scripts/companion.gd`). Marco 4 feito; do Marco 5 faltam subir no sofá, beber, reagir ao portão e se abrigar da chuva. A planta nova do quintal espera três respostas dele |
 
