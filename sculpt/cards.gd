@@ -57,17 +57,17 @@ func real_place(id: String) -> void:
 	w.setup(id,s)
 	w.loose = false
 	w.immerse()
-	w.place = w.at(2.15,2.75)
+	w.place = w.at(2.55,2.75)
 	w.height_now = w.surface(w.place)
 	w.model.rest_as = "sit"
 	for i in range(110):
-		w.yaw = 1.30
-		w.heading = w.yaw-0.32
+		w.yaw = -0.62
+		w.heading = w.yaw+0.30
 		w.model.position = Vector3(w.place.x,w.height_now,w.place.y)
 		w.model.rotation.y = w.heading
-		w.pitch = 0.15
-		w.distance = 5.4
-		w.camera.v_offset = -0.26
+		w.pitch = 0.17
+		w.distance = 5.6
+		w.camera.v_offset = 0.24
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://cards/"+id+".png")

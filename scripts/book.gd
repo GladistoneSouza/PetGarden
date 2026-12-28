@@ -242,8 +242,11 @@ func write_history() -> void:
 		more.set_meta("more",true)
 		page.add_child(more)
 
-# O desenho pequeno de cada tipo de história. O ovo leva a cor da casca deste lugar.
+# O desenho pequeno de cada tipo de história. O ovo leva a cor da casca deste lugar, e a comida
+# do animal doméstico é o petisco dele.
 func drawing(kind: String) -> String:
+	if kind=="comida" and Domestic.is_pet(id):
+		return Domestic.who(id).snack[1]
 	var shape: String = Storybook.KINDS[kind]
 	return "egg "+id if shape=="egg" else shape
 
@@ -401,7 +404,8 @@ func sheet_rows(s: RefCounted) -> Array:
 		rows.append(["Pais",parents_text(s)])
 	elif how=="fora":
 		rows.append(["Chegou em",when])
-		rows.append(["Origem","Chegou de fora"])
+		if not Domestic.is_pet(id):
+			rows.append(["Origem","Chegou de fora"])
 	else:
 		rows.append(["Origem","Desconhecida"])
 		if not s.parents.is_empty():

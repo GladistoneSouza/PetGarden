@@ -1,6 +1,7 @@
 extends SceneTree
 # As telas do quintal, como no celular: galeria, mundo, ações, petisco, bola, chuva, noite, as três
 # páginas do livrinho e o modo de observar.   ferramentas/ver.sh telas_quintal.gd 540 1200
+# METADE=1 faz até a bola; METADE=2, da chuva em diante. Dá para rodar as duas ao mesmo tempo.
 func _initialize(): call_deferred("run")
 func shot(n):
 	for i in 3: await process_frame
@@ -14,13 +15,19 @@ func run():
 	seed(5)
 	var app = load("res://main.tscn").instantiate()
 	root.add_child(app)
+	var half = OS.get_environment("METADE")
 	for i in 10: await process_frame
-	await shot("1-galeria")
+	if half!="2": await shot("1-galeria")
 	app.enter("yard")
 	while app.open_id=="": await process_frame
 	var w = app.worlds.yard
 	w.rng.seed = 4
 	for i in 90: await process_frame
+	if half!="2": await gifts(app,w)
+	if half!="1": await days(app,w)
+	quit()
+
+func gifts(app, w):
 	await shot("2-mundo")
 	app.set_dock(true)
 	for i in 20: await process_frame
@@ -32,13 +39,18 @@ func run():
 	await shot("4-petisco")
 	await wait_for(func(): return w.item.is_empty(),300)
 	w.state.nature.playful = 0.95
-	w.throw_item("ball",w.at(3.1,5.2))
-	await wait_for(func(): return w.item.get("held",false) and w.mind.going>0.8,900)
-	for i in 12: await process_frame
+	# Às vezes ela só cheira a bola e a deixa ali. Joga de novo até ela trazer.
+	for again in 6:
+		w.throw_item("ball",w.at(3.1,5.2))
+		await wait_for(func(): return w.item.get("held",false) and w.mind.going>0.8,420)
+		if w.item.get("held",false): break
+	for i in 8: await process_frame
 	await shot("5-bola")
 	await wait_for(func(): return w.item.is_empty() or not w.item.get("held",false),600)
 	for i in 60: await process_frame
 	await shot("6-devolveu")
+
+func days(app, w):
 	w.weather = "rain"
 	w.call_to(w.at(3.1,6.6))
 	for i in 260: await process_frame
@@ -61,4 +73,3 @@ func run():
 	app.watch(true)
 	for i in 200: await process_frame
 	await shot("observar")
-	quit()

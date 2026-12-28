@@ -2,7 +2,9 @@
 
 O quinto lugar do jogo: o quintal da casa da família do dono, e a Pandora, uma cachorra de verdade. É uma homenagem. Ela é um animal doméstico, sem nada de fantasia, e **parecer com ela e com o lugar vale mais do que ter muitas funções**.
 
-Estado: **cenário inteiro pronto e a Pandora parada nele, esperando a família dizer se é ela.** Em 2026-12-25 ele aprovou o carro prateado, o sofá e o piso (este com o tom corrigido para cinza-amarronzado) e mandou levar a mesma linguagem ao resto. As dúvidas de medida continuam sem resposta. Não aparece na galeria nem no save.
+Estado: **na galeria desde a 0.29.0, com a Pandora vivendo nele: come, brinca, dorme e fica salva. Falta a família dizer se é ela, e o celular.** O cenário ainda é o da planta antiga. Em 2026-12-25 ele aprovou o carro prateado, o sofá e o piso (este com o tom corrigido para cinza-amarronzado) e mandou levar a mesma linguagem ao resto. As dúvidas de medida continuam sem resposta.
+
+Ele ia ficar fora da galeria até o cenário ser aprovado. Essa trava era do agente, não do dono, que pediu desde o começo um APK para a família avaliar. Ela saiu em 2026-12-27: vida, comida e save servem com qualquer planta.
 
 As fotos de referência ficam só no computador do dono. Este repositório é público: aqui não entram foto, placa, marca nem endereço.
 
@@ -62,19 +64,19 @@ Onde a foto e o desenho aprovado discordam, a regra é: **a foto decide o que a 
 | Sistema | Serve? | O que falta para a Pandora |
 | --- | --- | --- |
 | Vontades (`behavior.gd`) | em parte | feito: animal doméstico tem mente própria, `companion.gd`, em cima dela |
-| Personalidade, humor, hábito, gosto, memória do lugar (`pet_state.gd`) | sim, sem mudança | valores de nascença neutros |
-| Livrinho | sim | o título |
+| Personalidade, humor, hábito, gosto, memória do lugar (`pet_state.gd`) | sim | feito: nasce neutra |
+| Livrinho | sim | feito: título próprio, e "Ficha" no lugar de "Família" |
 | Caminhos e colisão | sim: a volta inteira no quintal passou no teste | nada |
 | Câmera | sim | telhado, muros e portão que somem quando tapam: feito na maquete |
 | Objetos (`playthings.gd`) | sim | sofá, água e portão como objetos |
 | Subir num objeto | **não existe** | altura em cima do sofá; hoje a altura é só a do chão |
 | Beber | **não existe** | uma ação nova, no mesmo caminho das outras |
 | Dormir | em parte | hoje é dentro de uma casa oca com porta; o dela é o sofá |
-| Chuva | em parte | hoje cai em volta da criatura e **atravessaria o telhado** |
-| Corpo (`pet_model.gd`) | sim | `pandora.gd` estende e troca só a montagem; falta dobrar joelho e cotovelo ao andar, sentar e deitar |
-| Par, ovo, filhote | não se aplica | poder desligar num mundo, sem `if` espalhado |
-| Plantio, despensa, tesouros, bichos | a decidir | hoje cada um exige uma linha por mundo |
-| Save | sim, a confirmar com teste | `reset()` cria todas as espécies, então um save antigo ganha a Pandora. Um APK antigo que abrir o save novo perde ela |
+| Chuva | sim | feito: no quintal ela é do lugar, não da criatura, e para nas telhas. Faltam poça e pelo molhado |
+| Corpo (`pet_model.gd`) | sim | feito: `pandora.gd` estende e troca a montagem e os movimentos |
+| Par, ovo, filhote, fase | não se aplica | feito: quem é doméstico está em `domestic.gd`, e o núcleo só pergunta `is_pet` |
+| Plantio, despensa, tesouros, bichos | não entram | `yard.gd` tem vida própria e não os chama |
+| Save | sim, com teste nos três saves antigos | `reset()` cria todas as espécies, então um save antigo ganha a Pandora. Um APK antigo que abrir o save novo perde ela |
 
 Os quatro mundos são citados pelo nome em 257 linhas de 23 arquivos, quase sempre em tabelas. É o maior risco: uma tabela sem a linha nova trava o jogo.
 
@@ -82,7 +84,8 @@ Os quatro mundos são citados pelo nome em 257 linhas de 23 arquivos, quase semp
 
 1. **O lugar responde por função.** `yard.gd` estende `world.gd` e troca só o que é do lugar: `rim`, `inside`, `raw_height`, `ground_color`, `soil`, `tones`, piso, muros. Nenhum `if` com o nome do quintal no núcleo.
 2. **A Pandora mora num arquivo só dela,** `pandora.gd`: hoje corpo, olhos e pelo; depois temperamento, manias, frases e sons. O núcleo não conhece o nome dela, e `test_pandora` procura por ele em cada arquivo.
-3. **Uma tabela por vez.** Cada tabela do núcleo que precisar aceitar um mundo novo muda sozinha, num commit, com prova de que os quatro continuam iguais. A primeira já foi: céu e barranco, com malhas e cores idênticas antes e depois.
+3. **Uma porta só.** `scripts/domestic.gd` diz quais são os animais domésticos e o lugar de cada um. É o único arquivo do núcleo que cita a Pandora, numa linha, e o teste conta. Nome, sexo, petisco, retrato e desejos vêm de `WHO`, em `pandora.gd`.
+4. **Uma tabela por vez.** Cada tabela do núcleo que precisar aceitar um mundo novo muda sozinha, num commit, com prova de que os quatro continuam iguais. A primeira já foi: céu e barranco, com malhas e cores idênticas antes e depois.
 
 ## O que sabemos dela
 
@@ -162,7 +165,7 @@ Falta: galope, dormir enrolada (contado dela) e o jeito dela de andar, que depen
 
 ![Seis momentos de duas vidas sem roteiro](legado/imagens/pandora-solta.jpg)
 
-Desde 2026-12-27 ela decide sozinha no quintal, fora da galeria. Três partes que não se misturam:
+Desde 2026-12-27 ela decide sozinha no quintal. Três partes que não se misturam:
 
 | Parte | Onde | O que tem |
 | --- | --- | --- |
@@ -173,7 +176,10 @@ Desde 2026-12-27 ela decide sozinha no quintal, fora da galeria. Três partes qu
 O que ela faz: dá voltas, cheira uma coisa de perto, observa o portão, a porta ou o muro, descansa num canto depois de girar em torno de si, vem para perto de você, passeia, se espreguiça e se sacode. Com sono, dorme deitada; ao acordar, estica o corpo.
 
 - **De nascença, só o que a família contou:** circula e observa. Nenhum canto nem coisa é preferido. Cada descanso num canto pesa um pouco mais na próxima escolha. Leva tempo: em dez minutos ela usa de dois a cinco cantos, e nenhum virou preferido ainda.
-- **O que você faz:** carinho a faz parar e aproveitar, e deitada ela continua deitada; chamada, vem trotando, senta e encara; mandada dormir, espera você acordá-la. As funções existem e passam nos testes; os botões só chegam com a galeria.
+- **O que você faz:** carinho a faz parar e aproveitar, e deitada ela continua deitada; chamada, vem trotando, senta e encara; mandada dormir, espera você acordá-la.
+- **Petisco e bola:** com fome, ela vem pedir, sem adoecer nem cobrar. O petisco come ali mesmo. A bola ela traz quando dá vontade, e às vezes só cheira. Tocar num objeto manda ela ir ver.
+- **Ausência:** quem volta a encontra descansando num canto. Nada foi perdido.
+- **Voz:** choramingo, bocejo, ronco, cheirada e outros seis sons, todos sintetizados (`yard()`, em `sculpt/sounds.py`). Latido, nenhum: ninguém contou como é o dela.
 - **Medido em doze vidas de dez minutos:** nenhuma desistência no caminho. Em seis delas, de 37 a 57 quadrados de 1 m visitados, andando de 36% a 60% do tempo. O que ainda encosta: o focinho entra até 6 cm num móvel ao girar (10 cm uma vez), e a ponta da cauda, até 15 cm, por instantes.
 - **Se a planta mudar,** mudam `THINGS`, `CORNERS`, `SIGHTS` e `ROUNDS`, no mesmo arquivo. A mente não.
 
@@ -204,8 +210,8 @@ Uma foto nova mostra cerâmica e cimento se encontrando sem mureta, talvez noutr
 | 1b Direção artística | estudo dos quatro mundos ([arte.md](arte.md)); carro prateado, sofá e piso, com antes e depois | aprovado pelo dono em 2026-12-25 |
 | 2 Cenário | materiais, plantas e objetos esculpidos, luz, dia, noite e chuva | feito; o dono viu, pediu a parte coberta mais clara e passou ao corpo dela |
 | 3 Pandora | corpo, olhos, focinho, orelhas, cauda; respirar, andar, sentar, deitar | a família reconhece a Pandora; o dono gostou da terceira versão e dos movimentos em 2026-12-27; falta a família |
-| 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes; jeito e velocidade lidos do morador, e não do mundo, por causa do [Bandido](bandido.md). Feito em 2026-12-27: ela vive sozinha, com jeito e passo próprios ("A vida dela"). Falta galeria, comida e save |
-| 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada |
+| 4 Os dois juntos | galeria, movimento, necessidades, save | save antigo abre, e os quatro mundos passam em todos os testes; jeito e velocidade lidos do morador, e não do mundo, por causa do [Bandido](bandido.md). Feito em 2026-12-27, na 0.29.0 |
+| 5 Vida | sofá, água, portão, chuva com telhado, hábitos, livrinho | ela usa o sofá com naturalidade e não atravessa nada. Feitos: chuva com telhado, hábito de canto e livrinho |
 | 6 Celular | desempenho e APK | o dono confirma no aparelho |
 
 A animação ia esperar a família reconhecer a Pandora parada. Em 2026-12-26 o dono liberou as duas juntas: a expressão dela também depende de como se move.
@@ -259,10 +265,11 @@ ferramentas/ver.sh pandora_move.gd 960 720             # cada movimento em doze 
 ferramentas/ver.sh pandora_filme.gd 540 960 pandora.avi  # ela viva no quintal, 20 s
 SORTE=4 ferramentas/ver.sh pandora_vive.gd 540 960 vive.avi   # sem roteiro: ela decide; outra SORTE, outra vida
 ferramentas/ver.sh turma.gd 1920 900                   # ela ao lado das quatro, e as cinco em silhueta
+ferramentas/ver.sh telas_quintal.gd 540 1200           # as telas do jogo, da galeria ao livrinho; METADE=1 ou 2 faz metade
 PASSO=.0121 ferramentas/esculpir.sh pandora            # rascunho em 10 s; sem PASSO, o definitivo, em 40 s
 VISTAS=conceito ferramentas/ver.sh quintal.gd 540 960  # o enquadramento do desenho aprovado
 VISTAS=celular ferramentas/ver.sh quintal.gd 540 1200  # a câmera do jogo
-godot --headless --path . --script res://tests/test_pet.gd -- yard pandora companion
+godot --headless --path . --script res://tests/test_pet.gd -- yard pandora companion domestic
 ```
 
-Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 560 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. O quintal ainda não tem bicho, brinquedo nem planta viva, então a conta vai subir. Corpo com ossos é novidade no jogo: falta medir no celular.
+Peso, na câmera do jogo, já com ela: até 68 chamadas de desenho e 560 mil triângulos nas telas fotografadas, contra 165 a 434 e 1,7 a 2 milhões nos quatro mundos com um morador. Corpo com ossos é novidade no jogo: falta medir no celular.

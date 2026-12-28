@@ -184,9 +184,9 @@ func throw_item(what: String, p: Vector2) -> bool:
 		model.ellipsoid(node,Vector3.ZERO,Vector3(0.095,0.026,0.034),Color("#dba263"))
 		node.rotation.y = rng.randf()*TAU
 	else:
-		model.ellipsoid(node,Vector3.ZERO,Vector3.ONE*BALL,Color("#fff4e4"))
-		model.ellipsoid(node,Vector3.ZERO,Vector3(0.35,1.02,1.02)*BALL,Color("#ff7f9d"))
-		model.ellipsoid(node,Vector3.ZERO,Vector3(1.02,1.02,0.35)*BALL,Color("#6fb8e8"))
+		# De tênis: a clara some na boca de um bicho branco.
+		model.ellipsoid(node,Vector3.ZERO,Vector3.ONE*BALL,Color("#c3dc35"))
+		model.ellipsoid(node,Vector3.ZERO,Vector3(0.16,1.02,1.02)*BALL,Color("#fffbe8"))
 	var roll = Vector2.from_angle(rng.randf()*TAU)*(rng.randf_range(0.6,1.5) if what=="ball" else 0.0)
 	item = {"kind":what,"node":node,"v":Vector3(roll.x,0,roll.y),"life":0.0,"size":BALL if what=="ball" else 0.03}
 	sound.emit("throw",1.0)
@@ -276,6 +276,14 @@ func give_back() -> void:
 	tell_changed()
 
 # ---------------------------------------------------------------- chegar e voltar
+
+# De perto: aqui o morador é um cachorro num quintal inteiro, e de longe ele some.
+func immerse() -> void:
+	super.immerse()
+	distance = 6.6
+	pitch = 0.36
+	room_below = -0.30
+	camera.v_offset = room_below
 
 # Ao abrir: dormindo no canto dela, como ficou, ou em pé no meio do piso.
 func settle_in(_at: Variant = null) -> void:

@@ -43,6 +43,8 @@ Escolhas de quem cuidou do código. Mude quando tiver motivo e medida.
 | Critério numérico escrito antes de rodar o experimento | duas melhorias "óbvias" não passaram | [experimentos.md](experimentos.md) |
 | Origem na árvore da família: "chegou de fora", "cria de", "origem desconhecida" | não inventar linhagem para save antigo | U05 |
 | Animal doméstico tem mente própria (`companion.gd`), que não cita nome de ninguém; o jeito é do morador e o que há para fazer é do lugar | o Bandido precisa de outro ritmo no mesmo quintal, e o núcleo dos quatro mundos não muda: mesma vida, conta por conta, antes e depois | Q32, Q42 |
+| Uma porta só entre os animais domésticos e o núcleo: `domestic.gd` | perguntar "é o quintal?" em cada tela repetiria os 23 arquivos; o núcleo pergunta `is_pet` | `test_guest`, `test_doorstep` |
+| O quintal entrou na galeria com a planta antiga | a trava era do agente; o dono pediu APK para a família avaliar, e comida, vida e save servem com qualquer planta | 0.29.0 |
 
 ## Recusadas ou desfeitas
 
