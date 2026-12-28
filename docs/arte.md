@@ -161,7 +161,9 @@ O que a Pandora ensinou, com o que falhou.
 ### Movimento de quatro patas
 
 - **A pata manda, a perna obedece.** Dê um lugar no chão a cada pata e calcule as juntas até lá. Girar a perna pelo ombro faz a pata patinar e furar o piso.
-- **O passo é contado pela distância andada**, não pelo relógio: qualquer velocidade fica presa ao chão.
+- **O passo é contado pela distância andada**, não pelo relógio: qualquer velocidade fica presa ao chão. Girar também é andar: conte o arco que a pata percorre.
+- **Pisou, ficou.** No apoio, guarde o ponto do chão e desconte a cada quadro o que o corpo andou e girou. Fórmula que recalcula a passada com a pata já no chão escorrega sempre que a velocidade muda.
+- **Um filme com roteiro esconde defeito.** Ela só andava reto, e o giro escorregava quinze vezes mais que a reta. Solte a criatura e meça a vida dela, não a cena que você escolheu.
 - **Meça o que o olho não pega:** altura da pata no apoio, escorregão por quadro, giro de cada osso entre dois quadros. O teste achou a pata da frente pousando atrasada em quadros que pareciam bons.
 - **Todo começo e todo fim tem rampa.** Carinho e cavar mudavam o alvo de uma vez, e a cauda saltava 48 graus num quadro.
 

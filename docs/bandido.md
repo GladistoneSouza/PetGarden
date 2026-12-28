@@ -52,14 +52,14 @@ Uma das imagens parece ser do vídeo: ele sai de dentro de uma folhagem com uma 
 | Preciso de | Existe? | O que falta |
 | --- | --- | --- |
 | Dois moradores no mesmo lugar | sim, até três (`bodies` e `OWN`, em `world.gd`) | desligar par e ovo num lugar de animais domésticos |
-| Passo lento só dele | quase: cada morador já tem o seu `traits` | hoje a tabela é uma por mundo; `traits` precisa vir do morador |
-| Jeito só dele | **não**: `TEMPER` e `QUIRKS` são um por mundo | perguntar ao morador, e não ao mundo, nas três linhas que leem as tabelas (`behavior.gd` e `company.gd`) |
+| Passo lento só dele | sim, no quintal: `traits` recebe `WAYS`, do corpo de cada um | os números dele, que o vídeo dirá |
+| Jeito só dele | sim, no quintal: `companion.gd` lê pesos e manias do morador; um teste põe um morador lento lá e ele anda menos da metade | os pesos dele; `join()`, em `world.gd`, ainda dá ao segundo morador os `traits` do mundo |
 | Gosto que se forma | sim (`impress` e `fondness`, em `pet_state.gd`) | hoje cada vez é boa ou ruim por sorteio; aqui a sensação é que diz (V28) |
 | Folha que reage ao corpo | **não** | o chão já recebe a posição de cada morador (`bodies_at`); a planta passa a usar a mesma. O arbusto precisa deixar passar: o quintal já aceita objeto sem barreira (`solid`, em `yard.gd`) |
 | Subir no carro, na mesa, na poltrona | **não** | o mesmo que falta para a Pandora subir no sofá (Q08) |
 | Corpo | em parte | ossos, pivôs e pelo curto saem da Pandora; a escultura é outra: robusto, cabeça larga |
 
-**Consequência para agora:** o Marco 4 da Pandora já deve ler jeito e velocidade do morador. Feito por mundo, teria de ser refeito quando ele chegasse.
+**Feito em 2026-12-27:** o Marco 4 da Pandora já lê jeito e velocidade do morador.
 
 ## Esfregar as costas
 

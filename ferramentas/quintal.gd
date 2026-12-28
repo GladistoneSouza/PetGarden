@@ -44,6 +44,7 @@ func run() -> void:
 	root.add_child(w)
 	w.setup("yard",s)
 	w.set_process(false)
+	w.loose = false
 	w.model.scale = Vector3.ONE*w.traits.scale*w.model.stature()
 	var which = OS.get_environment("VISTAS")
 	var phone = which=="celular"

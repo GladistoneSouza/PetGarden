@@ -69,6 +69,7 @@ func yard() -> void:
 			step.call()
 	w.set_process(false)
 	w.model.hide()
+	w.loose = false
 	w.all_shown = true
 	w._process(0.1)
 	# Sem bicho na foto, sem sombra de bicho no piso.

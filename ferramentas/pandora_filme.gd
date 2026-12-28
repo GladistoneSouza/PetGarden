@@ -2,7 +2,8 @@ extends SceneTree
 # A Pandora viva no Quintal de Casa, em filme de 20 s, na proporção do celular:
 #   ferramentas/ver.sh pandora_filme.gd 540 960 pandora.avi
 #   ffmpeg -ss 1 -i saida/pandora.avi -c:v libx264 -crf 25 -pix_fmt yuv420p pandora.mp4
-# QUADROS=1 (sem o .avi) guarda só alguns quadros. Aqui quem dirige é o roteiro; o jogo ainda não a move.
+# QUADROS=1 (sem o .avi) guarda só alguns quadros. Aqui quem dirige é o roteiro; ela decidindo
+# sozinha é pandora_vive.gd.
 const STEP = 1.0/30.0
 var w
 var dog
@@ -54,6 +55,7 @@ func run() -> void:
 	root.add_child(w)
 	w.setup("yard",load("res://scripts/pet_state.gd").new())
 	w.set_process(false)
+	w.loose = false
 	w.weather = "day"
 	for i in range(60):          # o passo do mundo acende a luz do dia
 		w.touched = 0.0
