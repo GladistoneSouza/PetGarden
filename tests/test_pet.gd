@@ -26,7 +26,7 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 			return true
 	return false
 
-const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost","yard","pandora","companion"]
+const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost","yard","pandora","companion","domestic"]
 
 func run() -> void:
 	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, frost, app), só elas:
@@ -61,6 +61,9 @@ func run() -> void:
 			test_yard()
 		elif part=="companion":
 			test_companion()
+		elif part=="domestic":
+			test_guest()
+			await test_doorstep()
 		elif part=="pandora":
 			await test_pandora()
 		elif part.begins_with("family_"):
@@ -1388,7 +1391,10 @@ func test_old_saves() -> void:
 				for key in pair[0]:
 					if JSON.stringify(pair[0][key])!=JSON.stringify(pair[1][key]):
 						changed.append(id+"."+key)
+		check(after.eggs.yard.is_empty() and after.kin.yard.is_empty(),"0.27.0 "+what+": no egg and no mate in the yard")
+		after.eggs.erase("yard")
 		check(changed.is_empty() and JSON.stringify(raw.eggs)==JSON.stringify(after.eggs) and raw.visited==after.visited,"0.27.0 "+what+" keeps everything it had "+str(changed))
+		check(c.pets.yard.habits.is_empty() and c.pets.yard.likes.is_empty() and raw.pets.size()==4,"0.27.0 "+what+" gains the yard and nothing else")
 		check(c.books.moss.is_empty() and c.origin_of("moss",c.pets.moss)=="fora" and c.origin_of("moss",c.kin.moss[0])=="fora" and c.kin.moss[0].origin.when==0,"0.27.0 "+what+" gets no invented past")
 		if what=="ovo":
 			check(absf(Collection.ready_part(c.eggs.moss)-12.75/24.0)<0.001 and c.kin.moss.size()==1,"the egg is still halfway")
@@ -1467,7 +1473,7 @@ func bite(b: Dictionary, p: Vector2, body: float) -> float:
 # A maquete do Quintal de Casa: medidas que não podem mudar sem querer, passagens e câmera.
 func test_yard() -> void:
 	var Yard = load("res://scripts/yard.gd")
-	check(not "yard" in State.SPECIES and not "yard" in load("res://scripts/main.gd").ORDER,"the yard stays out of the gallery and of the save until it is approved")
+	check(not "yard" in State.SPECIES and "yard" in State.everyone() and "yard" in load("res://scripts/main.gd").ORDER,"the yard is in the gallery and in the save, and is not one of the fantasy species")
 	var w = Yard.new()
 	root.add_child(w)
 	w.set_process(false)
@@ -1980,7 +1986,9 @@ func test_family(id: String) -> void:
 # A Pandora parada: o corpo é o dela, e nada de fantasia. Ela não entra no núcleo do jogo.
 func test_pandora() -> void:
 	for file in DirAccess.get_files_at("res://scripts"):
-		if file.ends_with(".gd") and not file in ["pandora.gd","yard.gd"]:
+		if file=="domestic.gd":
+			check(FileAccess.get_file_as_string("res://scripts/"+file).to_lower().count("pandora")==1,"the only door between her and the game is one line")
+		elif file.ends_with(".gd") and not file in ["pandora.gd","yard.gd"]:
 			check(not "pandora" in FileAccess.get_file_as_string("res://scripts/"+file).to_lower(),"the core does not know Pandora: "+file)
 	var dog = load("res://scripts/pandora.gd").new()
 	root.add_child(dog)
@@ -2182,7 +2190,7 @@ func live_alone(w, seconds: float) -> Dictionary:
 	for i in range(int(seconds/0.05+0.5)):
 		var was: Vector2 = w.place
 		w.clock += 0.05
-		w.mind.live(w,0.05)
+		w.live(0.05)
 		w.model._process(0.05)
 		var dog = w.model
 		var gone = was.distance_to(w.place)
@@ -2199,6 +2207,203 @@ func live_alone(w, seconds: float) -> Dictionary:
 	all.squares = seen.size()
 	all.late = w.mind.gave_up-late
 	return all
+
+# O que vem de você: petisco, bola, um toque num objeto, sair e voltar. E nada disso é castigo.
+func test_guest() -> void:
+	var w = load("res://scripts/yard.gd").new()
+	root.add_child(w)
+	w.set_process(false)
+	var s = State.new()
+	s.choose_species("yard")
+	s.nature = State.born_as("yard").duplicate()
+	s.rename("")
+	w.setup("yard",s)
+	w.weather = "day"
+	w.rng.seed = 3
+	var notes = []
+	w.noted.connect(func(e): notes.append(e))
+	var told = []
+	w.happened.connect(func(text): told.append(text))
+	check(s.pet_name=="Pandora" and s.nature.values().all(func(v): return v==0.5) and s.life_phase()==1 and s.phase_name()=="Adulta","she starts neutral, and already grown")
+	# Petisco: vai até lá, come e fica satisfeita.
+	s.fullness = 60
+	var wait_for = func(done: Callable, most: float) -> float:
+		var time = 0.0
+		while time<most and not done.call():
+			live_alone(w,0.05)
+			time += 0.05
+		return time
+	check(w.throw_item("food",w.at(4.4,5.0)) and w.item.kind=="food","you can give her a treat")
+	var time = wait_for.call(func(): return w.item.is_empty(),30.0)
+	check(s.fullness==72 and s.bond==1 and notes.any(func(e): return e.kind=="comida"),"she goes there and eats it (%.0f s)" % time)
+	s.fullness = 100
+	check(not w.throw_item("food",w.at(3.0,5.0)) and w.item.is_empty(),"full, she does not need more")
+	s.fullness = 80
+	# Bola: em todo canto do quintal, ou traz, ou cheira e deixa. Nunca fica presa.
+	var brought = 0
+	var left_there = 0
+	var lost = 0
+	for i in range(14):
+		s.energy = 80
+		told.clear()
+		w.throw_item("ball",w.at([0.7,3.1,5.4,3.1,1.6,4.6,3.1][i%7],[1.2,3.0,7.0,9.5,5.2,3.2,11.2][i%7]))
+		wait_for.call(func(): return told.any(func(t): return t.contains("trouxe") or t.contains("deixou") or t.contains("desistiu")),45.0)
+		brought += int(told.any(func(t): return t.contains("trouxe")))
+		left_there += int(told.any(func(t): return t.contains("deixou")))
+		lost += int(told.any(func(t): return t.contains("desistiu")))
+	check(brought>=7 and brought+left_there+lost==14 and lost<=1,"the ball comes back most of the time: %d brought, %d left, %d out of reach" % [brought,left_there,lost])
+	check(s.habits.has("play") and s.now_feels("playful")>0.5,"and playing changes who she is")
+	w.throw_item("ball",w.at(3.1,3.0))
+	wait_for.call(func(): return w.item.get("held",false),30.0)
+	if w.item.get("held",false):
+		check(w.item.node.position.distance_to(w.model.muzzle.global_position)<0.25,"she carries it in her mouth")
+	w.call_to(w.at(3.1,5.5))
+	check(not w.item.get("held",false),"called, she lets go of it")
+	live_alone(w,50.0)
+	check(w.item.is_empty(),"a forgotten ball does not stay forever")
+	# Tocar num objeto: o dedo acha a coisa certa, e ela vai ver.
+	w.immerse()
+	for i in range(40):
+		w.update_camera(0.1)
+	var found = 0
+	for b in w.boxes:
+		var top = Vector3(b.p.x,w.height(b.p)+b.tall*0.5,b.p.y)
+		var hit = w.thing_at(top+Vector3(0.0,6.0,1.5),Vector3(0.0,-6.0,-1.5).normalized())
+		found += int(not hit.is_empty() and hit.kind==b.kind)
+	check(found==w.boxes.size(),"a finger finds each thing: %d of %d" % [found,w.boxes.size()])
+	told.clear()
+	var sofa = w.boxes.filter(func(b): return b.kind=="sofa")[0]
+	check(w.mind.sent(w,"o sofá",sofa.p),"she can be sent to the sofa")
+	time = wait_for.call(func(): return told.any(func(t): return t.contains("cheirando o sofá")),30.0)
+	check(time<30.0,"and goes there to smell it (%.0f s)" % time)
+	# Você saiu: ela está deitada num canto, sem perder nada.
+	var was = [s.fullness,s.happiness,s.energy,s.bond]
+	var tale = w.while_away(30.0)
+	live_alone(w,1.0)
+	check(tale.contains("descansou") and w.model.fore>0.9 and w.model.rear>0.9 and w.corners.any(func(c): return c.p.distance_to(w.place)<0.7),"after hours away, she is lying in one of her corners")
+	check(was==[s.fullness,s.happiness,s.energy,s.bond] and w.while_away(0.4)=="","your absence takes nothing from her")
+	# Um canto que se destaca vira história, uma vez só.
+	s.likes.clear()
+	var marks = []
+	w.milestone.connect(func(text): marks.append(text))
+	for i in range(9):
+		w.mind.rested(w,"no cimento")
+	check(s.favorite_corner()=="no cimento" and marks.size()==1,"a favourite corner is told once "+str(marks))
+	w.mind.rested(w,"ao lado do sofá")
+	check(s.favorite_corner()=="no cimento" and marks.size()==1,"and one nap elsewhere does not change it")
+	# Com fome, pede; carinho demais, se deita.
+	s.fullness = 31
+	told.clear()
+	for i in range(60):
+		w.mind.recent.clear()
+		w.mind.attend(w.mind.choose(w))
+		if w.mind.todo.any(func(d): return d.get("feel","")=="food"):
+			told.append("pediu")
+			break
+	check(told==["pediu"],"hungry, she comes and asks")
+	w.mind.attend([{"stay":60.0}])
+	live_alone(w,1.5)
+	for i in range(4):
+		w.caress()
+	live_alone(w,3.5)
+	check(w.model.fore>0.9 and w.model.rear>0.9,"petted a lot, she lies down instead of rolling like a dragon")
+	# Chuva: só onde não há telhado.
+	var open_from: float = w.rain_drops.position.z+w.rain_drops.emission_box_extents.z
+	check(open_from<=w.at(0,w.METAL).y+0.01 and w.roof_rain.position.y-w.roof_rain.lifetime*w.roof_rain.initial_velocity_min>w.FLOOR+w.sheet_at(w.METAL)*w.M-0.2,"rain never falls under the roofs")
+	w.weather = "rain"
+	var stay: Vector3 = w.rain_drops.position
+	w.update_sky(0.1)
+	check(w.rain_drops.emitting and w.roof_rain.emitting and w.rain_drops.position==stay,"and it belongs to the place, not to her")
+	w.free()
+	# Fechou o jogo com ela dormindo: abre dormindo, e só acorda chamada.
+	s.sleeping = true
+	var twin = State.new()
+	check(twin.restore(JSON.parse_string(JSON.stringify(s.snapshot()))) and twin.species=="yard" and twin.likes==s.likes and twin.habits.size()==s.habits.size() and twin.favorite_corner()=="no cimento","what she lived survives saving")
+	var again = load("res://scripts/yard.gd").new()
+	root.add_child(again)
+	again.set_process(false)
+	again.setup("yard",twin)
+	check(again.mode=="sleep" and again.model.fore==1.0 and again.model.drowse==1.0 and again.night==1.0,"she was asleep, and still is")
+	live_alone(again,30.0)
+	check(again.mode=="sleep","nothing wakes her by itself")
+	again.toggle_sleep()
+	live_alone(again,8.0)
+	check(again.mode!="sleep" and not twin.sleeping,"until you do")
+	again.free()
+
+# Da galeria ao livrinho: ela mora no jogo como os outros, sem ovo, par nem fase.
+func test_doorstep() -> void:
+	var c = Collection.new()
+	check(c.load_save(ProjectSettings.globalize_path("res://tests/saves/0.27.0-casal.json")) and c.pets.yard.pet_name=="Pandora" and c.pets.yard.sex=="f" and c.pets.yard.bond==0 and c.pets.yard.origin.when>0,"an old save opens with her there, arriving today")
+	c.pets.yard.age = 900.0
+	check(c.welcome("yard",RandomNumberGenerator.new())==null and c.kin.yard.is_empty() and not c.can_lay("yard"),"no mate and no egg, ever")
+	var forged = c.snapshot()
+	forged.kin["yard"] = [forged.kin.moss[0]]
+	check(c.restore(forged) and c.kin.yard.is_empty() and c.kin.moss.size()==1,"not even from a broken save")
+	var app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	var missing = []
+	for feeling in ["happy","happy2","excited","curious","ask","yawn","hum","grumble","snore","sniff"]:
+		if app.sounds.stream("yard_"+feeling)==null:
+			missing.append(feeling)
+	check(missing.is_empty(),"she has a voice of her own "+str(missing))
+	check(app.cards.size()==5 and app.cards.yard.name.text=="Pandora" and app.cards.yard.picture.texture!=null,"she has a card in the gallery")
+	app.collection.pets.moss.fullness = 60
+	app.enter("moss")
+	while app.open_id=="":
+		await process_frame
+	check(app.tools.food.label.text=="Fruta","fruit for the creatures")
+	app.show_gallery()
+	app.enter("yard")
+	while app.open_id=="":
+		await process_frame
+	var w = app.worlds.yard
+	w.set_process(false)
+	check(w.get_script()==load("res://scripts/yard.gd") and w.state==app.collection.pets.yard and app.name_edit.text=="Pandora","her card opens the yard, with her in it")
+	check(app.collection.books.yard.size()==1 and app.collection.books.yard[0].kind=="chegou","the first day is written")
+	check(app.tools.food.label.text=="Petisco" and app.tools.food.glyph.shape=="treat","a treat for the dog")
+	# Todo lugar da tela responde a um toque, sem erro.
+	for i in range(30):
+		w.update_camera(0.1)
+	for x in range(6):
+		for y in range(10):
+			app.tap(app.stage.size*Vector2((x+0.5)/6.0,(y+0.5)/10.0))
+	check(app.open_id=="yard","any tap on the screen is safe")
+	w.mind.attend([])
+	for what in ["food","ball"]:
+		app.use_tool(what)
+		app.tap(w.camera.unproject_position(w.spot(3.1,0.0,3.0))*app.stage.size/Vector2(app.views.yard.size))
+		check(w.item.get("kind","")==what,"the button throws: "+what)
+	for i in range(3):
+		app.use_tool("weather")
+		w._process(0.1)
+	app.use_tool("sleep")
+	live_alone(w,60.0)
+	app.refresh()
+	check(app.tools.sleep.label.text=="Acordar","the sleep button works")
+	app.use_tool("sleep")
+	live_alone(w,240.0)
+	w.state.enjoy("canto:no cimento",9)
+	for tab in ["history","family","ways"]:
+		app.show_diary(tab)
+		var all = "\n".join(texts(app.diary))
+		check(all.contains("Livrinho do quintal") and all.contains("Ficha") and not all.contains("Geração") and not all.contains("Ver filhote") and not all.contains("dolescente"),"her book opens at "+tab)
+		if tab=="family":
+			check(all.contains("Um azul e um castanho") and all.contains("Fêmea, adulta") and not all.contains("Nasceu mais"),"her page says what is known, and nothing else")
+		if tab=="ways":
+			check(all.contains("O canto preferido é no cimento") and all.contains("Adulta, aqui há"),"and how life has shaped her")
+		app.close_diary()
+	app.watch(true)
+	for i in range(80):
+		w._process(0.1)
+	app.watch(false)
+	var bond: int = w.state.bond
+	app.show_gallery()
+	var saved = Collection.new()
+	check(saved.load_save() and saved.pets.yard.bond==bond and saved.pets.yard.favorite_corner()=="no cimento" and not saved.books.yard.is_empty(),"leaving saves her life")
+	app.queue_free()
+	await process_frame
 
 # O ponto mais baixo da pele, com os ossos onde estão agora.
 func skin_floor(dog, arrays: Array, names: Array) -> float:

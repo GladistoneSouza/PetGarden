@@ -6,7 +6,7 @@ const SETTINGS = "user://settings.cfg"
 const LEVELS = ["all","effects","mute"]
 # Volume em dB. O que não está na lista usa BASE.
 const BASE = -11.0
-const VOLUME = {"step_grass":-19.0,"step_stone":-19.0,"step_snow":-18.0,"step_ice":-21.0,"slide_ice":-15.0,"freeze":-13.0,"splash":-17.0,"swim":-18.0,"flap":-20.0,"dig":-15.0,"puff":-17.0,"munch":-8.0,"bell":-9.0,"fire":-8.0,"tap":-19.0,"open":-15.0,"sparkle":-14.0,"party":-12.0,"grow":-14.0,"snore":-17.0,"throw":-17.0,"kick":-11.0,"plunge":-11.0,"voice":-9.0}
+const VOLUME = {"step_grass":-19.0,"step_stone":-19.0,"step_snow":-18.0,"step_ice":-21.0,"slide_ice":-15.0,"freeze":-13.0,"splash":-17.0,"swim":-18.0,"flap":-20.0,"dig":-15.0,"puff":-17.0,"munch":-8.0,"bell":-9.0,"fire":-8.0,"tap":-19.0,"open":-15.0,"sparkle":-14.0,"party":-12.0,"grow":-14.0,"snore":-17.0,"throw":-17.0,"kick":-11.0,"plunge":-11.0,"voice":-9.0,"yard_sniff":-17.0}
 const MANY = {"step_snow":3,"step_ice":3,"step_grass":3,"step_stone":3,"splash":3}
 const AMBIENT = -13.0
 const MUSIC = -20.0
@@ -35,7 +35,7 @@ func _ready() -> void:
 		var player = AudioStreamPlayer.new()
 		add_child(player)
 		voices.append(player)
-	for id in ["spore","ember","moss","frost"]:
+	for id in ["spore","ember","moss","frost","yard"]:
 		add_loop("amb_"+id)
 		add_loop("music_"+id)
 	add_loop("amb_night")

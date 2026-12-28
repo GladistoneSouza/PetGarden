@@ -4,6 +4,7 @@ extends Node
 signal drawn
 
 const Model = preload("res://scripts/pet_model.gd")
+const Domestic = preload("res://scripts/domestic.gd")
 const SIZE = 144
 const BACK = {"spore":Color("#cfe3f2"),"ember":Color("#f4d5bd"),"moss":Color("#d3e6c4"),"frost":Color("#d5e2f4")}
 # De onde olhar em cada espécie e fase: altura e distância em relação à cabeça.
@@ -44,7 +45,7 @@ func shoot(one: Dictionary) -> Texture2D:
 	var air = WorldEnvironment.new()
 	air.environment = Environment.new()
 	air.environment.background_mode = Environment.BG_COLOR
-	air.environment.background_color = BACK[one.id]
+	air.environment.background_color = Domestic.who(one.id).back if Domestic.is_pet(one.id) else BACK[one.id]
 	air.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	air.environment.ambient_light_color = Color("#fff0e4")
 	air.environment.ambient_light_energy = 0.55
@@ -53,7 +54,7 @@ func shoot(one: Dictionary) -> Texture2D:
 	sun.rotation_degrees = Vector3(-42,-24,0)
 	sun.light_energy = 0.62
 	room.add_child(sun)
-	var model = Model.new()
+	var model = Domestic.PETS[one.id].new() if Domestic.is_pet(one.id) else Model.new()
 	model.looks = one.looks
 	room.add_child(model)
 	model.build(one.id,one.phase,0.35 if one.phase==1 else 0.5)
@@ -63,7 +64,7 @@ func shoot(one: Dictionary) -> Texture2D:
 	for i in range(8):
 		model._process(0.1)
 	model.process_mode = Node.PROCESS_MODE_DISABLED
-	var view = VIEW[one.id+("0" if one.phase==0 else "")]
+	var view = Domestic.who(one.id).view if Domestic.is_pet(one.id) else VIEW[one.id+("0" if one.phase==0 else "")]
 	var camera = Camera3D.new()
 	room.add_child(camera)
 	camera.fov = 22

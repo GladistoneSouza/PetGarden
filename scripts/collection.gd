@@ -26,11 +26,11 @@ func reset() -> void:
 	eggs.clear()
 	visited.clear()
 	books.clear()
-	for id in State.SPECIES:
+	for id in State.everyone():
 		var pet = State.new()
 		pet.species = id
-		pet.nature = State.BORN[id].duplicate()
-		pet.sex = State.SEXES[id]
+		pet.nature = State.born_as(id).duplicate()
+		pet.sex = State.sex_as(id)
 		kin[id] = []
 		eggs[id] = {}
 		books[id] = []
@@ -44,10 +44,10 @@ func family(id: String) -> Array:
 func names(id: String) -> Array:
 	return family(id).map(func(s): return s.pet_name)
 
-# O par chega já com a idade de quem morava sozinho.
+# O par chega já com a idade de quem morava sozinho. Animal doméstico não ganha par.
 func welcome(id: String, rng: RandomNumberGenerator) -> RefCounted:
 	var first = pets[id]
-	if not kin[id].is_empty() or first.age<SETTLED:
+	if not kin[id].is_empty() or first.age<SETTLED or State.Domestic.is_pet(id):
 		return null
 	var sex = "m" if first.sex=="f" else "f"
 	var one = first.newcomer(rng,sex,State.Looks.companion(rng,sex),names(id))
@@ -172,8 +172,11 @@ func restore(data: Variant) -> bool:
 			# Quem é o primeiro do mundo veio de fora, mesmo num save estragado.
 			pets[id].origin.how = "fora"
 			pets[id].origin.of = []
+		elif State.Domestic.is_pet(id):
+			# Save de antes dela: chega hoje, e o livrinho conta.
+			pets[id].origin.when = int(Time.get_unix_time_from_system())
 		var more = data["kin"].get(id) if data.get("kin") is Dictionary else null
-		if more is Array:
+		if more is Array and not State.Domestic.is_pet(id):
 			for one in more:
 				if one is Dictionary and kin[id].size()<ROOM-1:
 					one["species"] = id

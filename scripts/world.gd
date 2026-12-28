@@ -37,6 +37,7 @@ const Company = preload("res://scripts/company.gd")
 const Looks = preload("res://scripts/looks.gd")
 const Storybook = preload("res://scripts/storybook.gd")
 const Veil = preload("res://scripts/veil.gd")
+const Domestic = preload("res://scripts/domestic.gd")
 const RADIUS = 12.0
 const RINGS = 92
 const SECTORS = 208
@@ -48,6 +49,9 @@ const TRAITS = {
 	"moss": {"title": "Floresta Ancestral", "about": "Tranquilo e sonolento", "speed": 1.15, "rest": 1.5, "scale": 0.86, "body": 0.40, "front": 0.76, "water": 0.02, "bed": Vector2(1.2,-7.7)},
 	"frost": {"title": "Vale Congelado", "about": "Esperta e brincalhona", "speed": 1.3, "rest": 0.9, "scale": 0.84, "body": 0.40, "front": 0.80, "water": -0.60, "bed": Vector2(-0.6,-7.5)},
 }
+static func title_of(what: String) -> String:
+	return Domestic.who(what).title if Domestic.is_pet(what) else TRAITS[what].title
+
 # Quanto cada um se afasta do meio da cama: para o lado e para a porta.
 const BEDS = {"spore":Vector2(0.72,0.95),"ember":Vector2(0.62,0.85),"moss":Vector2(0.48,0.56),"frost":Vector2(0.62,0.85)}
 const WEATHERS = ["day","night","rain"]
@@ -2007,22 +2011,7 @@ func build_effects() -> void:
 	build_glowbugs()
 	build_night_details()
 	build_horizon()
-	rain_drops = CPUParticles3D.new()
-	var streak = BoxMesh.new()
-	streak.size = Vector3(0.012,0.24,0.012)
-	streak.material = flat(Color("#dff1ff"))
-	rain_drops.mesh = streak
-	rain_drops.amount = 320
-	rain_drops.lifetime = 0.8
-	rain_drops.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	rain_drops.emission_box_extents = Vector3(7.0,0.3,7.0)
-	rain_drops.direction = Vector3.DOWN
-	rain_drops.spread = 2
-	rain_drops.gravity = Vector3.ZERO
-	rain_drops.initial_velocity_min = 6.0
-	rain_drops.initial_velocity_max = 7.0
-	rain_drops.position.y = 5.2
-	rain_drops.emitting = false
+	rain_drops = falling()
 	if id=="frost":
 		# Aqui neva: flocos grandes e lentos no lugar dos riscos de chuva.
 		rain_drops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -2067,6 +2056,30 @@ func build_effects() -> void:
 		ripple.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(ripple)
 		rings.append({"node":ripple,"age":9.0,"size":1.0})
+	build_marker()
+
+# Os riscos de chuva, ainda parados.
+func falling() -> CPUParticles3D:
+	var fall = CPUParticles3D.new()
+	var streak = BoxMesh.new()
+	streak.size = Vector3(0.012,0.24,0.012)
+	streak.material = flat(Color("#dff1ff"))
+	fall.mesh = streak
+	fall.amount = 320
+	fall.lifetime = 0.8
+	fall.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fall.emission_box_extents = Vector3(7.0,0.3,7.0)
+	fall.direction = Vector3.DOWN
+	fall.spread = 2
+	fall.gravity = Vector3.ZERO
+	fall.initial_velocity_min = 6.0
+	fall.initial_velocity_max = 7.0
+	fall.position.y = 5.2
+	fall.emitting = false
+	return fall
+
+# O anel que mostra onde você tocou.
+func build_marker() -> void:
 	marker = MeshInstance3D.new()
 	var ring = TorusMesh.new()
 	ring.inner_radius = 0.15
@@ -2517,11 +2530,7 @@ func caress() -> bool:
 		feel("star")
 		say(state.pet_name+" vai querer fazer isso de novo!")
 	elif petted%4==0 and not swimming:
-		model.reaction = 0.0
-		model.do_trick("roll",1.7)
-		wait = maxf(wait,2.4)
-		feel("heart",2.4)
-		say(state.pet_name+" rolou de tanto carinho!")
+		melt()
 	else:
 		feel("heart")
 		say(state.pet_name+" adorou o carinho!")
@@ -2529,15 +2538,29 @@ func caress() -> bool:
 	tell_changed()
 	return true
 
-func throw_item(what: String, p: Vector2) -> bool:
+# Carinho seguido: derrete.
+func melt() -> void:
+	model.reaction = 0.0
+	model.do_trick("roll",1.7)
+	wait = maxf(wait,2.4)
+	feel("heart",2.4)
+	say(state.pet_name+" rolou de tanto carinho!")
+
+# Não é hora de jogar isso para ela.
+func refuses(what: String) -> bool:
 	if mode=="sleep":
 		say(state.pet_name+" está dormindo...")
-		return false
+		return true
 	if what=="food" and state.fullness>=100:
 		say(state.pet_name+" já está satisfeito!")
-		return false
+		return true
 	if what=="ball" and state.energy<10:
 		say(state.pet_name+" precisa descansar um pouco.")
+		return true
+	return false
+
+func throw_item(what: String, p: Vector2) -> bool:
+	if refuses(what):
 		return false
 	drop_item()
 	p = nav.free_spot(p)
@@ -3972,6 +3995,17 @@ func orbit(move_by: Vector2) -> void:
 func zoom(factor: float) -> void:
 	touched = 0.0
 	distance = clampf(distance*factor,4.5,32.0)
+
+# Um lugar com toque próprio responde aqui (o quintal); nos outros, quem responde é a tela.
+func touch_thing(_screen: Vector2) -> bool:
+	return false
+
+# O que aconteceu enquanto você esteve fora, em horas. Vazio: nada a contar.
+func while_away(hours: float) -> String:
+	var bloom: String = cycles.away(hours) if hours>=1.0 else ""
+	teller = null
+	var tale: String = company.while_away(hours)
+	return tale if tale!="" else bloom
 
 func home_hit(screen: Vector2) -> bool:
 	return not indoors and home.touched_by(camera.project_ray_origin(screen),camera.project_ray_normal(screen))

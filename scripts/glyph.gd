@@ -31,6 +31,14 @@ func _draw() -> void:
 			draw_arc(c+Vector2(-4.2,1.5),5.0,PI*1.02,PI*1.42,8,Color("#ffb3c2"),2.0,true)
 			draw_polyline(PackedVector2Array([c+Vector2(0,-4),c+Vector2(0.4,-8),c+Vector2(2,-11.5)]),Color("#7a4f3d"),2.2,true)
 			leaf(c+Vector2(1.2,-7.4),-0.45,9.0,Color("#5fa35a"))
+		"treat":
+			# Biscoito em forma de osso.
+			var knobs = [Vector2(-9.5,1.2),Vector2(-5.6,5.4),Vector2(5.6,-5.4),Vector2(9.5,-1.2)]
+			for d in [[1.6,Color("#a86f3c")],[0.0,Color("#dba263")]]:
+				for o in knobs:
+					draw_circle(c+o,4.7+d[0],d[1],true,-1.0,true)
+				draw_line(c+Vector2(-7.4,3.2),c+Vector2(7.4,-3.2),d[1],8.2+d[0]*2.0,true)
+			draw_line(c+Vector2(-4.6,1.0),c+Vector2(3.4,-2.4),Color("#f2c98f"),2.0,true)
 		"ball":
 			# Bola de praia: gomos coloridos e um botão no meio.
 			draw_circle(c,12.5,Color("#fffaf2"),true,-1.0,true)

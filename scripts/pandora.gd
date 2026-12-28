@@ -10,6 +10,14 @@ const SCALE = 0.77
 const WAYS = {"speed":0.95,"amble":0.62,"trot":1.85,"rest":1.0,"scale":1.0,"body":0.40,"front":0.64,"back":0.60,
 	"temper":{"tour":1.5,"explore":1.7,"watch":1.6,"home":1.3,"seek":1.0,"wander":0.9,"quirk":0.6},
 	"quirks":[["stretch",2.4,"se espreguiçou."],["shake",1.1,"se sacudiu."],["look",2.4,"escutou alguma coisa."]]}
+# O que o resto do jogo precisa saber dela (domestic.gd). Nasce neutra: ninguém disse como ela é
+# por dentro, então os quatro traços começam no meio e a vida decide.
+const WHO = {"name":"Pandora","sex":"f","title":"Quintal de Casa","book":"Livrinho do quintal",
+	"born":{"curious":0.5,"brave":0.5,"social":0.5,"playful":0.5},
+	"names":["Pandora","Mel","Nina","Lua","Amora","Cacau","Pipoca","Belinha","Maya","Jade"],
+	"coat":"Branca, com creme na cabeça e nas pernas","eyes":"Um azul e um castanho",
+	"snack":["Petisco","treat","o petisco"],"back":Color("#e6ddcf"),"view":[0.03,3.5],
+	"wishes":{"watch":"observar o que acontece em volta","home":"descansar num canto","play":"buscar a bola","explore":"cheirar as coisas","tour":"dar voltas pelo quintal","quirk":"se espreguiçar e se sacudir"}}
 # Direito castanho, esquerdo azul-claro. O lado é o dela: o esquerdo fica em x positivo.
 const EYES = {-1:[Color("#c58a48"),Color("#7d5028")],1:[Color("#bfe6f9"),Color("#559bd2")]}
 const LINE = Color("#4a2f2c")

@@ -8,6 +8,7 @@ const Invention = preload("res://scripts/invention.gd")
 const World = preload("res://scripts/world.gd")
 const Glyph = preload("res://scripts/glyph.gd")
 const Face = preload("res://scripts/face.gd")
+const Domestic = preload("res://scripts/domestic.gd")
 const INK = Color("#3b3654")
 const MUTED = Color("#766f8f")
 const CREAM = Color("#f6f1ea")
@@ -57,7 +58,7 @@ func _init(screen: Control, first: String) -> void:
 	column.add_theme_constant_override("separation",0)
 	sheet.add_child(column)
 	var top = padded(column,22,14,14,0)
-	var title = app.label(TITLES[id],25,INK)
+	var title = app.label(Domestic.who(id).book if Domestic.is_pet(id) else TITLES[id],25,INK)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	var shut = Button.new()
@@ -71,7 +72,7 @@ func _init(screen: Control, first: String) -> void:
 	bar.add_theme_constant_override("separation",26)
 	for key in TABS:
 		var b = Button.new()
-		b.text = TABS[key]
+		b.text = "Ficha" if key=="family" and Domestic.is_pet(id) else TABS[key]
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size.y = 50
 		b.add_theme_font_size_override("font_size",18)
@@ -296,9 +297,14 @@ func kin_line(one: RefCounted) -> String:
 	return "Origem desconhecida"
 
 func sexed(one: RefCounted) -> String:
-	return ("Fêmea" if one.sex=="f" else "Macho")+", "+one.PHASES[one.life_phase()].to_lower()
+	return ("Fêmea" if one.sex=="f" else "Macho")+", "+one.phase_name().to_lower()
 
 func write_family() -> void:
+	if Domestic.is_pet(id):
+		# Um animal doméstico não tem árvore de gerações: só o retrato e a ficha.
+		page.add_child(Face.new(app.portraits,150,family()[0]))
+		write_sheet(family()[0])
+		return
 	var levels = {}
 	for s in family():
 		var g = app.collection.generation(id,s)
@@ -400,6 +406,8 @@ func sheet_rows(s: RefCounted) -> Array:
 		rows.append(["Origem","Desconhecida"])
 		if not s.parents.is_empty():
 			rows.append(["Pais anotados",app.listed(s.parents)])
+	if Domestic.is_pet(id):
+		return rows+[["Fase",sexed(s)],["Pelo",Domestic.who(id).coat],["Olhos",Domestic.who(id).eyes],["Vínculo com você",str(s.bond)]]
 	rows.append(["Geração",str(c.generation(id,s)) if c.generation(id,s)>0 else "Não se sabe"])
 	rows.append(["Fase",sexed(s)])
 	var look: String = World.Looks.title(id,s.looks)
@@ -445,15 +453,15 @@ func write_ways() -> void:
 	row.add_child(Face.new(app.portraits,64,pet))
 	app.lend_name(row)
 	var days = pet.age/24.0
-	var stage_text = "%s, %s" % [pet.PHASES[pet.life_phase()],"menos de um dia" if days<1.0 else "%d dia%s" % [int(days),"" if int(days)==1 else "s"]]
+	var stage_text = "%s, %s%s" % [pet.phase_name(),"aqui há " if Domestic.is_pet(id) else "","menos de um dia" if days<1.0 else "%d dia%s" % [int(days),"" if int(days)==1 else "s"]]
 	if pet.life_phase()==0:
 		stage_text += ". %d%% do caminho para adolescente" % roundi(pet.growth()*100)
 	inside.add_child(words(stage_text,15,MUTED))
 	var kind_of = "Fêmea" if pet.sex=="f" else "Macho"
-	var look = World.Looks.title(id,pet.looks)
+	var look = World.Looks.title(id,pet.looks) if not Domestic.is_pet(id) else ""
 	if look!="":
 		kind_of += ", "+look
-	if World.Looks.rarity(id,pet.looks)>0:
+	if not Domestic.is_pet(id) and World.Looks.rarity(id,pet.looks)>0:
 		kind_of += " ("+World.Looks.RARITY[World.Looks.rarity(id,pet.looks)]+")"
 	if not pet.parents.is_empty():
 		kind_of += ". Cria de "+parents_text(pet)
@@ -462,7 +470,7 @@ func write_ways() -> void:
 	phases.mouse_filter = Control.MOUSE_FILTER_PASS
 	phases.add_theme_constant_override("separation",8)
 	inside.add_child(phases)
-	for i in range(pet.PHASES.size()):
+	for i in range(0 if Domestic.is_pet(id) else pet.PHASES.size()):
 		phases.add_child(wide_button("Ver "+pet.PHASES[i].to_lower(),func(): world.preview(i); pressed.emit()))
 	var others = world.family().filter(func(s): return s!=pet)
 	if not others.is_empty():
@@ -498,5 +506,5 @@ func write_ways() -> void:
 			var level = "domina" if g.skill>=Invention.MASTERED else ("praticando" if g.times>1 else "acabou de inventar")
 			made.add_child(words("%s, %s" % [Invention.title(g),level],15))
 	if world.mind.chances.has(world.mind.last_choice):
-		page.add_child(words("Última escolha: %s. A chance era de %d%%." % [app.WISHES[world.mind.last_choice],roundi(world.mind.chances[world.mind.last_choice]*100)],15))
+		page.add_child(words("Última escolha: %s. A chance era de %d%%." % [app.wish(id,world.mind.last_choice),roundi(world.mind.chances[world.mind.last_choice]*100)],15))
 	page.add_child(words("Versão "+str(ProjectSettings.get_setting("application/config/version")),13,MUTED))

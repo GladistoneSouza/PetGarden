@@ -1,6 +1,6 @@
 extends "res://scripts/world.gd"
-# Quintal de Casa: a ilha da Pandora. O lugar inteiro, com ela parada nele. Ainda sem
-# comportamento e fora da galeria.
+# Quintal de Casa: a ilha da Pandora. O lugar inteiro, o que ele oferece a quem mora nele e o
+# que acontece quando você toca, joga alguma coisa ou volta depois de um tempo.
 #
 # Tudo é medido em metros, como numa planta: x a partir do muro esquerdo (de quem sai da
 # casa e olha para o portão), z a partir da parede da casa até o portão. Para corrigir uma
@@ -115,21 +115,192 @@ func call_to(p: Vector2) -> bool:
 	if mode=="sleep":
 		say(state.pet_name+" está dormindo...")
 		return false
+	let_go()
 	mind.called(self,p)
+	marker.position = Vector3(p.x,surface(p)+0.05,p.y)
+	marker_life = 0.9
 	return true
 
 func caress() -> bool:
-	if not super.caress():
+	if mode!="sleep":
+		mind.petted(self)
+	return super.caress()
+
+func melt() -> void:
+	feel("heart",2.4)
+	say(state.pet_name+" se deitou de tanto carinho!")
+	let_go()
+	mind.attend([{"stay":6.0,"pose":"lie","look":"you"}])
+
+# Tocou num objeto: ela vai ver.
+func touch_thing(screen: Vector2) -> bool:
+	var b = thing_at(camera.project_ray_origin(screen),camera.project_ray_normal(screen))
+	if b.is_empty():
 		return false
-	mind.petted()
-	return true
+	if mode=="sleep":
+		say(state.pet_name+" está dormindo...")
+		return true
+	let_go()
+	return mind.sent(self,NAMES[b.kind],b.p)
+
+# O primeiro objeto no caminho do dedo. A folga ajuda nos pequenos, como a vasilha.
+func thing_at(from: Vector3, dir: Vector3) -> Dictionary:
+	var best = {}
+	var near = INF
+	for b in boxes:
+		var o = (from-Vector3(b.p.x,height(b.p),b.p.y)).rotated(Vector3.UP,-b.turn)
+		var wide = Vector2(maxf(b.half.x,0.34),maxf(b.half.y,0.34))
+		var hit = AABB(Vector3(-wide.x,0,-wide.y),Vector3(wide.x*2.0,maxf(b.tall,0.3),wide.y*2.0)).intersects_ray(o,dir.rotated(Vector3.UP,-b.turn))
+		if hit!=null and hit.distance_to(o)<near:
+			near = hit.distance_to(o)
+			best = b
+	return best
 
 func toggle_sleep() -> void:
 	if mode=="sleep":
 		mind.wake(self)
 	else:
+		let_go()
 		mind.attend(mind.bed(self,0.0))
+		say(state.pet_name+" foi procurar um canto para dormir.")
+	refresh()
 	tell_changed()
+
+# ---------------------------------------------------------------- petisco e bola
+
+const BALL = 0.11
+
+func throw_item(what: String, p: Vector2) -> bool:
+	if refuses(what):
+		return false
+	drop_item()
+	p = nav.free_spot(p)
+	var node = model.pivot(self,Vector3(p.x,surface(p)+2.0,p.y))
+	if what=="food":
+		# Biscoito em forma de osso.
+		for x in [-0.075,0.075]:
+			for z in [-0.032,0.032]:
+				model.ellipsoid(node,Vector3(x,0,z),Vector3(0.044,0.030,0.044),Color("#d39a5c"))
+		model.ellipsoid(node,Vector3.ZERO,Vector3(0.095,0.026,0.034),Color("#dba263"))
+		node.rotation.y = rng.randf()*TAU
+	else:
+		model.ellipsoid(node,Vector3.ZERO,Vector3.ONE*BALL,Color("#fff4e4"))
+		model.ellipsoid(node,Vector3.ZERO,Vector3(0.35,1.02,1.02)*BALL,Color("#ff7f9d"))
+		model.ellipsoid(node,Vector3.ZERO,Vector3(1.02,1.02,0.35)*BALL,Color("#6fb8e8"))
+	var roll = Vector2.from_angle(rng.randf()*TAU)*(rng.randf_range(0.6,1.5) if what=="ball" else 0.0)
+	item = {"kind":what,"node":node,"v":Vector3(roll.x,0,roll.y),"life":0.0,"size":BALL if what=="ball" else 0.03}
+	sound.emit("throw",1.0)
+	say(state.pet_name+" viu "+("a bola!" if what=="ball" else Domestic.who(id).snack[2]+"!"))
+	mind.fetch(self)
+	return true
+
+# Cai, quica, rola e bate no que houver. O corpo dela também empurra.
+func update_item(delta: float) -> void:
+	if item.is_empty():
+		return
+	var node: Node3D = item.node
+	if item.get("held",false):
+		node.position = mouth(item.size*0.45)
+		return
+	item.life += delta
+	if item.life>45.0:
+		drop_item()
+		return
+	item.v.y -= 7.0*delta
+	var pos: Vector3 = node.position+item.v*delta
+	var p = Vector2(pos.x,pos.z)
+	var out = push_out(p,item.size+0.05)
+	var gap = p-place
+	if out==Vector2.ZERO and gap.length()<0.40 and gap.length()>0.001 and pos.y<height_now+0.5:
+		out = gap.normalized()*minf(0.40-gap.length(),delta*2.0)
+	if out!=Vector2.ZERO:
+		p += out
+		var way = out.normalized()
+		var into: float = minf(0.0,Vector2(item.v.x,item.v.z).dot(way))
+		item.v.x -= way.x*into*1.5
+		item.v.z -= way.y*into*1.5
+	pos.x = p.x
+	pos.z = p.y
+	var ground: float = surface(p)+item.size
+	if pos.y<ground:
+		pos.y = ground
+		item.v.y = -item.v.y*0.45 if item.v.y<-0.8 else 0.0
+		var slow = minf(delta*(0.9 if item.kind=="ball" else 9.0),1.0)
+		item.v.x = lerpf(item.v.x,0.0,slow)
+		item.v.z = lerpf(item.v.z,0.0,slow)
+	node.position = pos
+	if item.kind=="ball":
+		node.rotation += Vector3(item.v.z,0,-item.v.x)*delta/BALL*0.6
+
+# O focinho alcança o que está no chão?
+func at_nose() -> bool:
+	if item.is_empty():
+		return false
+	var way = Vector2(item.node.position.x,item.node.position.z)-place
+	return way.length()<traits.front+0.30 and absf(wrapf(atan2(way.x,way.y)-heading,-PI,PI))<0.7
+
+func let_go() -> void:
+	if item.get("held",false):
+		item.held = false
+		item.v = Vector3.ZERO
+
+func bite() -> void:
+	if not item.is_empty():
+		item.node.scale = Vector3.ONE*0.55
+		sound.emit("munch",1.15)
+
+func finish_snack() -> void:
+	drop_item()
+	if not state.interact("feed"):
+		return
+	model.react("feed")
+	voice.emit("happy")
+	tell("comida","comeu "+Domestic.who(id).snack[2],"petisco")
+	state.live_through("ganhou um petisco seu","social",0.005)
+	refresh()
+	tell_changed()
+
+func give_back() -> void:
+	let_go()
+	if not state.interact("play"):
+		return
+	model.react("play")
+	feel("star")
+	tell("brincar","trouxe a bola de volta","bola")
+	state.live_through("buscou a bola","playful",0.01)
+	state.impress("play",0.3)
+	# Carinho logo depois ensina que buscar a bola é bom.
+	mind.last_choice = "play"
+	mind.since = 0.0
+	refresh()
+	tell_changed()
+
+# ---------------------------------------------------------------- chegar e voltar
+
+# Ao abrir: dormindo no canto dela, como ficou, ou em pé no meio do piso.
+func settle_in(_at: Variant = null) -> void:
+	place = nav.free_spot(at(3.1,2.0))
+	if state.sleeping:
+		mind.lying(self,mind.pick_corner(self),0.0)
+		mind.attend([])
+		mode = "sleep"
+		model.sleeping = true
+		model.drowse = 1.0
+	height_now = surface(place)
+	model.position = Vector3(place.x,height_now,place.y)
+	model.rotation = Vector3(0,heading,0)
+
+# Você saiu e voltou: ela descansou num canto, e é lá que está. Nada de fome nem de saudade.
+func while_away(hours: float) -> String:
+	if hours<1.0 or mode=="sleep":
+		return ""
+	drop_item()
+	var corner: Dictionary = mind.pick_corner(self)
+	mind.lying(self,corner,rng.randf_range(9.0,16.0))
+	mind.rested(self,corner.say)
+	teller = state
+	note("casa","descansou "+corner.say+" enquanto você estava fora","canto")
+	return "Enquanto você estava fora, "+state.pet_name+" descansou "+corner.say+"."
 
 # ---------------------------------------------------------------- medidas
 
@@ -152,14 +323,14 @@ func sheet_at(z: float) -> float:
 
 # ---------------------------------------------------------------- montagem
 
-# Só as etapas do lugar. Casa, brinquedos, plantas e vontades entram no Marco 4.
+# Só as etapas do lugar. Casinha, despensa, plantio e ninho são dos mundos das criaturas.
 func prepare(species: String, pet_state: RefCounted) -> Array:
 	id = species
 	state = pet_state
 	elder = pet_state
 	cycles.world = self
 	# Do lugar, só o título e a água; passo, tamanho e jeito são do morador.
-	traits = {"title":"Quintal de Casa","about":"","water":-9.0,"bed":at(0.5,1.95)}.merged(Pandora.WAYS)
+	traits = {"title":Pandora.WHO.title,"about":"","water":-9.0,"bed":at(0.5,1.95)}.merged(Pandora.WAYS)
 	mind = Companion.new()
 	offer()
 	rng.seed = hash(id)
@@ -177,8 +348,7 @@ func prepare(species: String, pet_state: RefCounted) -> Array:
 	steps.append_array([build_ground,build_skirt,build_floor,build_walls,build_roofs,build_gate,build_things,build_outside,
 		build_props,bake_static,func(): nav.setup(self),build_effects,func():
 			model.scale = Vector3.ONE*traits.scale*model.stature()
-			place = at(3.1,2.0)
-			height_now = surface(place)
+			settle_in()
 			night = 1.0 if is_dark() else 0.0
 			ready_now = true])
 	return steps
@@ -189,8 +359,10 @@ var loose: bool = true
 func _process(delta: float) -> void:
 	clock += delta
 	if loose:
-		mind.live(self,minf(delta,0.1))
+		live(minf(delta,0.1))
 	show_notice(1.15)
+	marker_life = maxf(0.0,marker_life-delta)
+	marker.visible = marker_life>0.0
 	update_sky(delta)
 	for what in ["low","high"]:
 		gloss.set_shader_parameter(what,sky.get_shader_parameter(what))
@@ -199,6 +371,23 @@ func _process(delta: float) -> void:
 	update_camera(delta)
 	# O quintal é comprido: sem isto, a parte coberta do fundo fica no sol quando vista do portão.
 	sun.directional_shadow_max_distance = distance+15.0
+
+# Um passo da vida dela.
+func live(delta: float) -> void:
+	mind.live(self,delta)
+	update_item(delta)
+	# Unha no piso, uma vez a cada meio passo, e o focinho quando fareja.
+	var beat = int(model.step*2.0)
+	if beat!=stride:
+		stride = beat
+		if model.stroll>0.5:
+			sound.emit("step_stone",1.45)
+	whiff -= delta
+	if model.nose_low>0.8 and whiff<=0.0:
+		whiff = rng.randf_range(1.0,1.8)
+		sound.emit("yard_sniff",1.0)
+
+var whiff: float = 0.0
 
 func glow_indoors() -> void:
 	# De dia, o cimento ensolarado devolve luz quente para baixo dos telhados. À noite, quem
@@ -957,7 +1146,26 @@ func build_effects() -> void:
 	build_horizon()
 	build_notice()
 	grass = meadow()
-	rain_drops = CPUParticles3D.new()
-	rain_drops.mesh = BoxMesh.new()
-	rain_drops.emitting = false
-	add_child(rain_drops)
+	build_marker()
+	# A chuva cai onde não há telhado: do metal até a rua. Sobre os telhados, some ao chegar na telha.
+	rain_drops = shower(METAL,DEEP+1.2,5.0,0.76,230)
+	roof_rain = shower(-0.6,METAL,7.4,0.40,120)
+
+var roof_rain: CPUParticles3D
+
+func shower(near: float, far: float, tall: float, life: float, amount: int) -> CPUParticles3D:
+	var fall = falling()
+	fall.amount = amount
+	fall.lifetime = life
+	fall.emission_box_extents = Vector3((WIDE*0.5+1.0)*M,0.3,(far-near)*0.5*M)
+	fall.spread = 0.0
+	add_child(fall)
+	fall.position = Vector3(0,tall,at(0,(near+far)*0.5).y)
+	return fall
+
+func update_sky(delta: float) -> void:
+	var stay = rain_drops.position
+	super.update_sky(delta)
+	# O resto do jogo faz a chuva seguir a criatura; aqui ela é do lugar.
+	rain_drops.position = stay
+	roof_rain.emitting = rain_drops.emitting
