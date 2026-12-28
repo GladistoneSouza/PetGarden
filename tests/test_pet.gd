@@ -26,7 +26,7 @@ func until(world: Node, seconds: float, done: Callable) -> bool:
 			return true
 	return false
 
-const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost","yard","pandora"]
+const PARTS = ["base","company","spore","ember","moss","frost","app","family_spore","family_ember","family_moss","family_frost","yard","pandora","companion"]
 
 func run() -> void:
 	# Sem argumentos, roda tudo. Com partes (base, spore, ember, moss, frost, app), só elas:
@@ -59,6 +59,8 @@ func run() -> void:
 			await test_app()
 		elif part=="yard":
 			test_yard()
+		elif part=="companion":
+			test_companion()
 		elif part=="pandora":
 			await test_pandora()
 		elif part.begins_with("family_"):
@@ -2064,6 +2066,140 @@ func test_pandora() -> void:
 	check(w.model.get_script()==load("res://scripts/pandora.gd"),"the yard is hers")
 	w.free()
 
+# Um animal doméstico solto no quintal: decide sozinho, no jeito e no passo dele.
+func test_companion() -> void:
+	var code = FileAccess.get_file_as_string("res://scripts/companion.gd").to_lower()
+	for word in ["pandora","bandido","yard","sofa","sofá","portão","carro"]:
+		check(not word in code,"the mind knows no one and no place by name: "+word)
+	var w = load("res://scripts/yard.gd").new()
+	root.add_child(w)
+	w.set_process(false)
+	var s = State.new()
+	w.setup("yard",s)
+	w.weather = "day"
+	w.rng.seed = 5
+	var dog = w.model
+	check(s.habits.is_empty() and s.likes.is_empty(),"she is born with no favourite place or habit")
+	# Presa, fica onde a puseram.
+	w.loose = false
+	var start: Vector2 = w.place
+	for i in range(20):
+		w._process(0.1)
+	check(w.place==start and w.mind.doing.is_empty(),"held for a photo, she stays put")
+	w.loose = true
+	# Dez minutos sem ninguém mandar.
+	var told = {}
+	w.happened.connect(func(text): told[text] = true)
+	var life = live_alone(w,600.0)
+	check(life.poses.size()>=4,"on her own she walks, stands, sits and lies down: %s" % [life.poses])
+	check(told.size()>=6 and s.habits.size()>=4,"she does different things: %d" % told.size())
+	check(life.squares>=30,"she uses the whole yard: %d squares of a metre" % life.squares)
+	check(life.fastest<=w.traits.trot*1.35,"she never jumps from one place to another (%.2f)" % life.fastest)
+	check(life.nose<0.13,"her nose stays out of walls and furniture (%.2f)" % life.nose)
+	check(life.late==0,"she gets where she wants to go")
+	check(not life.outside,"she never leaves the yard")
+	check(s.likes.keys().any(func(k): return k.begins_with("canto:")),"a corner where she rested is worth a little more next time")
+	var plan: Array = w.mind.rest(w)
+	check(plan.any(func(d): return d.has("circle")) and plan.any(func(d): return d.get("pose","")=="lie"),"she turns around herself before lying down")
+	# O gosto vem do que viveu: onde já descansou bem, volta mais.
+	var count = func() -> int:
+		var times = 0
+		for i in range(300):
+			w.mind.recent.clear()
+			times += int(w.mind.lie_down(w)[0].corner_name==w.corners[2].say)
+		return times
+	s.likes.clear()
+	var before = count.call()
+	s.enjoy("canto:"+w.corners[2].say,12)
+	var after = count.call()
+	check(after>before*1.4 and after<220,"living there makes a favourite, never the only one: %d, then %d of 300" % [before,after])
+	# Cansada, dorme deitada e acorda sozinha.
+	s.energy = 28
+	w.mind.attend([])
+	for i in range(1200):
+		if w.mode=="sleep":
+			break
+		live_alone(w,0.05)
+	check(w.mode=="sleep" and s.sleeping,"tired, she goes to sleep by herself")
+	live_alone(w,4.0)
+	check(dog.rear>0.95 and dog.fore>0.95 and dog.sleeping,"she sleeps lying down")
+	check(not w.call_to(w.at(3.1,5.0)) and not w.caress(),"asleep, she is left alone")
+	s.energy = 90
+	live_alone(w,200.0)
+	check(not s.sleeping,"rested, she wakes up by herself")
+	# Posta para dormir por você, espera você.
+	w.toggle_sleep()
+	live_alone(w,60.0)
+	check(w.mode=="sleep" and not w.napping,"sent to bed, she goes")
+	live_alone(w,240.0)
+	check(w.mode=="sleep","and waits for you to wake her")
+	w.toggle_sleep()
+	check(w.mode!="sleep" and not s.sleeping,"you can wake her")
+	# Chamada, vem, senta e olha.
+	live_alone(w,8.0)
+	var here: Vector2 = w.nav.free_spot(w.at(3.4,5.4))
+	check(w.call_to(here),"called, she listens")
+	var time = 0.0
+	while time<25.0 and not (w.mind.doing.get("look","") is String and w.mind.doing.get("look","")=="you"):
+		live_alone(w,0.05)
+		time += 0.05
+	check(w.place.distance_to(here)<0.45,"called, she comes (%.0f s)" % time)
+	live_alone(w,2.0)
+	check(dog.rear>0.9 and dog.fore<0.1,"and sits in front of you")
+	# Carinho deitada: continua deitada.
+	w.mind.attend([{"stay":30.0,"pose":"lie"}])
+	live_alone(w,4.0)
+	check(w.caress() and w.notice_left>0.0,"she likes to be petted")
+	live_alone(w,1.0)
+	check(dog.fore>0.95,"petted while lying down, she stays down")
+	# O jeito e o passo são do morador: outro corpo, no mesmo lugar, vive em outro ritmo.
+	var calm: Dictionary = w.traits.duplicate()
+	calm.merge({"speed":0.45,"amble":0.35,"trot":0.70,"rest":1.6,"temper":{"tour":0.4,"explore":0.6,"watch":1.5,"home":4.0,"seek":0.6,"wander":0.4,"quirk":0.2}},true)
+	var slow = [0.0,0.0]
+	for k in range(2):
+		var one = load("res://scripts/yard.gd").new()
+		root.add_child(one)
+		one.set_process(false)
+		one.setup("yard",State.new())
+		one.weather = "day"
+		one.rng.seed = 9
+		if k==1:
+			one.traits = calm
+		var days = live_alone(one,300.0)
+		slow[k] = days.walked
+		if k==1:
+			check(days.fastest<=0.70*1.35,"a slow resident is slow everywhere (%.2f)" % days.fastest)
+		one.free()
+	check(slow[1]<slow[0]*0.55,"and walks less in the same yard: %.0f m against %.0f" % [slow[1]/w.M,slow[0]/w.M])
+	w.free()
+
+# Deixa o morador viver, e conta o que o corpo fez.
+func live_alone(w, seconds: float) -> Dictionary:
+	var all = {"poses":{},"squares":0,"fastest":0.0,"nose":0.0,"late":0,"outside":false,"walked":0.0}
+	var seen = {}
+	var room = Rect2(w.at(0,w.DEEP),Vector2(w.WIDE,w.DEEP)*w.M)
+	var late: int = w.mind.gave_up
+	for i in range(int(seconds/0.05+0.5)):
+		var was: Vector2 = w.place
+		w.clock += 0.05
+		w.mind.live(w,0.05)
+		w.model._process(0.05)
+		var dog = w.model
+		var gone = was.distance_to(w.place)
+		all.walked += gone
+		all.fastest = maxf(all.fastest,gone/0.05)
+		all.outside = all.outside or not room.has_point(w.place)
+		all.poses["walks" if w.mind.going>0.1 else "lies" if dog.fore>0.9 and dog.rear>0.9 else "sits" if dog.rear>0.9 else "stands"] = true
+		seen[Vector2i(w.metres(w.place))] = true
+		var nose: Vector3 = dog.muzzle.global_position
+		for b in w.boxes:
+			if nose.y<w.FLOOR+b.tall*0.5:
+				all.nose = maxf(all.nose,bite(b,Vector2(nose.x,nose.z),0.0))
+		all.nose = maxf(all.nose,(Vector2(nose.x,nose.z)-Vector2(nose.x,nose.z).clamp(room.position,room.end)).length())
+	all.squares = seen.size()
+	all.late = w.mind.gave_up-late
+	return all
+
 # O ponto mais baixo da pele, com os ossos onde estão agora.
 func skin_floor(dog, arrays: Array, names: Array) -> float:
 	var pose = []
@@ -2145,6 +2281,35 @@ func dog_moves(arrays: Array, names: Array) -> void:
 		else:
 			check(absf(wrapf(turns.padL-turns.toeR,-0.5,0.5))<0.11 and absf(wrapf(turns.padL-turns.padR,-0.5,0.5))>0.35,"trotting, opposite feet land together")
 	dog.gait = 0.0
+	for i in range(60):
+		dog._process(0.033)
+	check(dog.limbs.all(func(l): return l.off.length()<0.02) and dog.stroll==0.0,"she stops with her four feet under her")
+	# Girando no lugar, as patas pisam e ficam, em vez de rodar com o corpo.
+	var twirl = [0.0,0]
+	var old = {}
+	for i in range(240):
+		dog.gait = 1.0
+		dog.rotation.y += 2.0*0.02
+		dog._process(0.02)
+		for limb in dog.limbs:
+			var t = fposmod(dog.step+limb.walk,1.0)
+			var at: Vector3 = spot.call(limb.toe)
+			if i>80 and t>0.06 and t<0.58 and old.has(limb.toe):
+				twirl[0] += Vector2(at.x-old[limb.toe].x,at.z-old[limb.toe].z).length()
+				twirl[1] += 1
+			old[limb.toe] = at
+	check(twirl[0]/twirl[1]<0.005,"turning around, she steps instead of spinning on her paws (%.4f)" % [twirl[0]/twirl[1]])
+	dog.gait = 0.0
+	for i in range(60):
+		dog._process(0.033)
+	# Fareja: o focinho desce até perto do chão e volta.
+	var nose_up: float = dog.muzzle.global_position.y
+	dog.nose_goal = 1.0
+	for i in range(60):
+		dog._process(0.033)
+	var nose_down: float = dog.muzzle.global_position.y
+	check(nose_down>0.05*size and nose_down<0.26*size and nose_down<nose_up*0.3,"sniffing, her nose gets close to the floor (%.2f)" % nose_down)
+	dog.nose_goal = 0.0
 	for i in range(60):
 		dog._process(0.033)
 	# Senta, deita e levanta, sem afundar.

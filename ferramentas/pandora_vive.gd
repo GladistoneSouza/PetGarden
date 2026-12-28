@@ -3,7 +3,8 @@ extends SceneTree
 #   SORTE=4 SEGUNDOS=40 ferramentas/ver.sh pandora_vive.gd 540 960 vive.avi
 #   ffmpeg -ss 1 -i saida/vive.avi -c:v libx264 -crf 25 -pix_fmt yuv420p vive.mp4
 # PULA=120 começa depois de tantos segundos de vida. Sem o .avi, guarda um quadro a cada dois
-# segundos em saida/vive_*.png. O que ela fez, com a hora, sai em saida/vive.txt.
+# segundos em saida/vive_*.png. O que ela fez, com a hora, sai em saida/vive.txt; só o texto, para
+# escolher a sorte:   SAIDA=/tmp SORTE=4 godot --headless --path . --script res://ferramentas/pandora_vive.gd
 const STEP = 1.0/30.0
 
 func _initialize() -> void:
@@ -47,7 +48,7 @@ func run() -> void:
 		w.touched = 1.3
 		w._process(STEP)
 		await process_frame
-		if not filming and i%60==0:
+		if not filming and i%60==0 and DisplayServer.get_name()!="headless":
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(OS.get_environment("SAIDA")+"/vive_%03d.png" % (i/30))
 	quit()

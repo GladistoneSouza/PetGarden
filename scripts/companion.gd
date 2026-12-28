@@ -19,6 +19,8 @@ var going: float = 0.0         # velocidade de agora
 var spin: float = 0.0          # giro de agora, em radianos por segundo
 var turned: float = 0.0
 var stuck: float = 0.0
+var patience: float = 0.0
+var gave_up: int = 0
 var gaze: float = 0.0
 var gaze_wait: float = 0.0
 
@@ -40,6 +42,7 @@ func live(w: Node3D, delta: float) -> void:
 				todo = choose(w)
 			begin(w,todo.pop_front())
 		if act(w,delta):
+			gave_up += int(doing.has("go") and stuck>patience)
 			if doing.has("learn"):
 				w.state.live_through(doing.learn[0],doing.learn[1],doing.learn[2])
 			if doing.has("corner"):
@@ -79,6 +82,8 @@ func begin(w: Node3D, what: Dictionary) -> void:
 	left = what.get("stay",0.0)
 	turned = 0.0
 	stuck = 0.0
+	if what.has("go"):
+		patience = 10.0+3.0*w.place.distance_to(what.go)/w.traits[what.get("pace","speed")]
 	var body = w.model
 	body.rest_as = what.get("pose","")
 	body.nose_goal = float(what.get("nose",false))
@@ -106,7 +111,10 @@ func steer(w: Node3D, delta: float, goal: Vector2, top: float) -> bool:
 	var way: Vector2 = w.nav.next_point(w.place,goal,delta)-w.place
 	var off = wrapf(atan2(way.x,way.y)-w.heading,-PI,PI)
 	var wish = top*clampf(cos(off)*1.15,0.0,1.0)
-	if absf(off)>1.0 or w.push_out(w.place+forward(w)*(w.traits.front+0.10),0.02)!=Vector2.ZERO:
+	var blocked: bool = w.push_out(w.place+forward(w)*(w.traits.front+0.10),0.02)!=Vector2.ZERO
+	if blocked and gap<w.traits.front:
+		return true                 # o focinho já está lá
+	if absf(off)>1.0 or blocked:
 		wish = minf(wish,0.24)
 	if not via:
 		wish = minf(wish,0.22+sqrt(1.6*gap))
@@ -114,7 +122,7 @@ func steer(w: Node3D, delta: float, goal: Vector2, top: float) -> bool:
 	wish = clampf(wish,0.16,maxf(0.16,gap*TURN*0.8))
 	advance(w,delta,wish,clampf(off*3.6,-TURN,TURN))
 	stuck += delta
-	return stuck>gap*3.0+14.0       # não chegou: desiste e faz outra coisa
+	return stuck>patience           # não chegou: desiste e faz outra coisa
 
 func pivot(w: Node3D, delta: float, off: float, enough: float) -> bool:
 	advance(w,delta,0.16,clampf(off*3.6,-TURN,TURN))
