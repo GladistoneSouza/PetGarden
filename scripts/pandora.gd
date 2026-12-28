@@ -129,7 +129,14 @@ var stroll: float = 0.0        # 0 parada, 1 andando
 var trot: float = 0.0
 var rest_as: String = ""       # "sit" ou "lie": fica assim até mudar (vazio: em pé)
 var last_spot := Vector3.INF
+var last_way: float = INF
 var speed_now: float = 0.0
+var paw_speed: float = 0.0     # girar no lugar também custa passo
+var twist: float = 0.0         # o giro do corpo, em radianos por segundo
+var course := Vector3(0,0,1)   # para onde o corpo vai, visto dele
+var nose_goal: float = 0.0     # 1: focinho no chão, farejando
+var nose_low: float = 0.0
+var bend: float = 0.0
 var held: Vector3              # giro da cabeça que o núcleo decidiu
 var ear_goal := [Vector3.ZERO,Vector3.ZERO]
 var ear_now := [Vector3.ZERO,Vector3.ZERO]
@@ -197,18 +204,31 @@ func choose_pose(delta: float) -> void:
 	rear = move_toward(rear,goal_rear,delta*(1.25 if goal_rear>rear else 1.7))
 	fore = move_toward(fore,goal_fore,delta*(1.05 if goal_fore>fore else 1.5))
 	paws_busy = move_toward(paws_busy,1.0 if digging else 0.0,delta*4.0)
+	var down = maxf(nose_goal,float(trick_left>0.35 and trick=="sniff"))*(1.0-maxf(rear,fore))
+	nose_low = move_toward(nose_low,down*float(not sleeping),delta*1.9)
 	drowse = move_toward(drowse,1.0 if sleeping and fore>0.9 else 0.0,delta*(0.55 if sleeping else 1.6))
 
 # O passo acompanha o chão que passou de verdade: a pata não patina.
 func pace(delta: float) -> void:
 	var size = global_transform.basis.get_scale().x if is_inside_tree() else 1.0
-	var gone = 0.0
+	var went = Vector3.ZERO
+	var swung = 0.0
 	if last_spot!=Vector3.INF:
-		gone = Vector2(global_position.x-last_spot.x,global_position.z-last_spot.z).length()/maxf(size,0.01)
+		went = ((global_position-last_spot)*Vector3(1,0,1)).rotated(Vector3.UP,-global_rotation.y)/maxf(size,0.01)
+		swung = wrapf(global_rotation.y-last_way,-PI,PI)
 	last_spot = global_position
-	if gone>0.6:
-		gone = 0.0
-	speed_now = lerpf(speed_now,gone/maxf(delta,0.001),minf(delta*8.0,1.0))
+	last_way = global_rotation.y
+	if went.length()>0.6 or absf(swung)>0.8:
+		went = Vector3.ZERO
+		swung = 0.0
+	var gone = Vector2(went.length(),swung*PIVOT).length()
+	var tick = maxf(delta,0.001)
+	speed_now = lerpf(speed_now,went.length()/tick,minf(delta*8.0,1.0))
+	paw_speed = lerpf(paw_speed,gone/tick,minf(delta*8.0,1.0))
+	twist = lerpf(twist,swung/tick,minf(delta*8.0,1.0))
+	if gone>0.0005:
+		course = course.lerp(went/gone,minf(delta*12.0,1.0))
+		spin = lerpf(spin,swung/gone,minf(delta*12.0,1.0))
 	stroll = move_toward(stroll,clampf(gait*1.3,0.0,1.0)*(1.0-maxf(rear,fore)),delta*3.0)
 	trot = lerpf(trot,smoothstep(1.75,2.5,speed_now),minf(delta*3.0,1.0))
 	if stroll>0.0:
@@ -217,7 +237,17 @@ func pace(delta: float) -> void:
 	wind = clampf(wind+delta*(0.05+0.10*trot if stroll>0.5 else -0.07),0.0,1.0)
 
 func stride() -> float:
-	return lerpf(clampf(0.46+0.34*speed_now,0.55,1.0),1.35,trot)
+	# Girando, o passo é curto: a perna abre pouco para o lado.
+	return lerpf(clampf(0.46+0.34*paw_speed,0.55,1.0),1.35,trot)*(1.0-0.45*clampf(absf(spin)*PIVOT,0.0,1.0))
+
+# Distância média do meio do corpo às patas: quanto elas andam quando ele gira.
+const PIVOT = 0.42
+var spin: float = 0.0          # quanto do passo é giro, em radianos por unidade andada
+
+# Para onde o chão passa debaixo de uma pata. Em linha reta é igual para as quatro; no giro,
+# as da frente vão para um lado e as de trás para o outro. É o que as deixa pisar e ficar.
+func under_paw(paw: Vector3, far: float) -> Vector3:
+	return course*far+paw.rotated(Vector3.UP,spin*far)-paw
 
 # Puxa o ar depressa, solta devagar e descansa um instante.
 func breathe(delta: float) -> void:
@@ -246,7 +276,7 @@ func stand() -> void:
 	# Ombro e quadril: altura, e quanto o corpo recua ao sentar.
 	var shoulder: Vector3 = limbs[0].root*Vector3(0,1,1)
 	var hip: Vector3 = limbs[2].root*Vector3(0,1,1)
-	var high = lerpf(shoulder.y,lerpf(0.42,lerpf(0.300,0.262,soft(drowse)),r),f)-0.02*r*(1.0-f)
+	var high = lerpf(shoulder.y,lerpf(0.42,lerpf(0.300,0.262,soft(drowse)),r),f)-0.02*r*(1.0-f)-0.17*soft(nose_low)
 	var low = lerpf(hip.y,lerpf(0.245,0.250,f),r)
 	high += gone*(0.012*cos(turn*2.0+0.6)-0.022)*lerpf(1.0,1.6,trot)+0.004*breath
 	low += gone*(0.014*cos(turn*2.0-0.9)-0.014)*lerpf(1.0,1.5,trot)
@@ -254,7 +284,9 @@ func stand() -> void:
 	# A lombar dobra: garupa por baixo ao sentar, e um balanço de leve ao andar.
 	var tuck_under = -0.50*r*(1.0-0.70*f)-0.10*f*(1.0-r)
 	hips.position = at_rest.hips
-	hips.rotation = Vector3(tuck_under+gone*0.018*sin(turn*2.0),gone*0.075*sin(turn)*(1.0-0.5*trot),gone*0.055*sin(turn+0.5)+0.16*drowse)
+	# Na curva o corpo se dobra como um arco: a cabeça e a garupa vão para o lado de dentro.
+	bend = clampf(twist,-2.6,2.6)*gone
+	hips.rotation = Vector3(tuck_under+gone*0.018*sin(turn*2.0),gone*0.075*sin(turn)*(1.0-0.5*trot)-0.11*bend,gone*0.055*sin(turn+0.5)+0.16*drowse)
 	chest.rotation = Vector3.ZERO
 	var core: Vector3 = at_rest.chest
 	var reach = flat(hips.position+Basis(Vector3.RIGHT,tuck_under)*(hip-core-at_rest.hips)-(shoulder-core))
@@ -288,13 +320,13 @@ func plant(limb: Dictionary, r: float, f: float, back: float) -> void:
 		var span = stride()*down
 		if t<down:
 			var u = t/down
-			spot.z += stroll*span*(0.5-u)
+			spot += under_paw(spot,span*(0.5-u))*stroll
 			# Chega com o pulso atrás dos dedos, passa por cima e sai com ele à frente.
 			fold += stroll*((lerpf(-0.26,0.10,u) if front else 0.0)+0.30*smoothstep(0.62,1.0,u))
 		else:
 			var u = (t-down)/(1.0-down)
 			var glide = u*u*(3.0-2.0*u)
-			spot.z += stroll*span*(glide-0.5)
+			spot += under_paw(spot,span*(glide-0.5))*stroll
 			spot.y += stroll*(lerpf(0.085,0.125,trot) if front else lerpf(0.065,0.105,trot))*sin(PI*pow(u,0.85))
 			tip = stroll*(0.85*sin(PI*pow(u,0.75))*(1.0-0.4*u)-0.18*smoothstep(0.7,0.9,u)*(1.0-smoothstep(0.9,1.0,u)))
 			fold += stroll*((1.05 if front else 0.62)*sin(PI*pow(u,0.75))+(0.40 if front else 0.30)*(1.0-smoothstep(0.0,0.35,u))-(0.26 if front else 0.0)*smoothstep(0.55,1.0,u))
@@ -330,10 +362,13 @@ func plant(limb: Dictionary, r: float, f: float, back: float) -> void:
 	var knee = Vector2(cos(aim),sin(aim))*limb.l1
 	var toward = line.normalized()*far-knee
 	var two = wrapf(atan2(toward.y,toward.x)-limb.r2,-PI,PI)
-	upper.rotation = Vector3(one,0.0,atan2(goal.x-limb.shift,far))
+	upper.rotation = Vector3(one,0.0,asin(clampf((goal.x-limb.shift)/far,-0.8,0.8)))
 	joint[limb.mid].rotation.x = wrapf(two-one,-PI,PI)
 	joint[limb.end].rotation = Vector3(wrapf(fold-pitch-two,-PI,PI),0.0,-upper.rotation.z)
 	joint[limb.toe].rotation.x = tip-fold
+
+# Farejando: inclinação do pescoço e da cabeça, em relação ao horizonte.
+const SNIFF = Vector2(1.44,0.66)
 
 func carry_head(delta: float) -> void:
 	# De vez em quando, ou quando algo chama, inclina a cabeça e encara.
@@ -341,7 +376,7 @@ func carry_head(delta: float) -> void:
 	if tilt_wait<=0.0:
 		tilt_wait = fate.randf_range(1.3,2.4) if tilt_own==0.0 else fate.randf_range(7.0,16.0)
 		tilt_own = (0.34 if fate.randf()<0.5 else -0.34) if tilt_own==0.0 and not sleeping and stroll<0.2 else 0.0
-	if stroll>0.3 or sleeping:
+	if stroll>0.3 or sleeping or nose_low>0.1:
 		tilt_own = 0.0
 	var aim = tilt_goal if tilt_goal!=0.0 else tilt_own
 	tilt = lerpf(tilt,aim,minf(delta*5.0,1.0))
@@ -355,11 +390,15 @@ func carry_head(delta: float) -> void:
 	var bow = f*(1.0-r)
 	var lower = chest.rotation.x*lerpf(lerpf(0.45,0.80,f),0.35,bow)-0.10*r*(1.0-f)
 	var nod = stroll*(0.030*sin(turn*2.0+0.4)+0.12*(1.0-trot))
-	neck.position = at_rest.neck
-	neck.rotation = Vector3(lerpf(-lower+nod+0.12*f,1.30-chest.rotation.x,d),held.y*0.40*(1.0-d),tilt*0.25)
+	# Farejando, o pescoço desce até o focinho chegar ao chão e varre de um lado para o outro.
+	var s = soft(nose_low)
+	var sweep = s*(0.16*sin(elapsed*1.7)+0.07*sin(elapsed*4.3))
+	var whiff = s*0.020*sin(elapsed*17.0)
+	neck.position = at_rest.neck+Vector3(0,-0.012,0.060)*s      # desliza para a frente, senão a pele faz um vinco
+	neck.rotation = Vector3(lerpf(lerpf(-lower+nod+0.12*f,SNIFF.x-chest.rotation.x,s),1.30-chest.rotation.x,d),held.y*0.40*(1.0-d)*(1.0-s)+0.10*bend+sweep,tilt*0.25)
 	head.position = at_rest.head
 	var level_head = -(chest.rotation.x+neck.rotation.x)
-	head.rotation = Vector3(lerpf(held.x+level_head*0.92,level_head+0.06,d)-0.012*breath,held.y*0.60*(1.0-d)+0.10*d,held.z*(1.0-d)+tilt*0.80)
+	head.rotation = Vector3(lerpf(lerpf(held.x+level_head*0.92,level_head+SNIFF.y+whiff,s),level_head+0.06,d)-0.012*breath,held.y*0.60*(1.0-d)*(1.0-s)+0.06*bend+0.10*d+sweep*0.5,held.z*(1.0-d)+tilt*0.80*(1.0-s))
 
 # Cada orelha escuta por si: gira, abaixa e sacode sem esperar a outra.
 func move_ears(delta: float) -> void:

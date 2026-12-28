@@ -4,10 +4,10 @@ extends SceneTree
 # Em filme:   FILME=andar ferramentas/ver.sh pandora_move.gd 540 960 andar.avi
 # O filme sai deitado, porque o gravador usa sempre a tela do celular; desvire ao converter:
 #   ffmpeg -ss 2.2 -i saida/andar.avi -vf transpose=2 -c:v libx264 -crf 24 -pix_fmt yuv420p andar.mp4
-# Movimentos: andar trotar sentar deitar dormir parada convite. OSSO=1 pinta de cinza.
+# Movimentos: andar trotar sentar deitar dormir parada convite farejar seguir girar. OSSO=1 pinta de cinza.
 const Pandora = preload("res://scripts/pandora.gd")
-const ALL = {"andar":[1.35,1.5],"trotar":[2.7,1.1],"sentar":[0.0,1.6],"deitar":[0.0,2.6],"dormir":[0.0,5.0],"parada":[0.0,6.0],"convite":[0.0,2.4]}
-var dog; var cam; var going=0.0; var filming=false
+const ALL = {"andar":[1.35,1.5],"trotar":[2.7,1.1],"sentar":[0.0,1.6],"deitar":[0.0,2.6],"dormir":[0.0,5.0],"parada":[0.0,6.0],"convite":[0.0,2.4],"farejar":[0.0,2.0],"seguir":[0.7,1.6],"girar":[0.3,1.8]}
+var dog; var cam; var going=0.0; var turning=0.0; var filming=false
 func _initialize(): call_deferred("run")
 func stage():
 	var env = WorldEnvironment.new(); env.environment=Environment.new()
@@ -27,15 +27,17 @@ func follow(turn,far=7.6):
 	var c=dog.position; cam.position=c+Vector3(sin(turn)*far,1.25,cos(turn)*far); cam.look_at(c+Vector3(0,.72 if filming else .62,0))
 	if filming: cam.rotate_object_local(Vector3.BACK,PI/2)
 func frame(turn):
-	dog.position.x+=going/30.0; dog.gait=lerpf(dog.gait,1.0 if going>0 else 0.0,.2); follow(turn); await process_frame
+	dog.rotation.y+=turning/30.0
+	dog.position+=Vector3(sin(dog.rotation.y),0,cos(dog.rotation.y))*going/30.0; dog.gait=lerpf(dog.gait,1.0 if going>0 else 0.0,.2); follow(turn); await process_frame
 func begin(what):
-	going=ALL[what][0]; dog.sleeping=false; dog.rest_as=""; dog.trick_left=0.0; dog.rotation.y=PI/2
+	going=ALL[what][0]; turning=2.2 if what=="girar" else 0.0; dog.nose_goal=float(what=="seguir"); dog.sleeping=false; dog.rest_as=""; dog.trick_left=0.0; dog.rotation.y=PI/2
 	for f in range(70): await frame(0.0)
 	match what:
 		"sentar": dog.rest_as="sit"
 		"deitar": dog.rest_as="lie"
 		"dormir": dog.sleeping=true
 		"convite": dog.do_trick("stretch",2.4)
+		"farejar": dog.nose_goal=1.0
 func run():
 	stage()
 	var film=OS.get_environment("FILME")
@@ -44,7 +46,7 @@ func run():
 		var turn={"parada":.85}.get(film,0.0)
 		for what in film.split("+"):
 			await begin(what)
-			for f in range(int({"andar":4.5,"trotar":3.0,"sentar":3.5,"deitar":4.5,"dormir":8.0,"parada":9.0,"convite":3.2}[what]*30)): await frame(turn)
+			for f in range(int({"andar":4.5,"trotar":3.0,"sentar":3.5,"deitar":4.5,"dormir":8.0,"parada":9.0,"convite":3.2,"farejar":4.0,"seguir":4.0,"girar":3.0}[what]*30)): await frame(turn)
 			dog.rest_as=""; dog.sleeping=false
 			if what in ["sentar","deitar","dormir"]:
 				for f in range(75): await frame(turn)
